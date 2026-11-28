@@ -156,13 +156,14 @@ function LoginForm() {
   if (!isMounted) {
     return (
       <div className="w-full max-w-[460px]">
-        <div className="rounded-xl border border-[#E3E8EF] bg-white p-8 sm:p-10 shadow-[0_4px_24px_-2px_rgba(8,22,41,0.06)] text-center">
-          <div className="mx-auto w-12 h-12 rounded-lg bg-[#EBF3FF] border border-[#D0E2FD] flex items-center justify-center text-[#1F6FEB] mb-3 shadow-sm">
+        <div className="rounded-card border border-cx-line bg-cx-surface p-8 sm:p-10 shadow-cx-md text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-[8px] border border-[#D0E2FD] bg-[#EBF3FF] text-cx-primary shadow-cx-sm">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <h2 className="text-xl font-bold tracking-tight text-[#0B1F3A]">Sign In to Workspace</h2>
-          <div className="flex items-center justify-center gap-2 text-sm text-[#6B7688] py-8">
-            <Loader2 className="h-5 w-5 animate-spin text-[#1F6FEB]" />
+          <p className="font-display text-sm font-semibold tracking-tight text-cx-primary">CampXSync</p>
+          <h2 className="font-display text-xl font-bold tracking-tight text-cx-ink">Sign In to Workspace</h2>
+          <div className="flex items-center justify-center gap-2 py-8 text-sm text-cx-muted">
+            <Loader2 className="h-5 w-5 animate-spin text-cx-primary" />
             <span>Initializing secure session...</span>
           </div>
         </div>
@@ -172,16 +173,17 @@ function LoginForm() {
 
   return (
     <div className="w-full max-w-[460px]">
-      <div className="rounded-xl border border-[#E3E8EF] bg-white p-8 sm:p-10 shadow-[0_4px_24px_-2px_rgba(8,22,41,0.06)]">
+      <div className="rounded-card border border-cx-line bg-cx-surface p-8 sm:p-10 shadow-cx-md">
         {/* Card Header & Shield */}
-        <div className="text-center pb-6 border-b border-[#E3E8EF]/70 mb-6">
-          <div className="mx-auto w-12 h-12 rounded-lg bg-[#EBF3FF] border border-[#D0E2FD] flex items-center justify-center text-[#1F6FEB] mb-3 shadow-sm">
+        <div className="mb-6 border-b border-cx-line/70 pb-6 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-[8px] border border-[#D0E2FD] bg-[#EBF3FF] text-cx-primary shadow-cx-sm">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <h2 className="text-xl font-bold tracking-tight text-[#0B1F3A]">
+          <p className="font-display text-sm font-semibold tracking-tight text-cx-primary">CampXSync</p>
+          <h2 className="font-display text-xl font-bold tracking-tight text-cx-ink">
             Sign In to Workspace
           </h2>
-          <p className="mt-1 text-xs text-[#6B7688]">
+          <p className="mt-1 text-xs text-cx-muted">
             Enter your institution-issued credentials to access your academic cockpit.
           </p>
         </div>
@@ -283,7 +285,7 @@ function LoginForm() {
               type="submit"
               disabled={isLoading}
               suppressHydrationWarning
-              className="w-full py-3 px-4 rounded-lg bg-[#0B1F3A] hover:bg-[#12315C] text-white font-medium text-sm shadow-sm transition-all duration-150 flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-cx-primary px-4 py-3 text-sm font-medium text-white shadow-cx-sm transition-all duration-150 hover:bg-cx-primary-strong active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50"
             >
               {isLoading ? (
                 <>
@@ -308,8 +310,11 @@ function LoginForm() {
         </form>
 
         {/* Quick Dev Test Sign-In */}
-        <div className="mt-6 pt-5 border-t border-[#E3E8EF] text-center">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2.5">
+        <div className="mt-6 border-t border-cx-line pt-5 text-center">
+          <p className="mb-2 rounded-[8px] border border-[var(--cx-demo-border)] bg-[var(--cx-demo-bg)] px-2 py-1.5 text-[11px] font-semibold text-[var(--cx-demo-fg)]">
+            DEMO / DEV ONLY — quick test session links (not production sign-in)
+          </p>
+          <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-cx-muted">
             Quick Dev Testing Sign-In
           </p>
           <div className="flex flex-wrap gap-2 justify-center">

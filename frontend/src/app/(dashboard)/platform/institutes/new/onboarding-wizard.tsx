@@ -296,12 +296,12 @@ export function OnboardingWizard() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6" data-testid="iadm01-onboard-wizard">
+    <div className="mx-auto max-w-3xl space-y-5" data-testid="iadm01-onboard-wizard">
       <div>
-        <h1 className="text-2xl font-semibold text-[#0B1F3A]">
+        <h1 className="font-display text-2xl font-semibold text-cx-ink">
           {resumeMode ? 'Resume first Institution Admin' : 'Onboard Institute'}
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-cx-muted">
           {resumeMode
             ? 'You are continuing onboarding for an existing institute. This will not create a new tenant.'
             : 'Register an institute (tenant), then invite its first Institution Admin. Colleges are created later by that administrator — not in this wizard.'}
@@ -339,7 +339,7 @@ export function OnboardingWizard() {
 
       {notificationNote && (
         <div
-          className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+          className="rounded-[8px] border border-[var(--cx-demo-border)] bg-[var(--cx-demo-bg)] p-3 text-sm text-[var(--cx-demo-fg)]"
           data-testid="iadm01-notification-deferred"
         >
           {notificationNote}

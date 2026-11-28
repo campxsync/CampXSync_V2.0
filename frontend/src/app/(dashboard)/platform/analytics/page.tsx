@@ -152,7 +152,10 @@ export default function PlatformAnalyticsPage() {
     return (
       <div className="space-y-4" data-testid="iadm06-metrics">
         {payload?.demoValuesLabel ? (
-          <p data-testid="iadm06-demo-values-label" className="text-amber-700">
+          <p
+            data-testid="iadm06-demo-values-label"
+            className="rounded-[8px] border border-[var(--cx-demo-border)] bg-[var(--cx-demo-bg)] px-3 py-2 text-sm font-semibold text-[var(--cx-demo-fg)]"
+          >
             {String(payload.demoValuesLabel)}
           </p>
         ) : null}
@@ -180,7 +183,11 @@ export default function PlatformAnalyticsPage() {
                   </li>
                 ))}
                 {(m.withheldGroups || []).map((g, i) => (
-                  <li key={`${code}-w-${i}`} data-testid={`iadm06-withheld-${code}-${i}`}>
+                  <li
+                    key={`${code}-w-${i}`}
+                    data-testid={`iadm06-withheld-${code}-${i}`}
+                    className="rounded-[6px] border border-[var(--cx-withheld-border)] bg-[var(--cx-withheld-bg)] px-2 py-1 text-[var(--cx-withheld-fg)]"
+                  >
                     {g.key}: WITHHELD ({g.reason})
                   </li>
                 ))}
@@ -222,7 +229,10 @@ export default function PlatformAnalyticsPage() {
             <option value="quarter">quarter</option>
           </select>
         </label>
-        <span data-testid="iadm06-suppression-threshold" className="text-sm text-slate-600">
+        <span
+          data-testid="iadm06-suppression-threshold"
+          className="rounded-[6px] border border-[var(--cx-demo-border)] bg-[var(--cx-demo-bg)] px-2 py-1 text-sm font-medium text-[var(--cx-demo-fg)]"
+        >
           Suppression threshold (DEMO ONLY): {String(suppression?.threshold ?? '—')}
         </span>
         <button type="button" data-testid="iadm06-threshold-low" className="rounded bg-slate-100 px-2 py-1 text-sm" onClick={() => void setThreshold(1)}>
@@ -234,7 +244,9 @@ export default function PlatformAnalyticsPage() {
       </div>
 
       <div className="flex flex-wrap gap-2" data-testid="iadm06-fault-controls">
-        <span className="text-sm text-slate-500">DEMO ONLY faults:</span>
+        <span className="rounded-[6px] border border-[var(--cx-demo-border)] bg-[var(--cx-demo-bg)] px-2 py-0.5 text-sm font-semibold text-[var(--cx-demo-fg)]">
+          DEMO ONLY faults:
+        </span>
         <button type="button" data-testid="iadm06-fault-policy" className="rounded bg-amber-100 px-2 py-1 text-sm" onClick={() => void setOutage({ iadm05Disabled: true })}>
           Unresolved policy
         </button>
@@ -259,9 +271,9 @@ export default function PlatformAnalyticsPage() {
   if (loading) {
     return (
       <main data-testid="iadm06-platform-desk" className="mx-auto max-w-5xl space-y-4 p-6">
-        <h1 className="text-2xl font-semibold">Platform Analytics &amp; Usage Insights</h1>
+        <h1 className="font-display text-2xl font-semibold text-cx-ink">Platform Analytics &amp; Usage Insights</h1>
         {controls}
-        <p>Loading analytics…</p>
+        <p className="text-sm text-cx-muted">Loading analytics…</p>
       </main>
     );
   }
@@ -269,9 +281,12 @@ export default function PlatformAnalyticsPage() {
   if (error) {
     return (
       <main data-testid="iadm06-platform-desk" className="mx-auto max-w-5xl space-y-4 p-6">
-        <h1 className="text-2xl font-semibold">Platform Analytics &amp; Usage Insights</h1>
+        <h1 className="font-display text-2xl font-semibold text-cx-ink">Platform Analytics &amp; Usage Insights</h1>
         {controls}
-        <p data-testid="iadm06-access-denied" className="text-red-700">
+        <p
+          data-testid="iadm06-access-denied"
+          className="rounded-[8px] border border-[var(--cx-danger)]/40 bg-[var(--danger-bg)] px-3 py-2 font-semibold text-cx-danger"
+        >
           {error}
         </p>
       </main>
@@ -280,9 +295,9 @@ export default function PlatformAnalyticsPage() {
 
   return (
     <main data-testid="iadm06-platform-desk" className="mx-auto max-w-5xl space-y-6 p-6">
-      <header>
-        <h1 className="text-2xl font-semibold">Platform Analytics &amp; Usage Insights</h1>
-        <p className="text-slate-600">Aggregates only — no raw or person-level rows.</p>
+      <header className="space-y-1">
+        <h1 className="font-display text-2xl font-semibold text-cx-ink">Platform Analytics &amp; Usage Insights</h1>
+        <p className="text-sm text-cx-muted">Aggregates only — no raw or person-level rows.</p>
       </header>
 
       {controls}
@@ -325,7 +340,7 @@ export default function PlatformAnalyticsPage() {
           <button
             type="button"
             data-testid="iadm06-export-request"
-            className="rounded bg-slate-800 px-3 py-2 text-sm text-white"
+            className="rounded-[8px] bg-cx-primary px-3 py-2 text-sm font-medium text-white shadow-cx-sm hover:bg-cx-primary-strong"
             onClick={() => void requestExport()}
           >
             Request CSV export

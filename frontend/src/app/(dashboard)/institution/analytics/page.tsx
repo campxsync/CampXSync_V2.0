@@ -60,15 +60,20 @@ export default function InstitutionAnalyticsPage() {
   if (loading) {
     return (
       <main data-testid="iadm06-institution-desk" className="mx-auto max-w-4xl p-6">
-        Loading…
+        <p className="text-sm text-cx-muted">Loading…</p>
       </main>
     );
   }
 
   if (error) {
     return (
-      <main data-testid="iadm06-institution-desk" className="mx-auto max-w-4xl p-6">
-        <p data-testid="iadm06-access-denied">{error}</p>
+      <main data-testid="iadm06-institution-desk" className="mx-auto max-w-4xl space-y-3 p-6">
+        <p
+          data-testid="iadm06-access-denied"
+          className="rounded-[8px] border border-[var(--cx-danger)]/40 bg-[var(--danger-bg)] px-3 py-2 font-semibold text-cx-danger"
+        >
+          {error}
+        </p>
       </main>
     );
   }
@@ -77,7 +82,7 @@ export default function InstitutionAnalyticsPage() {
 
   return (
     <main data-testid="iadm06-institution-desk" className="mx-auto max-w-4xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">My Institute Analytics</h1>
+      <h1 className="font-display text-2xl font-semibold text-cx-ink">My Institute Analytics</h1>
       <p className="text-slate-600">Own-institute aggregates only. No cross-institute comparison.</p>
       <p data-testid="iadm06-scope-tenant" className="text-sm">
         Scope: {String(overview?.scopeTenantId || '')}

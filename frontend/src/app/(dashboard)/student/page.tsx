@@ -252,11 +252,11 @@ export default async function StudentDashboardPage() {
         data-testid="student-profile-panel"
       >
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]" data-testid="student-dashboard-heading">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-cx-ink" data-testid="student-dashboard-heading">
             My Academic Portal & Attendance
           </h1>
-          <p className="text-xs text-[#6B7688] mt-1" data-testid="student-profile-summary">
-            Welcome, {student ? `${student.first_name} ${student.last_name}` : displayName}. Student Enrollment: <span className="font-mono font-semibold text-[#1F6FEB]">{student?.enrollment_number || 'N/A'}</span> &bull; {student?.program_name || 'Academic Program'} ({student?.section_name || 'General Section'})
+          <p className="mt-1 text-xs text-cx-muted" data-testid="student-profile-summary">
+            Welcome, {student ? `${student.first_name} ${student.last_name}` : displayName}. Student Enrollment: <span className="font-mono font-semibold text-cx-primary">{student?.enrollment_number || 'N/A'}</span> &bull; {student?.program_name || 'Academic Program'} ({student?.section_name || 'General Section'})
           </p>
         </div>
 
@@ -293,12 +293,12 @@ export default async function StudentDashboardPage() {
       )}
 
       <section
-        className="rounded-[8px] border border-[#E3E8EF] bg-white p-4"
+        className="rounded-[8px] border border-cx-line bg-cx-surface p-4 shadow-cx-sm"
         data-testid="student-account-link-status"
         aria-label="Account link status"
       >
-        <h2 className="text-sm font-semibold text-[#0B1F3A]">Account link status</h2>
-        <p className="mt-1 text-xs text-[#6B7688]">
+        <h2 className="font-label text-sm font-semibold text-cx-ink">Account link status</h2>
+        <p className="mt-1 text-xs text-cx-muted">
           Whether your student record is linked for portal sign-in (STM-07).
         </p>
         {accountLinkStatus ? (

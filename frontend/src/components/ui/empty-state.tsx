@@ -24,15 +24,15 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex min-h-[220px] flex-col items-center justify-center rounded-[12px] border border-dashed border-[#E3E8EF] bg-[#F6F8FB]/50 p-8 text-center',
+        'flex min-h-[220px] flex-col items-center justify-center rounded-card border border-dashed border-cx-line bg-cx-canvas/50 p-8 text-center',
         className
       )}
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E8F0FE] text-[#1F6FEB]">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E8F0FE] text-cx-primary">
         <Icon className="h-6 w-6" />
       </div>
-      <h3 className="mt-4 text-sm font-semibold text-[#0B1F3A]">{title}</h3>
-      <p className="mt-1 max-w-sm text-xs text-[#6B7688]">{description}</p>
+      <h3 className="mt-4 font-label text-sm font-semibold text-cx-ink">{title}</h3>
+      <p className="mt-1 max-w-sm text-xs text-cx-muted">{description}</p>
       {action && (
         <Button
           variant="secondary"
