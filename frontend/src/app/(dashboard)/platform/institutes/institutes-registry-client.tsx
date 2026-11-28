@@ -76,10 +76,10 @@ export function InstitutesRegistryClient({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
+          <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
             Institutes & Tenancies Registry
           </h1>
-          <p className="text-xs text-[#6B7688] mt-1">
+          <p className="text-xs text-cx-muted mt-1">
             Authoritative registry of all provisioned institutions, university campuses, and multi-tenant nodes.
           </p>
         </div>
@@ -97,7 +97,7 @@ export function InstitutesRegistryClient({
         <CardContent className="pt-5 pb-4 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             {/* Status Filter Buttons */}
-            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F6F8FB] rounded-[8px] border border-[#E3E8EF]">
+            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-cx-canvas rounded-[8px] border border-cx-line">
               {(['ALL', 'ACTIVE', 'ONBOARDING', 'SUSPENDED', 'ARCHIVED'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -105,8 +105,8 @@ export function InstitutesRegistryClient({
                   onClick={() => setStatusFilter(tab)}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-[6px] transition-all capitalize ${
                     statusFilter === tab
-                      ? 'bg-white text-[#0B1F3A] shadow-xs border border-[#E3E8EF]'
-                      : 'text-[#6B7688] hover:text-[#0B1F3A]'
+                      ? 'bg-cx-surface text-cx-ink shadow-xs border border-cx-line'
+                      : 'text-cx-muted hover:text-cx-ink'
                   }`}
                   data-testid={`iadm01-filter-${tab.toLowerCase()}`}
                 >
@@ -117,7 +117,7 @@ export function InstitutesRegistryClient({
 
             {/* Search Input */}
             <div className="relative w-full sm:w-72">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#6B7688]" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-cx-muted" />
               <Input
                 type="text"
                 placeholder="Search by name, code, or UUID..."
@@ -132,10 +132,10 @@ export function InstitutesRegistryClient({
 
       {/* Registry Table */}
       <Card>
-        <CardHeader className="py-4 border-b border-[#E3E8EF]">
+        <CardHeader className="py-4 border-b border-cx-line">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-sm font-semibold text-[#0B1F3A]">
+              <CardTitle className="text-sm font-semibold text-cx-ink">
                 Registered Institutional Tenants ({filteredInstitutes.length})
               </CardTitle>
               <CardDescription className="text-xs">
@@ -155,9 +155,9 @@ export function InstitutesRegistryClient({
             </div>
           ) : filteredInstitutes.length === 0 ? (
             <div className="text-center py-10" data-testid="iadm01-institutes-empty">
-              <Building2 className="mx-auto h-10 w-10 text-[#6B7688]/50" />
-              <p className="mt-2 text-sm font-semibold text-[#0B1F3A]">No Institutes Matching Criteria</p>
-              <p className="text-xs text-[#6B7688] mt-1">
+              <Building2 className="mx-auto h-10 w-10 text-cx-muted/50" />
+              <p className="mt-2 text-sm font-semibold text-cx-ink">No Institutes Matching Criteria</p>
+              <p className="text-xs text-cx-muted mt-1">
                 {searchQuery ? 'Try adjusting your search query or status filter.' : 'Begin by onboarding your first institutional tenant.'}
               </p>
               {searchQuery ? (
@@ -176,7 +176,7 @@ export function InstitutesRegistryClient({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                  <tr className="border-b border-cx-line text-cx-muted">
                     <th className="pb-3 font-semibold uppercase tracking-wider">Institute Name</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Tenant Code</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Status Badge</th>
@@ -189,30 +189,30 @@ export function InstitutesRegistryClient({
                   {filteredInstitutes.map((inst) => {
                     const norm = normalizeStatus(inst.status);
                     return (
-                      <tr key={inst.id} className="hover:bg-[#F6F8FB]" data-testid={`iadm01-institute-row-${inst.code}`}>
-                        <td className="py-3.5 font-medium text-[#0B1F3A]">
+                      <tr key={inst.id} className="hover:bg-cx-canvas" data-testid={`iadm01-institute-row-${inst.code}`}>
+                        <td className="py-3.5 font-medium text-cx-ink">
                           <div className="flex items-center gap-2.5">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#E8F0FE] text-[#1F6FEB]">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#E8F0FE] text-cx-primary">
                               <Building2 className="h-4 w-4" />
                             </div>
                             <div>
                               <span className="font-semibold block text-sm">{inst.name || 'Unnamed Tenant'}</span>
-                              <span className="text-[11px] text-[#6B7688] font-mono">{inst.id}</span>
+                              <span className="text-[11px] text-cx-muted font-mono">{inst.id}</span>
                             </div>
                           </div>
                         </td>
-                        <td className="py-3.5 font-mono font-semibold text-[#1B2433]">{inst.code}</td>
+                        <td className="py-3.5 font-mono font-semibold text-cx-ink">{inst.code}</td>
                         <td className="py-3.5">
                           <Badge status={norm} />
                         </td>
-                        <td className="py-3.5 text-right font-medium text-[#1B2433]">
+                        <td className="py-3.5 text-right font-medium text-cx-ink">
                           {inst.college_count ?? 0}
                         </td>
-                        <td className="py-3.5 text-[#6B7688] font-mono">{formatDate(inst.created_at)}</td>
+                        <td className="py-3.5 text-cx-muted font-mono">{formatDate(inst.created_at)}</td>
                         <td className="py-3.5">
                           <Link
                             href={`/platform/institutes/${inst.id}`}
-                            className="inline-flex items-center text-[#1F6FEB] hover:underline"
+                            className="inline-flex items-center text-cx-primary hover:underline"
                             data-testid={`iadm01-open-institute-${inst.code}`}
                           >
                             Open <ExternalLink className="ml-1 h-3 w-3" />

@@ -106,14 +106,14 @@ export function ProfileClient() {
     <div className="mx-auto max-w-2xl space-y-6 p-6" data-testid="iadm01-profile-desk">
       <Link
         href="/institution"
-        className="inline-flex items-center text-xs text-[#1F6FEB]"
+        className="inline-flex items-center text-xs text-cx-primary"
         data-testid="iadm01-profile-back"
       >
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Institution home
       </Link>
       <div>
-        <h1 className="text-2xl font-bold text-[#0B1F3A]">Institute profile</h1>
-        <p className="mt-1 text-sm text-[#6B7688]">Update permitted identity fields for your institute (US-018).</p>
+        <h1 className="text-2xl font-bold text-cx-ink">Institute profile</h1>
+        <p className="mt-1 text-sm text-cx-muted">Update permitted identity fields for your institute (US-018).</p>
       </div>
 
       {loading && (
@@ -156,7 +156,7 @@ export function ProfileClient() {
           <CardContent className="space-y-4">
             <ReadOnlyLine label="Institute code" testId="iadm01-profile-code" value={readOnly.code} />
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-[#6B7688]">Status</span>
+              <span className="text-cx-muted">Status</span>
               <Badge variant="outline" data-testid="iadm01-profile-status">
                 {readOnly.status || '—'}
               </Badge>
@@ -226,8 +226,8 @@ function ReadOnlyLine({
 }) {
   return (
     <p className="text-sm">
-      <span className="text-[#6B7688]">{label}: </span>
-      <span className="font-mono text-[#0B1F3A]" data-testid={testId}>
+      <span className="text-cx-muted">{label}: </span>
+      <span className="font-mono text-cx-ink" data-testid={testId}>
         {value || '—'}
       </span>
     </p>

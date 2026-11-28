@@ -43,7 +43,7 @@ const PLAN_REFERENCES_FALLBACK = [
 ] as const;
 
 const selectClassName =
-  'flex h-10 w-full rounded-[8px] border border-[#E3E8EF] bg-white px-3 py-2 text-sm text-[#1B2433] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB] focus-visible:ring-offset-1';
+  'flex h-10 w-full rounded-[8px] border border-cx-line bg-cx-surface px-3 py-2 text-sm text-cx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cx-primary focus-visible:ring-offset-1';
 
 interface FormState {
   name: string;
@@ -307,7 +307,7 @@ export function OnboardingWizard() {
             : 'Register an institute (tenant), then invite its first Institution Admin. Colleges are created later by that administrator — not in this wizard.'}
         </p>
         {resumeMode && instituteId ? (
-          <p className="mt-1 font-mono text-xs text-[#6B7688]" data-testid="iadm01-resume-institute-id">
+          <p className="mt-1 font-mono text-xs text-cx-muted" data-testid="iadm01-resume-institute-id">
             Resuming institute: {form.code || instituteId}
           </p>
         ) : null}

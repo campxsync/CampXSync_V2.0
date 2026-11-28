@@ -95,7 +95,7 @@ export function InstituteDetailClient({
   if (!initial) {
     return (
       <div className="space-y-4" data-testid="institute-detail-missing">
-        <Link href="/platform/institutes" className="text-sm text-[#1F6FEB]">
+        <Link href="/platform/institutes" className="text-sm text-cx-primary">
           ← Institutes
         </Link>
         <p className="text-sm text-red-700">{error || 'Institute not found'}</p>
@@ -168,15 +168,15 @@ export function InstituteDetailClient({
         <div>
           <Link
             href="/platform/institutes"
-            className="inline-flex items-center text-xs text-[#1F6FEB] mb-2"
+            className="inline-flex items-center text-xs text-cx-primary mb-2"
             data-testid="institute-back"
           >
             <ArrowLeft className="h-3.5 w-3.5 mr-1" /> Institutes & Tenancies
           </Link>
-          <h1 className="text-2xl font-bold text-[#0B1F3A]" data-testid="institute-detail-title">
+          <h1 className="text-2xl font-bold text-cx-ink" data-testid="institute-detail-title">
             {initial.name}
           </h1>
-          <p className="text-xs text-[#6B7688] mt-1 font-mono">
+          <p className="text-xs text-cx-muted mt-1 font-mono">
             {initial.code} · {initial.tenantId}
           </p>
         </div>
@@ -206,7 +206,7 @@ export function InstituteDetailClient({
             className={`rounded-[6px] px-3 py-1.5 text-xs font-semibold ${
               tab === id
                 ? 'bg-[#0B1F3A] text-white'
-                : 'border border-[#E3E8EF] bg-white text-[#6B7688]'
+                : 'border border-cx-line bg-cx-surface text-cx-muted'
             }`}
             data-testid={`iadm01-tab-${id}`}
           >
@@ -221,12 +221,12 @@ export function InstituteDetailClient({
             <CardTitle className="text-base">Profile</CardTitle>
             <CardDescription>Institute tenancy profile (IADM-01)</CardDescription>
           </CardHeader>
-          <CardContent className="text-sm space-y-1 text-[#1B2433]">
+          <CardContent className="text-sm space-y-1 text-cx-ink">
             <p>
-              <span className="text-[#6B7688]">Status:</span> {status}
+              <span className="text-cx-muted">Status:</span> {status}
             </p>
             <p>
-              <span className="text-[#6B7688]">Created:</span>{' '}
+              <span className="text-cx-muted">Created:</span>{' '}
               {initial.createdAt ? new Date(String(initial.createdAt)).toLocaleString() : '—'}
             </p>
           </CardContent>
@@ -347,16 +347,16 @@ export function InstituteDetailClient({
             {tabError && <p className="text-sm text-amber-800">{tabError}</p>}
             <ul className="space-y-2 text-sm" data-testid="iadm01-history-list">
               {history.length === 0 && !tabLoading ? (
-                <li className="text-[#6B7688]">No lifecycle history yet.</li>
+                <li className="text-cx-muted">No lifecycle history yet.</li>
               ) : (
                 history.map((h, i) => (
-                  <li key={`${h.eventType}-${h.createdAt}-${i}`} className="rounded border border-[#E3E8EF] px-3 py-2">
-                    <div className="font-medium text-[#0B1F3A]">
+                  <li key={`${h.eventType}-${h.createdAt}-${i}`} className="rounded border border-cx-line px-3 py-2">
+                    <div className="font-medium text-cx-ink">
                       {h.eventType}{' '}
-                      <span className="text-[10px] uppercase text-[#6B7688]">{h.source}</span>
+                      <span className="text-[10px] uppercase text-cx-muted">{h.source}</span>
                     </div>
-                    <div className="text-[#6B7688]">{h.reason || '—'}</div>
-                    <div className="font-mono text-[10px] text-[#6B7688]">
+                    <div className="text-cx-muted">{h.reason || '—'}</div>
+                    <div className="font-mono text-[10px] text-cx-muted">
                       {h.createdAt ? new Date(String(h.createdAt)).toLocaleString() : '—'}
                       {h.actorId ? ` · ${h.actorId}` : ''}
                     </div>
@@ -364,7 +364,7 @@ export function InstituteDetailClient({
                 ))
               )}
             </ul>
-            <p className="text-xs text-[#6B7688]">
+            <p className="text-xs text-cx-muted">
               Ops & Audit Search still uses an in-memory path (FINDING-IADM01-AUD-01). Prefer this trail for IADM-01.
             </p>
           </CardContent>

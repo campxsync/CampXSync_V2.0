@@ -78,8 +78,8 @@ export function CollegesClient() {
     <div className="mx-auto max-w-5xl space-y-6 p-6" data-testid="iadm01-colleges-desk">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">Colleges</h1>
-          <p className="mt-1 text-xs text-[#6B7688]">
+          <h1 className="text-2xl font-bold tracking-tight text-cx-ink">Colleges</h1>
+          <p className="mt-1 text-xs text-cx-muted">
             Register and manage colleges in your institute; hand over to College Administration when ready.
           </p>
         </div>
@@ -93,7 +93,7 @@ export function CollegesClient() {
 
       <Card>
         <CardContent className="space-y-4 pt-5 pb-4">
-          <div className="flex flex-wrap gap-1.5 rounded-[8px] border border-[#E3E8EF] bg-[#F6F8FB] p-1">
+          <div className="flex flex-wrap gap-1.5 rounded-[8px] border border-cx-line bg-cx-canvas p-1">
             {(
               ['ALL', 'ONBOARDING', 'PENDING_HANDOVER', 'ACTIVE', 'SUSPENDED', 'ARCHIVED'] as const
             ).map((tab) => (
@@ -103,8 +103,8 @@ export function CollegesClient() {
                 onClick={() => setStatusFilter(tab)}
                 className={`rounded-[6px] px-3 py-1.5 text-xs font-semibold transition-all ${
                   statusFilter === tab
-                    ? 'border border-[#E3E8EF] bg-white text-[#0B1F3A] shadow-xs'
-                    : 'text-[#6B7688] hover:text-[#0B1F3A]'
+                    ? 'border border-cx-line bg-cx-surface text-cx-ink shadow-xs'
+                    : 'text-cx-muted hover:text-cx-ink'
                 }`}
                 data-testid={`iadm01-colleges-filter-${tab.toLowerCase()}`}
               >
@@ -114,7 +114,7 @@ export function CollegesClient() {
             ))}
           </div>
           <div className="relative w-full sm:max-w-sm">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#6B7688]" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-cx-muted" />
             <Input
               className="pl-9"
               placeholder="Search name or code"
@@ -145,8 +145,8 @@ export function CollegesClient() {
 
       {!loading && !error && filtered.length === 0 && (
         <Card data-testid="iadm01-colleges-empty">
-          <CardContent className="space-y-3 py-8 text-center text-sm text-[#6B7688]">
-            <GraduationCap className="mx-auto h-8 w-8 text-[#6B7688]" />
+          <CardContent className="space-y-3 py-8 text-center text-sm text-cx-muted">
+            <GraduationCap className="mx-auto h-8 w-8 text-cx-muted" />
             <p>Register your first college to continue onboarding.</p>
             <Link href="/institution/colleges/new">
               <Button variant="primary" size="sm" data-testid="iadm01-colleges-empty-cta">
@@ -163,21 +163,21 @@ export function CollegesClient() {
             <Link
               key={c.collegeId}
               href={`/institution/colleges/${c.collegeId}`}
-              className="block rounded-[8px] border border-[#E3E8EF] bg-white px-4 py-3 transition hover:border-[#0B1F3A]/30"
+              className="block rounded-[8px] border border-cx-line bg-cx-surface px-4 py-3 transition hover:border-[#0B1F3A]/30"
               data-testid={`iadm01-colleges-row-${c.code || c.collegeId}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="font-medium text-[#0B1F3A]">{c.name}</p>
-                  <p className="text-xs font-mono text-[#6B7688]">{c.code}</p>
+                  <p className="font-medium text-cx-ink">{c.name}</p>
+                  <p className="text-xs font-mono text-cx-muted">{c.code}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="outline">{c.status || '—'}</Badge>
                   {c.provisioningStatus && (
-                    <span className="text-xs text-[#6B7688]">Admin: {c.provisioningStatus}</span>
+                    <span className="text-xs text-cx-muted">Admin: {c.provisioningStatus}</span>
                   )}
                   {c.handoverStatus && (
-                    <span className="text-xs text-[#6B7688]">Handover: {c.handoverStatus}</span>
+                    <span className="text-xs text-cx-muted">Handover: {c.handoverStatus}</span>
                   )}
                 </div>
               </div>

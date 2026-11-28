@@ -18,15 +18,15 @@ export default async function NewInstituteOnboardingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
+        <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
           Institutional Tenant Onboarding
         </h1>
-        <p className="text-xs text-[#6B7688] mt-1">
+        <p className="text-xs text-cx-muted mt-1">
           Provision a new college, university, or multi-campus institution into the multi-tenant architecture.
         </p>
       </div>
 
-      <Suspense fallback={<p className="text-sm text-[#6B7688]">Loading wizard…</p>}>
+      <Suspense fallback={<p className="text-sm text-cx-muted">Loading wizard…</p>}>
         <OnboardingWizard />
       </Suspense>
     </div>

@@ -54,14 +54,14 @@ export default function RegisterCollegePage() {
     <div className="mx-auto max-w-2xl space-y-6 p-6" data-testid="iadm01-college-new">
       <Link
         href="/institution/colleges"
-        className="inline-flex items-center text-xs text-[#1F6FEB]"
+        className="inline-flex items-center text-xs text-cx-primary"
         data-testid="iadm01-college-new-back"
       >
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Colleges
       </Link>
       <div>
-        <h1 className="text-2xl font-bold text-[#0B1F3A]">Register college</h1>
-        <p className="mt-1 text-sm text-[#6B7688]">
+        <h1 className="text-2xl font-bold text-cx-ink">Register college</h1>
+        <p className="mt-1 text-sm text-cx-muted">
           Creates a college under your institute in ONBOARDING state (US-006).
         </p>
       </div>

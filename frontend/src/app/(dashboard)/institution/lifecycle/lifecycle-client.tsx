@@ -65,16 +65,16 @@ export function InstitutionLifecycleClient() {
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-6" data-testid="institution-lifecycle">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold text-[#0B1F3A]">Lifecycle requests</h1>
-        <p className="text-sm text-[#6B7688]">
+        <h1 className="text-2xl font-semibold text-cx-ink">Lifecycle requests</h1>
+        <p className="text-sm text-cx-muted">
           Request suspend, archive, decommission, or a full export. You cannot execute these actions yourself.
         </p>
       </header>
-      <form className="space-y-3 rounded-[12px] border border-[#E3E8EF] bg-white p-4" onSubmit={submit} data-testid="lifecycle-request-form">
+      <form className="space-y-3 rounded-[12px] border border-cx-line bg-cx-surface p-4" onSubmit={submit} data-testid="lifecycle-request-form">
         <label className="block text-sm">
           Action
           <select
-            className="mt-1 w-full rounded-[8px] border border-[#E3E8EF] px-3 py-2"
+            className="mt-1 w-full rounded-[8px] border border-cx-line px-3 py-2"
             value={requestType}
             onChange={(e) => setRequestType(e.target.value)}
             data-testid="lifecycle-request-type"
@@ -88,7 +88,7 @@ export function InstitutionLifecycleClient() {
         <label className="block text-sm">
           Reason
           <textarea
-            className="mt-1 w-full rounded-[8px] border border-[#E3E8EF] px-3 py-2"
+            className="mt-1 w-full rounded-[8px] border border-cx-line px-3 py-2"
             rows={3}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -99,23 +99,23 @@ export function InstitutionLifecycleClient() {
         <button
           type="submit"
           disabled={busy || reason.trim().length < 3}
-          className="rounded-[8px] bg-[#1F6FEB] px-4 py-2 text-sm text-white disabled:opacity-50"
+          className="rounded-[8px] bg-cx-primary px-4 py-2 text-sm text-white disabled:opacity-50"
           data-testid="lifecycle-request-submit"
         >
           Submit request
         </button>
       </form>
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
-      {info ? <p className="text-sm text-[#1F6FEB]">{info}</p> : null}
+      {info ? <p className="text-sm text-cx-primary">{info}</p> : null}
       <section className="space-y-2">
-        <h2 className="text-sm font-semibold text-[#0B1F3A]">Your requests</h2>
+        <h2 className="text-sm font-semibold text-cx-ink">Your requests</h2>
         <ul className="space-y-2" data-testid="lifecycle-request-list">
           {rows.map((r) => (
-            <li key={r.requestId} className="rounded-[8px] border border-[#E3E8EF] bg-white px-3 py-2 text-sm">
+            <li key={r.requestId} className="rounded-[8px] border border-cx-line bg-cx-surface px-3 py-2 text-sm">
               <div className="font-medium">
                 {r.requestType} · {r.status}
               </div>
-              <div className="text-[#6B7688]">{r.reason}</div>
+              <div className="text-cx-muted">{r.reason}</div>
             </li>
           ))}
         </ul>
