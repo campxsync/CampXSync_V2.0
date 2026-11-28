@@ -306,7 +306,7 @@ export default function CollegeGuardiansPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-6">
       <div>
-        <h1 data-testid="college-guardians-heading" className="text-xl font-semibold text-[#0B1F3A]">Guardians</h1>
+        <h1 data-testid="college-guardians-heading" className="text-xl font-semibold text-cx-ink">Guardians</h1>
         <p className="text-sm text-[#475569]">Add a parent or guardian for a student. Students cannot create this link themselves.</p>
       </div>
       {message && (
@@ -492,8 +492,8 @@ export default function CollegeGuardiansPage() {
           </button>
         </div>
       </section>
-      {message ? <pre className="overflow-auto rounded bg-[#F8FAFC] p-3 text-xs">{message}</pre> : null}
-      {list ? <pre className="overflow-auto rounded bg-[#F8FAFC] p-3 text-xs">{list}</pre> : null}
+      {message ? <pre className="overflow-auto rounded bg-cx-canvas p-3 text-xs">{message}</pre> : null}
+      {list ? <pre className="overflow-auto rounded bg-cx-canvas p-3 text-xs">{list}</pre> : null}
       {error ? <pre className="overflow-auto rounded bg-[#FEF2F2] p-3 text-xs text-[#991B1B]">{error}</pre> : null}
     </main>
   );

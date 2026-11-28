@@ -183,11 +183,11 @@ export function CollegeDashboardView({
       case 'trends':
         return (
           <Card key="trends" className="overflow-hidden">
-            <CardHeader className="py-4 border-b border-[#E3E8EF] bg-[#F6F8FB]/50">
+            <CardHeader className="py-4 border-b border-cx-line bg-cx-canvas/50">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-sm font-semibold text-[#0B1F3A] flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4 text-[#1F6FEB]" />
+                  <CardTitle className="text-sm font-semibold text-cx-ink flex items-center gap-2">
+                    <TrendingUp className="h-4 w-4 text-cx-primary" />
                     14-Day Attendance Trend Analysis
                   </CardTitle>
                   <CardDescription className="text-xs">
@@ -199,7 +199,7 @@ export function CollegeDashboardView({
             </CardHeader>
             <CardContent className="pt-6 pb-2">
               {trend.length === 0 ? (
-                <div className="text-center py-12 text-xs text-[#6B7688]">
+                <div className="text-center py-12 text-xs text-cx-muted">
                   No attendance session records recorded in the selected date window.
                 </div>
               ) : mounted ? (
@@ -239,7 +239,7 @@ export function CollegeDashboardView({
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div className="h-[260px] flex items-center justify-center text-xs text-[#6B7688]">
+                <div className="h-[260px] flex items-center justify-center text-xs text-cx-muted">
                   Loading chart...
                 </div>
               )}
@@ -250,11 +250,11 @@ export function CollegeDashboardView({
       case 'batches':
         return (
           <Card key="batches" className="overflow-hidden">
-            <CardHeader className="py-4 border-b border-[#E3E8EF] bg-[#F6F8FB]/50">
+            <CardHeader className="py-4 border-b border-cx-line bg-cx-canvas/50">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-sm font-semibold text-[#0B1F3A] flex items-center gap-2">
-                    <BarChart3 className="h-4 w-4 text-[#1F6FEB]" />
+                  <CardTitle className="text-sm font-semibold text-cx-ink flex items-center gap-2">
+                    <BarChart3 className="h-4 w-4 text-cx-primary" />
                     Attendance Distribution by Batch & Subject
                   </CardTitle>
                   <CardDescription className="text-xs">
@@ -265,7 +265,7 @@ export function CollegeDashboardView({
             </CardHeader>
             <CardContent className="pt-6 pb-2">
               {batchBreakdown.length === 0 ? (
-                <div className="text-center py-12 text-xs text-[#6B7688]">
+                <div className="text-center py-12 text-xs text-cx-muted">
                   No batch attendance data available.
                 </div>
               ) : mounted ? (
@@ -304,7 +304,7 @@ export function CollegeDashboardView({
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div className="h-[260px] flex items-center justify-center text-xs text-[#6B7688]">
+                <div className="h-[260px] flex items-center justify-center text-xs text-cx-muted">
                   Loading chart...
                 </div>
               )}
@@ -341,7 +341,7 @@ export function CollegeDashboardView({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#E3E8EF] text-[#475569] bg-[#F6F8FB]/30">
+                      <tr className="border-b border-cx-line text-[#475569] bg-cx-canvas/30">
                         <th className="py-2.5 px-4 font-semibold uppercase tracking-wider">Enrollment No</th>
                         <th className="py-2.5 px-4 font-semibold uppercase tracking-wider">Student Name</th>
                         <th className="py-2.5 px-4 font-semibold uppercase tracking-wider text-right">Attended / Total</th>
@@ -351,11 +351,11 @@ export function CollegeDashboardView({
                     </thead>
                     <tbody className="divide-y divide-[#E3E8EF]">
                       {shortageStudents.map((st) => (
-                        <tr key={st.studentId} className="hover:bg-[#F6F8FB]">
-                          <td className="py-2.5 px-4 font-mono font-medium text-[#0B1F3A]">
+                        <tr key={st.studentId} className="hover:bg-cx-canvas">
+                          <td className="py-2.5 px-4 font-mono font-medium text-cx-ink">
                             {st.enrollmentNo}
                           </td>
-                          <td className="py-2.5 px-4 text-[#1B2433] font-medium">{st.displayName}</td>
+                          <td className="py-2.5 px-4 text-cx-ink font-medium">{st.displayName}</td>
                           <td className="py-2.5 px-4 text-right font-mono text-[#475569]">
                             {st.attended} / {st.totalSessions} sessions
                           </td>
@@ -367,7 +367,7 @@ export function CollegeDashboardView({
                           <td className="py-2.5 px-4 text-right">
                             <Link
                               href={`/college/attendance?tab=report&studentId=${st.studentId}`}
-                              className="text-[11px] font-semibold text-[#1F6FEB] hover:underline"
+                              className="text-[11px] font-semibold text-cx-primary hover:underline"
                             >
                               Inspect Records
                             </Link>
@@ -406,7 +406,7 @@ export function CollegeDashboardView({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#E3E8EF] text-[#475569] bg-[#F6F8FB]/30">
+                      <tr className="border-b border-cx-line text-[#475569] bg-cx-canvas/30">
                         <th className="py-2.5 px-4 font-semibold uppercase tracking-wider">Date & Time</th>
                         <th className="py-2.5 px-4 font-semibold uppercase tracking-wider">Course Subject</th>
                         <th className="py-2.5 px-4 font-semibold uppercase tracking-wider">Section</th>
@@ -416,18 +416,18 @@ export function CollegeDashboardView({
                     </thead>
                     <tbody className="divide-y divide-[#E3E8EF]">
                       {missedSessions.map((ms) => (
-                        <tr key={ms.id} className="hover:bg-[#F6F8FB]">
-                          <td className="py-2.5 px-4 font-mono text-[#0B1F3A]">
+                        <tr key={ms.id} className="hover:bg-cx-canvas">
+                          <td className="py-2.5 px-4 font-mono text-cx-ink">
                             {ms.sessionDate} ({ms.startTime.slice(0, 5)} - {ms.endTime.slice(0, 5)})
                           </td>
                           <td className="py-2.5 px-4">
-                            <span className="font-medium text-[#0B1F3A]">{ms.subjectName}</span>
+                            <span className="font-medium text-cx-ink">{ms.subjectName}</span>
                             <span className="text-[10px] font-mono text-[#475569] ml-1.5">
                               ({ms.subjectCode})
                             </span>
                           </td>
-                          <td className="py-2.5 px-4 font-mono text-[#1B2433]">{ms.sectionCode}</td>
-                          <td className="py-2.5 px-4 text-[#1B2433]">{ms.facultyName}</td>
+                          <td className="py-2.5 px-4 font-mono text-cx-ink">{ms.sectionCode}</td>
+                          <td className="py-2.5 px-4 text-cx-ink">{ms.facultyName}</td>
                           <td className="py-2.5 px-4 text-right">
                             <Link href="/college/attendance">
                               <Button variant="outline" size="sm" className="h-7 text-[11px]">
@@ -448,11 +448,11 @@ export function CollegeDashboardView({
       case 'recent':
         return (
           <Card key="recent" className="overflow-hidden">
-            <CardHeader className="py-4 border-b border-[#E3E8EF] bg-[#F6F8FB]/50">
+            <CardHeader className="py-4 border-b border-cx-line bg-cx-canvas/50">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-sm font-semibold text-[#0B1F3A] flex items-center gap-2">
-                    <ClipboardList className="h-4 w-4 text-[#1F6FEB]" />
+                  <CardTitle className="text-sm font-semibold text-cx-ink flex items-center gap-2">
+                    <ClipboardList className="h-4 w-4 text-cx-primary" />
                     Recent Timetable Attendance Sessions
                   </CardTitle>
                   <CardDescription className="text-xs">
@@ -461,7 +461,7 @@ export function CollegeDashboardView({
                 </div>
                 <Link
                   href="/college/attendance"
-                  className="text-xs text-[#1F6FEB] font-semibold hover:underline flex items-center gap-1"
+                  className="text-xs text-cx-primary font-semibold hover:underline flex items-center gap-1"
                 >
                   View All Sessions <ArrowRight className="h-3 w-3" />
                 </Link>
@@ -476,7 +476,7 @@ export function CollegeDashboardView({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#E3E8EF] text-[#475569] bg-[#F6F8FB]/30">
+                      <tr className="border-b border-cx-line text-[#475569] bg-cx-canvas/30">
                         <th className="py-3 px-4 font-semibold uppercase tracking-wider">Date & Time</th>
                         <th className="py-3 px-4 font-semibold uppercase tracking-wider">Subject</th>
                         <th className="py-3 px-4 font-semibold uppercase tracking-wider">Section</th>
@@ -488,22 +488,22 @@ export function CollegeDashboardView({
                     </thead>
                     <tbody className="divide-y divide-[#E3E8EF]">
                       {recentSessions.map((s) => (
-                        <tr key={s.id} className="hover:bg-[#F6F8FB]">
-                          <td className="py-3 px-4 font-mono text-[#0B1F3A]">
+                        <tr key={s.id} className="hover:bg-cx-canvas">
+                          <td className="py-3 px-4 font-mono text-cx-ink">
                             {s.sessionDate}{' '}
                             <span className="text-[#475569] text-[11px]">
                               ({s.startTime.slice(0, 5)})
                             </span>
                           </td>
-                          <td className="py-3 px-4 font-medium text-[#0B1F3A]">
+                          <td className="py-3 px-4 font-medium text-cx-ink">
                             {s.subjectName}
                             <span className="text-[10px] font-mono text-[#475569] ml-1">
                               ({s.subjectCode})
                             </span>
                           </td>
-                          <td className="py-3 px-4 font-mono text-[#1B2433]">{s.sectionCode}</td>
-                          <td className="py-3 px-4 text-[#1B2433]">{s.facultyName}</td>
-                          <td className="py-3 px-4 text-right font-mono font-medium text-[#0B1F3A]">
+                          <td className="py-3 px-4 font-mono text-cx-ink">{s.sectionCode}</td>
+                          <td className="py-3 px-4 text-cx-ink">{s.facultyName}</td>
+                          <td className="py-3 px-4 text-right font-mono font-medium text-cx-ink">
                             {s.presentCount} / {s.totalRecords}
                           </td>
                           <td className="py-3 px-4">
@@ -519,7 +519,7 @@ export function CollegeDashboardView({
                           </td>
                           <td className="py-3 px-4 text-right">
                             <Link href="/college/attendance">
-                              <Button variant="ghost" size="sm" className="h-7 text-[11px] text-[#1F6FEB]">
+                              <Button variant="ghost" size="sm" className="h-7 text-[11px] text-cx-primary">
                                 Manage
                               </Button>
                             </Link>
@@ -544,12 +544,12 @@ export function CollegeDashboardView({
       {/* Dashboard Header & Quick Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
+          <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
             College Operations Dashboard
           </h1>
           <p className="text-xs text-[#475569] mt-1">
             Real-time attendance metrics, roster governance, and timetable compliance for{' '}
-            <span className="font-semibold text-[#0B1F3A]">{tenantName}</span>.
+            <span className="font-semibold text-cx-ink">{tenantName}</span>.
           </p>
         </div>
 
@@ -581,11 +581,11 @@ export function CollegeDashboardView({
         <Link href="/college/attendance?tab=report">
           <Card className="hover:border-[#1F6FEB] transition-colors cursor-pointer p-4">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-[8px] bg-[#E8F0FE] text-[#1F6FEB]">
+              <div className="p-2.5 rounded-[8px] bg-[#E8F0FE] text-cx-primary">
                 <FileSpreadsheet className="h-5 w-5" />
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-[#0B1F3A]">Cumulative Attendance Report</h4>
+                <h4 className="text-sm font-semibold text-cx-ink">Cumulative Attendance Report</h4>
                 <p className="text-[11px] text-[#475569]">Filter by batch, date range, and export CSV</p>
               </div>
             </div>
@@ -595,11 +595,11 @@ export function CollegeDashboardView({
         <Link href="/college/timetable">
           <Card className="hover:border-[#1F6FEB] transition-colors cursor-pointer p-4">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-[8px] bg-[#E8F0FE] text-[#1F6FEB]">
+              <div className="p-2.5 rounded-[8px] bg-[#E8F0FE] text-cx-primary">
                 <Calendar className="h-5 w-5" />
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-[#0B1F3A]">Institutional Timetable</h4>
+                <h4 className="text-sm font-semibold text-cx-ink">Institutional Timetable</h4>
                 <p className="text-[11px] text-[#475569]">Inspect published slots and teaching assignments</p>
               </div>
             </div>
@@ -609,11 +609,11 @@ export function CollegeDashboardView({
         <Link href="/college/audit">
           <Card className="hover:border-[#1F6FEB] transition-colors cursor-pointer p-4">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-[8px] bg-[#E8F0FE] text-[#1F6FEB]">
+              <div className="p-2.5 rounded-[8px] bg-[#E8F0FE] text-cx-primary">
                 <History className="h-5 w-5" />
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-[#0B1F3A]">Governance Audit Log</h4>
+                <h4 className="text-sm font-semibold text-cx-ink">Governance Audit Log</h4>
                 <p className="text-[11px] text-[#475569]">Tamper-evident log of administrative mutations</p>
               </div>
             </div>

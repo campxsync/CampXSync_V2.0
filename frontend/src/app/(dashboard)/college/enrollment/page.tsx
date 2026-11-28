@@ -104,7 +104,7 @@ export default function CollegeEnrollmentDeskPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-6" data-testid="college-enrollment-desk">
       <div>
-        <h1 className="text-xl font-semibold text-[#0B1F3A]" data-testid="college-enrollment-heading">
+        <h1 className="text-xl font-semibold text-cx-ink" data-testid="college-enrollment-heading">
           Course registration desk
         </h1>
         <p className="text-sm text-[#475569]">
@@ -305,7 +305,7 @@ export default function CollegeEnrollmentDeskPage() {
         </ul>
         {eligibility ? (
           <div
-            className="rounded border border-[#E3E8EF] bg-[#F8FAFC] p-3 text-sm text-[#0B1F3A]"
+            className="rounded border border-cx-line bg-cx-canvas p-3 text-sm text-cx-ink"
             data-testid="college-enrollment-eligibility-result"
           >
             <p data-testid="college-enrollment-eligibility-eligible">

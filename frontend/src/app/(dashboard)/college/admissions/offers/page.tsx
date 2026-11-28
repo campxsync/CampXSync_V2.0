@@ -48,11 +48,11 @@ export default async function OffersAndHandoverPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-[#1F6FEB] hover:underline mb-2">
+          <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-cx-primary hover:underline mb-2">
             <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Admissions Hub
           </Link>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">Admission Offers & STM-01 Handover</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-cx-ink">Admission Offers & STM-01 Handover</h1>
             <Badge status="ACTIVE" label="STM-01 Integration" />
           </div>
           <p className="mt-1 text-sm text-[#475569]">
@@ -92,7 +92,7 @@ export default async function OffersAndHandoverPage() {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#E3E8EF] bg-[#F8FAFC] text-xs font-semibold uppercase text-[#475569]">
+              <thead className="border-b border-cx-line bg-cx-canvas text-xs font-semibold uppercase text-[#475569]">
                 <tr>
                   <th className="px-5 py-3">Application #</th>
                   <th className="px-5 py-3">Applicant Identity</th>
@@ -105,14 +105,14 @@ export default async function OffersAndHandoverPage() {
               <tbody className="divide-y divide-[#E3E8EF]">
                 {allOfferRelated.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="p-8 text-center text-[#6B7688]">
+                    <td colSpan={6} className="p-8 text-center text-cx-muted">
                       No active offers or student handovers currently recorded.
                     </td>
                   </tr>
                 ) : (
                   allOfferRelated.map((app) => (
-                    <tr key={app.id} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="px-5 py-3 font-semibold text-[#0B1F3A]">
+                    <tr key={app.id} className="hover:bg-cx-canvas transition-colors">
+                      <td className="px-5 py-3 font-semibold text-cx-ink">
                         {app.applicationNumber}
                       </td>
                       <td className="px-5 py-3 font-mono text-xs text-[#475569]">
@@ -156,7 +156,7 @@ export default async function OffersAndHandoverPage() {
                           </Link>
                           {app.status === 'HANDED_OVER' && (
                             <Link href="/college/students">
-                              <Button variant="ghost" size="sm" className="text-xs text-[#1F6FEB]">
+                              <Button variant="ghost" size="sm" className="text-xs text-cx-primary">
                                 View Roster <ExternalLink className="ml-1 h-3 w-3" />
                               </Button>
                             </Link>

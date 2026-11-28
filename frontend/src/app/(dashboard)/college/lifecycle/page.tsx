@@ -269,8 +269,8 @@ export default function CollegeLifecycleDeskPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b pb-4 gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <Activity className="h-6 w-6 text-[#1F6FEB]" />
-            <h1 data-testid="college-lifecycle-heading" className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
+            <Activity className="h-6 w-6 text-cx-primary" />
+            <h1 data-testid="college-lifecycle-heading" className="text-2xl font-bold tracking-tight text-cx-ink">
               Student Lifecycle & Leave Review Desk
             </h1>
           </div>
@@ -279,7 +279,7 @@ export default function CollegeLifecycleDeskPage() {
           </p>
         </div>
         <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700">
-          <ShieldCheck className="h-4 w-4 text-[#1F6FEB]" />
+          <ShieldCheck className="h-4 w-4 text-cx-primary" />
           <span>Role: Registrar / College Administrator (R31)</span>
         </div>
       </div>
@@ -303,7 +303,7 @@ export default function CollegeLifecycleDeskPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b pb-3">
           <div>
             <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-[#1F6FEB]" />
+              <BarChart3 className="h-4 w-4 text-cx-primary" />
               Institutional Lifecycle Summary & Status Transition Analytics
             </h2>
             <p className="text-xs text-slate-500">
@@ -366,7 +366,7 @@ export default function CollegeLifecycleDeskPage() {
       <section className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="p-4 border-b bg-slate-50 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Clock className="h-5 w-5 text-[#1F6FEB]" />
+            <Clock className="h-5 w-5 text-cx-primary" />
             <h2 className="text-sm font-semibold text-slate-900">Pending Lifecycle & Leave Requests</h2>
             <span
               data-testid="college-lifecycle-req-count"
@@ -378,7 +378,7 @@ export default function CollegeLifecycleDeskPage() {
           <button
             type="button"
             onClick={() => void load()}
-            className="text-xs text-[#1F6FEB] font-medium hover:underline"
+            className="text-xs text-cx-primary font-medium hover:underline"
           >
             Refresh Queue
           </button>
@@ -412,7 +412,7 @@ export default function CollegeLifecycleDeskPage() {
                             setLookupStudentId(req.studentId);
                             void fetchStudentStanding(req.studentId);
                           }}
-                          className="font-semibold text-left text-slate-800 hover:text-[#1F6FEB] hover:underline"
+                          className="font-semibold text-left text-slate-800 hover:text-cx-primary hover:underline"
                           title="Click to inspect and manage standing for this student"
                         >
                           {req.studentId.substring(0, 18)}...
@@ -589,7 +589,7 @@ export default function CollegeLifecycleDeskPage() {
       <section data-testid="college-lifecycle-standing-section" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
         <div>
           <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-            <User className="h-4 w-4 text-[#1F6FEB]" />
+            <User className="h-4 w-4 text-cx-primary" />
             Student Academic Standing Inspector & Administrative Status Transition
           </h2>
           <p className="text-xs text-slate-500">
@@ -687,7 +687,7 @@ export default function CollegeLifecycleDeskPage() {
       <section data-testid="college-lifecycle-rules-section" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
         <div>
           <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-            <ArrowRightLeft className="h-4 w-4 text-[#1F6FEB]" />
+            <ArrowRightLeft className="h-4 w-4 text-cx-primary" />
             Configure Lifecycle Transition Rules
           </h2>
           <p className="text-xs text-slate-500">
@@ -727,7 +727,7 @@ export default function CollegeLifecycleDeskPage() {
           <input
             data-testid="college-lifecycle-rule-requires-approval"
             type="checkbox"
-            className="rounded border-slate-300 text-[#1F6FEB]"
+            className="rounded border-slate-300 text-cx-primary"
             checked={requiresApproval}
             onChange={(e) => setRequiresApproval(e.target.checked)}
           />
@@ -765,7 +765,7 @@ export default function CollegeLifecycleDeskPage() {
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
         <div>
           <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-            <User className="h-4 w-4 text-[#1F6FEB]" />
+            <User className="h-4 w-4 text-cx-primary" />
             Faculty Advisor Assignment & Advisee Allocation
           </h2>
           <p className="text-xs text-slate-500">
@@ -809,7 +809,7 @@ export default function CollegeLifecycleDeskPage() {
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
         <div>
           <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#1F6FEB]" />
+            <Sparkles className="h-4 w-4 text-cx-primary" />
             Graduation Eligibility & Recording
           </h2>
           <p className="text-xs text-slate-500">

@@ -48,11 +48,11 @@ export default async function AdmissionsIntakesManagementPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-[#1F6FEB] hover:underline mb-2">
+          <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-cx-primary hover:underline mb-2">
             <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Admissions Hub
           </Link>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">Admission Intakes & Eligibility</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-cx-ink">Admission Intakes & Eligibility</h1>
             <Badge status="ACTIVE" label={`${intakes.length} Active`} />
           </div>
           <p className="mt-1 text-sm text-[#475569]">
@@ -75,7 +75,7 @@ export default async function AdmissionsIntakesManagementPage() {
         {intakes.length === 0 ? (
           <div className="col-span-full rounded-[12px] border border-dashed border-[#CBD5E1] p-12 text-center">
             <Layers className="mx-auto h-12 w-12 text-[#94A3B8]" />
-            <h3 className="mt-4 text-base font-semibold text-[#0B1F3A]">No Active Admission Intakes</h3>
+            <h3 className="mt-4 text-base font-semibold text-cx-ink">No Active Admission Intakes</h3>
             <p className="mt-2 text-sm text-[#64748B]">
               No active intake cycles found for this academic period. Click "+ Create Intake Cycle" to create one.
             </p>
@@ -89,7 +89,7 @@ export default async function AdmissionsIntakesManagementPage() {
               <CardHeader>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#1F6FEB]">
+                    <span className="text-xs font-mono font-semibold uppercase tracking-wider text-cx-primary">
                       {intake.intakeCode}
                     </span>
                     <CardTitle className="mt-1">{intake.intakeName}</CardTitle>
@@ -105,10 +105,10 @@ export default async function AdmissionsIntakesManagementPage() {
               </CardHeader>
 
               <CardContent className="space-y-4 pt-2">
-                <div className="grid grid-cols-2 gap-3 rounded-[8px] bg-[#F8FAFC] p-3 text-xs">
+                <div className="grid grid-cols-2 gap-3 rounded-[8px] bg-cx-canvas p-3 text-xs">
                   <div>
                     <span className="text-[#64748B]">Total Capacity:</span>
-                    <p className="font-bold text-sm text-[#0B1F3A]">{intake.capacity} Seats</p>
+                    <p className="font-bold text-sm text-cx-ink">{intake.capacity} Seats</p>
                   </div>
                   <div>
                     <span className="text-[#64748B]">Admitted:</span>
@@ -132,7 +132,7 @@ export default async function AdmissionsIntakesManagementPage() {
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#E3E8EF] flex items-center justify-between">
+                <div className="pt-2 border-t border-cx-line flex items-center justify-between">
                   <span className="text-xs font-medium text-[#64748B]">Status</span>
                   <Badge status={intake.active ? 'ACTIVE' : 'ARCHIVED'} label={intake.active ? 'PUBLISHED' : 'DRAFT'} />
                 </div>

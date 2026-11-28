@@ -81,7 +81,7 @@ export default async function AdmissionsOfficerWorkspacePage({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">Admissions & Application Management</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-cx-ink">Admissions & Application Management</h1>
           </div>
           <p className="mt-1 text-sm text-[#475569]">
             Manage admission intakes, review applicant submissions, score rubrics, and orchestrate student handover.
@@ -96,7 +96,7 @@ export default async function AdmissionsOfficerWorkspacePage({
           </Link>
           <Link href="/college/admissions/approvals">
             <Button variant="outline" size="sm">
-              <ShieldCheck className="mr-2 h-4 w-4 text-[#1F6FEB]" /> Approver Queue
+              <ShieldCheck className="mr-2 h-4 w-4 text-cx-primary" /> Approver Queue
             </Button>
           </Link>
           <Link href="/college/admissions/offers">
@@ -161,25 +161,25 @@ export default async function AdmissionsOfficerWorkspacePage({
             {/* Filters */}
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#6B7688]" />
+                <Search className="absolute left-3 top-2.5 h-4 w-4 text-cx-muted" />
                 <form method="GET">
                   <input
                     type="text"
                     name="search"
                     defaultValue={resolvedParams.search || ''}
                     placeholder="Search application # or applicant..."
-                    className="h-9 rounded-[8px] border border-[#E3E8EF] bg-white pl-9 pr-3 text-sm text-[#0B1F3A] focus:border-[#1F6FEB] focus:outline-none"
+                    className="h-9 rounded-[8px] border border-cx-line bg-white pl-9 pr-3 text-sm text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                   />
                   {selectedStatus && <input type="hidden" name="status" value={selectedStatus} />}
                   {selectedIntakeId && <input type="hidden" name="intakeId" value={selectedIntakeId} />}
                 </form>
               </div>
 
-              <div className="flex items-center gap-1 rounded-[8px] border border-[#E3E8EF] bg-[#F8FAFC] p-1 text-xs">
+              <div className="flex items-center gap-1 rounded-[8px] border border-cx-line bg-cx-canvas p-1 text-xs">
                 <Link
                   href="/college/admissions"
                   className={`rounded-[6px] px-2.5 py-1 font-medium transition-colors ${
-                    !selectedStatus ? 'bg-white text-[#1F6FEB] shadow-sm' : 'text-[#64748B] hover:text-[#0B1F3A]'
+                    !selectedStatus ? 'bg-white text-cx-primary shadow-sm' : 'text-[#64748B] hover:text-cx-ink'
                   }`}
                 >
                   All ({applications.length})
@@ -187,7 +187,7 @@ export default async function AdmissionsOfficerWorkspacePage({
                 <Link
                   href="/college/admissions?status=SUBMITTED"
                   className={`rounded-[6px] px-2.5 py-1 font-medium transition-colors ${
-                    selectedStatus === 'SUBMITTED' ? 'bg-white text-[#1F6FEB] shadow-sm' : 'text-[#64748B] hover:text-[#0B1F3A]'
+                    selectedStatus === 'SUBMITTED' ? 'bg-white text-cx-primary shadow-sm' : 'text-[#64748B] hover:text-cx-ink'
                   }`}
                 >
                   Submitted
@@ -195,7 +195,7 @@ export default async function AdmissionsOfficerWorkspacePage({
                 <Link
                   href="/college/admissions?status=UNDER_REVIEW"
                   className={`rounded-[6px] px-2.5 py-1 font-medium transition-colors ${
-                    selectedStatus === 'UNDER_REVIEW' ? 'bg-white text-[#1F6FEB] shadow-sm' : 'text-[#64748B] hover:text-[#0B1F3A]'
+                    selectedStatus === 'UNDER_REVIEW' ? 'bg-white text-cx-primary shadow-sm' : 'text-[#64748B] hover:text-cx-ink'
                   }`}
                 >
                   In Review
@@ -203,7 +203,7 @@ export default async function AdmissionsOfficerWorkspacePage({
                 <Link
                   href="/college/admissions?status=OFFERED"
                   className={`rounded-[6px] px-2.5 py-1 font-medium transition-colors ${
-                    selectedStatus === 'OFFERED' ? 'bg-white text-[#1F6FEB] shadow-sm' : 'text-[#64748B] hover:text-[#0B1F3A]'
+                    selectedStatus === 'OFFERED' ? 'bg-white text-cx-primary shadow-sm' : 'text-[#64748B] hover:text-cx-ink'
                   }`}
                 >
                   Offered
@@ -211,7 +211,7 @@ export default async function AdmissionsOfficerWorkspacePage({
                 <Link
                   href="/college/admissions?status=ACCEPTED"
                   className={`rounded-[6px] px-2.5 py-1 font-medium transition-colors ${
-                    selectedStatus === 'ACCEPTED' ? 'bg-white text-[#1F6FEB] shadow-sm' : 'text-[#64748B] hover:text-[#0B1F3A]'
+                    selectedStatus === 'ACCEPTED' ? 'bg-white text-cx-primary shadow-sm' : 'text-[#64748B] hover:text-cx-ink'
                   }`}
                 >
                   Accepted
@@ -224,7 +224,7 @@ export default async function AdmissionsOfficerWorkspacePage({
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#E3E8EF] bg-[#F8FAFC] text-xs font-semibold uppercase text-[#475569]">
+              <thead className="border-b border-cx-line bg-cx-canvas text-xs font-semibold uppercase text-[#475569]">
                 <tr>
                   <th className="px-5 py-3">Application #</th>
                   <th className="px-5 py-3">Applicant Identity</th>
@@ -239,14 +239,14 @@ export default async function AdmissionsOfficerWorkspacePage({
               <tbody className="divide-y divide-[#E3E8EF]">
                 {filteredApps.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="p-8 text-center text-[#6B7688]">
+                    <td colSpan={8} className="p-8 text-center text-cx-muted">
                       No admissions applications found matching your selected criteria.
                     </td>
                   </tr>
                 ) : (
                   filteredApps.map((app) => (
-                    <tr key={app.id} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="px-5 py-3 font-semibold text-[#0B1F3A]">
+                    <tr key={app.id} className="hover:bg-cx-canvas transition-colors">
+                      <td className="px-5 py-3 font-semibold text-cx-ink">
                         {app.applicationNumber}
                       </td>
                       <td className="px-5 py-3 font-mono text-xs text-[#475569]">

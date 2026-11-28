@@ -80,10 +80,10 @@ export default async function CollegeStudentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
+        <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
           Student Body Roster
         </h1>
-        <p className="text-xs text-[#6B7688] mt-1">
+        <p className="text-xs text-cx-muted mt-1">
           Enrolled undergraduate, graduate, and research scholars across all degree tracks.
         </p>
       </div>

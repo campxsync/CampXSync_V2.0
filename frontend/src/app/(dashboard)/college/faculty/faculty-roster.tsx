@@ -151,7 +151,7 @@ export function FacultyRoster({ initialFaculty, departments }: Props) {
           />
 
           <select
-            className="h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+            className="h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
             value={filterDept}
             onChange={(e) => setFilterDept(e.target.value)}
           >
@@ -195,7 +195,7 @@ export function FacultyRoster({ initialFaculty, departments }: Props) {
 
       {/* Add Faculty Form Drawer */}
       {showAddModal && (
-        <Card className="border-[#1F6FEB]/40 bg-[#F6F8FB]/50">
+        <Card className="border-[#1F6FEB]/40 bg-cx-canvas/50">
           <CardHeader>
             <CardTitle>Enroll New Faculty Member</CardTitle>
             <CardDescription>
@@ -206,7 +206,7 @@ export function FacultyRoster({ initialFaculty, departments }: Props) {
             <form onSubmit={handleCreateFaculty} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     First Name <span className="text-[#D64545]">*</span>
                   </label>
                   <Input
@@ -217,7 +217,7 @@ export function FacultyRoster({ initialFaculty, departments }: Props) {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Last Name <span className="text-[#D64545]">*</span>
                   </label>
                   <Input
@@ -231,7 +231,7 @@ export function FacultyRoster({ initialFaculty, departments }: Props) {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Official Email <span className="text-[#D64545]">*</span>
                   </label>
                   <Input
@@ -243,7 +243,7 @@ export function FacultyRoster({ initialFaculty, departments }: Props) {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Employee ID <span className="text-[#D64545]">*</span>
                   </label>
                   <Input
@@ -255,11 +255,11 @@ export function FacultyRoster({ initialFaculty, departments }: Props) {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Department <span className="text-[#D64545]">*</span>
                   </label>
                   <select
-                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                     value={departmentId}
                     onChange={(e) => setDepartmentId(e.target.value)}
                     required
@@ -274,11 +274,11 @@ export function FacultyRoster({ initialFaculty, departments }: Props) {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                <label className="block text-xs font-medium text-cx-ink mb-1">
                   Employment Type
                 </label>
                 <select
-                  className="w-full sm:w-1/3 h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+                  className="w-full sm:w-1/3 h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                   value={employmentType}
                   onChange={(e: any) => setEmploymentType(e.target.value)}
                 >
@@ -318,8 +318,8 @@ export function FacultyRoster({ initialFaculty, departments }: Props) {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-xs text-[#6B7688]">
-                This will soft-delete their employment record in <code className="font-mono text-[#0B1F3A]">hrm.employees</code>, deactivate their profile, and log an immutable audit event in <code className="font-mono text-[#0B1F3A]">audit.events</code>.
+              <p className="text-xs text-cx-muted">
+                This will soft-delete their employment record in <code className="font-mono text-cx-ink">hrm.employees</code>, deactivate their profile, and log an immutable audit event in <code className="font-mono text-cx-ink">audit.events</code>.
               </p>
 
               <div className="flex justify-end gap-2 pt-2">
@@ -371,7 +371,7 @@ export function FacultyRoster({ initialFaculty, departments }: Props) {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                  <tr className="border-b border-cx-line text-cx-muted">
                     <th className="pb-3 font-semibold uppercase tracking-wider">Faculty Name</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Employee ID</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Department</th>
@@ -383,27 +383,27 @@ export function FacultyRoster({ initialFaculty, departments }: Props) {
                 </thead>
                 <tbody className="divide-y divide-[#E3E8EF]">
                   {filtered.map((fac) => (
-                    <tr key={fac.id} className="hover:bg-[#F6F8FB]">
-                      <td className="py-3.5 font-medium text-[#0B1F3A]">
+                    <tr key={fac.id} className="hover:bg-cx-canvas">
+                      <td className="py-3.5 font-medium text-cx-ink">
                         <div className="flex items-center gap-2">
-                          <div className="h-7 w-7 rounded-full bg-[#E8F0FE] text-[#1F6FEB] flex items-center justify-center font-bold text-[10px]">
+                          <div className="h-7 w-7 rounded-full bg-[#E8F0FE] text-cx-primary flex items-center justify-center font-bold text-[10px]">
                             {fac.display_name.charAt(0)}
                           </div>
                           <span>{fac.display_name}</span>
                         </div>
                       </td>
-                      <td className="py-3.5 font-mono text-[#1B2433]">{fac.employee_no}</td>
-                      <td className="py-3.5 text-[#1B2433]">
+                      <td className="py-3.5 font-mono text-cx-ink">{fac.employee_no}</td>
+                      <td className="py-3.5 text-cx-ink">
                         {fac.department_name || 'Department'}
                       </td>
-                      <td className="py-3.5 text-[#6B7688]">
+                      <td className="py-3.5 text-cx-muted">
                         <div className="flex items-center gap-1.5">
-                          <Mail className="h-3.5 w-3.5 text-[#6B7688]" />
+                          <Mail className="h-3.5 w-3.5 text-cx-muted" />
                           <span>{fac.primary_email}</span>
                         </div>
                       </td>
                       <td className="py-3.5">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#F6F8FB] text-[#6B7688]">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-cx-canvas text-cx-muted">
                           {fac.employment_type.replace('_', ' ')}
                         </span>
                       </td>

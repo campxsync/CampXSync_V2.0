@@ -158,8 +158,8 @@ export function TimetableGrid({
             onClick={() => setSelectedDay('ALL')}
             className={`px-3 py-1.5 rounded-[8px] text-xs font-semibold transition-all ${
               selectedDay === 'ALL'
-                ? 'bg-[#1F6FEB] text-white shadow-sm'
-                : 'bg-white border border-[#E3E8EF] text-[#6B7688] hover:text-[#0B1F3A]'
+                ? 'bg-cx-primary text-white shadow-sm'
+                : 'bg-white border border-cx-line text-cx-muted hover:text-cx-ink'
             }`}
           >
             All Days
@@ -170,8 +170,8 @@ export function TimetableGrid({
               onClick={() => setSelectedDay(d.num)}
               className={`px-3 py-1.5 rounded-[8px] text-xs font-semibold transition-all ${
                 selectedDay === d.num
-                  ? 'bg-[#1F6FEB] text-white shadow-sm'
-                  : 'bg-white border border-[#E3E8EF] text-[#6B7688] hover:text-[#0B1F3A]'
+                  ? 'bg-cx-primary text-white shadow-sm'
+                  : 'bg-white border border-cx-line text-cx-muted hover:text-cx-ink'
               }`}
             >
               {d.label}
@@ -181,14 +181,14 @@ export function TimetableGrid({
 
         <div className="flex items-center gap-2">
           {/* View Mode Toggle */}
-          <div className="flex items-center rounded-[8px] border border-[#E3E8EF] bg-white p-0.5">
+          <div className="flex items-center rounded-[8px] border border-cx-line bg-white p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('GRID')}
               className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-[6px] transition-all ${
                 viewMode === 'GRID'
-                  ? 'bg-[#1F6FEB] text-white shadow-xs'
-                  : 'text-[#6B7688] hover:text-[#0B1F3A]'
+                  ? 'bg-cx-primary text-white shadow-xs'
+                  : 'text-cx-muted hover:text-cx-ink'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -199,8 +199,8 @@ export function TimetableGrid({
               onClick={() => setViewMode('LIST')}
               className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-[6px] transition-all ${
                 viewMode === 'LIST'
-                  ? 'bg-[#1F6FEB] text-white shadow-xs'
-                  : 'text-[#6B7688] hover:text-[#0B1F3A]'
+                  ? 'bg-cx-primary text-white shadow-xs'
+                  : 'text-cx-muted hover:text-cx-ink'
               }`}
             >
               <List className="h-3.5 w-3.5" />
@@ -240,7 +240,7 @@ export function TimetableGrid({
 
       {/* Add Slot Drawer */}
       {showAddModal && (
-        <Card className="border-[#1F6FEB]/40 bg-[#F6F8FB]/50">
+        <Card className="border-[#1F6FEB]/40 bg-cx-canvas/50">
           <CardHeader>
             <CardTitle>Schedule Timetable Slot</CardTitle>
             <CardDescription>
@@ -251,11 +251,11 @@ export function TimetableGrid({
             <form onSubmit={handleCreateEntry} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Subject <span className="text-[#D64545]">*</span>
                   </label>
                   <select
-                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                     value={subjectId}
                     onChange={(e) => setSubjectId(e.target.value)}
                     required
@@ -268,11 +268,11 @@ export function TimetableGrid({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Faculty Instructor <span className="text-[#D64545]">*</span>
                   </label>
                   <select
-                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                     value={employeeId}
                     onChange={(e) => setEmployeeId(e.target.value)}
                     required
@@ -285,11 +285,11 @@ export function TimetableGrid({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Section / Batch <span className="text-[#D64545]">*</span>
                   </label>
                   <select
-                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                     value={sectionId}
                     onChange={(e) => setSectionId(e.target.value)}
                     required
@@ -305,9 +305,9 @@ export function TimetableGrid({
 
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">Day of Week</label>
+                  <label className="block text-xs font-medium text-cx-ink mb-1">Day of Week</label>
                   <select
-                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                     value={dayOfWeek}
                     onChange={(e) => setDayOfWeek(Number(e.target.value))}
                   >
@@ -319,7 +319,7 @@ export function TimetableGrid({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">Start Time</label>
+                  <label className="block text-xs font-medium text-cx-ink mb-1">Start Time</label>
                   <Input
                     type="time"
                     value={startTime.substring(0, 5)}
@@ -328,7 +328,7 @@ export function TimetableGrid({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">End Time</label>
+                  <label className="block text-xs font-medium text-cx-ink mb-1">End Time</label>
                   <Input
                     type="time"
                     value={endTime.substring(0, 5)}
@@ -337,9 +337,9 @@ export function TimetableGrid({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">Entry Type</label>
+                  <label className="block text-xs font-medium text-cx-ink mb-1">Entry Type</label>
                   <select
-                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                     value={entryType}
                     onChange={(e: any) => setEntryType(e.target.value)}
                   >
@@ -392,7 +392,7 @@ export function TimetableGrid({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                  <tr className="border-b border-cx-line text-cx-muted">
                     <th className="pb-3 font-semibold uppercase tracking-wider">Day of Week</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Time Window</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Subject</th>
@@ -404,37 +404,37 @@ export function TimetableGrid({
                 </thead>
                 <tbody className="divide-y divide-[#E3E8EF]">
                   {filteredEntries.map((slot) => (
-                    <tr key={slot.id} className="hover:bg-[#F6F8FB]">
-                      <td className="py-3 font-semibold text-[#0B1F3A]">
+                    <tr key={slot.id} className="hover:bg-cx-canvas">
+                      <td className="py-3 font-semibold text-cx-ink">
                         {getDayName(slot.day_of_week)}
                       </td>
-                      <td className="py-3 font-mono text-[#1B2433]">
+                      <td className="py-3 font-mono text-cx-ink">
                         <div className="flex items-center gap-1">
-                          <Clock className="h-3 w-3 text-[#6B7688]" />
+                          <Clock className="h-3 w-3 text-cx-muted" />
                           <span>
                             {slot.start_time.substring(0, 5)} - {slot.end_time.substring(0, 5)}
                           </span>
                         </div>
                       </td>
-                      <td className="py-3 text-[#0B1F3A]">
+                      <td className="py-3 text-cx-ink">
                         <div>
                           <span className="font-semibold">{slot.subject_name || slot.subject_code}</span>
                           {slot.subject_code && (
-                            <span className="ml-1.5 font-mono text-[11px] text-[#6B7688]">({slot.subject_code})</span>
+                            <span className="ml-1.5 font-mono text-[11px] text-cx-muted">({slot.subject_code})</span>
                           )}
                         </div>
                       </td>
-                      <td className="py-3 text-[#1B2433]">
+                      <td className="py-3 text-cx-ink">
                         <div className="flex items-center gap-1.5">
-                          <User className="h-3.5 w-3.5 text-[#1F6FEB]" />
+                          <User className="h-3.5 w-3.5 text-cx-primary" />
                           <span>{slot.faculty_name || 'Assigned Instructor'}</span>
                         </div>
                       </td>
-                      <td className="py-3 font-medium text-[#1B2433]">
+                      <td className="py-3 font-medium text-cx-ink">
                         {slot.section_code || 'Section A'}
                       </td>
                       <td className="py-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#E8F0FE] text-[#1F6FEB]">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#E8F0FE] text-cx-primary">
                           {slot.entry_type}
                         </span>
                       </td>
@@ -458,19 +458,19 @@ export function TimetableGrid({
 
             return (
               <Card key={day.num}>
-                <CardHeader className="py-3 bg-[#F6F8FB]/60 border-b border-[#E3E8EF]">
+                <CardHeader className="py-3 bg-cx-canvas/60 border-b border-cx-line">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#0B1F3A]">
+                    <span className="text-xs font-bold uppercase tracking-wider text-cx-ink">
                       {day.label}
                     </span>
-                    <span className="text-[11px] font-medium text-[#6B7688]">
+                    <span className="text-[11px] font-medium text-cx-muted">
                       {dayEntries.length} {dayEntries.length === 1 ? 'Period' : 'Periods'}
                     </span>
                   </div>
                 </CardHeader>
                 <CardContent className="p-3">
                   {dayEntries.length === 0 ? (
-                    <p className="text-xs text-[#6B7688] italic py-2 text-center">
+                    <p className="text-xs text-cx-muted italic py-2 text-center">
                       No classes scheduled for {day.label}.
                     </p>
                   ) : (
@@ -478,13 +478,13 @@ export function TimetableGrid({
                       {dayEntries.map((slot) => (
                         <div
                           key={slot.id}
-                          className="p-3 rounded-[8px] border border-[#E3E8EF] bg-white hover:border-[#1F6FEB]/40 transition-all space-y-2 shadow-xs"
+                          className="p-3 rounded-[8px] border border-cx-line bg-white hover:border-[#1F6FEB]/40 transition-all space-y-2 shadow-xs"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#E8F0FE] text-[#1F6FEB]">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#E8F0FE] text-cx-primary">
                               {slot.entry_type}
                             </span>
-                            <div className="flex items-center gap-1 text-[11px] font-mono font-medium text-[#6B7688]">
+                            <div className="flex items-center gap-1 text-[11px] font-mono font-medium text-cx-muted">
                               <Clock className="h-3 w-3" />
                               <span>
                                 {slot.start_time.substring(0, 5)} - {slot.end_time.substring(0, 5)}
@@ -493,20 +493,20 @@ export function TimetableGrid({
                           </div>
 
                           <div>
-                            <p className="text-xs font-bold text-[#0B1F3A]">
+                            <p className="text-xs font-bold text-cx-ink">
                               {slot.subject_name || slot.subject_code || 'Subject Slot'}
                             </p>
-                            <p className="text-[11px] font-mono text-[#6B7688]">
+                            <p className="text-[11px] font-mono text-cx-muted">
                               {slot.subject_code}
                             </p>
                           </div>
 
-                          <div className="pt-1 border-t border-[#E3E8EF]/60 flex items-center justify-between text-[11px] text-[#6B7688]">
+                          <div className="pt-1 border-t border-cx-line/60 flex items-center justify-between text-[11px] text-cx-muted">
                             <div className="flex items-center gap-1">
-                              <User className="h-3 w-3 text-[#1F6FEB]" />
+                              <User className="h-3 w-3 text-cx-primary" />
                               <span>{slot.faculty_name || 'Faculty Assigned'}</span>
                             </div>
-                            <span className="font-semibold text-[#1B2433]">
+                            <span className="font-semibold text-cx-ink">
                               {slot.section_code || 'Section A'}
                             </span>
                           </div>

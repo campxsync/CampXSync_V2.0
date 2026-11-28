@@ -73,14 +73,14 @@ export function CreateIntakeDialog({ programs }: CreateIntakeDialogProps) {
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
-            <div className="flex items-center justify-between border-b border-[#E3E8EF] pb-3">
+            <div className="flex items-center justify-between border-b border-cx-line pb-3">
               <div className="flex items-center gap-2">
-                <Layers className="h-5 w-5 text-[#1F6FEB]" />
-                <h2 className="text-lg font-bold text-[#0B1F3A]">Create Admission Intake</h2>
+                <Layers className="h-5 w-5 text-cx-primary" />
+                <h2 className="text-lg font-bold text-cx-ink">Create Admission Intake</h2>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
-                className="text-[#64748B] hover:text-[#0B1F3A]"
+                className="text-[#64748B] hover:text-cx-ink"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -186,7 +186,7 @@ export function CreateIntakeDialog({ programs }: CreateIntakeDialogProps) {
                   id="feeRequired"
                   checked={formData.feeRequired}
                   onChange={(e) => setFormData({ ...formData, feeRequired: e.target.checked })}
-                  className="h-4 w-4 rounded border-[#CBD5E1] text-[#1F6FEB]"
+                  className="h-4 w-4 rounded border-[#CBD5E1] text-cx-primary"
                 />
                 <label htmlFor="feeRequired" className="text-xs text-[#334155]">
                   Require Application Fee
@@ -216,7 +216,7 @@ export function CreateIntakeDialog({ programs }: CreateIntakeDialogProps) {
                 </div>
               )}
 
-              <div className="mt-6 flex justify-end gap-3 pt-3 border-t border-[#E3E8EF]">
+              <div className="mt-6 flex justify-end gap-3 pt-3 border-t border-cx-line">
                 <Button
                   type="button"
                   variant="outline"

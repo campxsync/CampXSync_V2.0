@@ -77,10 +77,10 @@ export default async function CollegeAuditLogPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
+        <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
           Institutional Audit & Governance Log
         </h1>
-        <p className="text-xs text-[#6B7688] mt-1">
+        <p className="text-xs text-cx-muted mt-1">
           Immutable, tamper-evident audit ledger tracking all administrative, roster, timetable, and attendance events for {tenantName || 'Current Institute'}.
         </p>
       </div>
@@ -118,9 +118,9 @@ export default async function CollegeAuditLogPage() {
         <CardContent>
           {auditEvents.length === 0 ? (
             <div className="text-center py-12">
-              <ShieldCheck className="mx-auto h-10 w-10 text-[#1F6FEB]/40" />
-              <p className="text-sm font-semibold text-[#0B1F3A] mt-3">Ledger Active & Monitoring</p>
-              <p className="text-xs text-[#6B7688] mt-1 max-w-md mx-auto">
+              <ShieldCheck className="mx-auto h-10 w-10 text-cx-primary/40" />
+              <p className="text-sm font-semibold text-cx-ink mt-3">Ledger Active & Monitoring</p>
+              <p className="text-xs text-cx-muted mt-1 max-w-md mx-auto">
                 No administrative mutations or attendance corrections logged in this cycle yet. All future governance changes will be appended here immutably.
               </p>
             </div>
@@ -128,7 +128,7 @@ export default async function CollegeAuditLogPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                  <tr className="border-b border-cx-line text-cx-muted">
                     <th className="pb-3 font-semibold uppercase tracking-wider">Timestamp</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Action</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Resource Type</th>
@@ -139,20 +139,20 @@ export default async function CollegeAuditLogPage() {
                 </thead>
                 <tbody className="divide-y divide-[#E3E8EF]">
                   {auditEvents.map((ev) => (
-                    <tr key={ev.id} className="hover:bg-[#F6F8FB]">
-                      <td className="py-3.5 font-medium text-[#0B1F3A]">
+                    <tr key={ev.id} className="hover:bg-cx-canvas">
+                      <td className="py-3.5 font-medium text-cx-ink">
                         <div>{formatDate(ev.event_time)}</div>
-                        <div className="text-[11px] text-[#6B7688] font-mono">
+                        <div className="text-[11px] text-cx-muted font-mono">
                           {new Date(ev.event_time).toLocaleTimeString()}
                         </div>
                       </td>
-                      <td className="py-3.5 font-mono font-semibold text-[#1F6FEB]">
+                      <td className="py-3.5 font-mono font-semibold text-cx-primary">
                         {ev.action}
                       </td>
-                      <td className="py-3.5 text-[#1B2433]">
+                      <td className="py-3.5 text-cx-ink">
                         <span className="font-medium">{ev.resource_type || 'SYSTEM'}</span>
                         {ev.resource_id && (
-                          <span className="text-[#6B7688] font-mono text-[10px] block truncate max-w-[120px]">
+                          <span className="text-cx-muted font-mono text-[10px] block truncate max-w-[120px]">
                             {ev.resource_id}
                           </span>
                         )}
@@ -163,11 +163,11 @@ export default async function CollegeAuditLogPage() {
                         </Badge>
                       </td>
                       <td className="py-3.5 text-center">
-                        <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#E8F0FE] text-[#1F6FEB] font-semibold">
+                        <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#E8F0FE] text-cx-primary font-semibold">
                           {ev.severity || 'INFO'}
                         </span>
                       </td>
-                      <td className="py-3.5 font-mono text-[11px] text-[#6B7688]">
+                      <td className="py-3.5 font-mono text-[11px] text-cx-muted">
                         {ev.id.slice(0, 8)}...
                       </td>
                     </tr>
