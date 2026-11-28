@@ -12,8 +12,8 @@ export function Breadcrumbs() {
   if (segments.length === 0) return null;
 
   return (
-    <nav className="flex items-center space-x-1.5 text-xs text-[#475569] mb-4" aria-label="Breadcrumb navigation">
-      <Link href="/" className="hover:text-[#1F6FEB] flex items-center gap-1" aria-label="Home Workspace">
+    <nav className="mb-4 flex items-center space-x-1.5 text-xs text-cx-muted" aria-label="Breadcrumb navigation">
+      <Link href="/" className="flex items-center gap-1 hover:text-cx-primary" aria-label="Home Workspace">
         <Home className="h-3.5 w-3.5" />
       </Link>
 
@@ -27,11 +27,11 @@ export function Breadcrumbs() {
 
         return (
           <React.Fragment key={path}>
-            <ChevronRight className="h-3 w-3 text-[#E3E8EF] shrink-0" />
+            <ChevronRight className="h-3 w-3 shrink-0 text-cx-line" />
             {isLast ? (
-              <span className="font-semibold text-[#0B1F3A]">{formatted}</span>
+              <span className="font-semibold text-cx-ink">{formatted}</span>
             ) : (
-              <Link href={path} className="hover:text-[#1F6FEB]">
+              <Link href={path} className="hover:text-cx-primary">
                 {formatted}
               </Link>
             )}

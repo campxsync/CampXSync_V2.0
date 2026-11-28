@@ -16,7 +16,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full flex flex-col gap-1.5 text-left">
         {label && (
-          <label htmlFor={inputId} className="text-xs font-semibold text-[#1B2433] tracking-wide">
+          <label htmlFor={inputId} className="font-label text-xs font-semibold tracking-wide text-cx-ink">
             {label}
           </label>
         )}
@@ -26,22 +26,22 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           suppressHydrationWarning
           className={cn(
-            'flex h-10 w-full rounded-[8px] border bg-white px-3 py-2 text-sm text-[#1B2433] placeholder:text-[#6B7688]',
+            'flex h-10 w-full rounded-[8px] border bg-cx-surface px-3 py-2 text-sm text-cx-ink placeholder:text-cx-muted',
             'transition-colors duration-150',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1',
             error
-              ? 'border-[#D64545] focus-visible:ring-[#D64545]'
-              : 'border-[#E3E8EF] focus-visible:border-[#1F6FEB] focus-visible:ring-[#1F6FEB]',
+              ? 'border-cx-danger focus-visible:ring-cx-danger'
+              : 'border-cx-line focus-visible:border-cx-primary focus-visible:ring-cx-primary',
             'disabled:cursor-not-allowed disabled:opacity-50',
             className
           )}
           {...props}
         />
         {hint && !error && (
-          <span className="text-xs text-[#6B7688]">{hint}</span>
+          <span className="text-xs text-cx-muted">{hint}</span>
         )}
         {error && (
-          <span className="text-xs font-medium text-[#D64545] flex items-center gap-1">
+          <span className="flex items-center gap-1 text-xs font-medium text-cx-danger">
             {error}
           </span>
         )}

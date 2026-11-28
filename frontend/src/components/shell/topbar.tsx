@@ -74,7 +74,7 @@ export function Topbar({
   };
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-[#E3E8EF] bg-white px-4 sm:px-6 shadow-xs">
+    <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-cx-line bg-cx-surface px-4 shadow-cx-sm sm:px-6">
       {/* Left: Mobile Toggle & Tenant / Institutional Context */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         {onToggleMobileMenu && (

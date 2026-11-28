@@ -33,6 +33,8 @@
 
 **Rejected Stitch inventions:** SOC-2/FERPA/NAAC badges; invented marketing claims; purple secondary; fake student KPIs into product code (listed in DESIGN_SYSTEM §10).
 
+**Stitch project access note (2026-11-28):** Project `6885406045661369731` is **PRIVATE / RESTRICTED**, owner `niranjanvg@gmail.com` only. Opening the URL while signed into a different Google account shows “not available”. Prefer the existing working project **CampXSync Vibrant Landing** `7049797136692172142` (login + IADM-06 screens added there for owner review).
+
 **Stitch PNG download:** 401 without session cookies — use Canvas URLs for visual review.
 
 ---
@@ -78,8 +80,19 @@ Owner: use this to judge Phase 4 rollout cost (≈1 design-system + ~N screens p
 
 ---
 
-## Phase 4 — Blocked pending approval
+## Phase 4 — Rollout (APPROVED UI-REDESIGN-TRIAL)
 
-Await owner phrase before area-by-area rollout.
+**Stitch project for rollout (owner-openable):** `7049797136692172142` (CampXSync Vibrant Landing)  
+Additional screens: Login `1f3d527adf914b8e848ccd3b6dc1d3ef`, IADM-06 `3dae30598bf44e99a8070d5dfef081ad`, IADM-01 wizard `e97aa1c9515744f99b050bdbcdc6f271`, Student home `4c5bf7a396d34ec68a1b3f1fbd72d446`.
 
-Suggested approval phrase: **`APPROVED UI-REDESIGN-TRIAL`** (then Phase 4 proceeds; still no push unless separately authorized).
+### Area: shared shell + public site
+
+| Item | Status |
+|---|---|
+| Brief | `docs/design/briefs/01_public_and_login.md` |
+| Code | Shell sidebar/topbar/breadcrumbs; ui card/input/button/empty/error/notice; access-denied; login (prior); landing faculty band purple→teal |
+| tsc | PASS |
+| Static gate | `redesign_area_static_gate.mjs shared-shell-public` PASS |
+| Headed film | **Partial** — stack starting at commit time; before refs in `docs/design/evidence/shared-shell-public/` |
+| Backend diff | none |
+| Commit | (see git log after this section) |

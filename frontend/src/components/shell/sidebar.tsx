@@ -86,22 +86,22 @@ export function Sidebar({
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#12315C] bg-[#0B1F3A] text-white transition-all duration-200 select-none shrink-0',
+          'fixed inset-y-0 left-0 z-50 flex shrink-0 select-none flex-col border-r border-[#12315C] bg-cx-rail text-white transition-all duration-200',
           'md:relative md:translate-x-0',
-          mobileOpen ? 'translate-x-0 w-64 shadow-2xl' : '-translate-x-full md:translate-x-0',
+          mobileOpen ? 'w-64 translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0',
           collapsed ? 'md:w-16' : 'md:w-64'
         )}
       >
         {/* Brand & Collapse Header */}
         <div className="flex h-16 items-center justify-between border-b border-[#12315C] px-4">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#1F6FEB] text-white">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-cx-primary text-white">
               <RoleIcon className="h-5 w-5" />
             </div>
             {(!collapsed || mobileOpen) && (
               <div className="flex flex-col">
-                <span className="text-sm font-bold tracking-tight text-white">CampXSync</span>
-                <span className="text-[10px] text-[#E3E8EF]/60 truncate max-w-[150px]">
+                <span className="font-display text-sm font-bold tracking-tight text-white">CampXSync</span>
+                <span className="max-w-[150px] truncate text-[10px] text-[#E3E8EF]/60">
                   {tenantName || 'Enterprise'}
                 </span>
               </div>
@@ -156,7 +156,7 @@ export function Sidebar({
                 className={cn(
                   'group flex items-center gap-3 rounded-[8px] px-3 py-2.5 text-xs font-medium transition-colors min-h-[44px] md:min-h-0',
                   isActive
-                    ? 'bg-[#1F6FEB] text-white shadow-sm font-semibold'
+                    ? 'bg-cx-primary font-semibold text-white shadow-cx-sm'
                     : 'text-[#E3E8EF]/80 hover:bg-[#12315C] hover:text-white',
                   collapsed && !mobileOpen && 'justify-center px-0'
                 )}

@@ -77,13 +77,13 @@ function AccessDeniedContent() {
   const { title, description, icon: Icon } = getReasonDetails();
 
   return (
-    <div className="w-full max-w-md rounded-[12px] border border-[#E3E8EF] bg-white p-8 text-center shadow-sm">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#FEF7EA] text-[#E39B16]">
+    <div className="w-full max-w-md rounded-card border border-cx-line bg-cx-surface p-8 text-center shadow-cx-md">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--warn-bg)] text-cx-warn">
         <Icon className="h-7 w-7" />
       </div>
 
-      <h1 className="mt-5 text-xl font-bold text-[#0B1F3A]">{title}</h1>
-      <p className="mt-2 text-xs text-[#6B7688] leading-relaxed">{description}</p>
+      <h1 className="mt-5 font-display text-xl font-bold text-cx-ink">{title}</h1>
+      <p className="mt-2 text-xs leading-relaxed text-cx-muted">{description}</p>
 
       <div className="mt-8 flex flex-col items-center justify-center gap-3">
         {reason === 'subscription_inactive' ? (
@@ -120,7 +120,7 @@ function AccessDeniedContent() {
         </Button>
       </div>
 
-      <div className="mt-8 border-t border-[#E3E8EF] pt-4 text-[11px] text-[#6B7688]">
+      <div className="mt-8 border-t border-cx-line pt-4 text-[11px] text-cx-muted">
         Reference: Supabase Staging Policy Guard
       </div>
     </div>
@@ -129,8 +129,8 @@ function AccessDeniedContent() {
 
 export default function AccessDeniedPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F6F8FB] p-6">
-      <Suspense fallback={<div className="text-xs text-[#6B7688]">Checking permissions...</div>}>
+    <div className="flex min-h-screen items-center justify-center bg-cx-canvas p-6">
+      <Suspense fallback={<div className="text-xs text-cx-muted">Checking permissions...</div>}>
         <AccessDeniedContent />
       </Suspense>
     </div>
