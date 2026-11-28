@@ -39,19 +39,19 @@ export function Badge({
 
   // Lifecycle state colors matching Section 5 with WCAG AA compliant contrast (>= 4.5:1)
   const statusStyles: Record<string, string> = {
-    DRAFT: 'bg-[#F0F2F5] text-[#374151] border-[#E3E8EF]',
+    DRAFT: 'bg-[#F0F2F5] text-[#374151] border-cx-line',
     OPEN: 'bg-[#E8F0FE] text-[#1D4ED8] border-[#B8D3FC]',
     SUBMITTED: 'bg-[#EAF8F1] text-[#15803D] border-[#B2E6CE]',
     CLOSED: 'bg-[#EAF8F1] text-[#15803D] border-[#B2E6CE]',
     CORRECTED: 'bg-[#FEF7EA] text-[#B45309] border-[#FCE2B3]',
-    LOCKED: 'bg-[#E7ECF3] text-[#0B1F3A] border-[#BDCDE0]',
+    LOCKED: 'bg-[#E7ECF3] text-cx-ink border-[#BDCDE0]',
     CANCELLED: 'bg-[#FDECEC] text-[#B91C1C] border-[#F8BDBD]',
     ONBOARDING: 'bg-[#FEF7EA] text-[#B45309] border-[#FCE2B3]',
     ACTIVE: 'bg-[#EAF8F1] text-[#15803D] border-[#B2E6CE]',
     SUSPENDED: 'bg-[#FDECEC] text-[#B91C1C] border-[#F8BDBD]',
-    OFFBOARDED: 'bg-[#F0F2F5] text-[#374151] border-[#E3E8EF]',
-    INACTIVE: 'bg-[#F0F2F5] text-[#374151] border-[#E3E8EF]',
-    ARCHIVED: 'bg-[#F0F2F5] text-[#374151] border-[#E3E8EF]',
+    OFFBOARDED: 'bg-[#F0F2F5] text-[#374151] border-cx-line',
+    INACTIVE: 'bg-[#F0F2F5] text-[#374151] border-cx-line',
+    ARCHIVED: 'bg-[#F0F2F5] text-[#374151] border-cx-line',
     PENDING: 'bg-[#FEF7EA] text-[#B45309] border-[#FCE2B3]',
     APPROVED: 'bg-[#EAF8F1] text-[#15803D] border-[#B2E6CE]',
     REJECTED: 'bg-[#FDECEC] text-[#B91C1C] border-[#F8BDBD]',
@@ -70,7 +70,7 @@ export function Badge({
       ? roleStyles[roleType]
       : normStatus && statusStyles[normStatus]
       ? statusStyles[normStatus]
-      : 'bg-[#F6F8FB] text-[#1B2433] border-[#E3E8EF]';
+      : 'bg-cx-canvas text-cx-ink border-cx-line';
 
   return (
     <span

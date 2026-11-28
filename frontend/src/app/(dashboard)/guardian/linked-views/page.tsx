@@ -47,16 +47,16 @@ export default function GuardianLinkedViewsPage() {
   return (
     <div className="space-y-4" data-testid="guardian-linked-views-page">
       <div>
-        <h1 className="text-2xl font-bold text-[#0B1F3A]" data-testid="guardian-linked-views-title">
+        <h1 className="text-2xl font-bold text-cx-ink" data-testid="guardian-linked-views-title">
           Permitted linked views
         </h1>
-        <p className="mt-1 text-xs text-[#6B7688]">
+        <p className="mt-1 text-xs text-cx-muted">
           Categories your linked student has authorised for you. Unrelated student data is never shown.
         </p>
       </div>
 
       {loading && (
-        <p className="text-sm text-[#6B7688]" data-testid="guardian-linked-views-loading">
+        <p className="text-sm text-cx-muted" data-testid="guardian-linked-views-loading">
           Loading…
         </p>
       )}
@@ -66,7 +66,7 @@ export default function GuardianLinkedViewsPage() {
         </p>
       )}
       {!loading && !error && items.length === 0 && (
-        <p className="text-sm text-[#6B7688]" data-testid="guardian-linked-views-empty">
+        <p className="text-sm text-cx-muted" data-testid="guardian-linked-views-empty">
           No active permitted views for your account. (Browser demo: no guardian test account in Dev.)
         </p>
       )}
@@ -75,14 +75,14 @@ export default function GuardianLinkedViewsPage() {
           {items.map((item) => (
             <li
               key={item.guardianshipId || item.studentId}
-              className="rounded-[8px] border border-[#E3E8EF] bg-white p-4 text-sm"
+              className="rounded-[8px] border border-cx-line bg-cx-surface p-4 text-sm"
               data-testid="guardian-linked-view-item"
             >
-              <div className="font-medium text-[#0B1F3A]">Student {item.studentId}</div>
-              <div className="mt-1 text-xs text-[#6B7688]">
+              <div className="font-medium text-cx-ink">Student {item.studentId}</div>
+              <div className="mt-1 text-xs text-cx-muted">
                 Categories: {(item.categories || []).join(', ') || '—'}
               </div>
-              <div className="mt-1 text-xs text-[#6B7688]">
+              <div className="mt-1 text-xs text-cx-muted">
                 Valid: {item.validFrom || '—'} → {item.validTo || '—'}
               </div>
             </li>

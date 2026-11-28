@@ -26,23 +26,23 @@ export function StatCard({
   return (
     <div
       className={cn(
-        'rounded-[12px] border border-[#E3E8EF] bg-white p-5 shadow-sm transition-all hover:border-[#B8D3FC]',
+        'rounded-[12px] border border-cx-line bg-cx-surface p-5 shadow-sm transition-all hover:border-[#B8D3FC]',
         className
       )}
     >
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
+        <span className="text-xs font-semibold uppercase tracking-wider text-cx-muted">
           {title}
         </span>
         {Icon && (
-          <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#E8F0FE] text-[#1F6FEB]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#E8F0FE] text-cx-primary">
             <Icon className="h-5 w-5" />
           </div>
         )}
       </div>
 
       <div className="mt-3 flex items-baseline gap-2">
-        <span className="text-2xl font-bold tracking-tight text-[#0B1F3A] tabular-nums">
+        <span className="text-2xl font-bold tracking-tight text-cx-ink tabular-nums">
           {value}
         </span>
 
@@ -64,7 +64,7 @@ export function StatCard({
       </div>
 
       {(description || delta?.label) && (
-        <p className="mt-1 text-xs text-[#475569]">
+        <p className="mt-1 text-xs text-cx-muted">
           {delta?.label || description}
         </p>
       )}

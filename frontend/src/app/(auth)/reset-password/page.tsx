@@ -218,13 +218,13 @@ function ResetPasswordForm() {
   };
 
   return (
-    <div className="w-full max-w-md rounded-[12px] border border-[#E3E8EF] bg-white p-8 shadow-sm">
+    <div className="w-full max-w-md rounded-[12px] border border-cx-line bg-cx-surface p-8 shadow-sm">
       {/* 1. Loading State */}
       {status === 'loading' && (
         <div className="flex flex-col items-center justify-center py-10 text-center" role="status">
-          <Loader2 className="h-8 w-8 animate-spin text-[#1F6FEB]" />
-          <p className="mt-4 text-sm font-medium text-[#0B1F3A]">Verifying recovery link...</p>
-          <p className="mt-1 text-xs text-[#6B7688]">Authenticating your password recovery session.</p>
+          <Loader2 className="h-8 w-8 animate-spin text-cx-primary" />
+          <p className="mt-4 text-sm font-medium text-cx-ink">Verifying recovery link...</p>
+          <p className="mt-1 text-xs text-cx-muted">Authenticating your password recovery session.</p>
         </div>
       )}
 
@@ -235,13 +235,13 @@ function ResetPasswordForm() {
             <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-bold">Password Reset Unavailable</p>
-              <p className="mt-1 text-xs text-[#6B7688] leading-relaxed">
+              <p className="mt-1 text-xs text-cx-muted leading-relaxed">
                 {errorMessage || 'This password reset link is invalid or has expired.'}
               </p>
             </div>
           </div>
 
-          <p className="text-xs text-[#6B7688] leading-relaxed mb-6">
+          <p className="text-xs text-cx-muted leading-relaxed mb-6">
             For security reasons, password recovery tokens are single-use and expire after a limited duration. Please request a new recovery link or contact your institution administrator.
           </p>
 
@@ -263,14 +263,14 @@ function ResetPasswordForm() {
         <div>
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#E8F0FE] text-[#1F6FEB]">
+              <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#E8F0FE] text-cx-primary">
                 <KeyRound className="h-4 w-4" />
               </div>
-              <h2 className="text-xl font-bold text-[#0B1F3A]">Set New Password</h2>
+              <h2 className="text-xl font-bold text-cx-ink">Set New Password</h2>
             </div>
-            <p className="text-xs text-[#6B7688]">
+            <p className="text-xs text-cx-muted">
               {userEmail ? (
-                <>Resetting credentials for <span className="font-semibold text-[#0B1F3A]">{userEmail}</span>.</>
+                <>Resetting credentials for <span className="font-semibold text-cx-ink">{userEmail}</span>.</>
               ) : (
                 'Create a strong, unique password for your institutional account.'
               )}
@@ -302,7 +302,7 @@ function ResetPasswordForm() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-8 text-[#6B7688] hover:text-[#1B2433] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB] rounded p-1"
+                className="absolute right-3 top-8 text-cx-muted hover:text-cx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cx-primary rounded p-1"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -323,19 +323,19 @@ function ResetPasswordForm() {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-8 text-[#6B7688] hover:text-[#1B2433] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB] rounded p-1"
+                className="absolute right-3 top-8 text-cx-muted hover:text-cx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cx-primary rounded p-1"
                 aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
               >
                 {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
 
-            <div className="rounded-[6px] bg-[#F6F8FB] border border-[#E3E8EF] p-3 text-xs text-[#6B7688] space-y-1">
+            <div className="rounded-[6px] bg-cx-canvas border border-cx-line p-3 text-xs text-cx-muted space-y-1">
               <div className="flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-[#1F6FEB]" />
-                <span className="font-semibold text-[#0B1F3A]">Password Requirements:</span>
+                <Lock className="h-3.5 w-3.5 text-cx-primary" />
+                <span className="font-semibold text-cx-ink">Password Requirements:</span>
               </div>
-              <ul className="list-disc list-inside text-[11px] text-[#6B7688] space-y-0.5 ml-1">
+              <ul className="list-disc list-inside text-[11px] text-cx-muted space-y-0.5 ml-1">
                 <li className={password.length >= 8 ? 'text-[#15803D] font-medium' : ''}>
                   Minimum 8 characters in length
                 </li>
@@ -358,7 +358,7 @@ function ResetPasswordForm() {
             <div className="text-center pt-2">
               <Link
                 href="/login"
-                className="text-xs font-medium text-[#1F6FEB] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-medium text-cx-primary hover:underline inline-flex items-center gap-1"
               >
                 <ArrowLeft className="h-3 w-3" />
                 Cancel and return to sign in
@@ -374,8 +374,8 @@ function ResetPasswordForm() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#EAF7ED] text-[#15803D] mb-4">
             <CheckCircle2 className="h-7 w-7" />
           </div>
-          <h2 className="text-xl font-bold text-[#0B1F3A]">Password Updated</h2>
-          <p className="mt-2 text-xs text-[#6B7688] leading-relaxed">
+          <h2 className="text-xl font-bold text-cx-ink">Password Updated</h2>
+          <p className="mt-2 text-xs text-cx-muted leading-relaxed">
             Your institutional password has been updated successfully. Your temporary recovery session has been closed.
           </p>
           <div className="mt-6">
@@ -397,12 +397,12 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <main className="flex min-h-screen w-full flex-col lg:flex-row bg-[#F6F8FB]">
+    <main className="flex min-h-screen w-full flex-col lg:flex-row bg-cx-canvas">
       {/* Left: Navy Brand Panel */}
       <section className="flex flex-col justify-between bg-[#0B1F3A] p-8 lg:p-14 text-white lg:w-1/2" aria-label="Platform Overview">
         <div>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#1F6FEB] text-white shadow-md">
+            <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-cx-primary text-white shadow-md">
               <ShieldCheck className="h-6 w-6" />
             </div>
             <span className="text-2xl font-bold tracking-tight">CampXSync</span>
@@ -418,7 +418,7 @@ export default function ResetPasswordPage() {
 
             <div className="mt-10 space-y-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1F6FEB]/20 text-[#3B82F6]">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cx-primary/20 text-[#3B82F6]">
                   <CheckCircle2 className="h-4 w-4" />
                 </div>
                 <div>
@@ -430,7 +430,7 @@ export default function ResetPasswordPage() {
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1F6FEB]/20 text-[#3B82F6]">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cx-primary/20 text-[#3B82F6]">
                   <CheckCircle2 className="h-4 w-4" />
                 </div>
                 <div>
@@ -442,7 +442,7 @@ export default function ResetPasswordPage() {
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1F6FEB]/20 text-[#3B82F6]">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cx-primary/20 text-[#3B82F6]">
                   <CheckCircle2 className="h-4 w-4" />
                 </div>
                 <div>
@@ -464,7 +464,7 @@ export default function ResetPasswordPage() {
 
       {/* Right: Reset Password Form wrapped in Suspense */}
       <section className="flex flex-1 items-center justify-center p-6 lg:p-12" aria-label="Password Reset Area">
-        <Suspense fallback={<div className="text-xs text-[#6B7688]">Loading password recovery...</div>}>
+        <Suspense fallback={<div className="text-xs text-cx-muted">Loading password recovery...</div>}>
           <ResetPasswordForm />
         </Suspense>
       </section>
