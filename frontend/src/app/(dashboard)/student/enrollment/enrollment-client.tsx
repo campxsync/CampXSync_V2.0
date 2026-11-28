@@ -353,7 +353,7 @@ export function EnrollmentClient({
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-6" data-testid="student-enrollment-desk">
       <div className="space-y-1">
-        <h1 className="text-xl font-semibold text-[#0B1F3A]" data-testid="student-enrollment-heading">
+        <h1 className="text-xl font-semibold text-cx-ink" data-testid="student-enrollment-heading">
           Course registration
         </h1>
         <p className="text-sm text-[#475569]">
@@ -381,7 +381,7 @@ export function EnrollmentClient({
       {loading ? <p className="text-sm text-[#475569]">Loading your enrolments…</p> : null}
 
       {!loading && enrolments.length === 0 ? (
-        <div className="rounded border border-[#E3E8EF] bg-[#F8FAFC] p-4 text-sm text-[#0B1F3A]">
+        <div className="rounded border border-cx-line bg-cx-canvas p-4 text-sm text-cx-ink">
           <p className="font-medium">No enrolment is open for you yet.</p>
           <p className="mt-2 text-[#475569]">
             After admissions completes handover, the registrar opens your enrolment for the term.
@@ -392,7 +392,7 @@ export function EnrollmentClient({
 
       {enrolments.length > 0 ? (
         <section className="space-y-2" data-testid="student-enrollment-list">
-          <h2 className="text-sm font-semibold text-[#0B1F3A]">Your enrolments</h2>
+          <h2 className="text-sm font-semibold text-cx-ink">Your enrolments</h2>
           <ul className="space-y-2">
             {enrolments.map((item) => (
               <li key={item.id}>
@@ -402,8 +402,8 @@ export function EnrollmentClient({
                   onClick={() => setActiveId(item.id)}
                   className={`w-full rounded border px-3 py-2 text-left text-sm ${
                     active?.id === item.id
-                      ? 'border-[#1F6FEB] bg-[#EFF6FF] text-[#0B1F3A]'
-                      : 'border-[#E3E8EF] bg-white text-[#0B1F3A]'
+                      ? 'border-[#1F6FEB] bg-[#EFF6FF] text-cx-ink'
+                      : 'border-cx-line bg-white text-cx-ink'
                   }`}
                 >
                   <span className="font-medium">{item.status}</span>
@@ -425,11 +425,11 @@ export function EnrollmentClient({
 
       {active ? (
         <section
-          className="space-y-2 rounded border border-[#E3E8EF] bg-white p-4"
+          className="space-y-2 rounded border border-cx-line bg-white p-4"
           data-testid="student-enrollment-details"
         >
-          <h2 className="text-sm font-semibold text-[#0B1F3A]">Enrolment details</h2>
-          <dl className="grid gap-2 text-sm text-[#0B1F3A] sm:grid-cols-2">
+          <h2 className="text-sm font-semibold text-cx-ink">Enrolment details</h2>
+          <dl className="grid gap-2 text-sm text-cx-ink sm:grid-cols-2">
             <div>
               <dt className="text-xs text-[#64748B]">Status</dt>
               <dd data-testid="student-enrollment-detail-status">{active.status}</dd>
@@ -460,13 +460,13 @@ export function EnrollmentClient({
 
       {active ? (
         <section className="space-y-2" data-testid="student-enrollment-history">
-          <h2 className="text-sm font-semibold text-[#0B1F3A]">Enrolment history</h2>
+          <h2 className="text-sm font-semibold text-cx-ink">Enrolment history</h2>
           {history.length === 0 ? (
             <p className="text-sm text-[#64748B]" data-testid="student-enrollment-history-empty">
               No history entries yet for this enrolment.
             </p>
           ) : (
-            <ul className="space-y-1 rounded border border-[#E3E8EF] bg-white p-3 text-sm text-[#0B1F3A]">
+            <ul className="space-y-1 rounded border border-cx-line bg-white p-3 text-sm text-cx-ink">
               {history.map((row, index) => (
                 <li
                   key={`${row.at || 'at'}-${row.action}-${index}`}
@@ -499,14 +499,14 @@ export function EnrollmentClient({
 
       {canRegister && courses.length > 0 ? (
         <section className="space-y-4" data-testid="student-enrollment-catalogue">
-          <h2 className="text-sm font-semibold text-[#0B1F3A]">Select sections</h2>
+          <h2 className="text-sm font-semibold text-cx-ink">Select sections</h2>
           {courses.map((course) => (
             <div
               key={course.id}
-              className="rounded border border-[#E3E8EF] p-3"
+              className="rounded border border-cx-line p-3"
               data-testid={`student-enrollment-course-${course.id}`}
             >
-              <p className="text-sm font-medium text-[#0B1F3A]">
+              <p className="text-sm font-medium text-cx-ink">
                 {course.code} · {course.credits} credits{course.core ? ' · required' : ''}
               </p>
               <div className="mt-2 space-y-1" data-testid={`student-enrollment-sections-${course.id}`}>
@@ -516,7 +516,7 @@ export function EnrollmentClient({
                   course.sections.map((section) => (
                     <label
                       key={section.id}
-                      className="flex items-center gap-2 text-sm text-[#0B1F3A]"
+                      className="flex items-center gap-2 text-sm text-cx-ink"
                       data-testid={`student-enrollment-section-${section.id}`}
                     >
                       <input
@@ -538,7 +538,7 @@ export function EnrollmentClient({
                       {section.seatsAvailable <= 0 && active ? (
                         <button
                           type="button"
-                          className="text-xs text-[#1F6FEB]"
+                          className="text-xs text-cx-primary"
                           data-testid={`student-enrollment-waitlist-${section.id}`}
                           onClick={() => void joinWaitlist(active.id, section.id)}
                         >
@@ -573,7 +573,7 @@ export function EnrollmentClient({
       {error ? <pre className="overflow-auto rounded bg-[#FEF2F2] p-3 text-xs text-[#991B1B]">{error}</pre> : null}
       {success ? <p className="rounded bg-[#F0FDF4] p-3 text-sm text-[#166534]">{success}</p> : null}
 
-      <Link href="/student" className="inline-block text-sm text-[#1F6FEB]">
+      <Link href="/student" className="inline-block text-sm text-cx-primary">
         Back to dashboard
       </Link>
     </main>

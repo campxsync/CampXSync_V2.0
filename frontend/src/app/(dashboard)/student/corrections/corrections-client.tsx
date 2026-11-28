@@ -191,8 +191,8 @@ export function CorrectionsClient({
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="flex items-center gap-3 text-sm text-[#6B7688]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#1F6FEB]" />
+        <div className="flex items-center gap-3 text-sm text-cx-muted">
+          <Loader2 className="h-5 w-5 animate-spin text-cx-primary" />
           Loading profile corrections & change history...
         </div>
       </div>
@@ -202,22 +202,22 @@ export function CorrectionsClient({
   return (
     <div className="space-y-6">
       {/* Breadcrumb & Navigation */}
-      <div className="flex items-center gap-2 text-xs text-[#6B7688]">
-        <Link href="/student" className="flex items-center gap-1 hover:text-[#1F6FEB] transition-colors">
+      <div className="flex items-center gap-2 text-xs text-cx-muted">
+        <Link href="/student" className="flex items-center gap-1 hover:text-cx-primary transition-colors">
           <ArrowLeft className="h-3.5 w-3.5" />
           Dashboard
         </Link>
         <span>/</span>
-        <span className="font-semibold text-[#0B1F3A]">Profile Corrections</span>
+        <span className="font-semibold text-cx-ink">Profile Corrections</span>
       </div>
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
+          <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
             Profile Correction Requests
           </h1>
-          <p className="text-xs text-[#6B7688] mt-1">
+          <p className="text-xs text-cx-muted mt-1">
             Request formal changes to protected biographical fields. All changes undergo institutional verification.
           </p>
         </div>
@@ -242,7 +242,7 @@ export function CorrectionsClient({
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <FileEdit className="h-4 w-4 text-[#1F6FEB]" />
+            <FileEdit className="h-4 w-4 text-cx-primary" />
             Submit New Correction Request
           </CardTitle>
           <CardDescription>
@@ -254,7 +254,7 @@ export function CorrectionsClient({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Target Field Select */}
               <div className="flex flex-col gap-1.5 text-left">
-                <label htmlFor="targetField" className="text-xs font-semibold text-[#1B2433] tracking-wide">
+                <label htmlFor="targetField" className="text-xs font-semibold text-cx-ink tracking-wide">
                   Target Protected Field *
                 </label>
                 <select
@@ -264,7 +264,7 @@ export function CorrectionsClient({
                     setTargetField(e.target.value);
                     setFormErrors({});
                   }}
-                  className="flex h-10 w-full rounded-[8px] border border-[#E3E8EF] bg-white px-3 py-2 text-sm text-[#1B2433] focus-visible:outline-none focus-visible:border-[#1F6FEB] focus-visible:ring-2 focus-visible:ring-[#1F6FEB]"
+                  className="flex h-10 w-full rounded-[8px] border border-cx-line bg-white px-3 py-2 text-sm text-cx-ink focus-visible:outline-none focus-visible:border-[#1F6FEB] focus-visible:ring-2 focus-visible:ring-cx-primary"
                 >
                   {SUPPORTED_FIELDS.map((f) => (
                     <option key={f.key} value={f.key}>
@@ -272,7 +272,7 @@ export function CorrectionsClient({
                     </option>
                   ))}
                 </select>
-                <span className="text-[11px] text-[#6B7688]">Protected biographical fields require registrar approval</span>
+                <span className="text-[11px] text-cx-muted">Protected biographical fields require registrar approval</span>
               </div>
 
               {/* Locked Current Value */}
@@ -303,7 +303,7 @@ export function CorrectionsClient({
 
               {/* Reason / Justification Textarea */}
               <div className="sm:col-span-2 flex flex-col gap-1.5 text-left">
-                <label htmlFor="reason" className="text-xs font-semibold text-[#1B2433] tracking-wide">
+                <label htmlFor="reason" className="text-xs font-semibold text-cx-ink tracking-wide">
                   Reason for Correction *
                 </label>
                 <textarea
@@ -318,16 +318,16 @@ export function CorrectionsClient({
                       setFormErrors((prev) => ({ ...prev, reason: '' }));
                     }
                   }}
-                  className="w-full rounded-[8px] border border-[#E3E8EF] bg-white p-3 text-sm text-[#1B2433] placeholder:text-[#6B7688] focus-visible:outline-none focus-visible:border-[#1F6FEB] focus-visible:ring-2 focus-visible:ring-[#1F6FEB]"
+                  className="w-full rounded-[8px] border border-cx-line bg-white p-3 text-sm text-cx-ink placeholder:text-cx-muted focus-visible:outline-none focus-visible:border-[#1F6FEB] focus-visible:ring-2 focus-visible:ring-cx-primary"
                 />
-                <div className="flex items-center justify-between text-[11px] text-[#6B7688]">
+                <div className="flex items-center justify-between text-[11px] text-cx-muted">
                   <span>{formErrors.reason ? <span className="text-[#D9383A]">{formErrors.reason}</span> : 'Provide authentic context for verification'}</span>
                   <span>{reason.length} / 500 characters</span>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E3E8EF]">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-cx-line">
               <Button type="submit" size="sm" disabled={submitting} className="gap-1.5">
                 {submitting ? (
                   <>
@@ -352,7 +352,7 @@ export function CorrectionsClient({
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <CardTitle className="text-base flex items-center gap-2">
-                <History className="h-4 w-4 text-[#1F6FEB]" />
+                <History className="h-4 w-4 text-cx-primary" />
                 My Correction Requests
               </CardTitle>
               <CardDescription>
@@ -361,7 +361,7 @@ export function CorrectionsClient({
             </div>
 
             {/* Status Filter Tabs */}
-            <div className="inline-flex rounded-[8px] border border-[#E3E8EF] p-0.5 bg-[#F6F8FB]">
+            <div className="inline-flex rounded-[8px] border border-cx-line p-0.5 bg-cx-canvas">
               {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -369,8 +369,8 @@ export function CorrectionsClient({
                   onClick={() => setStatusFilter(tab)}
                   className={`px-3 py-1 text-xs font-semibold rounded-[6px] transition-colors capitalize ${
                     statusFilter === tab
-                      ? 'bg-white text-[#0B1F3A] shadow-sm'
-                      : 'text-[#6B7688] hover:text-[#0B1F3A]'
+                      ? 'bg-white text-cx-ink shadow-sm'
+                      : 'text-cx-muted hover:text-cx-ink'
                   }`}
                 >
                   {tab.toLowerCase()}
@@ -382,8 +382,8 @@ export function CorrectionsClient({
         <CardContent>
           {filteredCorrections.length === 0 ? (
             <div className="text-center py-8">
-              <History className="mx-auto h-8 w-8 text-[#6B7688]/40" />
-              <p className="text-xs text-[#6B7688] mt-2">
+              <History className="mx-auto h-8 w-8 text-cx-muted/40" />
+              <p className="text-xs text-cx-muted mt-2">
                 {statusFilter === 'ALL'
                   ? 'No correction requests submitted yet.'
                   : `No requests with status ${statusFilter}.`}
@@ -393,7 +393,7 @@ export function CorrectionsClient({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                  <tr className="border-b border-cx-line text-cx-muted">
                     <th className="pb-3 font-semibold uppercase tracking-wider">Date Submitted</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Target Field</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Old Value</th>
@@ -404,17 +404,17 @@ export function CorrectionsClient({
                 </thead>
                 <tbody className="divide-y divide-[#E3E8EF]">
                   {filteredCorrections.map((req) => (
-                    <tr key={req.id} className="hover:bg-[#F6F8FB]">
-                      <td className="py-3 font-mono text-[#6B7688]">
+                    <tr key={req.id} className="hover:bg-cx-canvas">
+                      <td className="py-3 font-mono text-cx-muted">
                         {req.createdAt ? formatDate(req.createdAt) : '—'}
                       </td>
-                      <td className="py-3 font-semibold text-[#0B1F3A]">
+                      <td className="py-3 font-semibold text-cx-ink">
                         {SUPPORTED_FIELDS.find((f) => f.key === req.targetField)?.label || req.targetField}
                       </td>
-                      <td className="py-3 text-[#6B7688]">
+                      <td className="py-3 text-cx-muted">
                         {req.oldValue || 'Not provided'}
                       </td>
-                      <td className="py-3 font-medium text-[#0B1F3A]">
+                      <td className="py-3 font-medium text-cx-ink">
                         {req.newValue || 'Not provided'}
                       </td>
                       <td className="py-3 text-center">
@@ -430,10 +430,10 @@ export function CorrectionsClient({
                           {req.status || 'PENDING'}
                         </span>
                       </td>
-                      <td className="py-3 text-[#6B7688]">
+                      <td className="py-3 text-cx-muted">
                         <div>{req.decisionReason || 'Under institutional review'}</div>
                         {req.decidedAt && (
-                          <div className="text-[10px] text-[#6B7688] mt-0.5 font-mono">
+                          <div className="text-[10px] text-cx-muted mt-0.5 font-mono">
                             Decided: {formatDate(req.decidedAt)}
                           </div>
                         )}
@@ -451,7 +451,7 @@ export function CorrectionsClient({
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <Clock className="h-4 w-4 text-[#1F6FEB]" />
+            <Clock className="h-4 w-4 text-cx-primary" />
             Profile Mutation Audit Trail
           </CardTitle>
           <CardDescription>
@@ -460,20 +460,20 @@ export function CorrectionsClient({
         </CardHeader>
         <CardContent>
           {historyLogs.length === 0 ? (
-            <div className="text-center py-6 text-xs text-[#6B7688]">
+            <div className="text-center py-6 text-xs text-cx-muted">
               No historical mutations logged for this student record.
             </div>
           ) : (
             <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#E3E8EF]">
               {historyLogs.map((log, index) => (
                 <div key={log.id || index} className="relative">
-                  <div className="absolute -left-6 top-1 h-2.5 w-2.5 rounded-full bg-[#1F6FEB] ring-4 ring-white" />
+                  <div className="absolute -left-6 top-1 h-2.5 w-2.5 rounded-full bg-cx-primary ring-4 ring-white" />
                   <div className="text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-[#0B1F3A]">
+                      <span className="font-semibold text-cx-ink">
                         {log.action?.replace(/_/g, ' ') || 'ACTION'}
                       </span>
-                      <span className="font-mono text-[11px] text-[#6B7688]">
+                      <span className="font-mono text-[11px] text-cx-muted">
                         {log.timestamp ? formatDate(log.timestamp) : '—'}
                       </span>
                     </div>

@@ -105,8 +105,8 @@ export default function StudentGuardiansPage() {
       <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <Users className="h-6 w-6 text-[#1F6FEB]" />
-            <h1 data-testid="student-guardians-heading" className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
+            <Users className="h-6 w-6 text-cx-primary" />
+            <h1 data-testid="student-guardians-heading" className="text-2xl font-bold tracking-tight text-cx-ink">
               Guardians & Consent
             </h1>
           </div>
@@ -115,7 +115,7 @@ export default function StudentGuardiansPage() {
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-          <ShieldCheck className="h-4 w-4 text-[#1F6FEB]" />
+          <ShieldCheck className="h-4 w-4 text-cx-primary" />
           <span>Self-service consent (R25)</span>
         </div>
       </div>

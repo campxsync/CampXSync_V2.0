@@ -49,24 +49,24 @@ export default async function ApplicantPortalPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">Applicant Admissions Portal</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-cx-ink">Applicant Admissions Portal</h1>
             <Badge status="ACTIVE" label="Self-Service" />
           </div>
           <p className="mt-1 text-sm text-[#475569]">
-            Welcome, <span className="font-semibold text-[#0B1F3A]">{displayName || email}</span>. Track your applications, view admissions offers, and complete student enrolment.
+            Welcome, <span className="font-semibold text-cx-ink">{displayName || email}</span>. Track your applications, view admissions offers, and complete student enrolment.
           </p>
         </div>
       </div>
 
       {/* Active Applications Section */}
       <div className="space-y-4">
-        <h2 className="text-lg font-bold text-[#0B1F3A]">My Admissions Applications</h2>
+        <h2 className="text-lg font-bold text-cx-ink">My Admissions Applications</h2>
 
         {myApplications.length === 0 ? (
           <Card>
             <CardContent className="p-8 text-center">
               <FileText className="mx-auto h-12 w-12 text-[#94A3B8]" />
-              <h3 className="mt-4 text-base font-semibold text-[#0B1F3A]">No Active Applications</h3>
+              <h3 className="mt-4 text-base font-semibold text-cx-ink">No Active Applications</h3>
               <p className="mt-2 text-sm text-[#64748B]">
                 You have not submitted an admissions application yet. Explore open intakes below to apply for upcoming academic terms.
               </p>
@@ -79,7 +79,7 @@ export default async function ApplicantPortalPage() {
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-xs font-mono font-semibold text-[#1F6FEB]">
+                      <span className="text-xs font-mono font-semibold text-cx-primary">
                         {app.applicationNumber}
                       </span>
                       <CardTitle className="mt-1">Application for Admission</CardTitle>
@@ -88,19 +88,19 @@ export default async function ApplicantPortalPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm">
-                  <div className="flex justify-between border-b border-[#E3E8EF] pb-2 text-xs">
+                  <div className="flex justify-between border-b border-cx-line pb-2 text-xs">
                     <span className="text-[#64748B]">Status:</span>
-                    <span className="font-semibold text-[#0B1F3A]">{app.status}</span>
+                    <span className="font-semibold text-cx-ink">{app.status}</span>
                   </div>
-                  <div className="flex justify-between border-b border-[#E3E8EF] pb-2 text-xs">
+                  <div className="flex justify-between border-b border-cx-line pb-2 text-xs">
                     <span className="text-[#64748B]">Eligibility Check:</span>
                     <span className="font-semibold text-[#15803D]">{app.eligibilityResult || 'PASS'}</span>
                   </div>
-                  <div className="flex justify-between border-b border-[#E3E8EF] pb-2 text-xs">
+                  <div className="flex justify-between border-b border-cx-line pb-2 text-xs">
                     <span className="text-[#64748B]">Document Verification:</span>
-                    <span className="font-semibold text-[#0B1F3A]">{app.documentVerificationStatus}</span>
+                    <span className="font-semibold text-cx-ink">{app.documentVerificationStatus}</span>
                   </div>
-                  <div className="flex justify-between border-b border-[#E3E8EF] pb-2 text-xs">
+                  <div className="flex justify-between border-b border-cx-line pb-2 text-xs">
                     <span className="text-[#64748B]">Fee Payment:</span>
                     <span className="font-semibold text-[#15803D]">{app.paymentStatus || 'PAID'}</span>
                   </div>
@@ -157,20 +157,20 @@ export default async function ApplicantPortalPage() {
 
       {/* Available Intakes to Apply */}
       <div className="space-y-4 pt-4">
-        <h2 className="text-lg font-bold text-[#0B1F3A]">Open Academic Intakes</h2>
+        <h2 className="text-lg font-bold text-cx-ink">Open Academic Intakes</h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {activeIntakes.length === 0 ? (
-            <div className="col-span-full rounded-[8px] border border-[#E3E8EF] p-6 text-center text-sm text-[#64748B]">
+            <div className="col-span-full rounded-[8px] border border-cx-line p-6 text-center text-sm text-[#64748B]">
               No open intake cycles at this time. Please check back when admissions open.
             </div>
           ) : (
             activeIntakes.map((intake) => (
               <Card key={intake.id} className="p-4">
                 <div className="flex items-start justify-between">
-                  <span className="text-xs font-mono font-semibold text-[#1F6FEB]">{intake.intakeCode}</span>
+                  <span className="text-xs font-mono font-semibold text-cx-primary">{intake.intakeCode}</span>
                   <Badge status={intake.windowOpen ? 'ACTIVE' : 'LOCKED'} label={intake.windowOpen ? 'OPEN' : 'CLOSED'} />
                 </div>
-                <h3 className="mt-2 font-bold text-sm text-[#0B1F3A]">{intake.intakeName}</h3>
+                <h3 className="mt-2 font-bold text-sm text-cx-ink">{intake.intakeName}</h3>
                 <p className="mt-2 text-xs text-[#64748B]">
                   Capacity: {intake.capacity} Seats | Admitted: {intake.admittedCount || 0}
                 </p>
@@ -178,7 +178,7 @@ export default async function ApplicantPortalPage() {
                   Window: {new Date(intake.applicationWindowStart).toLocaleDateString()} – {new Date(intake.applicationWindowEnd).toLocaleDateString()}
                 </p>
                 <div className="mt-4 flex justify-between items-center">
-                  <span className="text-xs font-semibold text-[#0B1F3A]">
+                  <span className="text-xs font-semibold text-cx-ink">
                     {intake.feeRequired ? `${intake.currency} ${intake.feeAmount}` : 'Free'}
                   </span>
                   <ApplyIntakeDialog intake={intake} />
