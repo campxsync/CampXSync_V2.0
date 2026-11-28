@@ -29,7 +29,7 @@ export default function PlatformBillingAuditPage() {
   return (
     <main className="mx-auto max-w-4xl space-y-8 p-6" data-testid="iadm04-audit-evidence-desk">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-[#1B2433]" data-testid="iadm04-audit-title">
+        <h1 className="text-2xl font-semibold text-cx-ink" data-testid="iadm04-audit-title">
           Billing audit evidence
         </h1>
         <p className="text-sm text-[#5B6573]">Read-only invoices, history, and payment references. No mutations.</p>
@@ -63,7 +63,7 @@ export default function PlatformBillingAuditPage() {
         <p className="text-sm text-[#5B6573]">Mutation controls are absent on this desk.</p>
         <button
           type="button"
-          className="rounded border border-[#E3E8EF] px-3 py-1.5 text-sm"
+          className="rounded border border-cx-line px-3 py-1.5 text-sm"
           data-testid="iadm04-audit-mutation-probe"
           onClick={async () => {
             const res = await fetch('/api/platform/billing?view=invoices', {

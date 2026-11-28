@@ -60,7 +60,7 @@ export default function InstitutionBillingPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-8 p-6" data-testid="iadm04-institution-desk">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-[#1B2433]">Institute subscription</h1>
+        <h1 className="text-2xl font-semibold text-cx-ink">Institute subscription</h1>
         <p className="text-sm text-[#5B6573]">Your current plan, state, and included entitlements.</p>
       </header>
 
@@ -108,7 +108,7 @@ export default function InstitutionBillingPage() {
                 </p>
                 <button
                   type="button"
-                  className="rounded border border-amber-300 bg-white px-3 py-1.5 text-xs"
+                  className="rounded border border-amber-300 bg-cx-surface px-3 py-1.5 text-xs"
                   data-testid="iadm04-pending-refresh"
                   onClick={() => window.location.reload()}
                 >
@@ -132,7 +132,7 @@ export default function InstitutionBillingPage() {
           </section>
 
           <section className="space-y-2" data-testid="iadm04-own-entitlements">
-            <h2 className="text-lg font-medium text-[#1B2433]">Entitlements</h2>
+            <h2 className="text-lg font-medium text-cx-ink">Entitlements</h2>
             {(data?.entitlements || []).length === 0 ? (
               <p className="text-sm text-[#5B6573]">None available for the current state.</p>
             ) : (
@@ -172,7 +172,7 @@ function InstitutionUsage() {
   }, []);
   return (
     <section className="space-y-2" data-testid="iadm04-own-usage">
-      <h2 className="text-lg font-medium text-[#1B2433]">Usage vs quota</h2>
+      <h2 className="text-lg font-medium text-cx-ink">Usage vs quota</h2>
       {payload?.incompleteData && (
         <p className="text-sm text-amber-800" data-testid="iadm04-usage-incomplete">
           {payload.incompleteNote || 'Incomplete usage data — values were not invented.'}
@@ -208,7 +208,7 @@ function InstitutionInvoices() {
   }, []);
   return (
     <section className="space-y-2" data-testid="iadm04-own-invoices">
-      <h2 className="text-lg font-medium text-[#1B2433]">Invoices</h2>
+      <h2 className="text-lg font-medium text-cx-ink">Invoices</h2>
       {items.length === 0 ? (
         <p className="text-sm text-[#5B6573]">No invoices yet.</p>
       ) : (
@@ -238,12 +238,12 @@ function InstitutionPlanChange() {
   }, []);
   return (
     <section className="space-y-2" data-testid="iadm04-plan-change-request">
-      <h2 className="text-lg font-medium text-[#1B2433]">Request plan change</h2>
+      <h2 className="text-lg font-medium text-cx-ink">Request plan change</h2>
       <p className="text-sm text-[#5B6573]">Creates a request only — Super Admin must approve. Not applied directly.</p>
       <label className="block text-sm">
         Requested plan id (UUID)
         <input
-          className="mt-1 w-full rounded border border-[#E3E8EF] px-2 py-1.5 text-sm"
+          className="mt-1 w-full rounded border border-cx-line px-2 py-1.5 text-sm"
           data-testid="iadm04-plan-change-plan-id"
           value={planId}
           onChange={(e) => setPlanId(e.target.value)}
@@ -252,7 +252,7 @@ function InstitutionPlanChange() {
       </label>
       <button
         type="button"
-        className="rounded border border-[#E3E8EF] px-3 py-1.5 text-sm"
+        className="rounded border border-cx-line px-3 py-1.5 text-sm"
         data-testid="iadm04-plan-change-submit"
         onClick={async () => {
           const res = await fetch('/api/institution/billing/plan-changes', {

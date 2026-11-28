@@ -140,7 +140,7 @@ export default function PlatformBillingPage() {
   return (
     <main className="mx-auto max-w-6xl space-y-8 p-6" data-testid="iadm04-platform-desk">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-[#1B2433]" data-testid="iadm04-platform-title">
+        <h1 className="text-2xl font-semibold text-cx-ink" data-testid="iadm04-platform-title">
           Billing & subscriptions
         </h1>
         <p className="text-sm text-[#5B6573]">
@@ -161,7 +161,7 @@ export default function PlatformBillingPage() {
       )}
 
       <section className="space-y-3" data-testid="iadm04-plan-catalogue">
-        <h2 className="text-lg font-medium text-[#1B2433]">Plan & package catalogue</h2>
+        <h2 className="text-lg font-medium text-cx-ink">Plan & package catalogue</h2>
         {plans.length === 0 && !loading ? (
           <p className="text-sm text-[#5B6573]" data-testid="iadm04-plans-empty">
             No plans yet.
@@ -170,7 +170,7 @@ export default function PlatformBillingPage() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E3E8EF] text-[#5B6573]">
+                <tr className="border-b border-cx-line text-[#5B6573]">
                   <th className="py-2 pr-4">Code</th>
                   <th className="py-2 pr-4">Name</th>
                   <th className="py-2 pr-4">Version</th>
@@ -200,9 +200,9 @@ export default function PlatformBillingPage() {
 
       <section className="space-y-3" data-testid="iadm04-subscription-overview">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium text-[#1B2433]">Subscription overview</h2>
+          <h2 className="text-lg font-medium text-cx-ink">Subscription overview</h2>
           <select
-            className="h-9 rounded border border-[#E3E8EF] px-2 text-sm"
+            className="h-9 rounded border border-cx-line px-2 text-sm"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             data-testid="iadm04-sub-status-filter"
@@ -218,7 +218,7 @@ export default function PlatformBillingPage() {
           </select>
           <button
             type="button"
-            className="rounded border border-[#E3E8EF] px-3 py-1.5 text-sm"
+            className="rounded border border-cx-line px-3 py-1.5 text-sm"
             onClick={() => void runGateCheck()}
             data-testid="iadm04-entitlement-check"
           >
@@ -238,7 +238,7 @@ export default function PlatformBillingPage() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E3E8EF] text-[#5B6573]">
+                <tr className="border-b border-cx-line text-[#5B6573]">
                   <th className="py-2 pr-4">Institute</th>
                   <th className="py-2 pr-4">Plan</th>
                   <th className="py-2 pr-4">Status</th>
@@ -263,9 +263,9 @@ export default function PlatformBillingPage() {
       </section>
 
       <section className="space-y-3" data-testid="iadm04-trial-policy">
-        <h2 className="text-lg font-medium text-[#1B2433]">Trial & renewal policy (DEMO)</h2>
+        <h2 className="text-lg font-medium text-cx-ink">Trial & renewal policy (DEMO)</h2>
         {policy ? (
-          <ul className="space-y-1 text-sm text-[#1B2433]">
+          <ul className="space-y-1 text-sm text-cx-ink">
             {Object.entries(policy).map(([k, v]) => (
               <li key={k}>
                 <span className="font-mono text-xs text-[#5B6573]">{k}</span>: {String(v)}
@@ -279,10 +279,10 @@ export default function PlatformBillingPage() {
 
       <section className="space-y-3" data-testid="iadm04-invoice-desk">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium text-[#1B2433]">Invoices</h2>
+          <h2 className="text-lg font-medium text-cx-ink">Invoices</h2>
           <button
             type="button"
-            className="rounded border border-[#E3E8EF] px-3 py-1.5 text-sm"
+            className="rounded border border-cx-line px-3 py-1.5 text-sm"
             data-testid="iadm04-generate-invoice"
             onClick={async () => {
               const sub = subs.find((s) => s.status === 'ACTIVE' || s.status === 'TRIAL' || s.status === 'PENDING');
@@ -326,7 +326,7 @@ export default function PlatformBillingPage() {
       </section>
 
       <section className="space-y-3" data-testid="iadm04-plan-change-desk">
-        <h2 className="text-lg font-medium text-[#1B2433]">Plan-change requests</h2>
+        <h2 className="text-lg font-medium text-cx-ink">Plan-change requests</h2>
         {planChanges.length === 0 ? (
           <p className="text-sm text-[#5B6573]">No plan-change requests.</p>
         ) : (
@@ -340,7 +340,7 @@ export default function PlatformBillingPage() {
                   <>
                     <button
                       type="button"
-                      className="rounded border border-[#E3E8EF] px-2 py-1 text-xs"
+                      className="rounded border border-cx-line px-2 py-1 text-xs"
                       data-testid={`iadm04-plan-change-approve-${pc.id}`}
                       onClick={async () => {
                         const res = await fetch(
@@ -360,7 +360,7 @@ export default function PlatformBillingPage() {
                     </button>
                     <button
                       type="button"
-                      className="rounded border border-[#E3E8EF] px-2 py-1 text-xs"
+                      className="rounded border border-cx-line px-2 py-1 text-xs"
                       onClick={async () => {
                         const res = await fetch(
                           `/api/platform/billing?view=plan-changes-decide&id=${encodeURIComponent(pc.id)}`,
@@ -387,13 +387,13 @@ export default function PlatformBillingPage() {
       </section>
 
       <section className="space-y-3" data-testid="iadm04-offline-desk">
-        <h2 className="text-lg font-medium text-[#1B2433]">Offline payment & reconciliation</h2>
+        <h2 className="text-lg font-medium text-cx-ink">Offline payment & reconciliation</h2>
         <p className="text-sm text-[#5B6573]">
           Record evidence (R01-A) then reconcile with a different Super Admin (R01-B). Same actor is denied.
         </p>
         <button
           type="button"
-          className="rounded border border-[#E3E8EF] px-3 py-1.5 text-sm"
+          className="rounded border border-cx-line px-3 py-1.5 text-sm"
           data-testid="iadm04-offline-record"
           onClick={async () => {
             const inv = invoices.find((i) => i.status === 'ISSUED' || i.status === 'DUE');
@@ -426,13 +426,13 @@ export default function PlatformBillingPage() {
       </section>
 
       <section className="space-y-3" data-testid="iadm04-online-payment-desk">
-        <h2 className="text-lg font-medium text-[#1B2433]">Online payment & reconciliation</h2>
+        <h2 className="text-lg font-medium text-cx-ink">Online payment & reconciliation</h2>
         <p className="text-sm text-[#5B6573]">
           DEV simulator only — initiate is not settlement. Signed callback confirms payment.
         </p>
         <button
           type="button"
-          className="rounded border border-[#E3E8EF] px-3 py-1.5 text-sm"
+          className="rounded border border-cx-line px-3 py-1.5 text-sm"
           data-testid="iadm04-online-initiate"
           onClick={async () => {
             const inv = invoices.find((i) => i.status === 'ISSUED' || i.status === 'DUE');
@@ -475,7 +475,7 @@ export default function PlatformBillingPage() {
                 {(op.status === 'MISMATCHED' || op.status === 'UNMATCHED' || op.status === 'FAILED') && (
                   <button
                     type="button"
-                    className="rounded border border-[#E3E8EF] px-2 py-1 text-xs"
+                    className="rounded border border-cx-line px-2 py-1 text-xs"
                     data-testid={`iadm04-online-reconcile-${op.id}`}
                     onClick={async () => {
                       const res = await fetch(
@@ -504,7 +504,7 @@ export default function PlatformBillingPage() {
       </section>
 
       <section className="space-y-3" data-testid="iadm04-ops-callback-desk">
-        <h2 className="text-lg font-medium text-[#1B2433]">System ops — failed callbacks</h2>
+        <h2 className="text-lg font-medium text-cx-ink">System ops — failed callbacks</h2>
         <p className="text-sm text-[#5B6573]">
           System Admin may inspect and retry failed callbacks only (no commercial authority).
         </p>
@@ -521,7 +521,7 @@ export default function PlatformBillingPage() {
                 </span>
                 <button
                   type="button"
-                  className="rounded border border-[#E3E8EF] px-2 py-1 text-xs"
+                  className="rounded border border-cx-line px-2 py-1 text-xs"
                   data-testid={`iadm04-callback-retry-${cb.id}`}
                   onClick={async () => {
                     const res = await fetch(
@@ -543,10 +543,10 @@ export default function PlatformBillingPage() {
 
       <section className="space-y-3" data-testid="iadm04-renewal-desk">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium text-[#1B2433]">Renewal & expiry</h2>
+          <h2 className="text-lg font-medium text-cx-ink">Renewal & expiry</h2>
           <button
             type="button"
-            className="rounded border border-[#E3E8EF] px-3 py-1.5 text-sm"
+            className="rounded border border-cx-line px-3 py-1.5 text-sm"
             data-testid="iadm04-jobs-run"
             onClick={async () => {
               const res = await fetch('/api/platform/billing?view=jobs-run', {
@@ -579,7 +579,7 @@ export default function PlatformBillingPage() {
                 {r.bucket === 'DUE' || r.status === 'GRACE' ? (
                   <button
                     type="button"
-                    className="rounded border border-[#E3E8EF] px-2 py-1 text-xs"
+                    className="rounded border border-cx-line px-2 py-1 text-xs"
                     data-testid={`iadm04-renewal-expire-${r.id}`}
                     onClick={async () => {
                       const res = await fetch(
@@ -608,7 +608,7 @@ export default function PlatformBillingPage() {
       </section>
 
       <section className="space-y-3" data-testid="iadm04-billing-reports">
-        <h2 className="text-lg font-medium text-[#1B2433]">Billing reports</h2>
+        <h2 className="text-lg font-medium text-cx-ink">Billing reports</h2>
         {!report ? (
           <p className="text-sm text-[#5B6573]">No report loaded.</p>
         ) : (
