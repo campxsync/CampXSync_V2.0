@@ -40,8 +40,8 @@ export default function PlatformSecurityAuditPage() {
 
   return (
     <main data-testid="iadm07-auditor-desk" className="mx-auto max-w-4xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">Security audit evidence (read-only)</h1>
-      <p className="text-slate-600">Auditor may inspect IADM07_% audit rows; mutations are denied.</p>
+      <h1 className="text-2xl font-semibold font-display text-cx-ink">Security audit evidence (read-only)</h1>
+      <p className="text-cx-muted">Auditor may inspect IADM07_% audit rows; mutations are denied.</p>
       {error ? <p data-testid="iadm07-access-denied">{error}</p> : null}
       <section data-testid="iadm07-audit-list" className="space-y-1 text-sm">
         {items.map((row) => (
@@ -54,7 +54,7 @@ export default function PlatformSecurityAuditPage() {
       <button
         type="button"
         data-testid="iadm07-auditor-export-attempt"
-        className="rounded bg-slate-100 px-3 py-2 text-sm"
+        className="rounded bg-cx-canvas px-3 py-2 text-sm"
         onClick={() => void tryExport()}
       >
         Attempt mutation (must 403)

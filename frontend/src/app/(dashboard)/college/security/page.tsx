@@ -60,8 +60,8 @@ export default function CollegeSecurityPage() {
 
   return (
     <main data-testid="iadm07-college-desk" className="mx-auto max-w-4xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">College Security Summary</h1>
-      <p className="text-slate-600">Published standards and institute posture counts only — no finding detail.</p>
+      <h1 className="text-2xl font-semibold font-display text-cx-ink">College Security Summary</h1>
+      <p className="text-cx-muted">Published standards and institute posture counts only — no finding detail.</p>
       <section data-testid="iadm07-college-summary" className="space-y-2">
         <p data-testid="iadm07-scope-tenant" className="text-sm">
           Scope: {String(summary?.scopeTenantId ?? '')}
@@ -69,7 +69,7 @@ export default function CollegeSecurityPage() {
         <p data-testid="iadm07-published-count" className="text-sm">
           Published standards: {String(summary?.publishedStandardsCount ?? '—')}
         </p>
-        <pre className="rounded bg-slate-50 p-3 text-xs">{JSON.stringify(summary?.indicators ?? summary, null, 2)}</pre>
+        <pre className="rounded bg-cx-canvas p-3 text-xs">{JSON.stringify(summary?.indicators ?? summary, null, 2)}</pre>
       </section>
       <section data-testid="iadm07-college-standards">
         <h2 className="mb-2 text-lg font-medium">Published standards</h2>

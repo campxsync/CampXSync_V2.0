@@ -191,7 +191,7 @@ export default function PlatformSecurityPage() {
           <li
             key={String(row.id)}
             data-testid={`iadm07-${prefix}-${code}`}
-            className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-2"
+            className="flex flex-wrap items-center gap-2 border-b border-cx-line pb-2"
           >
             <span>
               <strong>{code}</strong> — {String(row.title ?? row.summary ?? '')} · {String(row.status ?? '')}
@@ -207,8 +207,8 @@ export default function PlatformSecurityPage() {
     if (tab === 'posture') {
       return (
         <section data-testid="iadm07-posture" className="space-y-2">
-          <p className="text-sm text-slate-500">Scope: {String(posture?.scopeTenantId ?? 'platform')}</p>
-          <pre className="overflow-auto rounded bg-slate-50 p-3 text-xs">{JSON.stringify(posture?.indicators ?? posture, null, 2)}</pre>
+          <p className="text-sm text-cx-muted">Scope: {String(posture?.scopeTenantId ?? 'platform')}</p>
+          <pre className="overflow-auto rounded bg-cx-canvas p-3 text-xs">{JSON.stringify(posture?.indicators ?? posture, null, 2)}</pre>
         </section>
       );
     }
@@ -232,7 +232,7 @@ export default function PlatformSecurityPage() {
             <button
               type="button"
               data-testid="iadm07-propose-standard"
-              className="rounded bg-slate-800 px-3 py-1 text-sm text-white"
+              className="rounded bg-cx-primary px-3 py-1 text-sm text-white"
               onClick={() => void proposeStandard()}
             >
               Propose standard (R02)
@@ -244,7 +244,7 @@ export default function PlatformSecurityPage() {
                   <button
                     type="button"
                     data-testid={`iadm07-approve-standard-${s.code}`}
-                    className="rounded bg-slate-100 px-2 py-1 text-xs"
+                    className="rounded bg-cx-canvas px-2 py-1 text-xs"
                     onClick={() => void transition('standard-transition', String(s.id), 'APPROVED')}
                   >
                     Approve {String(s.code)}
@@ -252,7 +252,7 @@ export default function PlatformSecurityPage() {
                   <button
                     type="button"
                     data-testid={`iadm07-publish-standard-${s.code}`}
-                    className="rounded bg-slate-100 px-2 py-1 text-xs"
+                    className="rounded bg-cx-canvas px-2 py-1 text-xs"
                     onClick={() => void transition('standard-transition', String(s.id), 'PUBLISHED')}
                   >
                     Publish {String(s.code)}
@@ -275,7 +275,7 @@ export default function PlatformSecurityPage() {
                 key={String(s.id)}
                 type="button"
                 data-testid={`iadm07-triage-signal-${s.correlationId ?? s.id}`}
-                className="mr-2 rounded bg-slate-100 px-2 py-1 text-xs"
+                className="mr-2 rounded bg-cx-canvas px-2 py-1 text-xs"
                 onClick={() => void transition('signal-transition', String(s.id), 'INVESTIGATING')}
               >
                 Triage {String(s.correlationId ?? s.id)}
@@ -284,7 +284,7 @@ export default function PlatformSecurityPage() {
           <div data-testid="iadm07-denial-events" className="border-t pt-3">
             <h3 className="mb-2 text-sm font-medium">Denial events (shared audit, read-only)</h3>
             {denials.length === 0 ? (
-              <p data-testid="iadm07-denial-events-empty" className="text-xs text-slate-500">
+              <p data-testid="iadm07-denial-events-empty" className="text-xs text-cx-muted">
                 No denial events recorded
               </p>
             ) : (
@@ -313,7 +313,7 @@ export default function PlatformSecurityPage() {
                 key={String(f.id)}
                 type="button"
                 data-testid={`iadm07-triage-finding-${f.code}`}
-                className="mr-2 rounded bg-slate-100 px-2 py-1 text-xs"
+                className="mr-2 rounded bg-cx-canvas px-2 py-1 text-xs"
                 onClick={() => void transition('finding-transition', String(f.id), 'TRIAGED')}
               >
                 Triage {String(f.code)}
@@ -331,7 +331,7 @@ export default function PlatformSecurityPage() {
           <button
             type="button"
             data-testid="iadm07-request-exception"
-            className="rounded bg-slate-800 px-3 py-1 text-sm text-white"
+            className="rounded bg-cx-primary px-3 py-1 text-sm text-white"
             onClick={() => void requestException()}
           >
             Request exception (R02)
@@ -366,7 +366,7 @@ export default function PlatformSecurityPage() {
                 key={String(a.id)}
                 type="button"
                 data-testid={`iadm07-ack-alert-${a.code}`}
-                className="mr-2 rounded bg-slate-100 px-2 py-1 text-xs"
+                className="mr-2 rounded bg-cx-canvas px-2 py-1 text-xs"
                 onClick={() => void transition('alert-transition', String(a.id), 'ACKNOWLEDGED')}
               >
                 Acknowledge {String(a.code)}
@@ -379,7 +379,7 @@ export default function PlatformSecurityPage() {
     if (tab === 'reports') {
       return (
         <section data-testid="iadm07-reports">
-          <pre className="rounded bg-slate-50 p-3 text-xs">{JSON.stringify(reports, null, 2)}</pre>
+          <pre className="rounded bg-cx-canvas p-3 text-xs">{JSON.stringify(reports, null, 2)}</pre>
         </section>
       );
     }
@@ -407,7 +407,7 @@ export default function PlatformSecurityPage() {
             key={t}
             type="button"
             data-testid={`iadm07-tab-${t}`}
-            className={`rounded px-3 py-1 text-sm ${tab === t ? 'bg-slate-800 text-white' : 'bg-slate-100'}`}
+            className={`rounded px-3 py-1 text-sm ${tab === t ? 'bg-cx-primary text-white' : 'bg-cx-canvas'}`}
             onClick={() => void loadTab(t)}
           >
             {t}
@@ -422,7 +422,7 @@ export default function PlatformSecurityPage() {
         <button
           type="button"
           data-testid="iadm07-stale-7d"
-          className="rounded bg-slate-100 px-2 py-1 text-xs"
+          className="rounded bg-cx-canvas px-2 py-1 text-xs"
           onClick={() => void setStaleThreshold(10080)}
         >
           Set 7d
@@ -430,7 +430,7 @@ export default function PlatformSecurityPage() {
         <button
           type="button"
           data-testid="iadm07-stale-1d"
-          className="rounded bg-slate-100 px-2 py-1 text-xs"
+          className="rounded bg-cx-canvas px-2 py-1 text-xs"
           onClick={() => void setStaleThreshold(1440)}
         >
           Set 1d
@@ -438,7 +438,7 @@ export default function PlatformSecurityPage() {
       </div>
 
       <div className="flex flex-wrap gap-2" data-testid="iadm07-fault-controls">
-        <span className="text-sm text-slate-500">DEMO ONLY faults:</span>
+        <span className="text-sm text-cx-muted">DEMO ONLY faults:</span>
         <button
           type="button"
           data-testid="iadm07-fault-audit"
@@ -458,7 +458,7 @@ export default function PlatformSecurityPage() {
         <button
           type="button"
           data-testid="iadm07-fault-clear"
-          className="rounded bg-slate-100 px-2 py-1 text-sm"
+          className="rounded bg-cx-canvas px-2 py-1 text-sm"
           onClick={() => void setOutage({ auditDisabled: false, simulatorDisabled: false, notificationsDisabled: false })}
         >
           Clear faults
@@ -472,7 +472,7 @@ export default function PlatformSecurityPage() {
   if (loading) {
     return (
       <main data-testid="iadm07-platform-desk" className="mx-auto max-w-5xl space-y-4 p-6">
-        <h1 className="text-2xl font-semibold">Security &amp; Compliance Governance</h1>
+        <h1 className="text-2xl font-semibold font-display text-cx-ink">Security &amp; Compliance Governance</h1>
         {deskControls}
         <p>Loading…</p>
       </main>
@@ -482,7 +482,7 @@ export default function PlatformSecurityPage() {
   if (error) {
     return (
       <main data-testid="iadm07-platform-desk" className="mx-auto max-w-5xl space-y-4 p-6">
-        <h1 className="text-2xl font-semibold">Security &amp; Compliance Governance</h1>
+        <h1 className="text-2xl font-semibold font-display text-cx-ink">Security &amp; Compliance Governance</h1>
         {deskControls}
         <p data-testid="iadm07-access-denied" className="text-red-700">
           {error}
@@ -499,8 +499,8 @@ export default function PlatformSecurityPage() {
   return (
     <main data-testid="iadm07-platform-desk" className="mx-auto max-w-5xl space-y-6 p-6">
       <header>
-        <h1 className="text-2xl font-semibold">Security &amp; Compliance Governance</h1>
-        <p className="text-slate-600">Registers &amp; posture — governance only, not enforcement.</p>
+        <h1 className="text-2xl font-semibold font-display text-cx-ink">Security &amp; Compliance Governance</h1>
+        <p className="text-cx-muted">Registers &amp; posture — governance only, not enforcement.</p>
         {seededVisible ? (
           <p data-testid="iadm07-seeded-hint" className="text-xs text-amber-700">
             DEMO ONLY seeded rows include SEC-FIND-001, SEC-ALERT-001, SEC-EXC-001, SEC-STD-ACCESS, SEC-SRC-STALE.

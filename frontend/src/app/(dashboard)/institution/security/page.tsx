@@ -126,13 +126,13 @@ export default function InstitutionSecurityPage() {
 
   return (
     <main data-testid="iadm07-institution-desk" className="mx-auto max-w-4xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">Institute Security Posture</h1>
-      <p className="text-slate-600">Own institute registers only. No standard edits or resolve.</p>
+      <h1 className="text-2xl font-semibold font-display text-cx-ink">Institute Security Posture</h1>
+      <p className="text-cx-muted">Own institute registers only. No standard edits or resolve.</p>
       <p data-testid="iadm07-scope-tenant" className="text-sm">
         Scope: {String(posture?.scopeTenantId ?? '')}
       </p>
       <section data-testid="iadm07-institute-posture">
-        <pre className="overflow-auto rounded bg-slate-50 p-3 text-xs">{JSON.stringify(posture?.indicators ?? posture, null, 2)}</pre>
+        <pre className="overflow-auto rounded bg-cx-canvas p-3 text-xs">{JSON.stringify(posture?.indicators ?? posture, null, 2)}</pre>
       </section>
 
       <section data-testid="iadm07-institute-findings" className="space-y-2">
@@ -147,7 +147,7 @@ export default function InstitutionSecurityPage() {
                 <button
                   type="button"
                   data-testid={`iadm07-advance-finding-${f.code}`}
-                  className="rounded bg-slate-800 px-2 py-0.5 text-xs text-white"
+                  className="rounded bg-cx-primary px-2 py-0.5 text-xs text-white"
                   onClick={() => void advanceFinding(f)}
                 >
                   → {FINDING_FLOW[String(f.status)]}
@@ -156,7 +156,7 @@ export default function InstitutionSecurityPage() {
               <button
                 type="button"
                 data-testid={`iadm07-attach-evidence-${f.code}`}
-                className="rounded bg-slate-100 px-2 py-0.5 text-xs"
+                className="rounded bg-cx-canvas px-2 py-0.5 text-xs"
                 onClick={() => void attachEvidence(f)}
               >
                 Attach evidence ref
@@ -183,7 +183,7 @@ export default function InstitutionSecurityPage() {
               <button
                 type="button"
                 data-testid={`iadm07-institute-ack-${a.code}`}
-                className="rounded bg-slate-100 px-2 py-0.5 text-xs"
+                className="rounded bg-cx-canvas px-2 py-0.5 text-xs"
                 onClick={() => void ackAlert(a)}
               >
                 Acknowledge
@@ -205,7 +205,7 @@ export default function InstitutionSecurityPage() {
         <button
           type="button"
           data-testid="iadm07-institute-request-exception"
-          className="rounded bg-slate-800 px-3 py-2 text-sm text-white"
+          className="rounded bg-cx-primary px-3 py-2 text-sm text-white"
           onClick={() => void requestException()}
         >
           Request exception
