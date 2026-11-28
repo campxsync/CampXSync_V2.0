@@ -86,7 +86,7 @@ export default function ConfigurationKeyPage() {
         </p>
       )}
       {detail && (
-        <dl className="grid gap-3 rounded border border-slate-200 bg-white p-4 text-sm sm:grid-cols-2">
+        <dl className="grid gap-3 rounded border border-slate-200 bg-cx-surface p-4 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-slate-500">Domain</dt>
             <dd>{detail.domain}</dd>
@@ -111,7 +111,7 @@ export default function ConfigurationKeyPage() {
       )}
 
       {key !== 'iam.delegation.max_validity_days' && (
-        <section className="space-y-3 rounded border border-slate-200 bg-white p-4" data-testid="iadm02-create-draft">
+        <section className="space-y-3 rounded border border-slate-200 bg-cx-surface p-4" data-testid="iadm02-create-draft">
           <h2 className="text-lg font-medium">Create draft</h2>
           <label className="block text-sm">
             Proposed value

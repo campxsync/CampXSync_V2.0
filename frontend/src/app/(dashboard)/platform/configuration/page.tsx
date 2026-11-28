@@ -87,19 +87,19 @@ export default function PlatformConfigurationPage() {
           className="grid gap-4 sm:grid-cols-3"
           data-testid="iadm02-config-dashboard"
         >
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <div className="rounded-lg border border-slate-200 bg-cx-surface p-4">
             <p className="text-xs uppercase text-slate-500">Active version</p>
             <p className="mt-1 text-lg font-medium" data-testid="iadm02-active-version">
               {dashboard.activeVersion?.versionLabel || '—'}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <div className="rounded-lg border border-slate-200 bg-cx-surface p-4">
             <p className="text-xs uppercase text-slate-500">Pending drafts</p>
             <p className="mt-1 text-lg font-medium" data-testid="iadm02-pending-drafts">
               {dashboard.pendingDrafts ?? 0}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <div className="rounded-lg border border-slate-200 bg-cx-surface p-4">
             <p className="text-xs uppercase text-slate-500">Validation failures</p>
             <p className="mt-1 text-lg font-medium" data-testid="iadm02-validation-failures">
               {dashboard.validationFailures ?? 0}
@@ -181,7 +181,7 @@ export default function PlatformConfigurationPage() {
         </p>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-cx-surface">
         <table className="min-w-full text-left text-sm" data-testid="iadm02-catalogue-table">
           <thead className="border-b bg-slate-50 text-slate-600">
             <tr>

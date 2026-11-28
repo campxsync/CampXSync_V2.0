@@ -61,7 +61,7 @@ export default function ConfigurationPoliciesPage() {
       {error && <p className="text-red-700">{error}</p>}
       <ul className="space-y-2" data-testid="iadm02-policies-list">
         {items.map((p) => (
-          <li key={p.policyCode} className="rounded border bg-white p-3 text-sm">
+          <li key={p.policyCode} className="rounded border bg-cx-surface p-3 text-sm">
             <p className="font-medium">{p.policyCode}</p>
             <p className="text-slate-600">
               {p.name} · {p.category} · {p.enforcementMode}
@@ -69,7 +69,7 @@ export default function ConfigurationPoliciesPage() {
           </li>
         ))}
       </ul>
-      <section className="space-y-3 rounded border bg-white p-4" data-testid="iadm02-policy-draft">
+      <section className="space-y-3 rounded border bg-cx-surface p-4" data-testid="iadm02-policy-draft">
         <h2 className="font-medium">Propose policy draft (R01)</h2>
         <input
           className="w-full rounded border px-3 py-2 text-sm"

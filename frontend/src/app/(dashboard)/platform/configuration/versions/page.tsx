@@ -107,7 +107,7 @@ export default function ConfigurationVersionsPage() {
       )}
       <ul className="space-y-2" data-testid="iadm02-versions-list">
         {items.map((v) => (
-          <li key={v.versionId} className="rounded border bg-white p-3 text-sm">
+          <li key={v.versionId} className="rounded border bg-cx-surface p-3 text-sm">
             <p className="font-medium">
               {v.versionLabel} · {v.status}
             </p>
@@ -128,7 +128,7 @@ export default function ConfigurationVersionsPage() {
           </li>
         ))}
       </ul>
-      <section className="space-y-3 rounded border bg-white p-4">
+      <section className="space-y-3 rounded border bg-cx-surface p-4">
         <h2 className="font-medium">Compare</h2>
         <div className="flex flex-wrap gap-2">
           <select
