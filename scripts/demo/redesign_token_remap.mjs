@@ -22,6 +22,16 @@ const replacements = [
   [/hover:bg-\[#F6F8FB\]/g, 'hover:bg-cx-canvas'],
   [/hover:text-\[#1F6FEB\]/g, 'hover:text-cx-primary'],
   [/bg-white(?![/\w-])/g, 'bg-cx-surface'],
+  [/text-slate-600/g, 'text-cx-muted'],
+  [/text-slate-500/g, 'text-cx-muted'],
+  [/text-slate-700/g, 'text-cx-ink'],
+  [/bg-slate-50/g, 'bg-cx-canvas'],
+  [/bg-slate-100/g, 'bg-cx-canvas'],
+  [/bg-slate-200/g, 'bg-cx-line'],
+  [/bg-slate-800/g, 'bg-cx-primary'],
+  [/border-slate-100/g, 'border-cx-line'],
+  [/border-slate-200/g, 'border-cx-line'],
+  [/text-2xl font-semibold(?! text-cx)/g, 'text-2xl font-semibold font-display text-cx-ink'],
 ];
 
 function walk(dir, out = []) {

@@ -31,7 +31,7 @@ export default function GovernanceAuditPage() {
   return (
     <main data-testid="iadm05-auditor-desk" className="mx-auto max-w-4xl space-y-6 p-6">
       <header>
-        <h1 className="text-2xl font-semibold">Governance evidence</h1>
+        <h1 className="text-2xl font-semibold font-display text-cx-ink">Governance evidence</h1>
         <p className="text-sm text-neutral-600">
           Auditor (R28) read-only view of policy versions and request/receipt references. No write or
           audit-administration controls.

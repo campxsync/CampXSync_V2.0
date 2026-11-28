@@ -120,7 +120,7 @@ export default function PlatformGovernancePage() {
   return (
     <main data-testid="iadm05-platform-desk" className="mx-auto max-w-6xl space-y-8 p-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Data governance</h1>
+        <h1 className="text-2xl font-semibold font-display text-cx-ink tracking-tight">Data governance</h1>
         <p className="mt-1 text-sm text-neutral-600">
           IADM-05 policy catalogue — DEMO ONLY labels; retention durations stay TBC. Domain services
           execute export/erasure; this desk governs policy only.

@@ -31,7 +31,7 @@ export default function CollegeGovernancePage() {
   return (
     <main data-testid="iadm05-college-desk" className="mx-auto max-w-4xl space-y-6 p-6">
       <header>
-        <h1 className="text-2xl font-semibold">College policy view</h1>
+        <h1 className="text-2xl font-semibold font-display text-cx-ink">College policy view</h1>
         <p className="text-sm text-neutral-600">
           Applicable published policy and informational domain-workflow entry points. IADM-05 does
           not trigger domain execution from this screen.

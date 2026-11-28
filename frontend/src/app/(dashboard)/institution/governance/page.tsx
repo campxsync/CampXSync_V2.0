@@ -28,7 +28,7 @@ export default function InstitutionGovernancePage() {
   return (
     <main data-testid="iadm05-institution-desk" className="mx-auto max-w-4xl space-y-6 p-6">
       <header>
-        <h1 className="text-2xl font-semibold">Institute policy adherence</h1>
+        <h1 className="text-2xl font-semibold font-display text-cx-ink">Institute policy adherence</h1>
         <p className="text-sm text-neutral-600">
           View-only. Shows published policies applicable to your institute and your own governance
           request status. No write controls (G-16).
