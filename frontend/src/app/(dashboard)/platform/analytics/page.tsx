@@ -160,18 +160,18 @@ export default function PlatformAnalyticsPage() {
           </p>
         ) : null}
         {payload?.policyResolution ? (
-          <p data-testid="iadm06-policy-resolution" className="text-sm text-slate-600">
+          <p data-testid="iadm06-policy-resolution" className="text-sm text-cx-muted">
             Policy: {String((payload.policyResolution as Record<string, unknown>).code)} v
             {String((payload.policyResolution as Record<string, unknown>).versionNo)}
           </p>
         ) : null}
-        <p className="text-sm text-slate-500" data-testid="iadm06-query-time">
+        <p className="text-sm text-cx-muted" data-testid="iadm06-query-time">
           Refresh (query time): {String(payload?.queryTime || '')}
         </p>
         {codes.map((code) => {
           const m = metrics[code];
           return (
-            <section key={code} data-testid={`iadm06-metric-${code}`} className="border-b border-slate-200 pb-3">
+            <section key={code} data-testid={`iadm06-metric-${code}`} className="border-b border-cx-line pb-3">
               <h3 className="font-medium">{code}</h3>
               <p className="text-sm">Status: {m.status}</p>
               {m.demoValuesLabel ? <p className="text-sm text-amber-700">{m.demoValuesLabel}</p> : null}
@@ -207,7 +207,7 @@ export default function PlatformAnalyticsPage() {
             key={t}
             type="button"
             data-testid={`iadm06-tab-${t}`}
-            className={`rounded px-3 py-1 text-sm ${tab === t ? 'bg-slate-800 text-white' : 'bg-slate-100'}`}
+            className={`rounded px-3 py-1 text-sm ${tab === t ? 'bg-cx-primary text-white' : 'bg-cx-canvas'}`}
             onClick={() => void loadTab(t)}
           >
             {t}
@@ -235,10 +235,10 @@ export default function PlatformAnalyticsPage() {
         >
           Suppression threshold (DEMO ONLY): {String(suppression?.threshold ?? '—')}
         </span>
-        <button type="button" data-testid="iadm06-threshold-low" className="rounded bg-slate-100 px-2 py-1 text-sm" onClick={() => void setThreshold(1)}>
+        <button type="button" data-testid="iadm06-threshold-low" className="rounded bg-cx-canvas px-2 py-1 text-sm" onClick={() => void setThreshold(1)}>
           Demo low
         </button>
-        <button type="button" data-testid="iadm06-threshold-high" className="rounded bg-slate-100 px-2 py-1 text-sm" onClick={() => void setThreshold(50)}>
+        <button type="button" data-testid="iadm06-threshold-high" className="rounded bg-cx-canvas px-2 py-1 text-sm" onClick={() => void setThreshold(50)}>
           Demo raise
         </button>
       </div>
@@ -259,7 +259,7 @@ export default function PlatformAnalyticsPage() {
         <button type="button" data-testid="iadm06-fault-export" className="rounded bg-amber-100 px-2 py-1 text-sm" onClick={() => void setOutage({ exportFailOnce: true })}>
           Fail next export
         </button>
-        <button type="button" data-testid="iadm06-fault-clear" className="rounded bg-slate-100 px-2 py-1 text-sm" onClick={() => void setOutage({ auditDisabled: false, iadm01Disabled: false, iadm04Disabled: false, iadm05Disabled: false, exportFailOnce: false })}>
+        <button type="button" data-testid="iadm06-fault-clear" className="rounded bg-cx-canvas px-2 py-1 text-sm" onClick={() => void setOutage({ auditDisabled: false, iadm01Disabled: false, iadm04Disabled: false, iadm05Disabled: false, exportFailOnce: false })}>
           Clear faults
         </button>
       </div>
@@ -355,7 +355,7 @@ export default function PlatformAnalyticsPage() {
                   <button
                     type="button"
                     data-testid={`iadm06-export-retry-${ex.id}`}
-                    className="rounded bg-slate-200 px-2 py-0.5 text-xs"
+                    className="rounded bg-cx-line px-2 py-0.5 text-xs"
                     onClick={() => void retryExport(String(ex.id))}
                   >
                     Retry
