@@ -150,7 +150,7 @@ export default async function FacultyAttendancePage(props: PageProps) {
   return (
     <div className="space-y-6" data-testid="faculty-attendance-page">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]" data-testid="faculty-attendance-heading">
+        <h1 className="text-2xl font-bold tracking-tight text-cx-ink" data-testid="faculty-attendance-heading">
           Faculty Attendance Capture
         </h1>
         <p className="text-xs text-[#475569] mt-1">

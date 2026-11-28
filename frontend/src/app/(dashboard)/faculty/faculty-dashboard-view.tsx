@@ -92,8 +92,8 @@ export function FacultyDashboardView({
           <div key="today" className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-[#0B1F3A] flex items-center gap-2">
-                  <Calendar className="h-4.5 w-4.5 text-[#1F6FEB]" />
+                <h2 className="text-base font-bold text-cx-ink flex items-center gap-2">
+                  <Calendar className="h-4.5 w-4.5 text-cx-primary" />
                   Today&apos;s Timetable Slots ({todaySlots.length})
                 </h2>
                 <p className="text-xs text-[#475569]">
@@ -103,10 +103,10 @@ export function FacultyDashboardView({
             </div>
 
             {todaySlots.length === 0 ? (
-              <Card className="p-8 text-center bg-[#F6F8FB]/50 border-dashed">
-                <BookOpen className="mx-auto h-8 w-8 text-[#6B7688]/60" />
-                <p className="text-sm font-semibold text-[#0B1F3A] mt-2">No Scheduled Classes Today</p>
-                <p className="text-xs text-[#6B7688] mt-1 max-w-sm mx-auto">
+              <Card className="p-8 text-center bg-cx-canvas/50 border-dashed">
+                <BookOpen className="mx-auto h-8 w-8 text-cx-muted/60" />
+                <p className="text-sm font-semibold text-cx-ink mt-2">No Scheduled Classes Today</p>
+                <p className="text-xs text-cx-muted mt-1 max-w-sm mx-auto">
                   You have no teaching periods scheduled for {dayName}. Check upcoming slots below or visit My Sessions.
                 </p>
               </Card>
@@ -124,10 +124,10 @@ export function FacultyDashboardView({
                           ? 'border-[#B2E6CE] bg-[#EAF8F1]/10'
                           : isOpen
                           ? 'border-[#B8D3FC] bg-[#E8F0FE]/10'
-                          : 'border-[#E3E8EF] hover:border-[#1F6FEB]'
+                          : 'border-cx-line hover:border-[#1F6FEB]'
                       }`}
                     >
-                      <CardHeader className="py-3 px-4 border-b border-[#E3E8EF] bg-[#F6F8FB]/50">
+                      <CardHeader className="py-3 px-4 border-b border-cx-line bg-cx-canvas/50">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-mono font-bold text-[#1D4ED8]">
                             {formatTimeRange(slot.start_time || slot.startTime, slot.end_time || slot.endTime)}
@@ -146,9 +146,9 @@ export function FacultyDashboardView({
                       </CardHeader>
                       <CardContent className="p-4 space-y-3">
                         <div>
-                          <h3 className="text-sm font-bold text-[#0B1F3A]">{slot.subject_name || slot.subjectName}</h3>
+                          <h3 className="text-sm font-bold text-cx-ink">{slot.subject_name || slot.subjectName}</h3>
                           <div className="flex items-center gap-2 mt-1 text-xs text-[#475569] font-mono">
-                            <span className="px-1.5 py-0.5 rounded bg-[#F0F2F5] text-[#1B2433]">
+                            <span className="px-1.5 py-0.5 rounded bg-[#F0F2F5] text-cx-ink">
                               {slot.subject_code || slot.subjectCode}
                             </span>
                             <span>•</span>
@@ -158,7 +158,7 @@ export function FacultyDashboardView({
                           </div>
                         </div>
 
-                        <div className="pt-2 border-t border-[#E3E8EF] flex items-center justify-between">
+                        <div className="pt-2 border-t border-cx-line flex items-center justify-between">
                           <span className="text-[11px] text-[#475569]">Attendance Compliance</span>
                           <Link href={`/faculty/attendance?slotId=${slot.id}`}>
                             <Button
@@ -173,7 +173,7 @@ export function FacultyDashboardView({
                                 </>
                               ) : isOpen ? (
                                 <>
-                                  <Clock className="mr-1 h-3 w-3 text-[#1F6FEB]" />
+                                  <Clock className="mr-1 h-3 w-3 text-cx-primary" />
                                   Resume
                                 </>
                               ) : (
@@ -202,7 +202,7 @@ export function FacultyDashboardView({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <AlertTriangle className="h-4.5 w-4.5 text-[#E39B16]" />
-                  <CardTitle className="text-sm font-bold text-[#0B1F3A]">
+                  <CardTitle className="text-sm font-bold text-cx-ink">
                     Action Required: Unsubmitted Attendance Sessions ({missedSessions.length})
                   </CardTitle>
                 </div>
@@ -217,7 +217,7 @@ export function FacultyDashboardView({
                 {missedSessions.map((ms) => (
                   <div key={ms.id} className="py-2.5 flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-semibold text-[#0B1F3A]">
+                      <p className="text-xs font-semibold text-cx-ink">
                         {ms.subject_name || ms.subjectName} ({ms.subject_code || ms.subjectCode}) — Section {ms.section_name || ms.sectionName}
                       </p>
                       <p className="text-[11px] text-[#475569] font-mono mt-0.5">
@@ -239,38 +239,38 @@ export function FacultyDashboardView({
       case 'upcoming':
         return (
           <Card key="upcoming">
-            <CardHeader className="py-3.5 border-b border-[#E3E8EF] bg-[#F6F8FB]/50">
+            <CardHeader className="py-3.5 border-b border-cx-line bg-cx-canvas/50">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-sm font-semibold text-[#0B1F3A]">
+                  <CardTitle className="text-sm font-semibold text-cx-ink">
                     Upcoming Curriculum Schedule Slots
                   </CardTitle>
                   <CardDescription className="text-xs">
                     Your institutional teaching slots across the published academic calendar.
                   </CardDescription>
                 </div>
-                <Link href="/faculty/sessions" className="text-xs text-[#1F6FEB] hover:underline flex items-center gap-1 font-semibold">
+                <Link href="/faculty/sessions" className="text-xs text-cx-primary hover:underline flex items-center gap-1 font-semibold">
                   My Sessions <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
             </CardHeader>
             <CardContent className="pt-3">
               {upcomingSlots.length === 0 ? (
-                <p className="text-xs text-[#6B7688] py-4 text-center">No other upcoming slots recorded for this week.</p>
+                <p className="text-xs text-cx-muted py-4 text-center">No other upcoming slots recorded for this week.</p>
               ) : (
                 <div className="divide-y divide-[#E3E8EF]">
                   {upcomingSlots.slice(0, 5).map((slot) => (
                     <div key={slot.id} className="py-2.5 flex items-center justify-between">
                       <div>
-                        <p className="text-xs font-semibold text-[#0B1F3A]">
+                        <p className="text-xs font-semibold text-cx-ink">
                           {slot.subject_name || slot.subjectName} ({slot.subject_code || slot.subjectCode})
                         </p>
-                        <p className="text-[11px] text-[#6B7688] font-mono mt-0.5">
+                        <p className="text-[11px] text-cx-muted font-mono mt-0.5">
                           Section: {slot.section_name || slot.sectionName || 'All Sections'} · Slot: {formatTimeRange(slot.start_time || slot.startTime, slot.end_time || slot.endTime)}
                         </p>
                       </div>
                       <Link href={`/faculty/attendance?slotId=${slot.id}`}>
-                        <Button variant="ghost" size="sm" className="text-xs text-[#1F6FEB]">
+                        <Button variant="ghost" size="sm" className="text-xs text-cx-primary">
                           Start Slot <ArrowRight className="ml-1 h-3 w-3" />
                         </Button>
                       </Link>
@@ -292,7 +292,7 @@ export function FacultyDashboardView({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
+          <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
             Faculty Teaching Workspace
           </h1>
           <p className="text-xs text-[#475569] mt-1">

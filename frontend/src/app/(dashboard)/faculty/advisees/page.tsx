@@ -99,8 +99,8 @@ export default function FacultyAdviseesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b pb-4 gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <Users className="h-6 w-6 text-[#1F6FEB]" />
-            <h1 data-testid="faculty-advisees-heading" className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
+            <Users className="h-6 w-6 text-cx-primary" />
+            <h1 data-testid="faculty-advisees-heading" className="text-2xl font-bold tracking-tight text-cx-ink">
               Faculty Advisor & Advisee Tracking Desk
             </h1>
           </div>
@@ -146,7 +146,7 @@ export default function FacultyAdviseesPage() {
       <section className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="p-4 border-b bg-slate-50 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <GraduationCap className="h-5 w-5 text-[#1F6FEB]" />
+            <GraduationCap className="h-5 w-5 text-cx-primary" />
             <h2 className="text-sm font-semibold text-slate-900">Assigned Student Advisees</h2>
             <span
               data-testid="faculty-advisees-count"
@@ -215,7 +215,7 @@ export default function FacultyAdviseesPage() {
       <section data-testid="faculty-advisee-requests-section" className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="p-4 border-b bg-slate-50 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <FileCheck className="h-5 w-5 text-[#1F6FEB]" />
+            <FileCheck className="h-5 w-5 text-cx-primary" />
             <h2 className="text-sm font-semibold text-slate-900">Pending Advisee Petitions & Departmental Endorsement</h2>
             <span
               data-testid="faculty-advisee-requests-count"
@@ -297,7 +297,7 @@ export default function FacultyAdviseesPage() {
                             setEndorsementRemarks('');
                             setEndorsementType('RECOMMENDED');
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#1F6FEB] px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-[#12315C] transition-colors disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg bg-cx-primary px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-[#12315C] transition-colors disabled:opacity-50"
                         >
                           <ThumbsUp className="h-3.5 w-3.5" />
                           Endorse Petition
@@ -316,8 +316,8 @@ export default function FacultyAdviseesPage() {
       {endorsingReqId && (
         <div data-testid="faculty-endorse-modal" className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-xl shadow-xl border max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center gap-2 text-[#0B1F3A] font-semibold text-base">
-              <FileCheck className="h-5 w-5 text-[#1F6FEB]" />
+            <div className="flex items-center gap-2 text-cx-ink font-semibold text-base">
+              <FileCheck className="h-5 w-5 text-cx-primary" />
               <span>Departmental Review & Endorsement</span>
             </div>
             <p className="text-xs text-slate-500">
@@ -370,7 +370,7 @@ export default function FacultyAdviseesPage() {
                 data-testid="faculty-endorse-confirm-btn"
                 disabled={loading || endorsementRemarks.trim().length < 5}
                 onClick={() => void submitEndorsement()}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#1F6FEB] px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#12315C] transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg bg-cx-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#12315C] transition-colors disabled:opacity-50"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Submit Endorsement

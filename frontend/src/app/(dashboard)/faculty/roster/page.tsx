@@ -30,7 +30,7 @@ export default function FacultyRosterPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-4 p-6" data-testid="faculty-roster-desk">
       <div>
-        <h1 className="text-xl font-semibold text-[#0B1F3A]" data-testid="faculty-roster-heading">
+        <h1 className="text-xl font-semibold text-cx-ink" data-testid="faculty-roster-heading">
           My section rosters
         </h1>
         <p className="text-sm text-[#475569]">
@@ -46,16 +46,16 @@ export default function FacultyRosterPage() {
         {sections.map((section) => (
           <li
             key={section.sectionId}
-            className="rounded border border-[#E3E8EF] bg-white p-4"
+            className="rounded border border-cx-line bg-white p-4"
             data-testid={`faculty-roster-section-${section.sectionId}`}
           >
-            <p className="text-sm font-medium text-[#0B1F3A]">
+            <p className="text-sm font-medium text-cx-ink">
               {section.courseCode} · {section.enrolledCount} of {section.capacity} seats filled
             </p>
             {section.studentIds.length === 0 ? (
               <p className="mt-2 text-sm text-[#475569]">No students are enrolled in this section.</p>
             ) : (
-              <ul className="mt-2 space-y-1 text-sm text-[#0B1F3A]">
+              <ul className="mt-2 space-y-1 text-sm text-cx-ink">
                 {section.studentIds.map((studentId) => (
                   <li key={studentId} data-testid={`faculty-roster-student-${studentId}`}>
                     Student {studentId.slice(0, 8)}…
