@@ -142,7 +142,7 @@ export default function PlatformOperationsPage() {
 
   return (
     <main className="mx-auto max-w-6xl p-6" data-testid="iadm08-platform-desk">
-      <h1 className="text-2xl font-semibold tracking-tight" data-testid="iadm08-title">
+      <h1 className="text-2xl font-semibold font-display text-cx-ink tracking-tight" data-testid="iadm08-title">
         Platform Operations
       </h1>
       <p className="mt-1 text-sm text-neutral-600">

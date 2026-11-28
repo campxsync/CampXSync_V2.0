@@ -43,7 +43,7 @@ export default function InstitutionOperationsPage() {
 
   return (
     <main className="mx-auto max-w-5xl p-6" data-testid="iadm08-institution-desk">
-      <h1 className="text-2xl font-semibold" data-testid="iadm08-institution-title">
+      <h1 className="text-2xl font-semibold font-display text-cx-ink" data-testid="iadm08-institution-title">
         My Institute Activity
       </h1>
       <p className="mt-1 text-sm text-neutral-600">
