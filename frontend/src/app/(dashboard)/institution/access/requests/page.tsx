@@ -108,7 +108,7 @@ export default function InstitutionAccessRequestsPage() {
         </p>
       )}
 
-      <section className="space-y-3 rounded border bg-white p-4" data-testid="iadm03-request-form">
+      <section className="space-y-3 rounded border bg-cx-surface p-4" data-testid="iadm03-request-form">
         <h2 className="text-lg font-semibold">Submit request</h2>
         <label className="flex flex-col gap-1 text-sm">
           <span>Subject user id</span>
@@ -172,7 +172,7 @@ export default function InstitutionAccessRequestsPage() {
         {items.map((r) => (
           <li
             key={r.requestId}
-            className="rounded border bg-white p-3 text-sm"
+            className="rounded border bg-cx-surface p-3 text-sm"
             data-testid={`iadm03-request-${r.requestId}`}
           >
             <p className="font-medium">

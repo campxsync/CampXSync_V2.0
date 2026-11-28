@@ -113,7 +113,7 @@ export default function InstitutionDelegationsPage() {
         </p>
       )}
 
-      <section className="space-y-3 rounded border bg-white p-4" data-testid="iadm03-delegation-form">
+      <section className="space-y-3 rounded border bg-cx-surface p-4" data-testid="iadm03-delegation-form">
         <h2 className="text-lg font-semibold">Create delegation (US-026)</h2>
         <label className="flex flex-col gap-1 text-sm">
           <span>Delegate user id</span>
@@ -185,7 +185,7 @@ export default function InstitutionDelegationsPage() {
         {items.map((d) => (
           <li
             key={d.delegationId}
-            className="rounded border bg-white p-3 text-sm"
+            className="rounded border bg-cx-surface p-3 text-sm"
             data-testid={`iadm03-delegation-${d.delegationId}`}
           >
             <p className="font-medium">

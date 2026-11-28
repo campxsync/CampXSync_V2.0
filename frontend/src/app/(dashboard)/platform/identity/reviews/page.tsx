@@ -81,14 +81,14 @@ export default function AccessReviewsPage() {
       {msg && <div className="rounded border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900" data-testid="iadm03-review-msg">{msg}</div>}
       {err && <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-testid="iadm03-review-err">{err}</div>}
 
-      <form onSubmit={createCampaign} className="flex gap-3 rounded border border-slate-200 bg-white p-4" data-testid="iadm03-review-create-form">
+      <form onSubmit={createCampaign} className="flex gap-3 rounded border border-slate-200 bg-cx-surface p-4" data-testid="iadm03-review-create-form">
         <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="flex-1 rounded border border-slate-300 px-3 py-2 text-sm" data-testid="iadm03-review-title" required />
         <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm text-white" data-testid="iadm03-review-create-btn">Create Campaign (R01)</button>
       </form>
 
       <div className="space-y-4">
         {campaigns.map((c) => (
-          <section key={c.id} className="rounded border border-slate-200 bg-white p-4" data-testid={`iadm03-campaign-${c.id}`}>
+          <section key={c.id} className="rounded border border-slate-200 bg-cx-surface p-4" data-testid={`iadm03-campaign-${c.id}`}>
             <div className="flex justify-between text-sm font-semibold">
               <span>{c.title} ({c.scopeType})</span>
               <span className="text-xs text-slate-500">{c.cadenceSource} · Due {c.dueAt}</span>

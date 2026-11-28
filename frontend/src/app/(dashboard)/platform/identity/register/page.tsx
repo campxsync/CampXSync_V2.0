@@ -196,7 +196,7 @@ export default function PermissionRegisterPage() {
                 <th className="px-3 py-2">Live Holders</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-slate-100 bg-cx-surface">
               {items.slice(0, 200).map((item) => (
                 <tr key={item.key}>
                   <td className="px-3 py-2 font-mono text-xs text-slate-900">{item.key}</td>

@@ -160,7 +160,7 @@ export default function InstitutionAccessDetailPage() {
         </p>
       )}
       {profile && (
-        <section className="rounded border border-slate-200 bg-white p-4" data-testid="iadm03-inst-detail-profile">
+        <section className="rounded border border-slate-200 bg-cx-surface p-4" data-testid="iadm03-inst-detail-profile">
           <p>{String(profile.fullName || '—')}</p>
           <p className="text-slate-600">{String(profile.email || '—')}</p>
           <p data-testid="iadm03-inst-detail-status">Status: {String(profile.status || '—')}</p>
@@ -168,7 +168,7 @@ export default function InstitutionAccessDetailPage() {
       )}
       <ul className="space-y-2" data-testid="iadm03-inst-grants">
         {grants.map((g, i) => (
-          <li key={i} className="rounded border bg-white p-3 text-sm" data-testid={`iadm03-inst-grant-${i}`}>
+          <li key={i} className="rounded border bg-cx-surface p-3 text-sm" data-testid={`iadm03-inst-grant-${i}`}>
             {g.roleCode} · {g.validFrom || '—'} → {g.validTo || 'open'}
             {g.assignmentId ? (
               <button
@@ -194,7 +194,7 @@ export default function InstitutionAccessDetailPage() {
         />
       </label>
 
-      <section className="space-y-2 rounded border bg-white p-4" data-testid="iadm03-inst-grant-form">
+      <section className="space-y-2 rounded border bg-cx-surface p-4" data-testid="iadm03-inst-grant-form">
         <h2 className="text-lg font-semibold">Assign eligible role (US-016)</h2>
         <label className="flex flex-col gap-1 text-sm">
           <span>Target role</span>
@@ -244,7 +244,7 @@ export default function InstitutionAccessDetailPage() {
         )}
       </section>
 
-      <section className="space-y-2 rounded border bg-white p-4">
+      <section className="space-y-2 rounded border bg-cx-surface p-4">
         <label className="flex flex-col gap-1 text-sm">
           <span>Reason for status change</span>
           <textarea

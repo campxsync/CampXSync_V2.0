@@ -73,7 +73,7 @@ export default function DelegationsPage() {
       {msg && <div className="rounded border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900" data-testid="iadm03-del-msg">{msg}</div>}
       {err && <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-testid="iadm03-del-err">{err}</div>}
 
-      <form onSubmit={create} className="grid grid-cols-1 gap-3 rounded border border-slate-200 bg-white p-4 md:grid-cols-3" data-testid="iadm03-del-form">
+      <form onSubmit={create} className="grid grid-cols-1 gap-3 rounded border border-slate-200 bg-cx-surface p-4 md:grid-cols-3" data-testid="iadm03-del-form">
         <input type="text" value={delegateUserId} onChange={(e) => setDelegateUserId(e.target.value)} placeholder="Delegate User UUID" className="rounded border px-3 py-2 text-sm" data-testid="iadm03-del-delegate" required />
         <input type="text" value={allowedAction} onChange={(e) => setAllowedAction(e.target.value)} placeholder="Allowed Action" className="rounded border px-3 py-2 text-sm" data-testid="iadm03-del-action" required />
         <input type="text" value={targetService} onChange={(e) => setTargetService(e.target.value)} placeholder="Target Service" className="rounded border px-3 py-2 text-sm" data-testid="iadm03-del-service" required />
@@ -82,7 +82,7 @@ export default function DelegationsPage() {
         <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm text-white" data-testid="iadm03-del-submit">Create Delegation</button>
       </form>
 
-      <div className="overflow-x-auto rounded border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded border border-slate-200 bg-cx-surface">
         <table className="min-w-full divide-y divide-slate-200 text-left text-xs" data-testid="iadm03-del-table">
           <thead className="bg-slate-50 uppercase text-slate-600">
             <tr>

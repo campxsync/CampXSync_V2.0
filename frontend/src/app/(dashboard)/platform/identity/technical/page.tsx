@@ -123,7 +123,7 @@ export default function TechnicalIdentitiesPage() {
       )}
 
       <form
-        className="space-y-4 rounded-lg border border-slate-200 bg-white p-4"
+        className="space-y-4 rounded-lg border border-slate-200 bg-cx-surface p-4"
         data-testid="iadm03-technical-form"
         onSubmit={(e) => {
           e.preventDefault();
@@ -190,7 +190,7 @@ export default function TechnicalIdentitiesPage() {
             No platform technical identities listed.
           </p>
         )}
-        <ul className="divide-y rounded border border-slate-200 bg-white">
+        <ul className="divide-y rounded border border-slate-200 bg-cx-surface">
           {items.map((row) => (
             <li key={row.id} className="px-4 py-3 text-sm" data-testid={`iadm03-technical-row-${row.id}`}>
               <span className="font-medium">{row.fullName || row.email || row.id}</span>

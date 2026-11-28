@@ -84,7 +84,7 @@ export default function ServiceRegistrationsPage() {
       {msg && <div className="rounded border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900" data-testid="iadm03-reg-msg">{msg}</div>}
       {err && <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-testid="iadm03-reg-err">{err}</div>}
 
-      <form onSubmit={submit} className="grid grid-cols-1 gap-3 rounded border border-slate-200 bg-white p-4 md:grid-cols-2" data-testid="iadm03-reg-form">
+      <form onSubmit={submit} className="grid grid-cols-1 gap-3 rounded border border-slate-200 bg-cx-surface p-4 md:grid-cols-2" data-testid="iadm03-reg-form">
         <input type="text" value={serviceCode} onChange={(e) => setServiceCode(e.target.value)} className="rounded border px-3 py-2 text-sm" data-testid="iadm03-reg-service" required />
         <input type="text" value={keyManifest} onChange={(e) => setKeyManifest(e.target.value)} className="rounded border px-3 py-2 text-sm font-mono" data-testid="iadm03-reg-manifest" required />
         <input type="text" value={migrationRef} onChange={(e) => setMigrationRef(e.target.value)} className="rounded border px-3 py-2 text-sm" data-testid="iadm03-reg-migration" required />
@@ -94,7 +94,7 @@ export default function ServiceRegistrationsPage() {
 
       <div className="space-y-2">
         {items.map((r) => (
-          <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded border bg-white p-3 text-xs">
+          <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded border bg-cx-surface p-3 text-xs">
             <div>
               <strong>{r.serviceCode}</strong> · {r.status} · <span className="font-mono">{r.keyManifest}</span>
             </div>

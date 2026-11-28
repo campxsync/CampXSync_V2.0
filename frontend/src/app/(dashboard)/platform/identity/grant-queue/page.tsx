@@ -118,7 +118,7 @@ export default function GrantQueuePage() {
       {msg && <div className="rounded border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900" data-testid="iadm03-grant-msg">{msg}</div>}
       {err && <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-testid="iadm03-grant-err">{err}</div>}
 
-      <form onSubmit={submitRequest} className="space-y-3 rounded border border-slate-200 bg-white p-4" data-testid="iadm03-grant-submit-form">
+      <form onSubmit={submitRequest} className="space-y-3 rounded border border-slate-200 bg-cx-surface p-4" data-testid="iadm03-grant-submit-form">
         <h2 className="text-sm font-semibold text-slate-900">Submit Record-Only Grant Request</h2>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
           <input
@@ -199,7 +199,7 @@ export default function GrantQueuePage() {
                 <th className="px-3 py-2">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-slate-100 bg-cx-surface">
               {items.map((r) => (
                 <tr key={r.id}>
                   <td className="px-3 py-2 font-mono text-xs">{r.targetKind}: {r.targetCode}</td>

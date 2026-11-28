@@ -107,23 +107,23 @@ export default function InstitutionAccessPage() {
 
       {overview && (
         <section className="grid gap-4 sm:grid-cols-4" data-testid="iadm03-inst-overview">
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <div className="rounded-lg border border-slate-200 bg-cx-surface p-4">
             <p className="text-xs uppercase text-slate-500">Profiles</p>
             <p className="mt-1 text-lg font-medium" data-testid="iadm03-inst-stat-profiles">
               {overview.profileCount ?? 0}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <div className="rounded-lg border border-slate-200 bg-cx-surface p-4">
             <p className="text-xs uppercase text-slate-500">Active</p>
             <p className="mt-1 text-lg font-medium" data-testid="iadm03-inst-stat-active">
               {overview.activeProfiles ?? 0}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <div className="rounded-lg border border-slate-200 bg-cx-surface p-4">
             <p className="text-xs uppercase text-slate-500">Expiring grants</p>
             <p className="mt-1 text-lg font-medium">{overview.expiringGrants ?? 0}</p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <div className="rounded-lg border border-slate-200 bg-cx-surface p-4">
             <p className="text-xs uppercase text-slate-500">Scope</p>
             <p className="mt-1 text-lg font-medium" data-testid="iadm03-inst-stat-scope">
               {overview.scope || '—'}
@@ -134,7 +134,7 @@ export default function InstitutionAccessPage() {
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Assignable roles (institute)</h2>
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-cx-surface">
           <table className="min-w-full text-left text-sm" data-testid="iadm03-inst-roles-table">
             <thead className="border-b bg-slate-50 text-slate-600">
               <tr>
@@ -160,7 +160,7 @@ export default function InstitutionAccessPage() {
         <h2 className="text-xl font-semibold">Administrator profiles</h2>
         <ul className="space-y-2" data-testid="iadm03-inst-profiles">
           {profiles.map((p) => (
-            <li key={p.id} className="rounded border border-slate-200 bg-white px-4 py-3 text-sm">
+            <li key={p.id} className="rounded border border-slate-200 bg-cx-surface px-4 py-3 text-sm">
               <Link
                 href={`/institution/access/profiles/${encodeURIComponent(p.id)}`}
                 className="font-medium underline-offset-2 hover:underline"

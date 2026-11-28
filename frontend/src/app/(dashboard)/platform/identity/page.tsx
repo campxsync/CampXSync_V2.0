@@ -245,7 +245,7 @@ export default function PlatformIdentityPage() {
             No roles visible in your scope.
           </p>
         )}
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-cx-surface">
           <table className="min-w-full text-left text-sm" data-testid="iadm03-roles-table">
             <thead className="border-b bg-slate-50 text-slate-600">
               <tr>
@@ -285,7 +285,7 @@ export default function PlatformIdentityPage() {
             />
           </label>
         </div>
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-cx-surface">
           <table className="min-w-full text-left text-sm" data-testid="iadm03-permissions-table">
             <thead className="border-b bg-slate-50 text-slate-600">
               <tr>
@@ -324,7 +324,7 @@ function Stat({
   testId: string;
 }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4">
+    <div className="rounded-lg border border-slate-200 bg-cx-surface p-4">
       <p className="text-xs uppercase text-slate-500">{label}</p>
       <p className="mt-1 text-lg font-medium" data-testid={testId}>
         {value ?? '—'}

@@ -88,7 +88,7 @@ export default function RoleMatrixPage() {
                 <th className="px-3 py-2">Difference Flag</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-slate-100 bg-cx-surface">
               {roles.map((r) => (
                 <tr key={r.rCode}>
                   <td className="px-3 py-2 font-mono text-xs font-semibold text-slate-900">{r.rCode}</td>

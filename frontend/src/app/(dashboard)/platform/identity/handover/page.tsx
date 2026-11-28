@@ -42,7 +42,7 @@ export default function HandoverStatusPage() {
         <Link href="/platform/identity" className="rounded border border-slate-300 px-3 py-1.5 text-sm">Back to IADM-03</Link>
       </header>
       {err && <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-testid="iadm03-handover-err">{err}</div>}
-      <div className="overflow-x-auto rounded border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded border border-slate-200 bg-cx-surface">
         <table className="min-w-full divide-y divide-slate-200 text-left text-xs" data-testid="iadm03-handover-table">
           <thead className="bg-slate-50 uppercase text-slate-600">
             <tr>

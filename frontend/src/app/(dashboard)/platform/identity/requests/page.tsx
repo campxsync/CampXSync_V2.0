@@ -69,7 +69,7 @@ export default function PlatformAccessRequestsPage() {
       {msg && <p data-testid="iadm03-plat-request-result">{msg}</p>}
       <ul className="space-y-2" data-testid="iadm03-plat-requests-list">
         {items.map((r) => (
-          <li key={r.requestId} className="rounded border bg-white p-3 text-sm">
+          <li key={r.requestId} className="rounded border bg-cx-surface p-3 text-sm">
             <p className="font-medium">
               {r.requestedRoleCode} · {r.status}
             </p>

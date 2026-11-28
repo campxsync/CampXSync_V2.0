@@ -211,7 +211,7 @@ export default function PlatformIdentityProfileDetailPage() {
       )}
 
       {profile && (
-        <section className="rounded-lg border border-slate-200 bg-white p-4 space-y-2" data-testid="iadm03-detail-profile">
+        <section className="rounded-lg border border-slate-200 bg-cx-surface p-4 space-y-2" data-testid="iadm03-detail-profile">
           <p>
             <span className="text-slate-500">Name:</span> {String(profile.fullName || '—')}
           </p>
@@ -242,7 +242,7 @@ export default function PlatformIdentityProfileDetailPage() {
           {grants.map((g, i) => (
             <li
               key={`${g.assignmentId || g.roleCode}-${i}`}
-              className="rounded border border-slate-200 bg-white p-3 text-sm"
+              className="rounded border border-slate-200 bg-cx-surface p-3 text-sm"
               data-testid={`iadm03-grant-${i}`}
             >
               <p className="font-medium">{g.roleCode}</p>
@@ -275,7 +275,7 @@ export default function PlatformIdentityProfileDetailPage() {
         </label>
       </section>
 
-      <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4" data-testid="iadm03-grant-form">
+      <section className="space-y-3 rounded-lg border border-slate-200 bg-cx-surface p-4" data-testid="iadm03-grant-form">
         <h2 className="text-lg font-semibold">Assign grant</h2>
         <label className="flex flex-col gap-1 text-sm">
           <span>Target role</span>
@@ -315,7 +315,7 @@ export default function PlatformIdentityProfileDetailPage() {
         )}
       </section>
 
-      <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4" data-testid="iadm03-r03-decide-form">
+      <section className="space-y-3 rounded-lg border border-slate-200 bg-cx-surface p-4" data-testid="iadm03-r03-decide-form">
         <h2 className="text-lg font-semibold">Decide R03 grant change (US-020)</h2>
         <label className="flex flex-col gap-1 text-sm">
           <span>Request id</span>
@@ -357,7 +357,7 @@ export default function PlatformIdentityProfileDetailPage() {
         </div>
       </section>
 
-      <section className="space-y-2 rounded-lg border border-slate-200 bg-white p-4" data-testid="iadm03-ceiling-preview">
+      <section className="space-y-2 rounded-lg border border-slate-200 bg-cx-surface p-4" data-testid="iadm03-ceiling-preview">
         <h2 className="text-lg font-semibold">Ceiling denial preview (US-017)</h2>
         <button
           type="button"
@@ -375,7 +375,7 @@ export default function PlatformIdentityProfileDetailPage() {
       </section>
 
       {profile && profile.store === 'IAM_PROFILE' && (
-        <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4" data-testid="iadm03-status-form">
+        <section className="space-y-3 rounded-lg border border-slate-200 bg-cx-surface p-4" data-testid="iadm03-status-form">
           <h2 className="text-lg font-semibold">Change account status</h2>
           <p className="text-sm text-slate-600">
             Changes profile status only — never Supabase Auth credentials. Reason is required.

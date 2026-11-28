@@ -139,19 +139,19 @@ export default function IdentityEvidencePage() {
       )}
 
       <section className="grid gap-4 sm:grid-cols-3" data-testid="iadm03-evidence-stats">
-        <div className="rounded border border-slate-200 bg-white p-4">
+        <div className="rounded border border-slate-200 bg-cx-surface p-4">
           <p className="text-xs uppercase text-slate-500">Roles in catalogue</p>
           <p className="text-2xl font-semibold" data-testid="iadm03-evidence-roles-count">
             {rolesCount}
           </p>
         </div>
-        <div className="rounded border border-slate-200 bg-white p-4">
+        <div className="rounded border border-slate-200 bg-cx-surface p-4">
           <p className="text-xs uppercase text-slate-500">Profiles visible</p>
           <p className="text-2xl font-semibold" data-testid="iadm03-evidence-profiles-count">
             {profiles.length}
           </p>
         </div>
-        <div className="rounded border border-slate-200 bg-white p-4">
+        <div className="rounded border border-slate-200 bg-cx-surface p-4">
           <p className="text-xs uppercase text-slate-500">Audit evidence rows</p>
           <p className="text-2xl font-semibold" data-testid="iadm03-evidence-audit-count">
             {items.length}
@@ -166,7 +166,7 @@ export default function IdentityEvidencePage() {
             No IADM-03 audit rows in scope yet.
           </p>
         )}
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-cx-surface">
           <table className="min-w-full text-left text-sm" data-testid="iadm03-evidence-table">
             <thead className="border-b bg-slate-50 text-slate-600">
               <tr>
