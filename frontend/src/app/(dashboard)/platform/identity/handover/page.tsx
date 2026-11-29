@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '../iadm-desk-chrome';
 
 type Handover = {
   id: string;
@@ -32,17 +33,10 @@ export default function HandoverStatusPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-6" data-testid="iadm03-handover-desk">
-      <header className="flex items-center justify-between">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-slate-500">IADM-03 · Read-Only Handover Status</p>
-          <h1 className="text-2xl font-semibold text-slate-900">First-Admin &amp; CADM-02 Handover</h1>
-          <p className="text-xs text-slate-600">Source: {source} (read-only; no emails or credentials)</p>
-        </div>
-        <Link href="/platform/identity" className="rounded border border-slate-300 px-3 py-1.5 text-sm">Back to IADM-03</Link>
-      </header>
+    <IadmPageLayout deskKey="handover" testId="iadm03-handover-desk" backHref="/platform/identity">
+      <p className="text-xs text-cx-muted">Source: {source} (read-only; no emails or credentials)</p>
       {err && <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-testid="iadm03-handover-err">{err}</div>}
-      <div className="overflow-x-auto rounded border border-slate-200 bg-cx-surface">
+      <div className={cn(iadmDeskSectionClass, 'overflow-x-auto')}>
         <table className="min-w-full divide-y divide-slate-200 text-left text-xs" data-testid="iadm03-handover-table">
           <thead className="bg-slate-50 uppercase text-slate-600">
             <tr>
@@ -66,6 +60,6 @@ export default function HandoverStatusPage() {
           </tbody>
         </table>
       </div>
-    </div>
+    </IadmPageLayout>
   );
 }

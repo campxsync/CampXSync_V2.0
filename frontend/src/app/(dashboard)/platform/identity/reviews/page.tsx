@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '../iadm-desk-chrome';
 
 type ReviewItem = {
   id: string;
@@ -70,18 +71,11 @@ export default function AccessReviewsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-6" data-testid="iadm03-reviews-desk">
-      <header className="flex items-center justify-between">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-slate-500">IADM-03 · Access Review Campaigns</p>
-          <h1 className="text-2xl font-semibold text-slate-900">Access Reviews</h1>
-        </div>
-        <Link href="/platform/identity" className="rounded border border-slate-300 px-3 py-1.5 text-sm">Back to IADM-03</Link>
-      </header>
+    <IadmPageLayout deskKey="reviews" testId="iadm03-reviews-desk" backHref="/platform/identity">
       {msg && <div className="rounded border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900" data-testid="iadm03-review-msg">{msg}</div>}
       {err && <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-testid="iadm03-review-err">{err}</div>}
 
-      <form onSubmit={createCampaign} className="flex gap-3 rounded border border-slate-200 bg-cx-surface p-4" data-testid="iadm03-review-create-form">
+      <form onSubmit={createCampaign} className={cn(iadmDeskSectionClass, 'flex gap-3 p-4')} data-testid="iadm03-review-create-form">
         <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="flex-1 rounded border border-slate-300 px-3 py-2 text-sm" data-testid="iadm03-review-title" required />
         <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm text-white" data-testid="iadm03-review-create-btn">Create Campaign (R01)</button>
       </form>
@@ -108,6 +102,6 @@ export default function AccessReviewsPage() {
           </section>
         ))}
       </div>
-    </div>
+    </IadmPageLayout>
   );
 }

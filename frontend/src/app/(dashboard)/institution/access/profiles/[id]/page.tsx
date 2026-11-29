@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '@/app/(dashboard)/platform/identity/iadm-desk-chrome';
 
 type Grant = {
   assignmentId?: string | null;
@@ -149,18 +150,20 @@ export default function InstitutionAccessDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6" data-testid="iadm03-inst-access-detail">
-      <Link href="/institution/access" className="text-sm underline" data-testid="iadm03-inst-back">
-        ← Institute access
-      </Link>
-      <h1 className="text-3xl font-semibold">Access detail</h1>
+    <IadmPageLayout
+      scope="institution"
+      deskKey="institution-profile-detail"
+      testId="iadm03-inst-access-detail"
+      backHref="/institution/access"
+      backTestId="iadm03-inst-back"
+    >
       {error && (
         <p data-testid="iadm03-inst-detail-error" className="text-red-700">
           {error}
         </p>
       )}
       {profile && (
-        <section className="rounded border border-slate-200 bg-cx-surface p-4" data-testid="iadm03-inst-detail-profile">
+        <section className={cn(iadmDeskSectionClass, 'p-4')} data-testid="iadm03-inst-detail-profile">
           <p>{String(profile.fullName || '—')}</p>
           <p className="text-slate-600">{String(profile.email || '—')}</p>
           <p data-testid="iadm03-inst-detail-status">Status: {String(profile.status || '—')}</p>
@@ -276,6 +279,6 @@ export default function InstitutionAccessDetailPage() {
         </div>
         {statusMsg && <p data-testid="iadm03-inst-status-result">{statusMsg}</p>}
       </section>
-    </div>
+    </IadmPageLayout>
   );
 }

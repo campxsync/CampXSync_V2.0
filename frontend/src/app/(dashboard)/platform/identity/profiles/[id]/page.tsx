@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '../../iadm-desk-chrome';
 
 type Grant = {
   assignmentId?: string | null;
@@ -190,19 +191,13 @@ export default function PlatformIdentityProfileDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 p-6" data-testid="iadm03-access-detail">
-      <header className="space-y-2">
-        <p className="text-sm uppercase tracking-wide text-slate-500">IADM-03</p>
-        <h1 className="text-3xl font-semibold text-slate-900">Access detail</h1>
-        <Link
-          href="/platform/identity/profiles"
-          className="text-sm text-slate-700 underline"
-          data-testid="iadm03-back-profiles"
-        >
-          ← Profiles
-        </Link>
-      </header>
-
+    <IadmPageLayout
+      deskKey="profile-detail"
+      testId="iadm03-access-detail"
+      backHref="/platform/identity/profiles"
+      backLabel="← Profiles"
+      backTestId="iadm03-back-profiles"
+    >
       {loading && <p data-testid="iadm03-detail-loading">Loading…</p>}
       {error && (
         <p data-testid="iadm03-detail-error" className="text-red-700">
@@ -375,7 +370,7 @@ export default function PlatformIdentityProfileDetailPage() {
       </section>
 
       {profile && profile.store === 'IAM_PROFILE' && (
-        <section className="space-y-3 rounded-lg border border-slate-200 bg-cx-surface p-4" data-testid="iadm03-status-form">
+        <section className={cn(iadmDeskSectionClass, 'space-y-3 p-4')} data-testid="iadm03-status-form">
           <h2 className="text-lg font-semibold">Change account status</h2>
           <p className="text-sm text-slate-600">
             Changes profile status only — never Supabase Auth credentials. Reason is required.
@@ -417,6 +412,6 @@ export default function PlatformIdentityProfileDetailPage() {
           )}
         </section>
       )}
-    </div>
+    </IadmPageLayout>
   );
 }

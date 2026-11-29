@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '../iadm-desk-chrome';
 
 type GrantRequest = {
   id: string;
@@ -101,24 +102,15 @@ export default function GrantQueuePage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-6" data-testid="iadm03-grant-queue-desk">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-slate-500">IADM-03 · Record-Only Grant Workflow</p>
-          <h1 className="text-2xl font-semibold text-slate-900">Grant Change Queue</h1>
-          <p className="text-sm text-slate-600">
-            Approvals end as <strong>Recorded (recorded, not applied)</strong>. No apply endpoint exists.
-          </p>
-        </div>
-        <Link href="/platform/identity" className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-700">
-          Back to IADM-03
-        </Link>
-      </header>
+    <IadmPageLayout deskKey="grant-queue" testId="iadm03-grant-queue-desk" backHref="/platform/identity">
+      <p className="text-sm text-cx-muted">
+        Approvals end as <strong>Recorded (recorded, not applied)</strong>. No apply endpoint exists.
+      </p>
 
       {msg && <div className="rounded border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900" data-testid="iadm03-grant-msg">{msg}</div>}
       {err && <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-testid="iadm03-grant-err">{err}</div>}
 
-      <form onSubmit={submitRequest} className="space-y-3 rounded border border-slate-200 bg-cx-surface p-4" data-testid="iadm03-grant-submit-form">
+      <form onSubmit={submitRequest} className={cn(iadmDeskSectionClass, 'space-y-3 p-4')} data-testid="iadm03-grant-submit-form">
         <h2 className="text-sm font-semibold text-slate-900">Submit Record-Only Grant Request</h2>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
           <input
@@ -225,6 +217,6 @@ export default function GrantQueuePage() {
           </table>
         </div>
       )}
-    </div>
+    </IadmPageLayout>
   );
 }

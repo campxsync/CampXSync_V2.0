@@ -1,7 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import {
+  getIadmDeskMeta,
+  IadmDemoContextStrip,
+  IadmDeskShell,
+  IadmGuardrailBanner,
+  IadmPlatformQuickNav,
+  IadmStatCard,
+  iadmDeskSectionClass,
+} from './iadm-desk-chrome';
 
 type Overview = {
   profileCount?: number;
@@ -38,12 +48,14 @@ type PermItem = {
  * IADM-03 platform desk — overview + role/permission catalogues (US-008…010).
  */
 export default function PlatformIdentityPage() {
+  const desk = getIadmDeskMeta('overview');
   const [overview, setOverview] = useState<Overview | null>(null);
   const [roles, setRoles] = useState<RoleItem[]>([]);
   const [perms, setPerms] = useState<PermItem[]>([]);
   const [q, setQ] = useState('iam.');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [guardrailOpen, setGuardrailOpen] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -84,109 +96,21 @@ export default function PlatformIdentityPage() {
   }, [q]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 p-6" data-testid="iadm03-platform-desk">
-      <header className="space-y-2">
-        <p className="text-sm uppercase tracking-wide text-slate-500">IADM-03</p>
-        <h1 className="text-3xl font-semibold text-slate-900">Identity &amp; access</h1>
-        <p className="max-w-2xl text-slate-600">
-          Role and permission catalogues, access overview, and institute administrator profiles.
-          RBAC matrix §21 remains provisional for this DEV build.
-        </p>
-        <div className="flex flex-wrap gap-3 pt-2">
-          <Link
-            href="/platform/identity/register"
-            className="rounded bg-blue-700 px-4 py-2 text-sm text-white"
-            data-testid="iadm03-open-register"
-          >
-            Permission Register
-          </Link>
-          <Link
-            href="/platform/identity/matrix"
-            className="rounded bg-indigo-700 px-4 py-2 text-sm text-white"
-            data-testid="iadm03-open-matrix"
-          >
-            Role Matrix (R01–R39)
-          </Link>
-          <Link
-            href="/platform/identity/grant-queue"
-            className="rounded bg-emerald-700 px-4 py-2 text-sm text-white"
-            data-testid="iadm03-open-grant-queue"
-          >
-            Grant Queue (Record-Only)
-          </Link>
-          <Link
-            href="/platform/identity/reviews"
-            className="rounded bg-amber-700 px-4 py-2 text-sm text-white"
-            data-testid="iadm03-open-reviews"
-          >
-            Access Reviews
-          </Link>
-          <Link
-            href="/platform/identity/delegations"
-            className="rounded bg-cyan-700 px-4 py-2 text-sm text-white"
-            data-testid="iadm03-open-delegations"
-          >
-            Delegations
-          </Link>
-          <Link
-            href="/platform/identity/registrations"
-            className="rounded bg-purple-700 px-4 py-2 text-sm text-white"
-            data-testid="iadm03-open-registrations"
-          >
-            Service Registrations
-          </Link>
-          <Link
-            href="/platform/identity/handover"
-            className="rounded bg-teal-700 px-4 py-2 text-sm text-white"
-            data-testid="iadm03-open-handover"
-          >
-            Handover Status
-          </Link>
-          <Link
-            href="/platform/identity/profiles"
-            className="rounded bg-slate-900 px-4 py-2 text-sm text-white"
-            data-testid="iadm03-open-profiles"
-          >
-            Administrator profiles
-          </Link>
-          <Link
-            href="/platform/identity/requests"
-            className="rounded border border-slate-300 px-4 py-2 text-sm"
-            data-testid="iadm03-open-requests"
-          >
-            Access requests
-          </Link>
-          <Link
-            href="/platform/identity/catalog-changes"
-            className="rounded border border-slate-300 px-4 py-2 text-sm"
-            data-testid="iadm03-open-catalog-changes"
-          >
-            Catalogue changes
-          </Link>
-          <Link
-            href="/platform/identity/governance"
-            className="rounded border border-slate-300 px-4 py-2 text-sm"
-            data-testid="iadm03-open-governance"
-          >
-            Governance read
-          </Link>
-          <Link
-            href="/platform/identity/evidence"
-            className="rounded border border-slate-300 px-4 py-2 text-sm"
-            data-testid="iadm03-open-evidence"
-          >
-            Access evidence (Auditor)
-          </Link>
-          <Link
-            href="/platform/identity/technical"
-            className="rounded border border-slate-300 px-4 py-2 text-sm"
-            data-testid="iadm03-open-technical"
-          >
-            Technical identities (R02)
-          </Link>
+    <IadmDeskShell className="p-6" data-testid="iadm03-platform-desk">
+      <IadmDemoContextStrip
+        scope="platform"
+        screenLabel="Identity & Access"
+        routeLabel="Route: /platform/identity"
+      />
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        description={`${desk.description} RBAC matrix §21 remains provisional for this DEV build.`}
+        badge={desk.badge}
+        actions={
           <button
             type="button"
-            className="rounded border border-slate-300 px-4 py-2 text-sm"
+            className="rounded-xl border border-cx-line/80 bg-cx-surface px-4 py-2 text-sm font-medium text-cx-ink shadow-sm"
             data-testid="iadm03-claims-contract"
             onClick={() => {
               void (async () => {
@@ -202,52 +126,56 @@ export default function PlatformIdentityPage() {
           >
             Claims contract (US-021)
           </button>
-        </div>
-      </header>
+        }
+      />
+
+      {guardrailOpen ? <IadmGuardrailBanner onDismiss={() => setGuardrailOpen(false)} /> : null}
+
+      <IadmPlatformQuickNav />
 
       {loading && (
-        <p data-testid="iadm03-loading" className="text-slate-500">
+        <p data-testid="iadm03-loading" className="text-cx-muted">
           Loading…
         </p>
       )}
       {error && (
-        <p data-testid="iadm03-error" className="text-red-700">
+        <p data-testid="iadm03-error" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
           {error}
         </p>
       )}
 
       {overview && (
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="iadm03-overview">
-          <Stat label="Profiles in scope" value={overview.profileCount} testId="iadm03-stat-profiles" />
-          <Stat label="Active (R03)" value={overview.activeProfiles} testId="iadm03-stat-active" />
-          <Stat label="Expiring grants (30d)" value={overview.expiringGrants} testId="iadm03-stat-expiring" />
-          <Stat label="Open reviews" value={overview.openReviews} testId="iadm03-stat-reviews" />
-          <Stat
+          <IadmStatCard label="Profiles in scope" value={overview.profileCount} testId="iadm03-stat-profiles" />
+          <IadmStatCard label="Active (R03)" value={overview.activeProfiles} testId="iadm03-stat-active" />
+          <IadmStatCard label="Expiring grants (30d)" value={overview.expiringGrants} testId="iadm03-stat-expiring" />
+          <IadmStatCard label="Open reviews" value={overview.openReviews} testId="iadm03-stat-reviews" />
+          <IadmStatCard
             label="Pending requests"
             value={overview.pendingRequests}
             note={overview.pendingRequestsNote}
             testId="iadm03-stat-requests"
           />
-          <Stat label="System admins (R02)" value={overview.systemAdminCount} testId="iadm03-stat-r02" />
-          <Stat
+          <IadmStatCard label="System admins (R02)" value={overview.systemAdminCount} testId="iadm03-stat-r02" />
+          <IadmStatCard
             label="Institution admins (R03)"
             value={overview.institutionAdminCount}
             testId="iadm03-stat-r03"
           />
-          <Stat label="Scope" value={overview.scope} testId="iadm03-stat-scope" />
+          <IadmStatCard label="Scope" value={overview.scope} testId="iadm03-stat-scope" />
         </section>
       )}
 
       <section className="space-y-3" data-testid="iadm03-roles-section">
-        <h2 className="text-xl font-semibold text-slate-900">Role catalogue</h2>
+        <h2 className="font-display text-lg font-semibold text-cx-ink">Role catalogue</h2>
         {!loading && roles.length === 0 && (
-          <p data-testid="iadm03-roles-empty" className="text-slate-500">
+          <p data-testid="iadm03-roles-empty" className="text-cx-muted">
             No roles visible in your scope.
           </p>
         )}
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-cx-surface">
+        <div className={cn(iadmDeskSectionClass, 'overflow-x-auto')}>
           <table className="min-w-full text-left text-sm" data-testid="iadm03-roles-table">
-            <thead className="border-b bg-slate-50 text-slate-600">
+            <thead className="border-b border-cx-line/80 bg-cx-canvas/80 text-cx-muted">
               <tr>
                 <th className="px-4 py-3">Code</th>
                 <th className="px-4 py-3">Name</th>
@@ -272,22 +200,22 @@ export default function PlatformIdentityPage() {
       </section>
 
       <section className="space-y-3" data-testid="iadm03-permissions-section">
-        <div className="flex flex-wrap items-end gap-3">
-          <h2 className="text-xl font-semibold text-slate-900">Permission catalogue</h2>
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="text-slate-600">Search</span>
+        <div className={cn(iadmDeskSectionClass, 'flex flex-wrap items-end gap-3 p-4')}>
+          <h2 className="font-display text-lg font-semibold text-cx-ink">Permission catalogue</h2>
+          <label className="flex min-w-[240px] flex-1 flex-col gap-1 text-sm">
+            <span className="text-cx-muted">Search</span>
             <input
               data-testid="iadm03-perm-search"
-              className="rounded border border-slate-300 px-3 py-2"
+              className="rounded-xl border border-cx-line/80 bg-cx-canvas/50 px-3 py-2"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="key, module, or action"
             />
           </label>
         </div>
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-cx-surface">
+        <div className={cn(iadmDeskSectionClass, 'overflow-x-auto')}>
           <table className="min-w-full text-left text-sm" data-testid="iadm03-permissions-table">
-            <thead className="border-b bg-slate-50 text-slate-600">
+            <thead className="border-b border-cx-line/80 bg-cx-canvas/80 text-cx-muted">
               <tr>
                 <th className="px-4 py-3">Key</th>
                 <th className="px-4 py-3">Module</th>
@@ -301,35 +229,13 @@ export default function PlatformIdentityPage() {
                   <td className="px-4 py-3 font-medium">{p.code}</td>
                   <td className="px-4 py-3">{p.module || '—'}</td>
                   <td className="px-4 py-3">{(p.mappedRoles || []).join(', ') || '—'}</td>
-                  <td className="px-4 py-3 text-slate-600">{p.description || '—'}</td>
+                  <td className="px-4 py-3 text-cx-muted">{p.description || '—'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </section>
-    </div>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  note,
-  testId,
-}: {
-  label: string;
-  value: string | number | undefined | null;
-  note?: string;
-  testId: string;
-}) {
-  return (
-    <div className="rounded-lg border border-slate-200 bg-cx-surface p-4">
-      <p className="text-xs uppercase text-slate-500">{label}</p>
-      <p className="mt-1 text-lg font-medium" data-testid={testId}>
-        {value ?? '—'}
-      </p>
-      {note ? <p className="mt-1 text-xs text-slate-500">{note}</p> : null}
-    </div>
+    </IadmDeskShell>
   );
 }

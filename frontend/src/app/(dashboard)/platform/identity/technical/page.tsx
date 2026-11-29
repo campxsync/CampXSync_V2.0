@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '../iadm-desk-chrome';
 
 type ProfileRow = {
   id: string;
@@ -97,19 +98,7 @@ export default function TechnicalIdentitiesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8 p-6" data-testid="iadm03-technical-desk">
-      <header className="space-y-2">
-        <p className="text-sm uppercase tracking-wide text-slate-500">IADM-03 · System Admin (R02)</p>
-        <h1 className="text-3xl font-semibold text-slate-900">Platform technical identities</h1>
-        <p className="max-w-2xl text-slate-600">
-          Assign platform technical service identities only. Tenant business roles, Institution Admin
-          and College Admin are denied.
-        </p>
-        <Link href="/platform/identity" className="text-sm text-slate-700 underline">
-          Back to identity overview
-        </Link>
-      </header>
-
+    <IadmPageLayout deskKey="technical" testId="iadm03-technical-desk" backHref="/platform/identity">
       {loading && <p data-testid="iadm03-technical-loading">Loading…</p>}
       {msg && (
         <p data-testid="iadm03-technical-msg" className="rounded border border-slate-200 bg-slate-50 p-3 text-sm">
@@ -190,7 +179,7 @@ export default function TechnicalIdentitiesPage() {
             No platform technical identities listed.
           </p>
         )}
-        <ul className="divide-y rounded border border-slate-200 bg-cx-surface">
+        <ul className={cn(iadmDeskSectionClass, 'divide-y')}>
           {items.map((row) => (
             <li key={row.id} className="px-4 py-3 text-sm" data-testid={`iadm03-technical-row-${row.id}`}>
               <span className="font-medium">{row.fullName || row.email || row.id}</span>
@@ -199,6 +188,6 @@ export default function TechnicalIdentitiesPage() {
           ))}
         </ul>
       </section>
-    </div>
+    </IadmPageLayout>
   );
 }
