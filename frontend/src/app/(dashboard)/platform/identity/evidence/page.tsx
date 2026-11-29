@@ -9,7 +9,6 @@ import {
   IadmDemoContextStrip,
   IadmDeskShell,
   IadmStatCard,
-  iadmDeskMutedLinkClass,
   iadmDeskSectionClass,
 } from '../iadm-desk-chrome';
 
@@ -109,11 +108,11 @@ export default function IdentityEvidencePage() {
     <IadmDeskShell className="p-6" data-testid="iadm03-evidence-desk">
       <IadmDemoContextStrip
         scope="platform"
-        screenLabel="Access Evidence"
-        routeLabel="Route: /platform/identity/evidence [DEMO VALUES ONLY]"
+        screenLabel="Access evidence"
+        routeLabel="Route: /platform/identity/evidence"
       />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
+        eyebrow="IADM-03 · Auditor (R28)"
         title={desk.title}
         description={desk.description}
         badge={desk.badge}
@@ -122,12 +121,6 @@ export default function IdentityEvidencePage() {
             <IadmBackLink href="/platform/identity" testId="iadm03-evidence-back">
               Identity overview
             </IadmBackLink>
-            <button type="button" className={iadmDeskMutedLinkClass} data-testid="iadm03-evidence-sync-demo">
-              Sync Evidence Catalog (DEMO)
-            </button>
-            <button type="button" className={iadmDeskMutedLinkClass} data-testid="iadm03-evidence-verify-demo">
-              Run Verification Check (DEMO)
-            </button>
             <button
               type="button"
               className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-900"
@@ -156,29 +149,21 @@ export default function IdentityEvidencePage() {
         </p>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="iadm03-evidence-stats">
+      <section className="grid gap-4 sm:grid-cols-3" data-testid="iadm03-evidence-stats">
         <IadmStatCard
           label="Roles in catalogue"
           value={rolesCount}
-          note="Evidence packages KPI (stitch _1 progress chrome)"
           testId="iadm03-evidence-roles-count"
         />
         <IadmStatCard
           label="Profiles visible"
           value={profiles.length}
-          note="100% ZK-proof attestation mode (DEMO — stitch _1)"
           testId="iadm03-evidence-profiles-count"
         />
         <IadmStatCard
           label="Audit evidence rows"
           value={items.length}
           testId="iadm03-evidence-audit-count"
-        />
-        <IadmStatCard
-          label="Evidence packages (DEMO)"
-          value={28}
-          note="Stitch evidence_2 metric strip — live table below"
-          testId="iadm03-evidence-packages-demo"
         />
       </section>
 

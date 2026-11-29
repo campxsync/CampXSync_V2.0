@@ -37,10 +37,8 @@ export default function ConfigurationDiagnosticsPage() {
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Catalogue
       </Link>
       <DeskPageHeader
-        eyebrow="IADM-02 • Diagnostics"
-        title="IADM-02 — Diagnostics"
-        badge="Diagnostics • LIVE"
-        description="Federation mesh sync diagnostics (DEMO ONLY). Read-only view of last successful consumer fetches versus the active configuration version."
+        title="Consumer diagnostics"
+        description="Read-only view of last successful consumer fetches versus the active configuration version."
         actions={
           <span className="inline-flex items-center gap-1 text-xs text-cx-muted">
             <Activity className="h-3.5 w-3.5" />

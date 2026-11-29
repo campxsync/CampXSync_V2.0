@@ -50,10 +50,9 @@ export const IADM_DESK_META: Record<IadmDeskKey, IadmDeskMeta> = {
   },
   governance: {
     eyebrow: 'GOVERNANCE READ',
-    title: 'Identity Governance',
+    title: 'Governance read',
     description:
-      'Ceiling and claims contract for gateway consumers. Collegiate identity governance policy enforcement, zero-trust role lifecycle, and SoD matrices (DEMO labels where synthetic).',
-    badge: 'US-031',
+      'Ceiling and claims contract for gateway consumers. Runtime authorization does not call IADM-03 on every request.',
     route: '/platform/identity/governance',
   },
   profiles: {
@@ -373,7 +372,7 @@ export function IadmPageLayout({
         eyebrow={desk.eyebrow}
         title={desk.title}
         description={desk.description}
-        badge={desk.badge}
+        badge={desk.badge?.includes('DEMO') ? undefined : desk.badge}
         actions={headerActions}
       />
       {children}

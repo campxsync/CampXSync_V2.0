@@ -85,9 +85,7 @@ export default function ConfigurationKeyPage() {
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Catalogue
       </Link>
       <DeskPageHeader
-        eyebrow="IADM-02 • Configuration key"
         title={key}
-        badge="DETAIL"
         titleTestId="iadm02-key-title"
         description="Read active value and constraints; create a governed draft when permitted."
       />

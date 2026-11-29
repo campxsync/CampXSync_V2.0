@@ -61,9 +61,7 @@ export default function ConfigurationPoliciesPage() {
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Catalogue
       </Link>
       <DeskPageHeader
-        eyebrow="IADM-02 • Policies"
         title="Policy catalogue"
-        badge="US-014"
         description="Published policy references enforced through the configuration publication workflow."
         actions={
           <span className="inline-flex items-center gap-1 text-xs text-cx-muted">

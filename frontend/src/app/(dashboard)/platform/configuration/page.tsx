@@ -79,9 +79,8 @@ export default function PlatformConfigurationPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8 p-6" data-testid="iadm02-config-desk">
       <DeskPageHeader
-        eyebrow="IADM-02 DESK • OPERATOR (R01)"
-        title="Platform Configuration"
-        badge="IADM-02"
+        eyebrow="IADM-02"
+        title="Platform configuration"
         description="Catalogue of platform defaults. Draft, validate, and publish through the governed workflow."
         actions={
           <div className="flex flex-wrap gap-2">

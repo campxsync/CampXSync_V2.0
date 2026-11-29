@@ -110,9 +110,7 @@ export default function ConfigurationDraftsPage() {
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Catalogue
       </Link>
       <DeskPageHeader
-        eyebrow="IADM-02 • Drafts"
         title="Configuration drafts"
-        badge="VALIDATE"
         description="Edit proposed values, run validation, and advance drafts through approval and publication."
         actions={
           <span className="inline-flex items-center gap-1 text-xs text-cx-muted">

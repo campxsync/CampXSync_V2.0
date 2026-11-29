@@ -98,10 +98,8 @@ export default function ConfigurationVersionsPage() {
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Catalogue
       </Link>
       <DeskPageHeader
-        eyebrow="IADM-02 • Versions"
         title="Configuration versions"
-        badge="US-019"
-        description="Version history, side-by-side compare, and corrective republish (S4 demo)."
+        description="Version history, side-by-side compare, and corrective republish."
         actions={
           <span className="inline-flex items-center gap-1 text-xs text-cx-muted">
             <GitCompare className="h-3.5 w-3.5" />
