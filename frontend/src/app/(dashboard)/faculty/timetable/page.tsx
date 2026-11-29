@@ -7,6 +7,7 @@ import { StatCard } from '@/components/ui/stat-card';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,24 +74,20 @@ export default async function FacultyTimetablePage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
-            My Weekly Teaching Schedule
-          </h1>
-          <p className="text-xs text-cx-muted mt-1">
-            Weekly academic timetable and scheduled lecture slots for {displayName}.
-          </p>
-        </div>
-
-        <Link href="/faculty/attendance">
-          <Button variant="primary" size="sm">
-            <CalendarCheck2 className="mr-1.5 h-4 w-4" />
-            Mark Today&apos;s Attendance
-          </Button>
-        </Link>
-      </div>
+      <DeskPageHeader
+        eyebrow="Faculty Portal · Timetable"
+        title="My Weekly Teaching Schedule"
+        description={`Weekly academic timetable and scheduled lecture slots for ${displayName}.`}
+        badge="Weekly matrix"
+        actions={
+          <Link href="/faculty/attendance">
+            <Button variant="primary" size="sm">
+              <CalendarCheck2 className="mr-1.5 h-4 w-4" />
+              Mark Today&apos;s Attendance
+            </Button>
+          </Link>
+        }
+      />
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -120,8 +117,11 @@ export default async function FacultyTimetablePage() {
           const dayEntries = entries.filter((e) => e.day_of_week === day.dayNumber);
 
           return (
-            <Card key={day.dayNumber}>
-              <CardHeader className="py-3.5 bg-cx-canvas/60 border-b border-cx-line">
+            <Card
+              key={day.dayNumber}
+              className="overflow-hidden rounded-2xl border-slate-200/80 bg-white/90 shadow-sm backdrop-blur-sm"
+            >
+              <CardHeader className="border-b border-slate-100 bg-slate-50/80 py-3.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-cx-primary" />
@@ -140,7 +140,7 @@ export default async function FacultyTimetablePage() {
                     {dayEntries.map((e) => (
                       <div
                         key={e.id}
-                        className="flex flex-col justify-between rounded-[8px] border border-cx-line p-3.5 bg-white hover:border-[#1F6FEB] hover:shadow-xs transition-all"
+                        className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5 transition-all hover:border-cx-primary/40 hover:bg-white hover:shadow-sm"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>

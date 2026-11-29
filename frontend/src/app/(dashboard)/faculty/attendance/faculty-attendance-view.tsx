@@ -366,8 +366,8 @@ export function FacultyAttendanceView({
   return (
     <div className="space-y-6">
       {/* Slot Selection Card */}
-      <Card>
-        <CardHeader>
+      <Card className="rounded-2xl border-slate-200/80 bg-white/90 shadow-sm backdrop-blur-sm">
+        <CardHeader className="border-b border-slate-100">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <CardTitle>Select Timetable Slot & Date</CardTitle>
@@ -499,7 +499,11 @@ export function FacultyAttendanceView({
       {/* Attendance Roster Grid */}
       {activeSessionId && (
         <div data-testid="faculty-attendance-roster">
-        <Card className={isSessionLocked ? 'border-cx-line' : 'border-[#1F6FEB]/40'}>
+        <Card
+          className={`rounded-2xl bg-white/90 shadow-sm backdrop-blur-sm ${
+            isSessionLocked ? 'border-slate-200/80' : 'border-cx-primary/30'
+          }`}
+        >
           <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4">
             <div>
               <div className="flex items-center gap-2">

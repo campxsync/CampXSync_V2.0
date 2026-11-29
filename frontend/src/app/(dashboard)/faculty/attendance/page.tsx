@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
 import { FacultyAttendanceView } from './faculty-attendance-view';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CalendarCheck2 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -149,14 +151,19 @@ export default async function FacultyAttendancePage(props: PageProps) {
 
   return (
     <div className="space-y-6" data-testid="faculty-attendance-page">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-cx-ink" data-testid="faculty-attendance-heading">
-          Faculty Attendance Capture
-        </h1>
-        <p className="text-xs text-[#475569] mt-1">
-          Select your class period, take student attendance, and submit finalized sessions to the institutional audit trail.
-        </p>
-      </div>
+      <DeskPageHeader
+        eyebrow="Faculty Portal · Attendance"
+        title="Faculty Attendance Capture"
+        titleTestId="faculty-attendance-heading"
+        description="Select your class period, take student attendance, and submit finalized sessions to the institutional audit trail."
+        badge="Roll Call"
+        actions={
+          <div className="inline-flex items-center gap-1.5 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">
+            <CalendarCheck2 className="h-4 w-4 text-cx-primary" />
+            Session ledger capture
+          </div>
+        }
+      />
 
       <FacultyAttendanceView 
         slots={slots} 

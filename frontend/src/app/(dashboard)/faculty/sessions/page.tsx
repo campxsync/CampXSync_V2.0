@@ -7,6 +7,7 @@ import { StatCard } from '@/components/ui/stat-card';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
 import { formatDate } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
@@ -74,24 +75,19 @@ export default async function FacultySessionsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
-            Teaching Sessions & Attendance Archive
-          </h1>
-          <p className="text-xs text-cx-muted mt-1">
-            Historical attendance records and active class sessions conducted by {displayName}.
-          </p>
-        </div>
-
-        <Link href="/faculty/attendance">
-          <Button variant="primary" size="sm">
-            <CalendarCheck2 className="mr-1.5 h-4 w-4" />
-            Conduct New Session
-          </Button>
-        </Link>
-      </div>
+      <DeskPageHeader
+        eyebrow="Faculty Portal · Sessions"
+        title="Teaching Sessions & Attendance Archive"
+        description={`Historical attendance records and active class sessions conducted by ${displayName}.`}
+        actions={
+          <Link href="/faculty/attendance">
+            <Button variant="primary" size="sm">
+              <CalendarCheck2 className="mr-1.5 h-4 w-4" />
+              Conduct New Session
+            </Button>
+          </Link>
+        }
+      />
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -116,8 +112,8 @@ export default async function FacultySessionsPage() {
       </div>
 
       {/* Sessions Table */}
-      <Card>
-        <CardHeader>
+      <Card className="rounded-2xl border-slate-200/80 bg-white/90 shadow-sm backdrop-blur-sm">
+        <CardHeader className="border-b border-slate-100">
           <CardTitle>Attendance Sessions History ({sessions.length})</CardTitle>
           <CardDescription>
             Chronological audit of conducted timetable periods and student headcounts
