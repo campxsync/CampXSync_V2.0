@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '@/app/(dashboard)/platform/identity/iadm-desk-chrome';
 
 type DelegationRow = {
   delegationId?: string;
@@ -94,18 +95,17 @@ export default function InstitutionDelegationsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6" data-testid="iadm03-delegations-desk">
-      <Link href="/institution/access" className="text-sm underline" data-testid="iadm03-delegations-back">
-        ← Institute access
-      </Link>
-      <header className="space-y-2">
-        <p className="text-sm uppercase tracking-wide text-slate-500">IADM-03 S3</p>
-        <h1 className="text-3xl font-semibold">Delegations</h1>
-        <p className="text-slate-600">
-          Scoped time-bound authority on existing <code>iam.delegations</code>. Max validity comes from IADM-02
-          (never hard-coded). Active-check stays on Path C.
-        </p>
-      </header>
+    <IadmPageLayout
+      scope="institution"
+      deskKey="institution-delegations"
+      testId="iadm03-delegations-desk"
+      backHref="/institution/access"
+      backTestId="iadm03-delegations-back"
+    >
+      <p className="text-sm text-cx-muted">
+        Scoped time-bound authority on existing <code>iam.delegations</code>. Max validity comes from IADM-02
+        (never hard-coded). Active-check stays on Path C.
+      </p>
 
       {error && (
         <p data-testid="iadm03-delegations-error" className="text-red-700">
@@ -113,7 +113,7 @@ export default function InstitutionDelegationsPage() {
         </p>
       )}
 
-      <section className="space-y-3 rounded border bg-white p-4" data-testid="iadm03-delegation-form">
+      <section className="space-y-3 rounded border bg-cx-surface p-4" data-testid="iadm03-delegation-form">
         <h2 className="text-lg font-semibold">Create delegation (US-026)</h2>
         <label className="flex flex-col gap-1 text-sm">
           <span>Delegate user id</span>
@@ -185,7 +185,7 @@ export default function InstitutionDelegationsPage() {
         {items.map((d) => (
           <li
             key={d.delegationId}
-            className="rounded border bg-white p-3 text-sm"
+            className="rounded border bg-cx-surface p-3 text-sm"
             data-testid={`iadm03-delegation-${d.delegationId}`}
           >
             <p className="font-medium">
@@ -208,6 +208,6 @@ export default function InstitutionDelegationsPage() {
           </li>
         ))}
       </ul>
-    </div>
+    </IadmPageLayout>
   );
 }

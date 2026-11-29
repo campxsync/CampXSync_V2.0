@@ -95,15 +95,15 @@ export function ApplyIntakeDialog({ intake }: ApplyIntakeDialogProps) {
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
-            <div className="flex items-center justify-between border-b border-[#E3E8EF] pb-3">
+            <div className="flex items-center justify-between border-b border-cx-line pb-3">
               <div className="flex items-center gap-2">
-                <FileText className="h-5 w-5 text-[#1F6FEB]" />
+                <FileText className="h-5 w-5 text-cx-primary" />
                 <div>
-                  <h2 className="text-base font-bold text-[#0B1F3A]">Apply for Admission</h2>
+                  <h2 className="text-base font-bold text-cx-ink">Apply for Admission</h2>
                   <p className="text-xs text-[#64748B]">{intake.intakeName} ({intake.intakeCode})</p>
                 </div>
               </div>
-              <button onClick={() => setIsOpen(false)} className="text-[#64748B] hover:text-[#0B1F3A]">
+              <button onClick={() => setIsOpen(false)} className="text-[#64748B] hover:text-cx-ink">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -169,17 +169,17 @@ export function ApplyIntakeDialog({ intake }: ApplyIntakeDialogProps) {
                 />
               </div>
 
-              <div className="rounded-lg bg-[#F8FAFC] border border-[#E3E8EF] p-3 text-xs text-[#475569]">
+              <div className="rounded-lg bg-cx-canvas border border-cx-line p-3 text-xs text-[#475569]">
                 <div className="flex items-start gap-2">
                   <input
                     type="checkbox"
                     id="declaration"
                     checked={formData.declarationAccepted}
                     onChange={(e) => setFormData({ ...formData, declarationAccepted: e.target.checked })}
-                    className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#1F6FEB]"
+                    className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-cx-primary"
                   />
                   <label htmlFor="declaration" className="cursor-pointer">
-                    <span className="font-semibold text-[#0B1F3A]">Applicant Declaration (ADR D-02 / US-040):</span>
+                    <span className="font-semibold text-cx-ink">Applicant Declaration (ADR D-02 / US-040):</span>
                     <p className="mt-0.5">
                       I hereby certify that all information provided is true and accurate. I understand that false statements will result in immediate disqualification.
                     </p>
@@ -187,7 +187,7 @@ export function ApplyIntakeDialog({ intake }: ApplyIntakeDialogProps) {
                 </div>
               </div>
 
-              <div className="mt-6 flex justify-end gap-3 pt-3 border-t border-[#E3E8EF]">
+              <div className="mt-6 flex justify-end gap-3 pt-3 border-t border-cx-line">
                 <Button type="button" variant="outline" onClick={() => setIsOpen(false)} disabled={loading}>
                   Cancel
                 </Button>

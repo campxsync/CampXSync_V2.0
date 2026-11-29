@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
 import { StudentRoster } from './student-roster';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -77,18 +79,15 @@ export default async function CollegeStudentsPage() {
     console.error('Error fetching student roster via API gateway:', err);
   }
 
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
-          Student Body Roster
-        </h1>
-        <p className="text-xs text-[#6B7688] mt-1">
-          Enrolled undergraduate, graduate, and research scholars across all degree tracks.
-        </p>
-      </div>
+  const desk = getCadmDeskMeta('students');
 
+  return (
+    <CollegeDeskShell>
+      <DeskPageHeader
+        title={desk.title}
+        description="Enrolled undergraduate, graduate, and research scholars across all degree tracks."
+      />
       <StudentRoster initialStudents={studentsList} programs={programs} batches={batches} />
-    </div>
+    </CollegeDeskShell>
   );
 }

@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ShieldCheck, Users } from 'lucide-react';
+import { Users } from 'lucide-react';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 type GuardianRow = {
   id?: string;
@@ -101,24 +103,19 @@ export default function StudentGuardiansPage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6">
-      <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <Users className="h-6 w-6 text-[#1F6FEB]" />
-            <h1 data-testid="student-guardians-heading" className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
-              Guardians & Consent
-            </h1>
+    <main className="relative mx-auto max-w-4xl space-y-6">
+      <DeskPageHeader
+        eyebrow="Student Portal · Guardians"
+        title="Guardians & Consent"
+        titleTestId="student-guardians-heading"
+        description="Collegiate parent and guardian ledger, emergency proxy authorizations, and FERPA communication disclosures."
+        actions={
+          <div className="flex items-center gap-2 rounded-xl border border-cx-line bg-cx-canvas/80 px-3 py-2 text-xs font-semibold text-cx-ink">
+            <Users className="h-4 w-4 text-cx-primary" aria-hidden="true" />
+            <span>Self-service consent (R25)</span>
           </div>
-          <p className="mt-1 text-sm text-[#475569]">
-            Review linked guardians and manage consent periods or revoke access for your own record.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-          <ShieldCheck className="h-4 w-4 text-[#1F6FEB]" />
-          <span>Self-service consent (R25)</span>
-        </div>
-      </div>
+        }
+      />
 
       {message && (
         <div data-testid="student-guardians-success" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
@@ -131,7 +128,7 @@ export default function StudentGuardiansPage() {
         </div>
       )}
 
-      <section data-testid="student-guardians-list-section" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+      <section data-testid="student-guardians-list-section" className={cn(deskGlassPanelClass, 'space-y-4 p-5')}>
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-slate-900">Linked Guardians</h2>
           <button
@@ -184,7 +181,7 @@ export default function StudentGuardiansPage() {
         )}
       </section>
 
-      <section data-testid="student-guardians-consent-section" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+      <section data-testid="student-guardians-consent-section" className={cn(deskGlassPanelClass, 'space-y-4 p-5')}>
         <h2 className="text-sm font-semibold text-slate-900">Consent Period & Revocation</h2>
         <p className="text-xs text-slate-500">
           Selected guardian id: <span data-testid="student-guardians-selected-id">{selectedId || 'none'}</span>

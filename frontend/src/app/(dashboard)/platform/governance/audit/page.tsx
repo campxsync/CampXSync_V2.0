@@ -1,11 +1,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import {
+  PlatformIadmDemoContextStrip,
+  PlatformIadmDeskShell,
+  getPlatformIadmDeskMeta,
+  platformIadmSectionClass,
+} from '../../platform-iadm-desk-chrome';
 
 /**
  * IADM-05 Auditor (R28) evidence desk (US-012) — read-only governance evidence.
  */
 export default function GovernanceAuditPage() {
+  const desk = getPlatformIadmDeskMeta('iadm05-platform-audit');
   const [policies, setPolicies] = useState<unknown[]>([]);
   const [requests, setRequests] = useState<unknown[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -29,27 +37,26 @@ export default function GovernanceAuditPage() {
   }, []);
 
   return (
-    <main data-testid="iadm05-auditor-desk" className="mx-auto max-w-4xl space-y-6 p-6">
-      <header>
-        <h1 className="text-2xl font-semibold">Governance evidence</h1>
-        <p className="text-sm text-neutral-600">
-          Auditor (R28) read-only view of policy versions and request/receipt references. No write or
-          audit-administration controls.
-        </p>
-      </header>
+    <PlatformIadmDeskShell data-testid="iadm05-auditor-desk" className="max-w-4xl p-6">
+      <PlatformIadmDemoContextStrip meta={desk} />
+      <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
       {error && (
         <p data-testid="iadm05-auditor-error" className="text-sm text-red-700">
           {error}
         </p>
       )}
-      <section data-testid="iadm05-auditor-policies">
-        <h2 className="font-medium">Published policies</h2>
-        <pre className="mt-2 overflow-auto border p-3 text-xs">{JSON.stringify(policies, null, 2)}</pre>
+      <section data-testid="iadm05-auditor-policies" className={platformIadmSectionClass}>
+        <h2 className="font-medium text-cx-ink">Published policies</h2>
+        <pre className="mt-2 overflow-auto rounded-xl border border-cx-line bg-cx-canvas p-3 text-xs">
+          {JSON.stringify(policies, null, 2)}
+        </pre>
       </section>
-      <section data-testid="iadm05-auditor-requests">
-        <h2 className="font-medium">Governance request references</h2>
-        <pre className="mt-2 overflow-auto border p-3 text-xs">{JSON.stringify(requests, null, 2)}</pre>
+      <section data-testid="iadm05-auditor-requests" className={platformIadmSectionClass}>
+        <h2 className="font-medium text-cx-ink">Governance request references</h2>
+        <pre className="mt-2 overflow-auto rounded-xl border border-cx-line bg-cx-canvas p-3 text-xs">
+          {JSON.stringify(requests, null, 2)}
+        </pre>
       </section>
-    </main>
+    </PlatformIadmDeskShell>
   );
 }

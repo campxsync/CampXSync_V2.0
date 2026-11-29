@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '../iadm-desk-chrome';
 
 type RequestRow = {
   requestId?: string;
@@ -52,11 +53,7 @@ export default function PlatformAccessRequestsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6" data-testid="iadm03-platform-requests-desk">
-      <Link href="/platform/identity" className="text-sm underline">
-        ← Identity desk
-      </Link>
-      <h1 className="text-3xl font-semibold">Access requests</h1>
+    <IadmPageLayout deskKey="requests" testId="iadm03-platform-requests-desk" backHref="/platform/identity">
       <label className="flex flex-col gap-1 text-sm">
         <span>Decision reason</span>
         <input
@@ -67,9 +64,9 @@ export default function PlatformAccessRequestsPage() {
         />
       </label>
       {msg && <p data-testid="iadm03-plat-request-result">{msg}</p>}
-      <ul className="space-y-2" data-testid="iadm03-plat-requests-list">
+      <ul className={cn(iadmDeskSectionClass, 'space-y-2 p-4')} data-testid="iadm03-plat-requests-list">
         {items.map((r) => (
-          <li key={r.requestId} className="rounded border bg-white p-3 text-sm">
+          <li key={r.requestId} className="rounded border bg-cx-surface p-3 text-sm">
             <p className="font-medium">
               {r.requestedRoleCode} · {r.status}
             </p>
@@ -99,6 +96,6 @@ export default function PlatformAccessRequestsPage() {
           </li>
         ))}
       </ul>
-    </div>
+    </IadmPageLayout>
   );
 }

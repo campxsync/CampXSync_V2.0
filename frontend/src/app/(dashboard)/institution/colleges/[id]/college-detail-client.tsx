@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
 
 type OnboardingStep = { stepKey: string; status: string; lastError?: string | null };
 
@@ -176,7 +177,7 @@ export function CollegeDetailClient({ collegeId }: { collegeId: string }) {
     <div className="mx-auto max-w-3xl space-y-6 p-6" data-testid="iadm01-college-detail">
       <Link
         href="/institution/colleges"
-        className="inline-flex items-center text-xs text-[#1F6FEB]"
+        className="inline-flex items-center text-xs text-cx-primary"
         data-testid="iadm01-college-back"
       >
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Colleges
@@ -197,17 +198,12 @@ export function CollegeDetailClient({ collegeId }: { collegeId: string }) {
 
       {!loading && !error && college && (
         <>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-bold text-[#0B1F3A]" data-testid="iadm01-college-title">
-                {college.name}
-              </h1>
-              <p className="text-xs font-mono text-[#6B7688]">
-                {college.code} · {collegeId}
-              </p>
-            </div>
-            <Badge variant="outline">{status || '—'}</Badge>
-          </div>
+          <DeskPageHeader
+            title={college.name || 'College'}
+            titleTestId="iadm01-college-title"
+            description={`${college.code} · ${collegeId}`}
+            actions={<Badge variant="outline">{status || '—'}</Badge>}
+          />
 
           {handedOver && (
             <div
@@ -245,8 +241,8 @@ export function CollegeDetailClient({ collegeId }: { collegeId: string }) {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-sm text-[#6B7688]">
-                Code: <span className="font-mono text-[#0B1F3A]">{college.code}</span>
+              <p className="text-sm text-cx-muted">
+                Code: <span className="font-mono text-cx-ink">{college.code}</span>
               </p>
               <Input
                 data-testid="iadm01-college-field-name"

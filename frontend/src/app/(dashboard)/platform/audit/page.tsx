@@ -1,5 +1,12 @@
 import { redirect } from 'next/navigation';
-import { History, ShieldCheck, CheckCircle2, Building2, Lock, Activity } from 'lucide-react';
+import { History, ShieldCheck, Building2, Lock } from 'lucide-react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import {
+  PlatformIadmDemoContextStrip,
+  PlatformIadmDeskShell,
+  getPlatformIadmDeskMeta,
+  platformIadmSectionClass,
+} from '../platform-iadm-desk-chrome';
 import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
 import { StatCard } from '@/components/ui/stat-card';
@@ -79,18 +86,12 @@ export default async function PlatformAuditPage() {
     console.error('Failed to query platform audit events via Gateway:', err);
   }
 
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
-          Platform Security & Audit Ledger
-        </h1>
-        <p className="text-xs text-[#6B7688] mt-1">
-          Global multi-tenant governance events, institute provisioning logs, and system RBAC modifications.
-        </p>
-      </div>
+  const desk = getPlatformIadmDeskMeta('iadm08-platform-audit');
 
+  return (
+    <PlatformIadmDeskShell data-testid="iadm08-platform-audit-desk" className="space-y-6 p-6">
+      <PlatformIadmDemoContextStrip meta={desk} />
+      <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
       {/* KPI Stats */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         <StatCard
@@ -120,7 +121,7 @@ export default async function PlatformAuditPage() {
       </div>
 
       {/* Audit Log Table */}
-      <Card>
+      <Card className={platformIadmSectionClass}>
         <CardHeader>
           <CardTitle>Global Platform Audit Trail ({auditEvents.length})</CardTitle>
           <CardDescription>
@@ -130,9 +131,9 @@ export default async function PlatformAuditPage() {
         <CardContent>
           {auditEvents.length === 0 ? (
             <div className="text-center py-12">
-              <ShieldCheck className="mx-auto h-10 w-10 text-[#1F6FEB]/40" />
-              <p className="text-sm font-semibold text-[#0B1F3A] mt-3">Platform Audit Ledger Active</p>
-              <p className="text-xs text-[#6B7688] mt-1 max-w-md mx-auto">
+              <ShieldCheck className="mx-auto h-10 w-10 text-cx-primary/40" />
+              <p className="text-sm font-semibold text-cx-ink mt-3">Platform Audit Ledger Active</p>
+              <p className="text-xs text-cx-muted mt-1 max-w-md mx-auto">
                 No security violations or cross-tenant anomalies detected. All tenant provisioning and RBAC mutation events are captured in real-time.
               </p>
             </div>
@@ -140,7 +141,7 @@ export default async function PlatformAuditPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                  <tr className="border-b border-cx-line text-cx-muted">
                     <th className="pb-3 font-semibold uppercase tracking-wider">Timestamp</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Tenant</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Action</th>
@@ -151,24 +152,24 @@ export default async function PlatformAuditPage() {
                 </thead>
                 <tbody className="divide-y divide-[#E3E8EF]">
                   {auditEvents.map((ev) => (
-                    <tr key={ev.id} className="hover:bg-[#F6F8FB]">
-                      <td className="py-3.5 font-medium text-[#0B1F3A]">
+                    <tr key={ev.id} className="hover:bg-cx-canvas">
+                      <td className="py-3.5 font-medium text-cx-ink">
                         <div>{formatDate(ev.event_time)}</div>
-                        <div className="text-[11px] text-[#6B7688] font-mono">
+                        <div className="text-[11px] text-cx-muted font-mono">
                           {new Date(ev.event_time).toLocaleTimeString()}
                         </div>
                       </td>
-                      <td className="py-3.5 text-[#1B2433]">
+                      <td className="py-3.5 text-cx-ink">
                         <div className="font-semibold">{ev.tenant_name || 'System Platform'}</div>
-                        <span className="font-mono text-[10px] text-[#6B7688]">{ev.tenant_code || ev.tenant_id?.slice(0, 8)}</span>
+                        <span className="font-mono text-[10px] text-cx-muted">{ev.tenant_code || ev.tenant_id?.slice(0, 8)}</span>
                       </td>
-                      <td className="py-3.5 font-mono font-semibold text-[#1F6FEB]">
+                      <td className="py-3.5 font-mono font-semibold text-cx-primary">
                         {ev.action}
                       </td>
-                      <td className="py-3.5 text-[#1B2433]">
+                      <td className="py-3.5 text-cx-ink">
                         <span>{ev.resource_type || 'SYSTEM'}</span>
                         {ev.resource_id && (
-                          <span className="font-mono text-[10px] text-[#6B7688] block truncate max-w-[120px]">
+                          <span className="font-mono text-[10px] text-cx-muted block truncate max-w-[120px]">
                             {ev.resource_id}
                           </span>
                         )}
@@ -179,7 +180,7 @@ export default async function PlatformAuditPage() {
                         </Badge>
                       </td>
                       <td className="py-3.5 text-center">
-                        <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#E8F0FE] text-[#1F6FEB] font-semibold">
+                        <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#E8F0FE] text-cx-primary font-semibold">
                           {ev.severity || 'INFO'}
                         </span>
                       </td>
@@ -191,6 +192,6 @@ export default async function PlatformAuditPage() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </PlatformIadmDeskShell>
   );
 }

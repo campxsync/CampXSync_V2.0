@@ -1,0 +1,187 @@
+import React from 'react';
+import { cn } from '@/lib/utils';
+
+export type CadmDeskKey =
+  | 'dashboard'
+  | 'documents'
+  | 'lifecycle'
+  | 'governance'
+  | 'security'
+  | 'guardians'
+  | 'students'
+  | 'faculty'
+  | 'departments'
+  | 'batches'
+  | 'enrollment'
+  | 'timetable'
+  | 'attendance'
+  | 'audit'
+  | 'account-provisioning'
+  | 'admissions'
+  | 'admissions-approvals'
+  | 'admissions-intakes'
+  | 'admissions-offers'
+  | 'application-detail';
+
+export interface CadmDeskMeta {
+  eyebrow: string;
+  title: string;
+  description: string;
+  badge?: string;
+}
+
+export const CADM_DESK_META: Record<CadmDeskKey, CadmDeskMeta> = {
+  dashboard: {
+    eyebrow: '',
+    title: 'College Operations Dashboard',
+    description:
+      'Operational overview with attendance metrics, roster governance, and timetable compliance for your college.',
+  },
+  documents: {
+    eyebrow: '',
+    title: 'Student Document Governance',
+    description:
+      'Institutional document catalog, stage-wise mandatory requirements, and compliance rules.',
+  },
+  lifecycle: {
+    eyebrow: '',
+    title: 'Student Lifecycle & Leave Review Desk',
+    description:
+      'Review, approve, and reject formal student leave-of-absence, program transfer, and status transition requests.',
+  },
+  governance: {
+    eyebrow: '',
+    title: 'College policy view',
+    description:
+      'Applicable published policy and informational domain-workflow entry points. IADM-05 does not trigger domain execution from this screen.',
+  },
+  security: {
+    eyebrow: '',
+    title: 'College Security Summary',
+    description: 'Published standards and institute posture counts only — no finding detail.',
+  },
+  guardians: {
+    eyebrow: '',
+    title: 'Guardians',
+    description: 'Add a parent or guardian for a student. Students cannot create this link themselves.',
+  },
+  students: {
+    eyebrow: '',
+    title: 'Student Body Roster',
+    description: 'Enrolled undergraduate, graduate, and research scholars across all degree tracks.',
+  },
+  faculty: {
+    eyebrow: '',
+    title: 'Faculty & Academic Staff Roster',
+    description: 'Appointed teaching professors, lecturers, and departmental instructors.',
+  },
+  departments: {
+    eyebrow: '',
+    title: 'Academic Departments & Programs',
+    description: 'Organize academic faculty departments, degree curricula, and program tracks for your institution.',
+  },
+  batches: {
+    eyebrow: '',
+    title: 'Academic Batches & Curriculum Subjects',
+    description: 'Institutional batches, cohort sections, and registered curriculum subjects.',
+  },
+  enrollment: {
+    eyebrow: '',
+    title: 'Course registration desk',
+    description:
+      'Open the term, publish courses and sections, then hand the student an enrolment they can register against.',
+  },
+  timetable: {
+    eyebrow: '',
+    title: 'Academic Timetable Master',
+    description: 'Weekly course schedules, section allocations, and instructional faculty slot governance.',
+  },
+  attendance: {
+    eyebrow: '',
+    title: 'Institutional Attendance Oversight',
+    description:
+      'Monitor class attendance submissions, track shortage metrics, and inspect audited attendance records.',
+  },
+  audit: {
+    eyebrow: '',
+    title: 'Institutional Audit & Governance Log',
+    description:
+      'Immutable, tamper-evident audit ledger tracking administrative, roster, timetable, and attendance events.',
+  },
+  'account-provisioning': {
+    eyebrow: '',
+    title: 'Account provisioning desk',
+    description:
+      'Staff view of login link status, past login requests, failed-setup retry, and account/role audit.',
+  },
+  admissions: {
+    eyebrow: '',
+    title: 'Admissions & Application Management',
+    description:
+      'Manage admission intakes, review applicant submissions, score rubrics, and orchestrate student handover.',
+  },
+  'admissions-approvals': {
+    eyebrow: '',
+    title: 'Admissions Approver Workspace',
+    description:
+      'Review faculty rubric recommendations, verify separation-of-duties boundaries, and record binding admission decisions.',
+  },
+  'admissions-intakes': {
+    eyebrow: '',
+    title: 'Admission Intakes & Eligibility',
+    description:
+      'Configure academic intake cycles, program capacities, application windows, and automated eligibility criteria.',
+  },
+  'admissions-offers': {
+    eyebrow: '',
+    title: 'Admission Offers & STM-01 Handover',
+    description:
+      'Track issued offers, accepted admissions, and trigger idempotent student identity creation in STM-01.',
+  },
+  'application-detail': {
+    eyebrow: '',
+    title: 'Application',
+    description: 'Applicant dossier review, document checklist, departmental scoring, and admission decision actions.',
+  },
+};
+
+export function getCadmDeskMeta(key: CadmDeskKey): CadmDeskMeta {
+  return CADM_DESK_META[key];
+}
+
+/** Stitch-aligned section surface for functional blocks (logic/testids unchanged inside). */
+export const collegeDeskSectionClass =
+  'rounded-xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur-sm';
+
+export function CollegeDeskShell({
+  children,
+  className,
+  'data-testid': testId,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  'data-testid'?: string;
+}) {
+  return (
+    <div data-testid={testId} className={cn('relative mx-auto w-full max-w-[80rem] space-y-6', className)}>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -left-20 -top-12 -z-10 h-96 w-96 rounded-full bg-blue-500/10 blur-[100px]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute right-0 top-48 -z-10 h-[28rem] w-[28rem] rounded-full bg-violet-500/10 blur-[120px]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/3 top-96 -z-10 h-80 w-80 rounded-full bg-fuchsia-500/10 blur-[90px]"
+      />
+      <div className="relative space-y-6">{children}</div>
+    </div>
+  );
+}
+
+/** Stitch-only demo strip — removed from production college desks. */
+export function CollegeDemoContextStrip(_props: { screenLabel: string; className?: string }) {
+  return null;
+}

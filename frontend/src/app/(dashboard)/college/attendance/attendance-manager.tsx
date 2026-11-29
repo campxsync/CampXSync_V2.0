@@ -313,7 +313,7 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
   return (
     <div className="space-y-6">
       {/* Primary Tab Switcher */}
-      <div className="flex border-b border-[#E3E8EF]">
+      <div className="flex border-b border-cx-line">
         <button
           onClick={() => {
             setActiveTab('sessions');
@@ -321,8 +321,8 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
           }}
           className={`px-4 py-2.5 text-xs font-semibold border-b-2 transition-all flex items-center gap-2 ${
             activeTab === 'sessions'
-              ? 'border-[#1F6FEB] text-[#1F6FEB]'
-              : 'border-transparent text-[#6B7688] hover:text-[#0B1F3A]'
+              ? 'border-[#1F6FEB] text-cx-primary'
+              : 'border-transparent text-cx-muted hover:text-cx-ink'
           }`}
         >
           <ClipboardCheck className="h-4 w-4" />
@@ -336,8 +336,8 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
           }}
           className={`px-4 py-2.5 text-xs font-semibold border-b-2 transition-all flex items-center gap-2 ${
             activeTab === 'report'
-              ? 'border-[#1F6FEB] text-[#1F6FEB]'
-              : 'border-transparent text-[#6B7688] hover:text-[#0B1F3A]'
+              ? 'border-[#1F6FEB] text-cx-primary'
+              : 'border-transparent text-cx-muted hover:text-cx-ink'
           }`}
         >
           <FileSpreadsheet className="h-4 w-4" />
@@ -357,15 +357,15 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                   onClick={() => setFilterStatus(st)}
                   className={`px-3 py-1.5 rounded-[8px] text-xs font-semibold transition-all ${
                     filterStatus === st
-                      ? 'bg-[#1F6FEB] text-white shadow-sm'
-                      : 'bg-white border border-[#E3E8EF] text-[#6B7688] hover:text-[#0B1F3A]'
+                      ? 'bg-cx-primary text-white shadow-sm'
+                      : 'bg-white border border-cx-line text-cx-muted hover:text-cx-ink'
                   }`}
                 >
                   {st === 'ALL' ? 'All Sessions' : st}
                 </button>
               ))}
             </div>
-            <p className="text-xs text-[#6B7688]">
+            <p className="text-xs text-cx-muted">
               Click any session row to inspect student roster, review attendance, and perform audited corrections.
             </p>
           </div>
@@ -389,7 +389,7 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                      <tr className="border-b border-cx-line text-cx-muted">
                         <th className="pb-3 font-semibold uppercase tracking-wider">Date</th>
                         <th className="pb-3 font-semibold uppercase tracking-wider">Time Slot</th>
                         <th className="pb-3 font-semibold uppercase tracking-wider">Subject & Section</th>
@@ -410,28 +410,28 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                             key={sess.id}
                             data-testid={`college-attendance-row-${sess.id}`}
                             onClick={() => loadSessionRecords(sess.id)}
-                            className="hover:bg-[#F6F8FB] cursor-pointer transition-colors"
+                            className="hover:bg-cx-canvas cursor-pointer transition-colors"
                           >
-                            <td className="py-3.5 font-medium text-[#0B1F3A]">
+                            <td className="py-3.5 font-medium text-cx-ink">
                               <div className="flex items-center gap-1.5">
-                                <Calendar className="h-3.5 w-3.5 text-[#1F6FEB]" />
+                                <Calendar className="h-3.5 w-3.5 text-cx-primary" />
                                 <span>{formatDate(sess.session_date)}</span>
                               </div>
                             </td>
-                            <td className="py-3.5 font-mono text-[#6B7688]">
+                            <td className="py-3.5 font-mono text-cx-muted">
                               {sess.start_time?.substring(0, 5)} - {sess.end_time?.substring(0, 5)}
                             </td>
                             <td className="py-3.5">
-                              <p className="font-semibold text-[#0B1F3A]">
+                              <p className="font-semibold text-cx-ink">
                                 {sess.subject_name || sess.subject_code || 'Subject'}
                               </p>
-                              <span className="text-[11px] font-mono text-[#6B7688]">
+                              <span className="text-[11px] font-mono text-cx-muted">
                                 {sess.section_code || 'Section'}
                               </span>
                             </td>
-                            <td className="py-3.5 text-[#1B2433]">
+                            <td className="py-3.5 text-cx-ink">
                               <div className="flex items-center gap-1">
-                                <User className="h-3.5 w-3.5 text-[#6B7688]" />
+                                <User className="h-3.5 w-3.5 text-cx-muted" />
                                 <span>{sess.faculty_name || 'Faculty'}</span>
                               </div>
                             </td>
@@ -444,12 +444,12 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                                   <span className={`font-bold ${percentage < 75 ? 'text-[#D64545]' : 'text-[#107C41]'}`}>
                                     {percentage}%
                                   </span>
-                                  <span className="text-[10px] text-[#6B7688]">
+                                  <span className="text-[10px] text-cx-muted">
                                     ({present}/{total})
                                   </span>
                                 </div>
                               ) : (
-                                <span className="text-[11px] text-[#6B7688] italic">Pending closure</span>
+                                <span className="text-[11px] text-cx-muted italic">Pending closure</span>
                               )}
                             </td>
                             <td className="py-3.5 text-right">
@@ -483,7 +483,7 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
           <div className="flex items-center justify-between">
             <button
               onClick={() => setSelectedSessionId(null)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F6FEB] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-cx-primary hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to All Sessions
@@ -507,23 +507,23 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-lg font-bold text-[#0B1F3A]">
+                      <h2 className="text-lg font-bold text-cx-ink">
                         {sessionDetail.subject_name} ({sessionDetail.subject_code})
                       </h2>
                       <Badge status={sessionDetail.status} />
                     </div>
-                    <p className="text-xs text-[#6B7688] mt-1">
-                      Date: <span className="font-semibold text-[#0B1F3A]">{formatDate(sessionDetail.session_date)}</span> · 
+                    <p className="text-xs text-cx-muted mt-1">
+                      Date: <span className="font-semibold text-cx-ink">{formatDate(sessionDetail.session_date)}</span> · 
                       Time: <span className="font-mono">{sessionDetail.start_time?.substring(0, 5)} - {sessionDetail.end_time?.substring(0, 5)}</span> · 
-                      Section: <span className="font-semibold text-[#0B1F3A]">{sessionDetail.section_code}</span> · 
-                      Instructor: <span className="font-semibold text-[#0B1F3A]">{sessionDetail.faculty_name}</span>
+                      Section: <span className="font-semibold text-cx-ink">{sessionDetail.section_code}</span> · 
+                      Instructor: <span className="font-semibold text-cx-ink">{sessionDetail.faculty_name}</span>
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-4 bg-[#F6F8FB] px-4 py-2.5 rounded-[8px] border border-[#E3E8EF]">
+                  <div className="flex items-center gap-4 bg-cx-canvas px-4 py-2.5 rounded-[8px] border border-cx-line">
                     <div className="text-center">
-                      <span className="text-[10px] text-[#6B7688] uppercase font-bold tracking-wider block">Total</span>
-                      <span className="text-base font-bold text-[#0B1F3A]">{records.length}</span>
+                      <span className="text-[10px] text-cx-muted uppercase font-bold tracking-wider block">Total</span>
+                      <span className="text-base font-bold text-cx-ink">{records.length}</span>
                     </div>
                     <div className="w-[1px] h-6 bg-[#E3E8EF]" />
                     <div className="text-center">
@@ -559,7 +559,7 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                 {/* Filter and Search */}
                 <div className="flex items-center gap-2">
                   <div className="relative">
-                    <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#6B7688]" />
+                    <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-cx-muted" />
                     <Input
                       placeholder="Search student or roll no..."
                       value={studentSearch}
@@ -571,7 +571,7 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="h-8 px-2.5 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433]"
+                    className="h-8 px-2.5 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink"
                   >
                     <option value="ALL">All Statuses</option>
                     <option value="PRESENT">Present</option>
@@ -592,7 +592,7 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                      <tr className="border-b border-cx-line text-cx-muted">
                         <th className="pb-3 font-semibold uppercase tracking-wider">Roll No</th>
                         <th className="pb-3 font-semibold uppercase tracking-wider">Student Name</th>
                         <th className="pb-3 font-semibold uppercase tracking-wider">Attendance Status</th>
@@ -604,24 +604,24 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                     </thead>
                     <tbody className="divide-y divide-[#E3E8EF]">
                       {filteredRecords.map((r) => (
-                        <tr key={r.id} className="hover:bg-[#F6F8FB]">
-                          <td className="py-3 font-mono font-semibold text-[#0B1F3A]">
+                        <tr key={r.id} className="hover:bg-cx-canvas">
+                          <td className="py-3 font-mono font-semibold text-cx-ink">
                             {r.enrollment_no}
                           </td>
                           <td className="py-3">
-                            <span className="font-semibold text-[#0B1F3A] block">{r.display_name}</span>
-                            <span className="text-[10px] text-[#6B7688] font-mono">{r.primary_email}</span>
+                            <span className="font-semibold text-cx-ink block">{r.display_name}</span>
+                            <span className="text-[10px] text-cx-muted font-mono">{r.primary_email}</span>
                           </td>
                           <td className="py-3">
                             <Badge status={r.status} />
                           </td>
-                          <td className="py-3 text-[11px] text-[#6B7688] font-mono">
+                          <td className="py-3 text-[11px] text-cx-muted font-mono">
                             {r.marked_at ? new Date(r.marked_at).toLocaleTimeString() : 'N/A'}
                           </td>
-                          <td className="py-3 text-[11px] font-mono text-[#6B7688]">
+                          <td className="py-3 text-[11px] font-mono text-cx-muted">
                             v{r.row_version}
                           </td>
-                          <td className="py-3 text-[11px] text-[#6B7688] max-w-xs truncate">
+                          <td className="py-3 text-[11px] text-cx-muted max-w-xs truncate">
                             {r.remarks || '—'}
                           </td>
                           <td className="py-3 text-right">
@@ -654,7 +654,7 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-2">
-                  <History className="h-4 w-4 text-[#1F6FEB]" />
+                  <History className="h-4 w-4 text-cx-primary" />
                   <CardTitle>Session Correction Audit Trail ({correctionHistory.length})</CardTitle>
                 </div>
                 <CardDescription>
@@ -666,23 +666,23 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                   {correctionHistory.map((item) => (
                     <div
                       key={item.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-[8px] border border-[#E3E8EF] bg-[#F6F8FB] text-xs gap-2"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-[8px] border border-cx-line bg-cx-canvas text-xs gap-2"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-[#0B1F3A]">{item.studentName}</span>
-                          <span className="font-mono text-[10px] text-[#6B7688]">({item.enrollmentNo})</span>
-                          <span className="text-[#6B7688]">status changed:</span>
+                          <span className="font-semibold text-cx-ink">{item.studentName}</span>
+                          <span className="font-mono text-[10px] text-cx-muted">({item.enrollmentNo})</span>
+                          <span className="text-cx-muted">status changed:</span>
                           <span className="font-bold text-[#D64545]">{item.oldStatus}</span>
                           <span>→</span>
                           <span className="font-bold text-[#107C41]">{item.newStatus}</span>
                         </div>
-                        <p className="text-[11px] text-[#6B7688]">
-                          Reason: <span className="italic text-[#0B1F3A]">"{item.reason}"</span>
+                        <p className="text-[11px] text-cx-muted">
+                          Reason: <span className="italic text-cx-ink">"{item.reason}"</span>
                         </p>
                       </div>
 
-                      <div className="text-right text-[10px] text-[#6B7688] font-mono shrink-0">
+                      <div className="text-right text-[10px] text-cx-muted font-mono shrink-0">
                         <div>{new Date(item.timestamp).toLocaleString()}</div>
                         <div className="text-[#107C41]">Audit Verified</div>
                       </div>
@@ -696,16 +696,16 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
           {/* CORRECTION DRAWER / MODAL DIALOG */}
           {correctionRecord && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in">
-              <div className="bg-white rounded-[12px] border border-[#E3E8EF] shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-in zoom-in-95">
-                <div className="px-5 py-4 border-b border-[#E3E8EF] flex items-center justify-between bg-[#F6F8FB] sticky top-0 z-10">
+              <div className="bg-white rounded-[12px] border border-cx-line shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-in zoom-in-95">
+                <div className="px-5 py-4 border-b border-cx-line flex items-center justify-between bg-cx-canvas sticky top-0 z-10">
                   <div className="flex items-center gap-2">
-                    <Edit3 className="h-4 w-4 text-[#1F6FEB]" />
-                    <h3 className="text-sm font-bold text-[#0B1F3A]">Administrative Attendance Correction</h3>
+                    <Edit3 className="h-4 w-4 text-cx-primary" />
+                    <h3 className="text-sm font-bold text-cx-ink">Administrative Attendance Correction</h3>
                   </div>
                   <button
                     onClick={() => setCorrectionRecord(null)}
                     aria-label="Close correction modal"
-                    className="text-[#6B7688] hover:text-[#0B1F3A] p-1.5 rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB]"
+                    className="text-cx-muted hover:text-cx-ink p-1.5 rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cx-primary"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -715,26 +715,26 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                   {/* Student Details Summary */}
                   <div className="p-3 rounded-[8px] bg-[#E8F0FE]/40 border border-[#1F6FEB]/20 space-y-1">
                     <div className="flex justify-between">
-                      <span className="text-[#6B7688]">Student:</span>
-                      <span className="font-semibold text-[#0B1F3A]">{correctionRecord.display_name}</span>
+                      <span className="text-cx-muted">Student:</span>
+                      <span className="font-semibold text-cx-ink">{correctionRecord.display_name}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#6B7688]">Roll / Enrollment:</span>
-                      <span className="font-mono font-semibold text-[#0B1F3A]">{correctionRecord.enrollment_no}</span>
+                      <span className="text-cx-muted">Roll / Enrollment:</span>
+                      <span className="font-mono font-semibold text-cx-ink">{correctionRecord.enrollment_no}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#6B7688]">Current Recorded Status:</span>
+                      <span className="text-cx-muted">Current Recorded Status:</span>
                       <Badge status={correctionRecord.status} />
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#6B7688]">Expected Concurrency Version:</span>
-                      <span className="font-mono text-[#6B7688]">v{correctionRecord.row_version}</span>
+                      <span className="text-cx-muted">Expected Concurrency Version:</span>
+                      <span className="font-mono text-cx-muted">v{correctionRecord.row_version}</span>
                     </div>
                   </div>
 
                   {/* New Status Selection */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F3A] mb-1.5">
+                    <label className="block text-xs font-semibold text-cx-ink mb-1.5">
                       New Corrected Status <span className="text-[#D64545]">*</span>
                     </label>
                     <div className="grid grid-cols-3 gap-2">
@@ -745,8 +745,8 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                           onClick={() => setNewStatus(st)}
                           className={`py-2 px-3 rounded-[8px] font-semibold text-center border transition-all text-xs ${
                             newStatus === st
-                              ? 'border-[#1F6FEB] bg-[#E8F0FE] text-[#1F6FEB] font-bold ring-1 ring-[#1F6FEB]'
-                              : 'border-[#E3E8EF] bg-white text-[#1B2433] hover:bg-[#F6F8FB]'
+                              ? 'border-[#1F6FEB] bg-[#E8F0FE] text-cx-primary font-bold ring-1 ring-[#1F6FEB]'
+                              : 'border-cx-line bg-white text-cx-ink hover:bg-cx-canvas'
                           }`}
                         >
                           {st}
@@ -757,7 +757,7 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
 
                   {/* Mandatory Reason */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F3A] mb-1.5">
+                    <label className="block text-xs font-semibold text-cx-ink mb-1.5">
                       Mandatory Correction Justification <span className="text-[#D64545]">*</span>
                     </label>
                     <textarea
@@ -766,7 +766,7 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                       value={correctionReason}
                       onChange={(e) => setCorrectionReason(e.target.value)}
                       placeholder="e.g. Medical certificate approved by HOD, official sports representation duty, faculty marking discrepancy rectified."
-                      className="w-full p-2.5 text-xs rounded-[8px] border border-[#E3E8EF] text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+                      className="w-full p-2.5 text-xs rounded-[8px] border border-cx-line text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                     />
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {[
@@ -779,7 +779,7 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                           key={preset}
                           type="button"
                           onClick={() => setCorrectionReason(preset)}
-                          className="text-[10px] bg-[#F6F8FB] hover:bg-[#E3E8EF] text-[#6B7688] px-2 py-0.5 rounded border border-[#E3E8EF]"
+                          className="text-[10px] bg-cx-canvas hover:bg-[#E3E8EF] text-cx-muted px-2 py-0.5 rounded border border-cx-line"
                         >
                           + {preset}
                         </button>
@@ -806,7 +806,7 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                   )}
 
                   {/* Actions */}
-                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E3E8EF]">
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-cx-line">
                     <Button
                       type="button"
                       variant="outline"
@@ -870,7 +870,7 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
 
                 <div className="flex items-center gap-3">
                   <div className="relative">
-                    <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#6B7688]" />
+                    <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-cx-muted" />
                     <Input
                       placeholder="Search student or program..."
                       value={reportSearch}
@@ -879,12 +879,12 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                     />
                   </div>
 
-                  <label className="flex items-center gap-1.5 text-xs text-[#0B1F3A] font-medium cursor-pointer">
+                  <label className="flex items-center gap-1.5 text-xs text-cx-ink font-medium cursor-pointer">
                     <input
                       type="checkbox"
                       checked={shortageOnly}
                       onChange={(e) => setShortageOnly(e.target.checked)}
-                      className="rounded border-[#E3E8EF] text-[#1F6FEB] focus:ring-[#1F6FEB]"
+                      className="rounded border-cx-line text-cx-primary focus:ring-cx-primary"
                     />
                     <span>Shortage Only (&lt;75%)</span>
                   </label>
@@ -904,8 +904,8 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
             <CardContent>
               {isLoadingReport ? (
                 <div className="text-center py-12">
-                  <RefreshCw className="mx-auto h-8 w-8 text-[#1F6FEB] animate-spin" />
-                  <p className="text-xs text-[#6B7688] mt-2">Computing cumulative attendance analytics...</p>
+                  <RefreshCw className="mx-auto h-8 w-8 text-cx-primary animate-spin" />
+                  <p className="text-xs text-cx-muted mt-2">Computing cumulative attendance analytics...</p>
                 </div>
               ) : filteredReportStudents.length === 0 ? (
                 <EmptyState
@@ -917,7 +917,7 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                      <tr className="border-b border-cx-line text-cx-muted">
                         <th className="pb-3 font-semibold uppercase tracking-wider">Roll No</th>
                         <th className="pb-3 font-semibold uppercase tracking-wider">Student Name</th>
                         <th className="pb-3 font-semibold uppercase tracking-wider">Program</th>
@@ -929,19 +929,19 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                     </thead>
                     <tbody className="divide-y divide-[#E3E8EF]">
                       {filteredReportStudents.map((s) => (
-                        <tr key={s.studentId} className="hover:bg-[#F6F8FB]">
-                          <td className="py-3.5 font-mono font-semibold text-[#0B1F3A]">
+                        <tr key={s.studentId} className="hover:bg-cx-canvas">
+                          <td className="py-3.5 font-mono font-semibold text-cx-ink">
                             {s.enrollmentNo}
                           </td>
                           <td className="py-3.5">
-                            <span className="font-semibold text-[#0B1F3A] block">{s.studentName}</span>
-                            <span className="text-[10px] text-[#6B7688] font-mono">{s.primaryEmail}</span>
+                            <span className="font-semibold text-cx-ink block">{s.studentName}</span>
+                            <span className="text-[10px] text-cx-muted font-mono">{s.primaryEmail}</span>
                           </td>
-                          <td className="py-3.5 text-[#1B2433]">
+                          <td className="py-3.5 text-cx-ink">
                             <span className="font-medium">{s.programName}</span>
-                            <span className="text-[10px] text-[#6B7688] font-mono block">{s.programCode}</span>
+                            <span className="text-[10px] text-cx-muted font-mono block">{s.programCode}</span>
                           </td>
-                          <td className="py-3.5 text-center font-mono text-[#6B7688]">
+                          <td className="py-3.5 text-center font-mono text-cx-muted">
                             {s.totalSessions}
                           </td>
                           <td className="py-3.5 text-center font-mono font-semibold text-[#107C41]">

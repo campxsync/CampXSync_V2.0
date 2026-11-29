@@ -15,11 +15,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const baseStyles = 'inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none select-none';
 
     const variants = {
-      primary: 'bg-[#1F6FEB] text-white hover:bg-[#12315C] focus-visible:ring-[#1F6FEB] shadow-sm',
-      secondary: 'bg-[#E8F0FE] text-[#1F6FEB] hover:bg-[#D0E2FD] focus-visible:ring-[#1F6FEB]',
-      outline: 'border border-[#E3E8EF] bg-white text-[#1B2433] hover:bg-[#F6F8FB] focus-visible:ring-[#1F6FEB]',
-      ghost: 'text-[#6B7688] hover:text-[#1B2433] hover:bg-[#F6F8FB] focus-visible:ring-[#1F6FEB]',
-      danger: 'bg-[#D64545] text-white hover:bg-[#B33535] focus-visible:ring-[#D64545] shadow-sm',
+      primary:
+        'bg-cx-primary text-white hover:bg-cx-primary-strong focus-visible:ring-cx-primary shadow-cx-sm',
+      secondary:
+        'bg-[#E8F0FE] text-cx-primary hover:bg-[#D0E2FD] focus-visible:ring-cx-primary',
+      outline:
+        'border border-cx-line bg-cx-surface text-cx-ink hover:bg-cx-canvas focus-visible:ring-cx-primary',
+      ghost: 'text-cx-muted hover:text-cx-ink hover:bg-cx-canvas focus-visible:ring-cx-primary',
+      danger: 'bg-cx-danger text-white hover:bg-[#B91C1C] focus-visible:ring-cx-danger shadow-cx-sm',
     };
 
     const sizes = {

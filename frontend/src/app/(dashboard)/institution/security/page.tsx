@@ -1,6 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { NoticeBanner } from '@/components/ui/notice-banner';
+import {
+  InstitutionIadmDemoContextStrip,
+  InstitutionIadmDeskShell,
+  getInstitutionIadmDeskMeta,
+  institutionIadmSectionClass,
+} from '../institution-iadm-desk-chrome';
 
 type Row = Record<string, unknown>;
 
@@ -21,6 +29,7 @@ export default function InstitutionSecurityPage() {
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [evidenceRef, setEvidenceRef] = useState('ref://demo/institution-evidence');
+  const desk = getInstitutionIadmDeskMeta('iadm07-institution');
 
   const load = async () => {
     setLoading(true);
@@ -108,34 +117,44 @@ export default function InstitutionSecurityPage() {
     });
   };
 
+  const deskHeader = (
+    <>
+      <InstitutionIadmDemoContextStrip meta={desk} />
+      <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
+    </>
+  );
+
   if (loading) {
     return (
-      <main data-testid="iadm07-institution-desk" className="mx-auto max-w-4xl p-6">
-        Loading institute security…
-      </main>
+      <InstitutionIadmDeskShell data-testid="iadm07-institution-desk" className="p-6">
+        {deskHeader}
+        <p className="text-sm text-cx-muted">Loading institute security…</p>
+      </InstitutionIadmDeskShell>
     );
   }
 
   if (error) {
     return (
-      <main data-testid="iadm07-institution-desk" className="mx-auto max-w-4xl p-6">
-        <p data-testid="iadm07-access-denied">{error}</p>
-      </main>
+      <InstitutionIadmDeskShell data-testid="iadm07-institution-desk" className="p-6">
+        {deskHeader}
+        <NoticeBanner kind="access-denied" data-testid="iadm07-access-denied">
+          {error}
+        </NoticeBanner>
+      </InstitutionIadmDeskShell>
     );
   }
 
   return (
-    <main data-testid="iadm07-institution-desk" className="mx-auto max-w-4xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">Institute Security Posture</h1>
-      <p className="text-slate-600">Own institute registers only. No standard edits or resolve.</p>
+    <InstitutionIadmDeskShell data-testid="iadm07-institution-desk" className="space-y-6 p-6">
+      {deskHeader}
       <p data-testid="iadm07-scope-tenant" className="text-sm">
         Scope: {String(posture?.scopeTenantId ?? '')}
       </p>
-      <section data-testid="iadm07-institute-posture">
-        <pre className="overflow-auto rounded bg-slate-50 p-3 text-xs">{JSON.stringify(posture?.indicators ?? posture, null, 2)}</pre>
+      <section data-testid="iadm07-institute-posture" className={institutionIadmSectionClass}>
+        <pre className="overflow-auto rounded bg-cx-canvas p-3 text-xs">{JSON.stringify(posture?.indicators ?? posture, null, 2)}</pre>
       </section>
 
-      <section data-testid="iadm07-institute-findings" className="space-y-2">
+      <section data-testid="iadm07-institute-findings" className={`${institutionIadmSectionClass} space-y-2`}>
         <h2 className="text-lg font-medium">Findings</h2>
         <ul className="space-y-2 text-sm">
           {findings.map((f) => (
@@ -147,7 +166,7 @@ export default function InstitutionSecurityPage() {
                 <button
                   type="button"
                   data-testid={`iadm07-advance-finding-${f.code}`}
-                  className="rounded bg-slate-800 px-2 py-0.5 text-xs text-white"
+                  className="rounded bg-cx-primary px-2 py-0.5 text-xs text-white"
                   onClick={() => void advanceFinding(f)}
                 >
                   → {FINDING_FLOW[String(f.status)]}
@@ -156,7 +175,7 @@ export default function InstitutionSecurityPage() {
               <button
                 type="button"
                 data-testid={`iadm07-attach-evidence-${f.code}`}
-                className="rounded bg-slate-100 px-2 py-0.5 text-xs"
+                className="rounded bg-cx-canvas px-2 py-0.5 text-xs"
                 onClick={() => void attachEvidence(f)}
               >
                 Attach evidence ref
@@ -172,7 +191,7 @@ export default function InstitutionSecurityPage() {
         />
       </section>
 
-      <section data-testid="iadm07-institute-alerts" className="space-y-2">
+      <section data-testid="iadm07-institute-alerts" className={`${institutionIadmSectionClass} space-y-2`}>
         <h2 className="text-lg font-medium">Alerts</h2>
         {alerts.map((a) => (
           <div key={String(a.id)} data-testid={`iadm07-institute-alert-${a.code}`} className="flex gap-2 text-sm">
@@ -183,7 +202,7 @@ export default function InstitutionSecurityPage() {
               <button
                 type="button"
                 data-testid={`iadm07-institute-ack-${a.code}`}
-                className="rounded bg-slate-100 px-2 py-0.5 text-xs"
+                className="rounded bg-cx-canvas px-2 py-0.5 text-xs"
                 onClick={() => void ackAlert(a)}
               >
                 Acknowledge
@@ -193,7 +212,7 @@ export default function InstitutionSecurityPage() {
         ))}
       </section>
 
-      <section data-testid="iadm07-institute-exceptions" className="space-y-2">
+      <section data-testid="iadm07-institute-exceptions" className={`${institutionIadmSectionClass} space-y-2`}>
         <h2 className="text-lg font-medium">Exceptions</h2>
         <ul className="text-sm">
           {exceptions.map((e) => (
@@ -205,7 +224,7 @@ export default function InstitutionSecurityPage() {
         <button
           type="button"
           data-testid="iadm07-institute-request-exception"
-          className="rounded bg-slate-800 px-3 py-2 text-sm text-white"
+          className="rounded bg-cx-primary px-3 py-2 text-sm text-white"
           onClick={() => void requestException()}
         >
           Request exception
@@ -213,6 +232,6 @@ export default function InstitutionSecurityPage() {
       </section>
 
       {actionMsg ? <p data-testid="iadm07-action-msg">{actionMsg}</p> : null}
-    </main>
+    </InstitutionIadmDeskShell>
   );
 }

@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { RefreshCw } from 'lucide-react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 interface DocumentTypeItem {
   id: string;
@@ -354,36 +356,34 @@ export default function CollegeDocumentsPage() {
     ? requirements.filter(r => r.academicStage === stageFilter)
     : requirements;
 
+  const desk = getCadmDeskMeta('documents');
+
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-8 font-sans">
-      {/* Top Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between border-b pb-6 gap-4">
-        <div>
+    <CollegeDeskShell className="p-8 font-sans">
+      <DeskPageHeader
+        title={desk.title}
+        description="Institutional document catalog, stage-wise mandatory requirements, and compliance rules."
+        data-testid="college-documents-heading"
+        actions={
           <div className="flex items-center gap-3">
-            <h1 data-testid="college-documents-heading" className="text-3xl font-bold tracking-tight text-gray-900">Student Document Governance</h1>
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500"></span>
+              Gateway & PostgreSQL Connected
+            </span>
+            <button
+              id="btn-refresh-catalog"
+              onClick={() => {
+                loadDocumentTypes();
+                loadRequirements(stageFilter);
+              }}
+              disabled={loading}
+              className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+            >
+              {loading ? 'Refreshing...' : 'Refresh All'}
+            </button>
           </div>
-          <p className="text-gray-500 mt-2 text-sm">
-            Institutional document catalog, stage-wise mandatory requirements, and compliance rules.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            Gateway & PostgreSQL Connected
-          </span>
-          <button
-            id="btn-refresh-catalog"
-            onClick={() => {
-              loadDocumentTypes();
-              loadRequirements(stageFilter);
-            }}
-            disabled={loading}
-            className="px-4 py-2 text-sm font-medium bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 transition"
-          >
-            {loading ? 'Refreshing...' : 'Refresh All'}
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Navigation Tabs */}
       <div className="flex border-b border-gray-200 space-x-6">
@@ -1383,6 +1383,6 @@ export default function CollegeDocumentsPage() {
           </div>
         </div>
       )}
-    </div>
+    </CollegeDeskShell>
   );
 }

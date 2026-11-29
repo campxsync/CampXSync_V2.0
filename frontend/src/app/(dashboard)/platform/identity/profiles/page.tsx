@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '../iadm-desk-chrome';
 
 type ProfileRow = {
   id: string;
@@ -116,20 +118,14 @@ export default function PlatformIdentityProfilesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 p-6" data-testid="iadm03-profiles-desk">
-      <header className="space-y-2">
-        <p className="text-sm uppercase tracking-wide text-slate-500">IADM-03</p>
-        <h1 className="text-3xl font-semibold text-slate-900">Administrator profiles</h1>
-        <p className="max-w-2xl text-slate-600">
-          Population is limited to System Admin (R02) and Institution Admin (R03). Invitation email is sent by
-          Supabase Auth.
-        </p>
-        <Link href="/platform/identity" className="text-sm text-slate-700 underline" data-testid="iadm03-back-desk">
-          ← Identity desk
-        </Link>
-      </header>
-
-      <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4" data-testid="iadm03-invite-form">
+    <IadmPageLayout
+      deskKey="profiles"
+      testId="iadm03-profiles-desk"
+      backHref="/platform/identity"
+      backLabel="← Identity desk"
+      backTestId="iadm03-back-desk"
+    >
+      <section className={cn(iadmDeskSectionClass, 'space-y-3 p-4')} data-testid="iadm03-invite-form">
         <h2 className="text-lg font-semibold">Invite / create</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm">
@@ -189,7 +185,7 @@ export default function PlatformIdentityProfilesPage() {
         )}
       </section>
 
-      <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4" data-testid="iadm03-appoint-form">
+      <section className={cn(iadmDeskSectionClass, 'space-y-3 p-4')} data-testid="iadm03-appoint-form">
         <h2 className="text-lg font-semibold">Appoint Institution Admin (US-015)</h2>
         <p className="text-sm text-slate-600">
           One retry-safe flow: profile invite/create first, then grant. Two-person appoint remains parked.
@@ -257,7 +253,7 @@ export default function PlatformIdentityProfilesPage() {
             No administrator profiles in this filter.
           </p>
         )}
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className={cn(iadmDeskSectionClass, 'overflow-x-auto')}>
           <table className="min-w-full text-left text-sm" data-testid="iadm03-profiles-table">
             <thead className="border-b bg-slate-50 text-slate-600">
               <tr>
@@ -290,6 +286,6 @@ export default function PlatformIdentityProfilesPage() {
           </table>
         </div>
       </section>
-    </div>
+    </IadmPageLayout>
   );
 }

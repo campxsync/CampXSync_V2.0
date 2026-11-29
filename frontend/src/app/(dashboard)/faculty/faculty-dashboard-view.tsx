@@ -14,8 +14,9 @@ import {
   AlertTriangle,
   Play,
   Sliders,
+  Presentation,
 } from 'lucide-react';
-import { StatCard } from '@/components/ui/stat-card';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +28,15 @@ function formatTimeRange(startTime?: string, endTime?: string) {
   const start = (startTime || '').slice(0, 5) || '--:--';
   const end = (endTime || '').slice(0, 5) || '--:--';
   return `${start} - ${end}`;
+}
+
+function facultyInitials(displayName: string) {
+  return displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
 }
 
 export interface FacultyDashboardProps {
@@ -83,281 +93,277 @@ export function FacultyDashboardView({
   const hiddenWidgets = roleConfig.hidden || [];
   const isWidgetVisible = (id: string) => !hiddenWidgets.includes(id);
 
-  const renderWidget = (widgetId: string) => {
-    if (!isWidgetVisible(widgetId)) return null;
+  const showToday = isWidgetVisible('today');
+  const showUpcoming = isWidgetVisible('upcoming');
+  const showMissed = isWidgetVisible('missed') && missedSessions.length > 0;
 
-    switch (widgetId) {
-      case 'today':
-        return (
-          <div key="today" className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-bold text-[#0B1F3A] flex items-center gap-2">
-                  <Calendar className="h-4.5 w-4.5 text-[#1F6FEB]" />
-                  Today&apos;s Timetable Slots ({todaySlots.length})
-                </h2>
-                <p className="text-xs text-[#475569]">
-                  Select any scheduled session to begin roster attendance capture or review submitted status.
-                </p>
-              </div>
+  const renderTodayPanel = () => {
+    if (!showToday) return null;
+
+    return (
+      <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-6 shadow-sm backdrop-blur-sm">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cx-primary/10 text-cx-primary">
+              <Presentation className="h-5 w-5" />
             </div>
-
-            {todaySlots.length === 0 ? (
-              <Card className="p-8 text-center bg-[#F6F8FB]/50 border-dashed">
-                <BookOpen className="mx-auto h-8 w-8 text-[#6B7688]/60" />
-                <p className="text-sm font-semibold text-[#0B1F3A] mt-2">No Scheduled Classes Today</p>
-                <p className="text-xs text-[#6B7688] mt-1 max-w-sm mx-auto">
-                  You have no teaching periods scheduled for {dayName}. Check upcoming slots below or visit My Sessions.
-                </p>
-              </Card>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {todaySlots.map((slot) => {
-                  const isSubmitted = slot.attendanceState === 'SUBMITTED';
-                  const isOpen = slot.attendanceState === 'OPEN';
-
-                  return (
-                    <Card
-                      key={slot.id}
-                      className={`overflow-hidden transition-all hover:shadow-md border ${
-                        isSubmitted
-                          ? 'border-[#B2E6CE] bg-[#EAF8F1]/10'
-                          : isOpen
-                          ? 'border-[#B8D3FC] bg-[#E8F0FE]/10'
-                          : 'border-[#E3E8EF] hover:border-[#1F6FEB]'
-                      }`}
-                    >
-                      <CardHeader className="py-3 px-4 border-b border-[#E3E8EF] bg-[#F6F8FB]/50">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-mono font-bold text-[#1D4ED8]">
-                            {formatTimeRange(slot.start_time || slot.startTime, slot.end_time || slot.endTime)}
-                          </span>
-                          <Badge
-                            status={isSubmitted ? 'SUBMITTED' : isOpen ? 'OPEN' : 'DRAFT'}
-                            label={
-                              isSubmitted
-                                ? 'Submitted & Locked'
-                                : isOpen
-                                ? 'In Progress'
-                                : 'Not Started'
-                            }
-                          />
-                        </div>
-                      </CardHeader>
-                      <CardContent className="p-4 space-y-3">
-                        <div>
-                          <h3 className="text-sm font-bold text-[#0B1F3A]">{slot.subject_name || slot.subjectName}</h3>
-                          <div className="flex items-center gap-2 mt-1 text-xs text-[#475569] font-mono">
-                            <span className="px-1.5 py-0.5 rounded bg-[#F0F2F5] text-[#1B2433]">
-                              {slot.subject_code || slot.subjectCode}
-                            </span>
-                            <span>•</span>
-                            <span className="text-[#1D4ED8] font-semibold">
-                              {slot.section_name || slot.sectionName || 'All Sections'}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="pt-2 border-t border-[#E3E8EF] flex items-center justify-between">
-                          <span className="text-[11px] text-[#475569]">Attendance Compliance</span>
-                          <Link href={`/faculty/attendance?slotId=${slot.id}`}>
-                            <Button
-                              variant={isSubmitted ? 'outline' : 'primary'}
-                              size="sm"
-                              className="text-xs h-7"
-                            >
-                              {isSubmitted ? (
-                                <>
-                                  <CheckCircle2 className="mr-1 h-3 w-3 text-[#1E9E6A]" />
-                                  View Sheet
-                                </>
-                              ) : isOpen ? (
-                                <>
-                                  <Clock className="mr-1 h-3 w-3 text-[#1F6FEB]" />
-                                  Resume
-                                </>
-                              ) : (
-                                <>
-                                  <Play className="mr-1 h-3 w-3" />
-                                  Start Attendance
-                                </>
-                              )}
-                            </Button>
-                          </Link>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-            )}
+            <div>
+              <h2 className="text-sm font-bold text-cx-ink">
+                Today&apos;s Scheduled Slots ({todaySlots.length})
+              </h2>
+              <p className="text-xs text-slate-500">
+                Active instructional blocks and attendance verification controls
+              </p>
+            </div>
           </div>
-        );
+          <span className="hidden rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-cx-primary sm:inline">
+            {dayName}
+          </span>
+        </div>
 
-      case 'missed':
-        if (missedSessions.length === 0) return null;
-        return (
-          <Card key="missed" className="border-[#FCE2B3] bg-[#FEF7EA]/30">
-            <CardHeader className="py-3 px-4 border-b border-[#FCE2B3]">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <AlertTriangle className="h-4.5 w-4.5 text-[#E39B16]" />
-                  <CardTitle className="text-sm font-bold text-[#0B1F3A]">
-                    Action Required: Unsubmitted Attendance Sessions ({missedSessions.length})
-                  </CardTitle>
+        <div className="flex flex-col gap-4 pt-4">
+          {todaySlots.length === 0 ? (
+            <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center">
+              <BookOpen className="mb-3 h-10 w-10 text-slate-300" />
+              <p className="text-sm font-semibold text-cx-ink">No Scheduled Classes Today</p>
+              <p className="mt-1 max-w-sm text-xs text-slate-500">
+                You have no teaching periods scheduled for {dayName}. Check upcoming slots or visit My Sessions.
+              </p>
+              <Link href="/faculty/sessions" className="mt-4">
+                <Button variant="outline" size="sm" className="text-xs">
+                  My Sessions <ArrowRight className="ml-1 h-3 w-3" />
+                </Button>
+              </Link>
+            </div>
+          ) : (
+            todaySlots.map((slot) => {
+              const isSubmitted = slot.attendanceState === 'SUBMITTED';
+              const isOpen = slot.attendanceState === 'OPEN';
+
+              return (
+                <TodaySlotCard
+                  key={slot.id}
+                  slot={slot}
+                  isSubmitted={isSubmitted}
+                  isOpen={isOpen}
+                />
+              );
+            })
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const renderUpcomingPanel = () => {
+    if (!showUpcoming) return null;
+
+    return (
+      <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-6 shadow-sm backdrop-blur-sm">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+              <Calendar className="h-4 w-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-cx-ink">Upcoming Schedule & Weekly Outlook</h2>
+              <p className="text-[11px] font-semibold text-violet-600">Tomorrow &amp; later</p>
+            </div>
+          </div>
+          <Link
+            href="/faculty/sessions"
+            className="text-xs font-semibold text-cx-primary hover:underline"
+          >
+            My Sessions
+          </Link>
+        </div>
+
+        <div className="space-y-3 pt-4">
+          {upcomingSlots.length === 0 ? (
+            <p className="py-4 text-center text-xs text-slate-500">
+              No other upcoming slots recorded for this week.
+            </p>
+          ) : (
+            upcomingSlots.slice(0, 5).map((slot) => (
+              <div
+                key={slot.id}
+                className="flex flex-col gap-1.5 rounded-xl bg-slate-50/80 p-3.5 transition-colors hover:bg-slate-100/80"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-cx-primary">
+                    {slot.subject_code || slot.subjectCode} ({slot.subject_name || slot.subjectName})
+                  </span>
+                  <span className="font-mono text-[10px] text-slate-500">
+                    {formatTimeRange(slot.start_time || slot.startTime, slot.end_time || slot.endTime)}
+                  </span>
                 </div>
-                <Badge status="ONBOARDING" label="Pending Resolution" />
+                <p className="text-xs font-medium text-cx-ink">
+                  Section: {slot.section_name || slot.sectionName || 'All Sections'}
+                </p>
+                <UpcomingSlotAction slotId={slot.id} />
               </div>
-              <CardDescription className="text-xs text-[#475569] mt-0.5">
-                The following sessions were opened but have not been formally submitted. Please finalize attendance records to ensure institutional reporting integrity.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-4">
-              <div className="divide-y divide-[#E3E8EF]">
-                {missedSessions.map((ms) => (
-                  <div key={ms.id} className="py-2.5 flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-semibold text-[#0B1F3A]">
-                        {ms.subject_name || ms.subjectName} ({ms.subject_code || ms.subjectCode}) — Section {ms.section_name || ms.sectionName}
-                      </p>
-                      <p className="text-[11px] text-[#475569] font-mono mt-0.5">
-                        Session Date: {formatDate(ms.session_date)} ({formatTimeRange(ms.start_time || ms.startTime, ms.end_time || ms.endTime)})
-                      </p>
-                    </div>
-                    <Link href={`/faculty/attendance?sessionId=${ms.id}&slotId=${ms.timetable_entry_id}`}>
-                      <Button variant="primary" size="sm" className="text-xs h-7 bg-[#E39B16] hover:bg-[#C88510]">
-                        Catch-up & Submit
-                      </Button>
-                    </Link>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        );
+            ))
+          )}
+        </div>
+      </div>
+    );
+  };
 
-      case 'upcoming':
-        return (
-          <Card key="upcoming">
-            <CardHeader className="py-3.5 border-b border-[#E3E8EF] bg-[#F6F8FB]/50">
-              <div className="flex items-center justify-between">
+  const renderMissedPanel = () => {
+    if (!showMissed) return null;
+
+    return (
+      <Card className="border-amber-200/80 bg-amber-50/30 shadow-sm">
+        <CardHeader className="border-b border-amber-200/60 py-3 px-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4.5 w-4.5 text-amber-600" />
+              <CardTitle className="text-sm font-bold text-cx-ink">
+                Action Required: Unsubmitted Attendance Sessions ({missedSessions.length})
+              </CardTitle>
+            </div>
+            <Badge status="ONBOARDING" label="Pending Resolution" />
+          </div>
+          <CardDescription className="mt-0.5 text-xs text-slate-600">
+            Sessions opened but not formally submitted — finalize records for institutional reporting.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-4">
+          <div className="divide-y divide-slate-200/80">
+            {missedSessions.map((ms) => (
+              <div key={ms.id} className="flex items-center justify-between py-2.5">
                 <div>
-                  <CardTitle className="text-sm font-semibold text-[#0B1F3A]">
-                    Upcoming Curriculum Schedule Slots
-                  </CardTitle>
-                  <CardDescription className="text-xs">
-                    Your institutional teaching slots across the published academic calendar.
-                  </CardDescription>
+                  <p className="text-xs font-semibold text-cx-ink">
+                    {ms.subject_name || ms.subjectName} ({ms.subject_code || ms.subjectCode}) — Section{' '}
+                    {ms.section_name || ms.sectionName}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                    Session Date: {formatDate(ms.session_date)} (
+                    {formatTimeRange(ms.start_time || ms.startTime, ms.end_time || ms.endTime)})
+                  </p>
                 </div>
-                <Link href="/faculty/sessions" className="text-xs text-[#1F6FEB] hover:underline flex items-center gap-1 font-semibold">
-                  My Sessions <ArrowRight className="h-3 w-3" />
+                <Link href={`/faculty/attendance?sessionId=${ms.id}&slotId=${ms.timetable_entry_id}`}>
+                  <Button variant="primary" size="sm" className="h-7 bg-amber-600 text-xs hover:bg-amber-700">
+                    Catch-up &amp; Submit
+                  </Button>
                 </Link>
               </div>
-            </CardHeader>
-            <CardContent className="pt-3">
-              {upcomingSlots.length === 0 ? (
-                <p className="text-xs text-[#6B7688] py-4 text-center">No other upcoming slots recorded for this week.</p>
-              ) : (
-                <div className="divide-y divide-[#E3E8EF]">
-                  {upcomingSlots.slice(0, 5).map((slot) => (
-                    <div key={slot.id} className="py-2.5 flex items-center justify-between">
-                      <div>
-                        <p className="text-xs font-semibold text-[#0B1F3A]">
-                          {slot.subject_name || slot.subjectName} ({slot.subject_code || slot.subjectCode})
-                        </p>
-                        <p className="text-[11px] text-[#6B7688] font-mono mt-0.5">
-                          Section: {slot.section_name || slot.sectionName || 'All Sections'} · Slot: {formatTimeRange(slot.start_time || slot.startTime, slot.end_time || slot.endTime)}
-                        </p>
-                      </div>
-                      <Link href={`/faculty/attendance?slotId=${slot.id}`}>
-                        <Button variant="ghost" size="sm" className="text-xs text-[#1F6FEB]">
-                          Start Slot <ArrowRight className="ml-1 h-3 w-3" />
-                        </Button>
-                      </Link>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        );
-
-      default:
-        return null;
-    }
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
   };
+
+  // Respect widget order for missed-only path when today/upcoming hidden
+  const orderedExtras: React.ReactNode[] = [];
+  widgetOrder.forEach((widgetId) => {
+    if (widgetId === 'missed' && showMissed && !showToday && !showUpcoming) {
+      orderedExtras.push(<React.Fragment key="missed-standalone">{renderMissedPanel()}</React.Fragment>);
+    }
+  });
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
-            Faculty Teaching Workspace
-          </h1>
-          <p className="text-xs text-[#475569] mt-1">
-            Welcome, {displayName}. Manage your timetable slots, record student attendance, and monitor class compliance.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsCustomizeOpen(true)}
-            className="text-xs"
-          >
-            <Sliders className="mr-1.5 h-3.5 w-3.5 text-[#475569]" />
-            Customize Dashboard
-          </Button>
-
-          <Link href="/faculty/sessions">
-            <Button variant="outline" size="sm" className="text-xs">
-              <History className="mr-1.5 h-4 w-4" />
-              My Sessions
+      <DeskPageHeader
+        eyebrow="Faculty Portal"
+        title="Faculty Teaching Workspace"
+        description={`Welcome, ${displayName}. Monitor today's classroom sessions, attendance compliance, and schedule delivery across assigned tracks.`}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsCustomizeOpen(true)}
+              className="text-xs"
+            >
+              <Sliders className="mr-1.5 h-3.5 w-3.5 text-slate-500" />
+              Customize Dashboard
             </Button>
-          </Link>
-          <Link href="/faculty/attendance">
-            <Button variant="primary" size="sm" className="text-xs">
-              <CalendarCheck2 className="mr-1.5 h-4 w-4" />
-              Start Attendance
-            </Button>
-          </Link>
+            <Link href="/faculty/sessions">
+              <Button variant="outline" size="sm" className="text-xs">
+                <History className="mr-1.5 h-4 w-4" />
+                My Sessions
+              </Button>
+            </Link>
+            <Link href="/faculty/attendance">
+              <Button variant="primary" size="sm" className="text-xs">
+                <CalendarCheck2 className="mr-1.5 h-4 w-4" />
+                Start Attendance
+              </Button>
+            </Link>
+          </>
+        }
+      />
+
+      {/* Hero profile & KPI strip (faculty_dashboard_1) */}
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 p-6 shadow-sm backdrop-blur-sm">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-gradient-to-br from-cx-primary/10 via-violet-500/10 to-transparent blur-3xl" />
+        <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+          <div className="flex items-center gap-4">
+            <div className="relative flex-shrink-0">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-cx-primary via-violet-600 to-violet-500 text-lg font-bold text-white shadow-md">
+                {facultyInitials(displayName) || 'FM'}
+              </div>
+              <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-sm">
+                <span className="h-3 w-3 animate-pulse rounded-full bg-emerald-500" />
+              </span>
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-cx-ink">{displayName}</h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                {dayName}, {formatDate(todayDateStr)} · {allAssignedSlots.length} assigned curriculum slots
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <HeroMetric
+              label="Today's Slots"
+              value={String(todaySlots.length)}
+              hint="Scheduled today"
+              icon={Calendar}
+              tone="primary"
+            />
+            <HeroMetric
+              label="Assigned Slots"
+              value={String(allAssignedSlots.length)}
+              hint="Curriculum entries"
+              icon={Clock}
+              tone="secondary"
+            />
+            <HeroMetric
+              label="Open"
+              value={String(openCount)}
+              hint="Awaiting finalization"
+              icon={AlertCircle}
+              tone="tertiary"
+            />
+            <HeroMetric
+              label="Submitted"
+              value={String(submittedCount)}
+              hint="Locked sheets"
+              icon={CheckCircle2}
+              tone="muted"
+            />
+          </div>
         </div>
       </div>
 
-      {/* KPI Row */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-        <StatCard
-          title="Today's Scheduled Slots"
-          value={`${todaySlots.length} Slots`}
-          icon={Calendar}
-          description={`${dayName}, ${formatDate(todayDateStr)}`}
-        />
-        <StatCard
-          title="Total Assigned Slots"
-          value={`${allAssignedSlots.length} Slots`}
-          icon={Clock}
-          description="Institutional curriculum entries"
-        />
-        <StatCard
-          title="Open / In-Progress"
-          value={openCount.toString()}
-          icon={AlertCircle}
-          description="Awaiting faculty finalization"
-        />
-        <StatCard
-          title="Submitted & Locked"
-          value={submittedCount.toString()}
-          icon={CheckCircle2}
-          description="Archived attendance sheets"
-        />
-      </div>
+      {showMissed && (showToday || showUpcoming) ? renderMissedPanel() : null}
+      {orderedExtras}
 
-      {/* Dynamic Widget Order */}
-      <div className="space-y-6">{widgetOrder.map((widgetId) => renderWidget(widgetId))}</div>
+      {(showToday || showUpcoming) && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {showToday ? (
+            <div className={showUpcoming ? 'lg:col-span-7' : 'lg:col-span-12'}>{renderTodayPanel()}</div>
+          ) : null}
+          {showUpcoming ? (
+            <div className={showToday ? 'lg:col-span-5' : 'lg:col-span-12'}>{renderUpcomingPanel()}</div>
+          ) : null}
+        </div>
+      )}
 
-      {/* Preference Customization Modal */}
       <PreferenceModal
         isOpen={isCustomizeOpen}
         onClose={() => setIsCustomizeOpen(false)}
@@ -366,6 +372,134 @@ export function FacultyDashboardView({
         tenantId={tenantId}
         onPreferencesSaved={(newPrefs) => setPreferences(newPrefs)}
       />
+    </div>
+  );
+}
+
+function HeroMetric({
+  label,
+  value,
+  hint,
+  icon: Icon,
+  tone,
+}: {
+  label: string;
+  value: string;
+  hint: string;
+  icon: React.ComponentType<{ className?: string }>;
+  tone: 'primary' | 'secondary' | 'tertiary' | 'muted';
+}) {
+  const iconTone =
+    tone === 'primary'
+      ? 'text-cx-primary'
+      : tone === 'secondary'
+        ? 'text-violet-600'
+        : tone === 'tertiary'
+          ? 'text-rose-600'
+          : 'text-slate-500';
+  const hintTone =
+    tone === 'primary'
+      ? 'text-cx-primary'
+      : tone === 'secondary'
+        ? 'text-violet-600'
+        : tone === 'tertiary'
+          ? 'text-rose-600'
+          : 'text-slate-500';
+
+  return (
+    <div className="flex flex-col justify-between rounded-xl bg-slate-50/90 p-3.5 backdrop-blur-sm">
+      <div className="flex items-center justify-between">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</span>
+        <Icon className={`h-4 w-4 ${iconTone}`} />
+      </div>
+      <div className="mt-2">
+        <div className="text-lg font-bold text-cx-ink">{value}</div>
+        <span className={`text-[10px] font-semibold ${hintTone}`}>{hint}</span>
+      </div>
+    </div>
+  );
+}
+
+function TodaySlotCard({
+  slot,
+  isSubmitted,
+  isOpen,
+}: {
+  slot: any;
+  isSubmitted: boolean;
+  isOpen: boolean;
+}) {
+  return (
+    <div
+      className={`flex flex-col gap-3 rounded-2xl p-5 shadow-sm transition-all ${
+        isSubmitted
+          ? 'border border-emerald-200/80 bg-emerald-50/40'
+          : isOpen
+            ? 'border border-blue-200/80 bg-blue-50/40'
+            : 'border border-slate-200/80 bg-slate-50/70 hover:bg-slate-100/70'
+      }`}
+    >
+      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+        <span className="font-mono text-xs font-semibold text-slate-600">
+          {formatTimeRange(slot.start_time || slot.startTime, slot.end_time || slot.endTime)}
+        </span>
+        <Badge
+          status={isSubmitted ? 'SUBMITTED' : isOpen ? 'OPEN' : 'DRAFT'}
+          label={
+            isSubmitted ? 'Submitted & Locked' : isOpen ? 'In Progress' : 'Not Started'
+          }
+        />
+      </div>
+      <div>
+        <h3 className="text-sm font-bold text-cx-ink">{slot.subject_name || slot.subjectName}</h3>
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-cx-ink">
+            {slot.subject_code || slot.subjectCode}
+          </span>
+          <span>•</span>
+          <span className="font-semibold text-cx-primary">
+            {slot.section_name || slot.sectionName || 'All Sections'}
+          </span>
+        </div>
+      </div>
+      <div className="flex items-center justify-end gap-2 border-t border-slate-200/60 pt-2">
+        <Link href={`/faculty/attendance?slotId=${slot.id}`}>
+          <Button
+            variant={isSubmitted ? 'outline' : 'primary'}
+            size="sm"
+            className="h-8 text-xs"
+          >
+            {isSubmitted ? (
+              <>
+                <CheckCircle2 className="mr-1 h-3 w-3 text-emerald-600" />
+                View Sheet
+              </>
+            ) : isOpen ? (
+              <>
+                <Clock className="mr-1 h-3 w-3" />
+                Resume
+              </>
+            ) : (
+              <>
+                <Play className="mr-1 h-3 w-3" />
+                Start Attendance
+              </>
+            )}
+          </Button>
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function UpcomingSlotAction({ slotId }: { slotId: string }) {
+  return (
+    <div className="flex justify-end pt-1">
+      <Link href={`/faculty/attendance?slotId=${slotId}`}>
+        <Button variant="ghost" size="sm" className="h-7 text-xs text-cx-primary">
+          Start Slot <ArrowRight className="ml-1 h-3 w-3" />
+        </Button>
+      </Link>
     </div>
   );
 }

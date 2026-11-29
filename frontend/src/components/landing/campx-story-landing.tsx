@@ -24,7 +24,7 @@ const CHAPTERS: {
   ink: string;
 }[] = [
   { id: 'student', label: 'Student', hint: 'Morning timetable', band: '#06b6d4', ink: '#042f35' },
-  { id: 'faculty', label: 'Faculty', hint: 'Live roster', band: '#7c3aed', ink: '#2e1065' },
+  { id: 'faculty', label: 'Faculty', hint: 'Live roster', band: '#0D9488', ink: '#042f2e' },
   { id: 'college', label: 'College', hint: 'The whole day', band: '#2563eb', ink: '#172554' },
   { id: 'university', label: 'University', hint: 'The ledger', band: '#f43f5e', ink: '#4c0519' },
 ];

@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 /**
  * College desk for STM-05-US-001. A registrar adds a parent or guardian for a student record.
@@ -303,12 +305,15 @@ export default function CollegeGuardiansPage() {
     setList(await res.text());
   }
 
+  const desk = getCadmDeskMeta('guardians');
+
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-6">
-      <div>
-        <h1 data-testid="college-guardians-heading" className="text-xl font-semibold text-[#0B1F3A]">Guardians</h1>
-        <p className="text-sm text-[#475569]">Add a parent or guardian for a student. Students cannot create this link themselves.</p>
-      </div>
+    <CollegeDeskShell className="p-6">
+      <DeskPageHeader
+        title={desk.title}
+        description="Add a parent or guardian for a student. Students cannot create this link themselves."
+        data-testid="college-guardians-heading"
+      />
       {message && (
         <div data-testid="college-guardians-success" className="rounded border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
           {message}
@@ -492,9 +497,9 @@ export default function CollegeGuardiansPage() {
           </button>
         </div>
       </section>
-      {message ? <pre className="overflow-auto rounded bg-[#F8FAFC] p-3 text-xs">{message}</pre> : null}
-      {list ? <pre className="overflow-auto rounded bg-[#F8FAFC] p-3 text-xs">{list}</pre> : null}
+      {message ? <pre className="overflow-auto rounded bg-cx-canvas p-3 text-xs">{message}</pre> : null}
+      {list ? <pre className="overflow-auto rounded bg-cx-canvas p-3 text-xs">{list}</pre> : null}
       {error ? <pre className="overflow-auto rounded bg-[#FEF2F2] p-3 text-xs text-[#991B1B]">{error}</pre> : null}
-    </main>
+    </CollegeDeskShell>
   );
 }

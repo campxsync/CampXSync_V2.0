@@ -6,6 +6,8 @@ import { Building2, GraduationCap, Loader2, AlertCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 /**
  * Minimal Institution Admin home after first login (US-005).
@@ -47,10 +49,10 @@ export function InstitutionHomeClient() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6" data-testid="iadm01-r03-home">
-      <div>
-        <h1 className="text-2xl font-semibold text-[#0B1F3A]">Institution Admin home</h1>
-        <p className="mt-1 text-sm text-slate-600">Your institute workspace and next onboarding steps.</p>
-      </div>
+      <DeskPageHeader
+        title="Institution Admin home"
+        description="Your institute workspace and next onboarding steps."
+      />
 
       {loading && (
         <div className="flex items-center gap-2 text-sm text-slate-600" data-testid="iadm01-r03-home-loading">
@@ -70,7 +72,7 @@ export function InstitutionHomeClient() {
       )}
 
       {!loading && !error && institute && (
-        <Card data-testid="iadm01-r03-home-summary">
+        <Card className={cn(deskGlassPanelClass, 'border-0')} data-testid="iadm01-r03-home-summary">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <Building2 className="h-5 w-5" />
@@ -95,7 +97,7 @@ export function InstitutionHomeClient() {
                   <Link
                     href="/institution/colleges/new"
                     data-testid="iadm01-register-first-college"
-                    className="inline-flex items-center rounded-md bg-[#0B1F3A] px-4 py-2 text-sm text-white"
+                    className="inline-flex items-center rounded-md bg-cx-ink px-4 py-2 text-sm text-white"
                   >
                     <GraduationCap className="mr-2 h-4 w-4" /> Register your first college
                   </Link>

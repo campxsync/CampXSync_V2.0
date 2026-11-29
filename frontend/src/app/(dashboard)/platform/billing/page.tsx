@@ -1,6 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import {
+  PlatformIadmDemoContextStrip,
+  PlatformIadmDeskShell,
+  getPlatformIadmDeskMeta,
+  platformIadmSectionClass,
+} from '../platform-iadm-desk-chrome';
 
 type PlanItem = {
   id: string;
@@ -54,6 +61,7 @@ export default function PlatformBillingPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [checkResult, setCheckResult] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const desk = getPlatformIadmDeskMeta('iadm04-platform');
 
   const load = async () => {
     setLoading(true);
@@ -138,19 +146,17 @@ export default function PlatformBillingPage() {
   };
 
   return (
-    <main className="mx-auto max-w-6xl space-y-8 p-6" data-testid="iadm04-platform-desk">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-[#1B2433]" data-testid="iadm04-platform-title">
-          Billing & subscriptions
-        </h1>
-        <p className="text-sm text-[#5B6573]">
-          IADM-04 plan catalogue, institute subscriptions, and DEMO trial policy. Monolith billing remains
-          until cutover.
-        </p>
-      </header>
-
+    <PlatformIadmDeskShell data-testid="iadm04-platform-desk" className="p-6">
+      <PlatformIadmDemoContextStrip meta={desk} />
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        description={desk.description}
+        badge={desk.badge}
+        titleTestId="iadm04-platform-title"
+      />
       {loading && (
-        <p className="text-sm text-[#5B6573]" data-testid="iadm04-loading">
+        <p className="text-sm text-cx-muted" data-testid="iadm04-loading">
           Loading…
         </p>
       )}
@@ -160,17 +166,17 @@ export default function PlatformBillingPage() {
         </p>
       )}
 
-      <section className="space-y-3" data-testid="iadm04-plan-catalogue">
-        <h2 className="text-lg font-medium text-[#1B2433]">Plan & package catalogue</h2>
+      <section className={`${platformIadmSectionClass} space-y-3`} data-testid="iadm04-plan-catalogue">
+        <h2 className="text-lg font-medium text-cx-ink">Plan & package catalogue</h2>
         {plans.length === 0 && !loading ? (
-          <p className="text-sm text-[#5B6573]" data-testid="iadm04-plans-empty">
+          <p className="text-sm text-cx-muted" data-testid="iadm04-plans-empty">
             No plans yet.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E3E8EF] text-[#5B6573]">
+                <tr className="border-b border-cx-line text-cx-muted">
                   <th className="py-2 pr-4">Code</th>
                   <th className="py-2 pr-4">Name</th>
                   <th className="py-2 pr-4">Version</th>
@@ -198,11 +204,11 @@ export default function PlatformBillingPage() {
         )}
       </section>
 
-      <section className="space-y-3" data-testid="iadm04-subscription-overview">
+      <section className={`${platformIadmSectionClass} space-y-3`} data-testid="iadm04-subscription-overview">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium text-[#1B2433]">Subscription overview</h2>
+          <h2 className="text-lg font-medium text-cx-ink">Subscription overview</h2>
           <select
-            className="h-9 rounded border border-[#E3E8EF] px-2 text-sm"
+            className="h-9 rounded border border-cx-line px-2 text-sm"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             data-testid="iadm04-sub-status-filter"
@@ -218,7 +224,7 @@ export default function PlatformBillingPage() {
           </select>
           <button
             type="button"
-            className="rounded border border-[#E3E8EF] px-3 py-1.5 text-sm"
+            className="rounded border border-cx-line px-3 py-1.5 text-sm"
             onClick={() => void runGateCheck()}
             data-testid="iadm04-entitlement-check"
           >
@@ -231,14 +237,14 @@ export default function PlatformBillingPage() {
           </pre>
         )}
         {subs.length === 0 && !loading ? (
-          <p className="text-sm text-[#5B6573]" data-testid="iadm04-subs-empty">
+          <p className="text-sm text-cx-muted" data-testid="iadm04-subs-empty">
             No subscriptions match.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E3E8EF] text-[#5B6573]">
+                <tr className="border-b border-cx-line text-cx-muted">
                   <th className="py-2 pr-4">Institute</th>
                   <th className="py-2 pr-4">Plan</th>
                   <th className="py-2 pr-4">Status</th>
@@ -262,27 +268,27 @@ export default function PlatformBillingPage() {
         )}
       </section>
 
-      <section className="space-y-3" data-testid="iadm04-trial-policy">
-        <h2 className="text-lg font-medium text-[#1B2433]">Trial & renewal policy (DEMO)</h2>
+      <section className={`${platformIadmSectionClass} space-y-3`} data-testid="iadm04-trial-policy">
+        <h2 className="text-lg font-medium text-cx-ink">Trial & renewal policy (DEMO)</h2>
         {policy ? (
-          <ul className="space-y-1 text-sm text-[#1B2433]">
+          <ul className="space-y-1 text-sm text-cx-ink">
             {Object.entries(policy).map(([k, v]) => (
               <li key={k}>
-                <span className="font-mono text-xs text-[#5B6573]">{k}</span>: {String(v)}
+                <span className="font-mono text-xs text-cx-muted">{k}</span>: {String(v)}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-[#5B6573]">Policy not loaded.</p>
+          <p className="text-sm text-cx-muted">Policy not loaded.</p>
         )}
       </section>
 
-      <section className="space-y-3" data-testid="iadm04-invoice-desk">
+      <section className={`${platformIadmSectionClass} space-y-3`} data-testid="iadm04-invoice-desk">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium text-[#1B2433]">Invoices</h2>
+          <h2 className="text-lg font-medium text-cx-ink">Invoices</h2>
           <button
             type="button"
-            className="rounded border border-[#E3E8EF] px-3 py-1.5 text-sm"
+            className="rounded border border-cx-line px-3 py-1.5 text-sm"
             data-testid="iadm04-generate-invoice"
             onClick={async () => {
               const sub = subs.find((s) => s.status === 'ACTIVE' || s.status === 'TRIAL' || s.status === 'PENDING');
@@ -307,12 +313,12 @@ export default function PlatformBillingPage() {
           </button>
         </div>
         {actionMsg && (
-          <p className="text-sm text-[#5B6573]" data-testid="iadm04-action-msg">
+          <p className="text-sm text-cx-muted" data-testid="iadm04-action-msg">
             {actionMsg}
           </p>
         )}
         {invoices.length === 0 ? (
-          <p className="text-sm text-[#5B6573]">No invoices yet.</p>
+          <p className="text-sm text-cx-muted">No invoices yet.</p>
         ) : (
           <ul className="space-y-1 text-sm" data-testid="iadm04-invoice-list">
             {invoices.slice(0, 20).map((inv) => (
@@ -325,10 +331,10 @@ export default function PlatformBillingPage() {
         )}
       </section>
 
-      <section className="space-y-3" data-testid="iadm04-plan-change-desk">
-        <h2 className="text-lg font-medium text-[#1B2433]">Plan-change requests</h2>
+      <section className={`${platformIadmSectionClass} space-y-3`} data-testid="iadm04-plan-change-desk">
+        <h2 className="text-lg font-medium text-cx-ink">Plan-change requests</h2>
         {planChanges.length === 0 ? (
-          <p className="text-sm text-[#5B6573]">No plan-change requests.</p>
+          <p className="text-sm text-cx-muted">No plan-change requests.</p>
         ) : (
           <ul className="space-y-2 text-sm" data-testid="iadm04-plan-change-list">
             {planChanges.slice(0, 20).map((pc) => (
@@ -340,7 +346,7 @@ export default function PlatformBillingPage() {
                   <>
                     <button
                       type="button"
-                      className="rounded border border-[#E3E8EF] px-2 py-1 text-xs"
+                      className="rounded border border-cx-line px-2 py-1 text-xs"
                       data-testid={`iadm04-plan-change-approve-${pc.id}`}
                       onClick={async () => {
                         const res = await fetch(
@@ -360,7 +366,7 @@ export default function PlatformBillingPage() {
                     </button>
                     <button
                       type="button"
-                      className="rounded border border-[#E3E8EF] px-2 py-1 text-xs"
+                      className="rounded border border-cx-line px-2 py-1 text-xs"
                       onClick={async () => {
                         const res = await fetch(
                           `/api/platform/billing?view=plan-changes-decide&id=${encodeURIComponent(pc.id)}`,
@@ -383,17 +389,17 @@ export default function PlatformBillingPage() {
             ))}
           </ul>
         )}
-        <p className="text-xs text-[#5B6573]">Proration/credits not calculated (D9 pending).</p>
+        <p className="text-xs text-cx-muted">Proration/credits not calculated (D9 pending).</p>
       </section>
 
-      <section className="space-y-3" data-testid="iadm04-offline-desk">
-        <h2 className="text-lg font-medium text-[#1B2433]">Offline payment & reconciliation</h2>
-        <p className="text-sm text-[#5B6573]">
+      <section className={`${platformIadmSectionClass} space-y-3`} data-testid="iadm04-offline-desk">
+        <h2 className="text-lg font-medium text-cx-ink">Offline payment & reconciliation</h2>
+        <p className="text-sm text-cx-muted">
           Record evidence (R01-A) then reconcile with a different Super Admin (R01-B). Same actor is denied.
         </p>
         <button
           type="button"
-          className="rounded border border-[#E3E8EF] px-3 py-1.5 text-sm"
+          className="rounded border border-cx-line px-3 py-1.5 text-sm"
           data-testid="iadm04-offline-record"
           onClick={async () => {
             const inv = invoices.find((i) => i.status === 'ISSUED' || i.status === 'DUE');
@@ -425,14 +431,14 @@ export default function PlatformBillingPage() {
         </button>
       </section>
 
-      <section className="space-y-3" data-testid="iadm04-online-payment-desk">
-        <h2 className="text-lg font-medium text-[#1B2433]">Online payment & reconciliation</h2>
-        <p className="text-sm text-[#5B6573]">
+      <section className={`${platformIadmSectionClass} space-y-3`} data-testid="iadm04-online-payment-desk">
+        <h2 className="text-lg font-medium text-cx-ink">Online payment & reconciliation</h2>
+        <p className="text-sm text-cx-muted">
           DEV simulator only — initiate is not settlement. Signed callback confirms payment.
         </p>
         <button
           type="button"
-          className="rounded border border-[#E3E8EF] px-3 py-1.5 text-sm"
+          className="rounded border border-cx-line px-3 py-1.5 text-sm"
           data-testid="iadm04-online-initiate"
           onClick={async () => {
             const inv = invoices.find((i) => i.status === 'ISSUED' || i.status === 'DUE');
@@ -460,11 +466,11 @@ export default function PlatformBillingPage() {
         >
           Initiate online payment (DEV simulator)
         </button>
-        <p className="text-xs text-[#5B6573]" data-testid="iadm04-online-initiate-feedback">
+        <p className="text-xs text-cx-muted" data-testid="iadm04-online-initiate-feedback">
           {actionMsg}
         </p>
         {onlinePayments.length === 0 ? (
-          <p className="text-sm text-[#5B6573]">No online payment intents yet.</p>
+          <p className="text-sm text-cx-muted">No online payment intents yet.</p>
         ) : (
           <ul className="space-y-2 text-sm" data-testid="iadm04-online-payment-list">
             {onlinePayments.slice(0, 20).map((op) => (
@@ -475,7 +481,7 @@ export default function PlatformBillingPage() {
                 {(op.status === 'MISMATCHED' || op.status === 'UNMATCHED' || op.status === 'FAILED') && (
                   <button
                     type="button"
-                    className="rounded border border-[#E3E8EF] px-2 py-1 text-xs"
+                    className="rounded border border-cx-line px-2 py-1 text-xs"
                     data-testid={`iadm04-online-reconcile-${op.id}`}
                     onClick={async () => {
                       const res = await fetch(
@@ -503,13 +509,13 @@ export default function PlatformBillingPage() {
         )}
       </section>
 
-      <section className="space-y-3" data-testid="iadm04-ops-callback-desk">
-        <h2 className="text-lg font-medium text-[#1B2433]">System ops — failed callbacks</h2>
-        <p className="text-sm text-[#5B6573]">
+      <section className={`${platformIadmSectionClass} space-y-3`} data-testid="iadm04-ops-callback-desk">
+        <h2 className="text-lg font-medium text-cx-ink">System ops — failed callbacks</h2>
+        <p className="text-sm text-cx-muted">
           System Admin may inspect and retry failed callbacks only (no commercial authority).
         </p>
         {failedCallbacks.length === 0 ? (
-          <p className="text-sm text-[#5B6573]" data-testid="iadm04-callback-failures-empty">
+          <p className="text-sm text-cx-muted" data-testid="iadm04-callback-failures-empty">
             No failed callbacks.
           </p>
         ) : (
@@ -521,7 +527,7 @@ export default function PlatformBillingPage() {
                 </span>
                 <button
                   type="button"
-                  className="rounded border border-[#E3E8EF] px-2 py-1 text-xs"
+                  className="rounded border border-cx-line px-2 py-1 text-xs"
                   data-testid={`iadm04-callback-retry-${cb.id}`}
                   onClick={async () => {
                     const res = await fetch(
@@ -541,12 +547,12 @@ export default function PlatformBillingPage() {
         )}
       </section>
 
-      <section className="space-y-3" data-testid="iadm04-renewal-desk">
+      <section className={`${platformIadmSectionClass} space-y-3`} data-testid="iadm04-renewal-desk">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium text-[#1B2433]">Renewal & expiry</h2>
+          <h2 className="text-lg font-medium text-cx-ink">Renewal & expiry</h2>
           <button
             type="button"
-            className="rounded border border-[#E3E8EF] px-3 py-1.5 text-sm"
+            className="rounded border border-cx-line px-3 py-1.5 text-sm"
             data-testid="iadm04-jobs-run"
             onClick={async () => {
               const res = await fetch('/api/platform/billing?view=jobs-run', {
@@ -567,7 +573,7 @@ export default function PlatformBillingPage() {
           </button>
         </div>
         {renewals.length === 0 ? (
-          <p className="text-sm text-[#5B6573]">No renewals/expiries in window.</p>
+          <p className="text-sm text-cx-muted">No renewals/expiries in window.</p>
         ) : (
           <ul className="space-y-2 text-sm" data-testid="iadm04-renewal-list">
             {renewals.slice(0, 20).map((r) => (
@@ -579,7 +585,7 @@ export default function PlatformBillingPage() {
                 {r.bucket === 'DUE' || r.status === 'GRACE' ? (
                   <button
                     type="button"
-                    className="rounded border border-[#E3E8EF] px-2 py-1 text-xs"
+                    className="rounded border border-cx-line px-2 py-1 text-xs"
                     data-testid={`iadm04-renewal-expire-${r.id}`}
                     onClick={async () => {
                       const res = await fetch(
@@ -607,16 +613,16 @@ export default function PlatformBillingPage() {
         )}
       </section>
 
-      <section className="space-y-3" data-testid="iadm04-billing-reports">
-        <h2 className="text-lg font-medium text-[#1B2433]">Billing reports</h2>
+      <section className={`${platformIadmSectionClass} space-y-3`} data-testid="iadm04-billing-reports">
+        <h2 className="text-lg font-medium text-cx-ink">Billing reports</h2>
         {!report ? (
-          <p className="text-sm text-[#5B6573]">No report loaded.</p>
+          <p className="text-sm text-cx-muted">No report loaded.</p>
         ) : (
           <pre className="overflow-x-auto rounded bg-[#F7F9FC] p-3 text-xs" data-testid="iadm04-report-summary">
             {JSON.stringify(report, null, 2)}
           </pre>
         )}
       </section>
-    </main>
+    </PlatformIadmDeskShell>
   );
 }

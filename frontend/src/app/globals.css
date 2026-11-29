@@ -3,40 +3,65 @@
 @tailwind utilities;
 
 :root {
-  /* Brand Navy & Blue */
+  /* CampXSync Stitch shell tokens (shared_app_shell) */
+  --cx-primary: #1F6FEB;
+  --cx-primary-strong: #2563eb;
+  --cx-secondary: #0D9488;
+  --cx-tertiary: #F59E0B;
+  --cx-canvas: #f8faff;
+  --cx-surface: #FFFFFF;
+  --cx-ink: #0F172A;
+  --cx-muted: #64748B;
+  --cx-line: #E2E8F0;
+  --cx-rail: #FFFFFF;
+  --cx-success: #059669;
+  --cx-warn: #D97706;
+  --cx-danger: #DC2626;
+  --cx-info: #1F6FEB;
+  --cx-demo-bg: #FFFBEB;
+  --cx-demo-fg: #92400E;
+  --cx-demo-border: #F59E0B;
+  --cx-withheld-bg: #F1F5F9;
+  --cx-withheld-fg: #334155;
+  --cx-withheld-border: #94A3B8;
+  --cx-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --cx-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --cx-brand-50: #eff6ff;
+  --cx-brand-100: #dbeafe;
+  --cx-brand-500: #3b82f6;
+  --cx-brand-600: #2563eb;
+  --cx-brand-700: #1d4ed8;
+  --cx-brand-900: #1e3a8a;
+
+  /* Legacy aliases → product system (keep existing class usage working) */
   --navy-950: #081629;
   --navy-900: #0B1F3A;
   --navy-700: #12315C;
-  --blue-600: #1F6FEB;
+  --blue-600: var(--cx-primary);
   --blue-500: #3B82F6;
   --blue-100: #E8F0FE;
 
-  /* Neutrals */
-  --ink: #1B2433;
-  --muted: #6B7688;
-  --line: #E3E8EF;
-  --surface: #FFFFFF;
-  --bg: #F6F8FB;
+  --ink: var(--cx-ink);
+  --muted: var(--cx-muted);
+  --line: var(--cx-line);
+  --surface: var(--cx-surface);
+  --bg: var(--cx-canvas);
 
-  /* Semantic */
-  --success: #1E9E6A;
-  --warn: #E39B16;
-  --danger: #D64545;
-  --info: #1F6FEB;
+  --success: var(--cx-success);
+  --warn: var(--cx-warn);
+  --danger: var(--cx-danger);
+  --info: var(--cx-info);
 
-  /* Semantic Tinted Backgrounds */
   --success-bg: #EAF8F1;
   --warn-bg: #FEF7EA;
   --danger-bg: #FDECEC;
   --info-bg: #E8F0FE;
 
-  /* Role Cues */
   --role-platform: #0B1F3A;
-  --role-college: #1F6FEB;
-  --role-faculty: #0D9488;
+  --role-college: var(--cx-primary);
+  --role-faculty: var(--cx-secondary);
   --role-student: #64748B;
 
-  /* Radii */
   --radius-input: 8px;
   --radius-card: 12px;
 }
@@ -78,7 +103,7 @@ html {
 body {
   color: var(--ink);
   background: var(--bg);
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family: var(--font-outfit), 'Outfit', var(--font-plus-jakarta), 'Plus Jakarta Sans', system-ui, sans-serif;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -87,6 +112,21 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   max-width: 100vw;
+}
+
+/* Shared shell glass chrome (shared_app_shell) */
+.glass-sidebar {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-right: 1px solid rgba(226, 232, 240, 0.85);
+}
+
+.glass-topbar {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
 }
 
 /* Tabular numerals for figures, stats, timetables, and calculations */

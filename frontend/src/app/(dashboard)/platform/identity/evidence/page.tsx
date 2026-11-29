@@ -1,7 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
+import {
+  getIadmDeskMeta,
+  IadmBackLink,
+  IadmDemoContextStrip,
+  IadmDeskShell,
+  IadmStatCard,
+  iadmDeskSectionClass,
+} from '../iadm-desk-chrome';
 
 type EvidenceRow = {
   id?: string;
@@ -27,6 +36,7 @@ type ProfileRow = {
  * No mutation controls on this page; API mutations are denied separately.
  */
 export default function IdentityEvidencePage() {
+  const desk = getIadmDeskMeta('evidence');
   const [items, setItems] = useState<EvidenceRow[]>([]);
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
   const [rolesCount, setRolesCount] = useState(0);
@@ -95,80 +105,78 @@ export default function IdentityEvidencePage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 p-6" data-testid="iadm03-evidence-desk">
-      <header className="space-y-2">
-        <p className="text-sm uppercase tracking-wide text-slate-500">IADM-03 · Auditor (R28)</p>
-        <h1 className="text-3xl font-semibold text-slate-900">Access evidence</h1>
-        <p className="max-w-2xl text-slate-600">
-          Read-only view of role catalogue counts, administrator profiles and IADM-03 audit evidence.
-          There are no create, update, approve, grant, revoke or delegate controls on this desk.
-        </p>
-        <div className="flex flex-wrap gap-3 pt-2">
-          <Link
-            href="/platform/identity"
-            className="rounded border border-slate-300 px-4 py-2 text-sm"
-            data-testid="iadm03-evidence-back"
-          >
-            Identity overview
-          </Link>
-          <button
-            type="button"
-            className="rounded border border-amber-400 bg-amber-50 px-4 py-2 text-sm text-amber-900"
-            data-testid="iadm03-evidence-probe-mutation"
-            onClick={() => void attemptDeniedMutation()}
-          >
-            Probe mutation (must be denied)
-          </button>
-        </div>
-      </header>
+    <IadmDeskShell className="p-6" data-testid="iadm03-evidence-desk">
+      <IadmDemoContextStrip
+        scope="platform"
+        screenLabel="Access evidence"
+        routeLabel="Route: /platform/identity/evidence"
+      />
+      <DeskPageHeader
+        eyebrow="IADM-03 · Auditor (R28)"
+        title={desk.title}
+        description={desk.description}
+        badge={desk.badge}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <IadmBackLink href="/platform/identity" testId="iadm03-evidence-back">
+              Identity overview
+            </IadmBackLink>
+            <button
+              type="button"
+              className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-900"
+              data-testid="iadm03-evidence-probe-mutation"
+              onClick={() => void attemptDeniedMutation()}
+            >
+              Probe mutation (must be denied)
+            </button>
+          </div>
+        }
+      />
 
       {loading && (
-        <p data-testid="iadm03-evidence-loading" className="text-slate-500">
+        <p data-testid="iadm03-evidence-loading" className="text-cx-muted">
           Loading…
         </p>
       )}
       {error && (
-        <p data-testid="iadm03-evidence-error" className="text-red-700">
+        <p data-testid="iadm03-evidence-error" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
           {error}
         </p>
       )}
       {denyMsg && (
-        <p data-testid="iadm03-evidence-deny" className="rounded border border-red-200 bg-red-50 p-3 text-red-800">
+        <p data-testid="iadm03-evidence-deny" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
           {denyMsg}
         </p>
       )}
 
       <section className="grid gap-4 sm:grid-cols-3" data-testid="iadm03-evidence-stats">
-        <div className="rounded border border-slate-200 bg-white p-4">
-          <p className="text-xs uppercase text-slate-500">Roles in catalogue</p>
-          <p className="text-2xl font-semibold" data-testid="iadm03-evidence-roles-count">
-            {rolesCount}
-          </p>
-        </div>
-        <div className="rounded border border-slate-200 bg-white p-4">
-          <p className="text-xs uppercase text-slate-500">Profiles visible</p>
-          <p className="text-2xl font-semibold" data-testid="iadm03-evidence-profiles-count">
-            {profiles.length}
-          </p>
-        </div>
-        <div className="rounded border border-slate-200 bg-white p-4">
-          <p className="text-xs uppercase text-slate-500">Audit evidence rows</p>
-          <p className="text-2xl font-semibold" data-testid="iadm03-evidence-audit-count">
-            {items.length}
-          </p>
-        </div>
+        <IadmStatCard
+          label="Roles in catalogue"
+          value={rolesCount}
+          testId="iadm03-evidence-roles-count"
+        />
+        <IadmStatCard
+          label="Profiles visible"
+          value={profiles.length}
+          testId="iadm03-evidence-profiles-count"
+        />
+        <IadmStatCard
+          label="Audit evidence rows"
+          value={items.length}
+          testId="iadm03-evidence-audit-count"
+        />
       </section>
 
       <section className="space-y-3" data-testid="iadm03-evidence-audit-section">
-        <h2 className="text-xl font-semibold text-slate-900">IADM-03 audit evidence</h2>
+        <h2 className="font-display text-lg font-semibold text-cx-ink">IADM-03 audit evidence</h2>
         {!loading && items.length === 0 && (
-          <p data-testid="iadm03-evidence-empty" className="text-slate-500">
+          <p data-testid="iadm03-evidence-empty" className="text-cx-muted">
             No IADM-03 audit rows in scope yet.
           </p>
         )}
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className={cn(iadmDeskSectionClass, 'overflow-x-auto')}>
           <table className="min-w-full text-left text-sm" data-testid="iadm03-evidence-table">
-            <thead className="border-b bg-slate-50 text-slate-600">
+            <thead className="border-b border-cx-line/80 bg-cx-canvas/80 text-cx-muted">
               <tr>
                 <th className="px-4 py-3">When</th>
                 <th className="px-4 py-3">Action</th>
@@ -193,9 +201,9 @@ export default function IdentityEvidencePage() {
         </div>
       </section>
 
-      <p className="text-sm text-slate-500" data-testid="iadm03-evidence-readonly-banner">
+      <p className="text-sm text-cx-muted" data-testid="iadm03-evidence-readonly-banner">
         Read-only desk — mutation controls are absent by design.
       </p>
-    </div>
+    </IadmDeskShell>
   );
 }

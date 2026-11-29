@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 type RequestRow = {
   requestId: string;
@@ -61,14 +63,14 @@ export function LifecycleInboxClient() {
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-6" data-testid="platform-lifecycle-inbox">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold text-[#0B1F3A]">Lifecycle requests</h1>
-        <p className="text-sm text-[#6B7688]">Approve or reject institute and college lifecycle requests.</p>
-      </header>
-      <label className="block text-sm text-[#1B2433]">
+      <DeskPageHeader
+        title="Lifecycle requests"
+        description="Approve or reject institute and college lifecycle requests submitted by Institution Admins."
+      />
+      <label className={cn(deskGlassPanelClass, 'block p-4 text-sm text-cx-ink')}>
         Decision reason
         <input
-          className="mt-1 w-full rounded-[8px] border border-[#E3E8EF] px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-[8px] border border-cx-line px-3 py-2 text-sm"
           value={note}
           onChange={(e) => setNote(e.target.value)}
           data-testid="lifecycle-decision-note"
@@ -79,9 +81,9 @@ export function LifecycleInboxClient() {
           {error}
         </p>
       ) : null}
-      <div className="overflow-x-auto rounded-[12px] border border-[#E3E8EF] bg-white">
+      <div className={cn(deskGlassPanelClass, 'overflow-x-auto')}>
         <table className="min-w-full text-left text-sm" data-testid="lifecycle-inbox-table">
-          <thead className="bg-[#F6F8FB] text-[#6B7688]">
+          <thead className="bg-cx-canvas text-cx-muted">
             <tr>
               <th className="px-3 py-2 font-medium">Type</th>
               <th className="px-3 py-2 font-medium">Institute</th>
@@ -93,13 +95,13 @@ export function LifecycleInboxClient() {
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td className="px-3 py-6 text-[#6B7688]" colSpan={5}>
+                <td className="px-3 py-6 text-cx-muted" colSpan={5}>
                   No pending requests.
                 </td>
               </tr>
             ) : (
               rows.map((r) => (
-                <tr key={r.requestId} className="border-t border-[#E3E8EF]" data-testid={`lifecycle-row-${r.requestId}`}>
+                <tr key={r.requestId} className="border-t border-cx-line" data-testid={`lifecycle-row-${r.requestId}`}>
                   <td className="px-3 py-2">{r.requestType}</td>
                   <td className="px-3 py-2 font-mono text-xs">{r.instituteId || r.tenantId}</td>
                   <td className="px-3 py-2 font-mono text-xs">{r.collegeId || '—'}</td>
@@ -107,7 +109,7 @@ export function LifecycleInboxClient() {
                   <td className="px-3 py-2 space-x-2">
                     <button
                       type="button"
-                      className="rounded-[8px] bg-[#1F6FEB] px-3 py-1.5 text-xs text-white disabled:opacity-50"
+                      className="rounded-[8px] bg-cx-primary px-3 py-1.5 text-xs text-white disabled:opacity-50"
                       disabled={!!busy}
                       onClick={() => void decide(r.requestId, 'APPROVE')}
                       data-testid={`lifecycle-approve-${r.requestId}`}
@@ -116,7 +118,7 @@ export function LifecycleInboxClient() {
                     </button>
                     <button
                       type="button"
-                      className="rounded-[8px] border border-[#E3E8EF] px-3 py-1.5 text-xs disabled:opacity-50"
+                      className="rounded-[8px] border border-cx-line px-3 py-1.5 text-xs disabled:opacity-50"
                       disabled={!!busy}
                       onClick={() => void decide(r.requestId, 'REJECT')}
                       data-testid={`lifecycle-reject-${r.requestId}`}

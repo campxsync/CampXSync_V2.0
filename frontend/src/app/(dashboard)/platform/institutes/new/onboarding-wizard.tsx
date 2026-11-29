@@ -17,6 +17,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 type StepStatus = 'PENDING' | 'IN_PROGRESS' | 'SUCCEEDED' | 'FAILED' | 'RETRYABLE';
 
@@ -43,7 +45,7 @@ const PLAN_REFERENCES_FALLBACK = [
 ] as const;
 
 const selectClassName =
-  'flex h-10 w-full rounded-[8px] border border-[#E3E8EF] bg-white px-3 py-2 text-sm text-[#1B2433] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB] focus-visible:ring-offset-1';
+  'flex h-10 w-full rounded-[8px] border border-cx-line bg-cx-surface px-3 py-2 text-sm text-cx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cx-primary focus-visible:ring-offset-1';
 
 interface FormState {
   name: string;
@@ -296,18 +298,21 @@ export function OnboardingWizard() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6" data-testid="iadm01-onboard-wizard">
-      <div>
-        <h1 className="text-2xl font-semibold text-[#0B1F3A]">
+    <div className="space-y-5" data-testid="iadm01-onboard-wizard">
+      <div className={cn(deskGlassPanelClass, 'p-4')}>
+        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-cx-muted">
+          {resumeMode ? 'Resume onboarding' : 'Journey 1 — new institute'}
+        </p>
+        <h2 className="mt-1 font-display text-lg font-semibold text-cx-ink">
           {resumeMode ? 'Resume first Institution Admin' : 'Onboard Institute'}
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        </h2>
+        <p className="mt-1 text-sm text-cx-muted">
           {resumeMode
             ? 'You are continuing onboarding for an existing institute. This will not create a new tenant.'
             : 'Register an institute (tenant), then invite its first Institution Admin. Colleges are created later by that administrator — not in this wizard.'}
         </p>
         {resumeMode && instituteId ? (
-          <p className="mt-1 font-mono text-xs text-[#6B7688]" data-testid="iadm01-resume-institute-id">
+          <p className="mt-2 font-mono text-xs text-cx-muted" data-testid="iadm01-resume-institute-id">
             Resuming institute: {form.code || instituteId}
           </p>
         ) : null}
@@ -339,7 +344,7 @@ export function OnboardingWizard() {
 
       {notificationNote && (
         <div
-          className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+          className="rounded-[8px] border border-[var(--cx-demo-border)] bg-[var(--cx-demo-bg)] p-3 text-sm text-[var(--cx-demo-fg)]"
           data-testid="iadm01-notification-deferred"
         >
           {notificationNote}

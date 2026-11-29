@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
 import { AttendanceManager } from './attendance-manager';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,18 +63,16 @@ export default async function CollegeAttendancePage() {
     console.error('Error querying attendance sessions via API gateway:', err);
   }
 
-  return (
-    <div className="space-y-6" data-testid="college-attendance-page">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]" data-testid="college-attendance-heading">
-          Institutional Attendance Oversight
-        </h1>
-        <p className="text-xs text-[#6B7688] mt-1">
-          Monitor class attendance submissions, track shortage metrics, and inspect audited attendance records.
-        </p>
-      </div>
+  const desk = getCadmDeskMeta('attendance');
 
+  return (
+    <CollegeDeskShell data-testid="college-attendance-page">
+      <DeskPageHeader
+        title={desk.title}
+        description="Monitor class attendance submissions, track shortage metrics, and inspect audited attendance records."
+        data-testid="college-attendance-heading"
+      />
       <AttendanceManager sessions={sessions} />
-    </div>
+    </CollegeDeskShell>
   );
 }

@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '@/app/(dashboard)/platform/identity/iadm-desk-chrome';
 
 type ReviewItem = {
   id: string;
@@ -107,16 +108,15 @@ export default function AccessReviewsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 p-6" data-testid="iadm03-reviews-desk">
-      <header className="space-y-2">
-        <Link href="/institution/access" className="text-sm text-slate-500 hover:underline">
-          ← Institution access
-        </Link>
-        <h1 className="text-3xl font-semibold text-slate-900">Access reviews</h1>
-        <p className="max-w-2xl text-slate-600">
-          Manual campaigns only. Certify, flag, or request revocation — nothing is revoked automatically.
-        </p>
-      </header>
+    <IadmPageLayout
+      scope="institution"
+      deskKey="institution-reviews"
+      testId="iadm03-reviews-desk"
+      backHref="/institution/access"
+    >
+      <p className="text-sm text-cx-muted">
+        Manual campaigns only. Certify, flag, or request revocation — nothing is revoked automatically.
+      </p>
 
       {error ? (
         <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" data-testid="iadm03-reviews-error">
@@ -233,6 +233,6 @@ export default function AccessReviewsPage() {
           </ul>
         </section>
       ) : null}
-    </div>
+    </IadmPageLayout>
   );
 }

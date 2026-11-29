@@ -128,14 +128,14 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
   return (
     <div className="space-y-6">
       {/* Tab Switcher & Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#E3E8EF] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-cx-line pb-4">
         <div className="flex gap-2">
           <button
             onClick={() => setActiveTab('departments')}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-[8px] text-xs font-semibold transition-all ${
               activeTab === 'departments'
-                ? 'bg-[#1F6FEB] text-white shadow-sm'
-                : 'bg-white border border-[#E3E8EF] text-[#6B7688] hover:text-[#0B1F3A]'
+                ? 'bg-cx-primary text-white shadow-sm'
+                : 'bg-white border border-cx-line text-cx-muted hover:text-cx-ink'
             }`}
           >
             <Building2 className="h-3.5 w-3.5" />
@@ -145,8 +145,8 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
             onClick={() => setActiveTab('programs')}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-[8px] text-xs font-semibold transition-all ${
               activeTab === 'programs'
-                ? 'bg-[#1F6FEB] text-white shadow-sm'
-                : 'bg-white border border-[#E3E8EF] text-[#6B7688] hover:text-[#0B1F3A]'
+                ? 'bg-cx-primary text-white shadow-sm'
+                : 'bg-white border border-cx-line text-cx-muted hover:text-cx-ink'
             }`}
           >
             <GraduationCap className="h-3.5 w-3.5" />
@@ -194,7 +194,7 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
 
       {/* Add Department Form Panel */}
       {showAddDept && (
-        <Card className="border-[#1F6FEB]/40 bg-[#F6F8FB]/50">
+        <Card className="border-[#1F6FEB]/40 bg-cx-canvas/50">
           <CardHeader>
             <CardTitle>Create New Academic Department</CardTitle>
             <CardDescription>
@@ -204,7 +204,7 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
           <CardContent>
             <form onSubmit={handleCreateDept} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                <label className="block text-xs font-medium text-cx-ink mb-1">
                   Department Name <span className="text-[#D64545]">*</span>
                 </label>
                 <Input
@@ -215,7 +215,7 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                <label className="block text-xs font-medium text-cx-ink mb-1">
                   Department Code <span className="text-[#D64545]">*</span>
                 </label>
                 <Input
@@ -238,7 +238,7 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
 
       {/* Add Program Form Panel */}
       {showAddProg && (
-        <Card className="border-[#1F6FEB]/40 bg-[#F6F8FB]/50">
+        <Card className="border-[#1F6FEB]/40 bg-cx-canvas/50">
           <CardHeader>
             <CardTitle>Create Academic Degree Program</CardTitle>
             <CardDescription>
@@ -249,11 +249,11 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
             <form onSubmit={handleCreateProg} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Department <span className="text-[#D64545]">*</span>
                   </label>
                   <select
-                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                     value={progDeptId}
                     onChange={(e) => setProgDeptId(e.target.value)}
                     required
@@ -266,7 +266,7 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Program Name <span className="text-[#D64545]">*</span>
                   </label>
                   <Input
@@ -277,7 +277,7 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Program Code <span className="text-[#D64545]">*</span>
                   </label>
                   <Input
@@ -292,9 +292,9 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
 
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">Level</label>
+                  <label className="block text-xs font-medium text-cx-ink mb-1">Level</label>
                   <select
-                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                     value={progLevel}
                     onChange={(e: any) => setProgLevel(e.target.value)}
                   >
@@ -305,7 +305,7 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Duration (Years)
                   </label>
                   <Input
@@ -317,7 +317,7 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">Total Semesters</label>
+                  <label className="block text-xs font-medium text-cx-ink mb-1">Total Semesters</label>
                   <Input
                     type="number"
                     min={1}
@@ -362,7 +362,7 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                    <tr className="border-b border-cx-line text-cx-muted">
                       <th className="pb-3 font-semibold uppercase tracking-wider">Department Name</th>
                       <th className="pb-3 font-semibold uppercase tracking-wider">Code</th>
                       <th className="pb-3 font-semibold uppercase tracking-wider">Status</th>
@@ -374,21 +374,21 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
                     {initialDepartments.map((dept) => {
                       const progCount = initialPrograms.filter((p) => p.department_id === dept.id).length;
                       return (
-                        <tr key={dept.id} className="hover:bg-[#F6F8FB]">
-                          <td className="py-3.5 font-medium text-[#0B1F3A]">
+                        <tr key={dept.id} className="hover:bg-cx-canvas">
+                          <td className="py-3.5 font-medium text-cx-ink">
                             <div className="flex items-center gap-2">
-                              <Building2 className="h-4 w-4 text-[#1F6FEB]" />
+                              <Building2 className="h-4 w-4 text-cx-primary" />
                               <span>{dept.name}</span>
                             </div>
                           </td>
-                          <td className="py-3.5 font-mono text-[#1B2433]">{dept.code}</td>
+                          <td className="py-3.5 font-mono text-cx-ink">{dept.code}</td>
                           <td className="py-3.5">
                             <Badge status={dept.status || 'ACTIVE'} />
                           </td>
-                          <td className="py-3.5 text-[#6B7688] font-medium">
+                          <td className="py-3.5 text-cx-muted font-medium">
                             {progCount} {progCount === 1 ? 'Program' : 'Programs'}
                           </td>
-                          <td className="py-3.5 font-mono text-[#6B7688] text-[11px]">{dept.id}</td>
+                          <td className="py-3.5 font-mono text-cx-muted text-[11px]">{dept.id}</td>
                         </tr>
                       );
                     })}
@@ -421,7 +421,7 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                    <tr className="border-b border-cx-line text-cx-muted">
                       <th className="pb-3 font-semibold uppercase tracking-wider">Program Name</th>
                       <th className="pb-3 font-semibold uppercase tracking-wider">Code</th>
                       <th className="pb-3 font-semibold uppercase tracking-wider">Department</th>
@@ -434,21 +434,21 @@ export function DepartmentsManager({ initialDepartments, initialPrograms }: Prop
                     {initialPrograms.map((prog) => {
                       const dept = initialDepartments.find((d) => d.id === prog.department_id);
                       return (
-                        <tr key={prog.id} className="hover:bg-[#F6F8FB]">
-                          <td className="py-3.5 font-medium text-[#0B1F3A]">
+                        <tr key={prog.id} className="hover:bg-cx-canvas">
+                          <td className="py-3.5 font-medium text-cx-ink">
                             <div className="flex items-center gap-2">
-                              <BookOpen className="h-4 w-4 text-[#1F6FEB]" />
+                              <BookOpen className="h-4 w-4 text-cx-primary" />
                               <span>{prog.name}</span>
                             </div>
                           </td>
-                          <td className="py-3.5 font-mono text-[#1B2433]">{prog.code}</td>
-                          <td className="py-3.5 text-[#6B7688]">{dept?.name || 'Department'}</td>
+                          <td className="py-3.5 font-mono text-cx-ink">{prog.code}</td>
+                          <td className="py-3.5 text-cx-muted">{dept?.name || 'Department'}</td>
                           <td className="py-3.5">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#E8F0FE] text-[#1F6FEB]">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#E8F0FE] text-cx-primary">
                               {prog.level}
                             </span>
                           </td>
-                          <td className="py-3.5 text-[#6B7688]">
+                          <td className="py-3.5 text-cx-muted">
                             {prog.duration_years} Years ({prog.total_terms} Semesters)
                           </td>
                           <td className="py-3.5">

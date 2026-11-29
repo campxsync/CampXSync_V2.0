@@ -31,6 +31,8 @@ import { StudentWidgetGate } from '@/components/preferences/student-widget-gate'
 import { StudentShortcutsStrip } from '@/components/preferences/student-shortcuts-strip';
 import { StudentDisplayEffects } from '@/components/preferences/student-display-effects';
 import { PortalDashboardAggregatePanel } from '@/components/portal/portal-dashboard-aggregate';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -226,7 +228,11 @@ export default async function StudentDashboardPage() {
   const isShortage = overallPercentage < 75.0 && totalConducted > 0;
 
   return (
-    <div className="space-y-6" data-testid="student-dashboard">
+    <div className="relative space-y-6" data-testid="student-dashboard">
+      <div
+        className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-cx-primary/10 blur-3xl"
+        aria-hidden="true"
+      />
       <a
         href="#student-main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-sm"
@@ -248,23 +254,30 @@ export default async function StudentDashboardPage() {
       <StudentWidgetGate widgetId="profile" userId={userId} tenantId={tenantId}>
       <div
         id="student-main-content"
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+        className={cn(deskGlassPanelClass, 'relative overflow-hidden p-6')}
         data-testid="student-profile-panel"
       >
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]" data-testid="student-dashboard-heading">
-            My Academic Portal & Attendance
-          </h1>
-          <p className="text-xs text-[#6B7688] mt-1" data-testid="student-profile-summary">
-            Welcome, {student ? `${student.first_name} ${student.last_name}` : displayName}. Student Enrollment: <span className="font-mono font-semibold text-[#1F6FEB]">{student?.enrollment_number || 'N/A'}</span> &bull; {student?.program_name || 'Academic Program'} ({student?.section_name || 'General Section'})
-          </p>
-        </div>
-
-        {student && (
-          <Badge status={isShortage ? 'CANCELLED' : 'ACTIVE'}>
-            {isShortage ? 'Shortage Alert (<75%)' : 'Attendance Good Standing'}
-          </Badge>
-        )}
+        <DeskPageHeader
+          eyebrow="Student Portal • Home"
+          title="My Academic Portal & Attendance"
+          titleTestId="student-dashboard-heading"
+          description="Welcome back to your collegiate student workspace. Overview of academic enrollment, verified credentials, and notifications."
+          actions={
+            student ? (
+              <Badge status={isShortage ? 'CANCELLED' : 'ACTIVE'}>
+                {isShortage ? 'Shortage Alert (<75%)' : 'Attendance Good Standing'}
+              </Badge>
+            ) : undefined
+          }
+        />
+        <p className="text-xs text-cx-muted" data-testid="student-profile-summary">
+          Welcome, {student ? `${student.first_name} ${student.last_name}` : displayName}. Student
+          Enrollment:{' '}
+          <span className="font-mono font-semibold text-cx-primary">
+            {student?.enrollment_number || 'N/A'}
+          </span>{' '}
+          &bull; {student?.program_name || 'Academic Program'} ({student?.section_name || 'General Section'})
+        </p>
       </div>
       </StudentWidgetGate>
 
@@ -285,7 +298,7 @@ export default async function StudentDashboardPage() {
 
       {!student && (
         <div
-          className="rounded-md border border-dashed border-[#E3E8EF] bg-[#F8FAFC] p-6 text-center text-xs text-[#6B7688]"
+          className="rounded-md border border-dashed border-cx-line bg-cx-canvas p-6 text-center text-xs text-cx-muted"
           data-testid="student-dashboard-empty"
         >
           No academic profile is available for this session yet.
@@ -293,37 +306,37 @@ export default async function StudentDashboardPage() {
       )}
 
       <section
-        className="rounded-[8px] border border-[#E3E8EF] bg-white p-4"
+        className={cn(deskGlassPanelClass, 'p-4')}
         data-testid="student-account-link-status"
         aria-label="Account link status"
       >
-        <h2 className="text-sm font-semibold text-[#0B1F3A]">Account link status</h2>
-        <p className="mt-1 text-xs text-[#6B7688]">
+        <h2 className="font-label text-sm font-semibold text-cx-ink">Account link status</h2>
+        <p className="mt-1 text-xs text-cx-muted">
           Whether your student record is linked for portal sign-in (STM-07).
         </p>
         {accountLinkStatus ? (
           <dl className="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
             <div>
-              <dt className="text-[#6B7688]">Link</dt>
-              <dd className="font-medium text-[#0B1F3A]" data-testid="student-account-link-status-value">
+              <dt className="text-cx-muted">Link</dt>
+              <dd className="font-medium text-cx-ink" data-testid="student-account-link-status-value">
                 {accountLinkStatus.linkStatus || 'UNKNOWN'}
               </dd>
             </div>
             <div>
-              <dt className="text-[#6B7688]">Portal access</dt>
-              <dd className="font-medium text-[#0B1F3A]" data-testid="student-account-link-portal-access">
+              <dt className="text-cx-muted">Portal access</dt>
+              <dd className="font-medium text-cx-ink" data-testid="student-account-link-portal-access">
                 {accountLinkStatus.portalAccessActive ? 'Active' : 'Inactive'}
               </dd>
             </div>
             <div>
-              <dt className="text-[#6B7688]">Student status</dt>
-              <dd className="font-medium text-[#0B1F3A]">
+              <dt className="text-cx-muted">Student status</dt>
+              <dd className="font-medium text-cx-ink">
                 {accountLinkStatus.studentStatus || student?.status || '—'}
               </dd>
             </div>
           </dl>
         ) : (
-          <p className="mt-2 text-xs text-[#6B7688]" data-testid="student-account-link-status-unavailable">
+          <p className="mt-2 text-xs text-cx-muted" data-testid="student-account-link-status-unavailable">
             Link status unavailable from gateway right now.
           </p>
         )}
@@ -335,14 +348,14 @@ export default async function StudentDashboardPage() {
         aria-label="Portal summaries"
       >
         <StudentWidgetGate widgetId="documents" userId={userId} tenantId={tenantId}>
-        <div className="rounded-[8px] border border-[#E3E8EF] bg-white p-4" data-testid="student-document-summary">
-          <h2 className="text-sm font-semibold text-[#0B1F3A]">Document summaries</h2>
-          <p className="mt-1 text-xs text-[#6B7688]">
+        <div className={cn(deskGlassPanelClass, 'p-4')} data-testid="student-document-summary">
+          <h2 className="text-sm font-semibold text-cx-ink">Document summaries</h2>
+          <p className="mt-1 text-xs text-cx-muted">
             Review checklist status and uploads in the documents desk.
           </p>
           <Link
             href="/student/documents"
-            className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[#1F6FEB]"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-cx-primary"
             data-testid="student-document-summary-link"
           >
             Open documents
@@ -351,9 +364,9 @@ export default async function StudentDashboardPage() {
         </div>
         </StudentWidgetGate>
         <StudentWidgetGate widgetId="notifications" userId={userId} tenantId={tenantId}>
-        <div className="rounded-[8px] border border-[#E3E8EF] bg-white p-4" data-testid="student-notifications">
-          <h2 className="text-sm font-semibold text-[#0B1F3A]">Notifications & announcements</h2>
-          <p className="mt-1 text-xs text-[#6B7688]" data-testid="student-notifications-empty">
+        <div className={cn(deskGlassPanelClass, 'p-4')} data-testid="student-notifications">
+          <h2 className="text-sm font-semibold text-cx-ink">Notifications & announcements</h2>
+          <p className="mt-1 text-xs text-cx-muted" data-testid="student-notifications-empty">
             No in-service announcements right now. Enrollment and lifecycle alerts appear on their desks.
           </p>
         </div>
@@ -391,8 +404,8 @@ export default async function StudentDashboardPage() {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#1F6FEB]" />
-                <CardTitle className="text-sm font-semibold text-[#0B1F3A]">
+                <ShieldCheck className="h-4 w-4 text-cx-primary" />
+                <CardTitle className="text-sm font-semibold text-cx-ink">
                   Admissions Enrolment Handover (STM-02 &rarr; STM-01)
                 </CardTitle>
               </div>
@@ -405,11 +418,11 @@ export default async function StudentDashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs pt-2 border-t border-[#E3E8EF]/60">
-              <div className="flex flex-wrap items-center gap-4 text-[#6B7688]">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs pt-2 border-t border-cx-line/60">
+              <div className="flex flex-wrap items-center gap-4 text-cx-muted">
                 <div>
                   Application No:{' '}
-                  <span className="font-mono font-semibold text-[#0B1F3A]">
+                  <span className="font-mono font-semibold text-cx-ink">
                     {latestApplication?.applicationNumber || 'APP-DEV-2026-0001'}
                   </span>
                 </div>
@@ -419,7 +432,7 @@ export default async function StudentDashboardPage() {
                 </div>
               </div>
               <Link href="/student/admissions">
-                <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs border-[#1F6FEB] text-[#1F6FEB] hover:bg-[#F0F6FF]">
+                <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs border-[#1F6FEB] text-cx-primary hover:bg-[#F0F6FF]">
                   <FileText className="h-3.5 w-3.5" />
                   View Admissions Dossier
                   <ArrowRight className="h-3 w-3" />
@@ -432,51 +445,51 @@ export default async function StudentDashboardPage() {
         {/* Quick Actions Hub */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold text-[#0B1F3A]">
+            <CardTitle className="text-sm font-semibold text-cx-ink">
               Self-Service Hub
             </CardTitle>
-            <CardDescription className="text-xs text-[#6B7688]">
+            <CardDescription className="text-xs text-cx-muted">
               Manage records and profile changes
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             <Link href="/student/address" className="block">
-              <div className="flex items-center justify-between p-2 rounded-[6px] border border-[#E3E8EF] hover:border-[#1F6FEB] hover:bg-[#F8FAFC] transition-colors text-xs">
-                <div className="flex items-center gap-2 text-[#0B1F3A] font-medium">
-                  <Building2 className="h-3.5 w-3.5 text-[#1F6FEB]" />
+              <div className="flex items-center justify-between p-2 rounded-[6px] border border-cx-line hover:border-[#1F6FEB] hover:bg-cx-canvas transition-colors text-xs">
+                <div className="flex items-center gap-2 text-cx-ink font-medium">
+                  <Building2 className="h-3.5 w-3.5 text-cx-primary" />
                   Contact & Address
                 </div>
-                <ArrowRight className="h-3 w-3 text-[#6B7688]" />
+                <ArrowRight className="h-3 w-3 text-cx-muted" />
               </div>
             </Link>
 
             <Link href="/student/corrections" className="block">
-              <div className="flex items-center justify-between p-2 rounded-[6px] border border-[#E3E8EF] hover:border-[#1F6FEB] hover:bg-[#F8FAFC] transition-colors text-xs">
-                <div className="flex items-center gap-2 text-[#0B1F3A] font-medium">
-                  <History className="h-3.5 w-3.5 text-[#1F6FEB]" />
+              <div className="flex items-center justify-between p-2 rounded-[6px] border border-cx-line hover:border-[#1F6FEB] hover:bg-cx-canvas transition-colors text-xs">
+                <div className="flex items-center gap-2 text-cx-ink font-medium">
+                  <History className="h-3.5 w-3.5 text-cx-primary" />
                   Profile Corrections
                 </div>
-                <ArrowRight className="h-3 w-3 text-[#6B7688]" />
+                <ArrowRight className="h-3 w-3 text-cx-muted" />
               </div>
             </Link>
 
             <Link href="/student/enrollment" className="block">
-              <div className="flex items-center justify-between p-2 rounded-[6px] border border-[#E3E8EF] hover:border-[#1F6FEB] hover:bg-[#F8FAFC] transition-colors text-xs">
-                <div className="flex items-center gap-2 text-[#0B1F3A] font-medium">
-                  <GraduationCap className="h-3.5 w-3.5 text-[#1F6FEB]" />
+              <div className="flex items-center justify-between p-2 rounded-[6px] border border-cx-line hover:border-[#1F6FEB] hover:bg-cx-canvas transition-colors text-xs">
+                <div className="flex items-center gap-2 text-cx-ink font-medium">
+                  <GraduationCap className="h-3.5 w-3.5 text-cx-primary" />
                   Course Registration
                 </div>
-                <ArrowRight className="h-3 w-3 text-[#6B7688]" />
+                <ArrowRight className="h-3 w-3 text-cx-muted" />
               </div>
             </Link>
 
             <Link href="/student/admissions" className="block">
-              <div className="flex items-center justify-between p-2 rounded-[6px] border border-[#E3E8EF] hover:border-[#1F6FEB] hover:bg-[#F8FAFC] transition-colors text-xs">
-                <div className="flex items-center gap-2 text-[#0B1F3A] font-medium">
-                  <FileText className="h-3.5 w-3.5 text-[#1F6FEB]" />
+              <div className="flex items-center justify-between p-2 rounded-[6px] border border-cx-line hover:border-[#1F6FEB] hover:bg-cx-canvas transition-colors text-xs">
+                <div className="flex items-center gap-2 text-cx-ink font-medium">
+                  <FileText className="h-3.5 w-3.5 text-cx-primary" />
                   Admissions & Intakes
                 </div>
-                <ArrowRight className="h-3 w-3 text-[#6B7688]" />
+                <ArrowRight className="h-3 w-3 text-cx-muted" />
               </div>
             </Link>
           </CardContent>
@@ -495,14 +508,14 @@ export default async function StudentDashboardPage() {
         <CardContent>
           {subjectAttendance.length === 0 ? (
             <div className="text-center py-8" data-testid="student-courses-empty">
-              <BookOpen className="mx-auto h-8 w-8 text-[#6B7688]/40" />
-              <p className="text-xs text-[#6B7688] mt-2">No active course registrations or conducted sessions recorded yet.</p>
+              <BookOpen className="mx-auto h-8 w-8 text-cx-muted/40" />
+              <p className="text-xs text-cx-muted mt-2">No active course registrations or conducted sessions recorded yet.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                  <tr className="border-b border-cx-line text-cx-muted">
                     <th className="pb-3 font-semibold uppercase tracking-wider">Course / Subject</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider text-center">Conducted</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider text-center">Attended</th>
@@ -519,10 +532,10 @@ export default async function StudentDashboardPage() {
                     const courseShortage = pct < 75.0 && row.total_conducted > 0;
 
                     return (
-                      <tr key={row.subject_id} className="hover:bg-[#F6F8FB]">
-                        <td className="py-3 font-medium text-[#0B1F3A]">
+                      <tr key={row.subject_id} className="hover:bg-cx-canvas">
+                        <td className="py-3 font-medium text-cx-ink">
                           <span className="font-semibold">{row.subject_name}</span>
-                          <span className="ml-2 font-mono text-[11px] text-[#6B7688]">({row.subject_code})</span>
+                          <span className="ml-2 font-mono text-[11px] text-cx-muted">({row.subject_code})</span>
                         </td>
                         <td className="py-3 font-mono text-center">{row.total_conducted}</td>
                         <td className="py-3 font-mono text-center text-[#1E9E6A] font-semibold">{row.attended_count}</td>
@@ -560,14 +573,14 @@ export default async function StudentDashboardPage() {
         <CardContent>
           {recentSessions.length === 0 ? (
             <div className="text-center py-8">
-              <CalendarCheck2 className="mx-auto h-8 w-8 text-[#6B7688]/40" />
-              <p className="text-xs text-[#6B7688] mt-2">No class sessions conducted for your section yet.</p>
+              <CalendarCheck2 className="mx-auto h-8 w-8 text-cx-muted/40" />
+              <p className="text-xs text-cx-muted mt-2">No class sessions conducted for your section yet.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                  <tr className="border-b border-cx-line text-cx-muted">
                     <th className="pb-3 font-semibold uppercase tracking-wider">Date & Time</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Subject</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Faculty Instructor</th>
@@ -577,16 +590,16 @@ export default async function StudentDashboardPage() {
                 </thead>
                 <tbody className="divide-y divide-[#E3E8EF]">
                   {recentSessions.map((sess) => (
-                    <tr key={sess.id} className="hover:bg-[#F6F8FB]">
-                      <td className="py-3 font-medium text-[#0B1F3A]">
+                    <tr key={sess.id} className="hover:bg-cx-canvas">
+                      <td className="py-3 font-medium text-cx-ink">
                         <div>{formatDate(sess.session_date)}</div>
-                        <div className="text-[11px] text-[#6B7688] font-mono">{sess.start_time?.slice(0, 5)} - {sess.end_time?.slice(0, 5)}</div>
+                        <div className="text-[11px] text-cx-muted font-mono">{sess.start_time?.slice(0, 5)} - {sess.end_time?.slice(0, 5)}</div>
                       </td>
                       <td className="py-3">
-                        <span className="font-semibold text-[#0B1F3A]">{sess.subject_name}</span>
-                        <span className="ml-1.5 font-mono text-[11px] text-[#6B7688]">({sess.subject_code})</span>
+                        <span className="font-semibold text-cx-ink">{sess.subject_name}</span>
+                        <span className="ml-1.5 font-mono text-[11px] text-cx-muted">({sess.subject_code})</span>
                       </td>
-                      <td className="py-3 text-[#1B2433]">{sess.faculty_name || 'Faculty Member'}</td>
+                      <td className="py-3 text-cx-ink">{sess.faculty_name || 'Faculty Member'}</td>
                       <td className="py-3 text-center">
                         <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${sess.attendance_status === 'PRESENT'
                             ? 'bg-[#1E9E6A]/10 text-[#1E9E6A]'
@@ -597,7 +610,7 @@ export default async function StudentDashboardPage() {
                           {sess.attendance_status}
                         </span>
                       </td>
-                      <td className="py-3 text-[#6B7688]">{sess.remarks || '—'}</td>
+                      <td className="py-3 text-cx-muted">{sess.remarks || '—'}</td>
                     </tr>
                   ))}
                 </tbody>

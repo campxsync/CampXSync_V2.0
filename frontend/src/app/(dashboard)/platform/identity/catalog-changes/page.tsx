@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '../iadm-desk-chrome';
 
 type ChangeItem = {
   id: string;
@@ -117,18 +118,12 @@ export default function CatalogChangesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 p-6" data-testid="iadm03-catalog-changes-desk">
-      <header className="space-y-2">
-        <Link href="/platform/identity" className="text-sm text-slate-500 hover:underline">
-          ← Identity &amp; access
-        </Link>
-        <h1 className="text-3xl font-semibold text-slate-900">Catalogue mapping changes</h1>
-        <p className="max-w-2xl text-slate-600">
-          R01 proposes a role↔permission mapping change. A different R01 must approve before apply. This desk never
-          adds roles to the R01–R39 catalogue.
-        </p>
-      </header>
-
+    <IadmPageLayout
+      deskKey="catalog-changes"
+      testId="iadm03-catalog-changes-desk"
+      backHref="/platform/identity"
+      backLabel="← Identity & access"
+    >
       {error ? (
         <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" data-testid="iadm03-catalog-error">
           {error}
@@ -264,6 +259,6 @@ export default function CatalogChangesPage() {
           </ul>
         )}
       </section>
-    </div>
+    </IadmPageLayout>
   );
 }

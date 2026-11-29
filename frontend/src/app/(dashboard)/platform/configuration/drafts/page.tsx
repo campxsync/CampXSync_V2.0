@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ArrowLeft, FilePenLine } from 'lucide-react';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 type Draft = {
   draftId: string;
@@ -103,11 +106,20 @@ export default function ConfigurationDraftsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-6" data-testid="iadm02-drafts-desk">
-      <Link href="/platform/configuration" className="text-sm underline">
-        ← Catalogue
+      <Link href="/platform/configuration" className="inline-flex items-center text-xs text-cx-primary">
+        <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Catalogue
       </Link>
-      <h1 className="text-2xl font-semibold">Configuration drafts</h1>
-      <label className="block text-sm">
+      <DeskPageHeader
+        title="Configuration drafts"
+        description="Edit proposed values, run validation, and advance drafts through approval and publication."
+        actions={
+          <span className="inline-flex items-center gap-1 text-xs text-cx-muted">
+            <FilePenLine className="h-3.5 w-3.5" />
+            Governed workflow
+          </span>
+        }
+      />
+      <label className={cn(deskGlassPanelClass, 'block p-4 text-sm')}>
         Decision reason (approve/reject)
         <input
           className="mt-1 w-full rounded border px-2 py-1"
@@ -122,8 +134,9 @@ export default function ConfigurationDraftsPage() {
           {result}
         </p>
       )}
+      <div className={cn(deskGlassPanelClass, 'overflow-x-auto')}>
       <table className="min-w-full text-left text-sm" data-testid="iadm02-drafts-table">
-        <thead className="border-b bg-slate-50">
+        <thead className="border-b border-cx-line bg-cx-canvas/60">
           <tr>
             <th className="px-3 py-2">Key / policy</th>
             <th className="px-3 py-2">Value</th>
@@ -278,6 +291,7 @@ export default function ConfigurationDraftsPage() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

@@ -17,6 +17,7 @@ import {
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
 
 interface AddressData {
   id?: string;
@@ -201,8 +202,8 @@ export function AddressClient({ initialProfile }: { initialProfile?: any }) {
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="flex items-center gap-3 text-sm text-[#6B7688]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#1F6FEB]" />
+        <div className="flex items-center gap-3 text-sm text-cx-muted">
+          <Loader2 className="h-5 w-5 animate-spin text-cx-primary" />
           Loading student address & contact details...
         </div>
       </div>
@@ -210,34 +211,27 @@ export function AddressClient({ initialProfile }: { initialProfile?: any }) {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Breadcrumb & Navigation */}
-      <div className="flex items-center gap-2 text-xs text-[#6B7688]">
-        <Link href="/student" className="flex items-center gap-1 hover:text-[#1F6FEB] transition-colors">
-          <ArrowLeft className="h-3.5 w-3.5" />
+    <div className="relative space-y-6">
+      <div className="flex items-center gap-2 text-xs text-cx-muted">
+        <Link href="/student" className="flex items-center gap-1 hover:text-cx-primary transition-colors">
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Dashboard
         </Link>
         <span>/</span>
-        <span className="font-semibold text-[#0B1F3A]">Contact & Address</span>
+        <span className="font-semibold text-cx-ink">Address Records</span>
       </div>
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
-            Contact & Address Management
-          </h1>
-          <p className="text-xs text-[#6B7688] mt-1">
-            Maintain your official residential addresses on file with the registrar.
-          </p>
-        </div>
-      </div>
+      <DeskPageHeader
+        eyebrow="Student Portal • Address Records"
+        title="Contact & Address Management"
+        description="Maintain your official residential addresses on file with the registrar."
+      />
 
       {/* Identity & Contact Details Card */}
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <Building2 className="h-4 w-4 text-[#1F6FEB]" />
+            <Building2 className="h-4 w-4 text-cx-primary" />
             Student Identity & Communication Channels
           </CardTitle>
           <CardDescription>
@@ -246,33 +240,33 @@ export function AddressClient({ initialProfile }: { initialProfile?: any }) {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-            <div className="rounded-[8px] border border-[#E3E8EF] p-3 bg-[#F8FAFC]">
-              <span className="text-[#6B7688] font-medium block">Enrollment Number</span>
-              <span className="font-mono font-semibold text-[#0B1F3A] text-sm mt-0.5 block">
+            <div className="rounded-[8px] border border-cx-line p-3 bg-cx-canvas">
+              <span className="text-cx-muted font-medium block">Enrollment Number</span>
+              <span className="font-mono font-semibold text-cx-ink text-sm mt-0.5 block">
                 {studentProfile?.enrollmentNo || 'Not provided'}
               </span>
             </div>
 
-            <div className="rounded-[8px] border border-[#E3E8EF] p-3 bg-[#F8FAFC]">
-              <span className="text-[#6B7688] font-medium flex items-center gap-1">
-                <Mail className="h-3.5 w-3.5 text-[#1F6FEB]" />
+            <div className="rounded-[8px] border border-cx-line p-3 bg-cx-canvas">
+              <span className="text-cx-muted font-medium flex items-center gap-1">
+                <Mail className="h-3.5 w-3.5 text-cx-primary" />
                 Primary Institutional Email
               </span>
-              <span className="font-semibold text-[#0B1F3A] text-sm mt-0.5 block truncate">
+              <span className="font-semibold text-cx-ink text-sm mt-0.5 block truncate">
                 {studentProfile?.primaryEmail || 'Not provided'}
               </span>
-              <span className="text-[10px] text-[#6B7688] mt-0.5 block">SSO Authenticated (Read-only)</span>
+              <span className="text-[10px] text-cx-muted mt-0.5 block">SSO Authenticated (Read-only)</span>
             </div>
 
-            <div className="rounded-[8px] border border-[#E3E8EF] p-3 bg-[#F8FAFC]">
-              <span className="text-[#6B7688] font-medium flex items-center gap-1">
-                <Phone className="h-3.5 w-3.5 text-[#1F6FEB]" />
+            <div className="rounded-[8px] border border-cx-line p-3 bg-cx-canvas">
+              <span className="text-cx-muted font-medium flex items-center gap-1">
+                <Phone className="h-3.5 w-3.5 text-cx-primary" />
                 Primary Contact Phone
               </span>
-              <span className="font-semibold text-[#0B1F3A] text-sm mt-0.5 block">
+              <span className="font-semibold text-cx-ink text-sm mt-0.5 block">
                 {studentProfile?.primaryPhone || 'Not provided'}
               </span>
-              <span className="text-[10px] text-[#6B7688] mt-0.5 block">
+              <span className="text-[10px] text-cx-muted mt-0.5 block">
                 {studentProfile?.primaryPhone ? 'Registered on file' : 'Contact registrar for phone registration'}
               </span>
             </div>
@@ -301,7 +295,7 @@ export function AddressClient({ initialProfile }: { initialProfile?: any }) {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <CardTitle className="text-base flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[#1F6FEB]" />
+                <MapPin className="h-4 w-4 text-cx-primary" />
                 Residential Addresses
               </CardTitle>
               <CardDescription>
@@ -310,7 +304,7 @@ export function AddressClient({ initialProfile }: { initialProfile?: any }) {
             </div>
 
             {/* Address Type Toggle */}
-            <div className="inline-flex rounded-[8px] border border-[#E3E8EF] p-0.5 bg-[#F6F8FB]">
+            <div className="inline-flex rounded-[8px] border border-cx-line p-0.5 bg-cx-canvas">
               <button
                 type="button"
                 onClick={() => {
@@ -321,8 +315,8 @@ export function AddressClient({ initialProfile }: { initialProfile?: any }) {
                 }}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-[6px] transition-colors ${
                   activeTab === 'PERMANENT'
-                    ? 'bg-white text-[#0B1F3A] shadow-sm'
-                    : 'text-[#6B7688] hover:text-[#0B1F3A]'
+                    ? 'bg-white text-cx-ink shadow-sm'
+                    : 'text-cx-muted hover:text-cx-ink'
                 }`}
               >
                 Permanent Address
@@ -337,8 +331,8 @@ export function AddressClient({ initialProfile }: { initialProfile?: any }) {
                 }}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-[6px] transition-colors ${
                   activeTab === 'CURRENT'
-                    ? 'bg-white text-[#0B1F3A] shadow-sm'
-                    : 'text-[#6B7688] hover:text-[#0B1F3A]'
+                    ? 'bg-white text-cx-ink shadow-sm'
+                    : 'text-cx-muted hover:text-cx-ink'
                 }`}
               >
                 Current / Local Address
@@ -348,8 +342,8 @@ export function AddressClient({ initialProfile }: { initialProfile?: any }) {
         </CardHeader>
         <CardContent>
           {activeTab === 'CURRENT' && (
-            <div className="mb-4 flex items-center justify-between rounded-[8px] bg-[#F8FAFC] border border-[#E3E8EF] p-3 text-xs">
-              <span className="text-[#6B7688]">Same as your permanent residence?</span>
+            <div className="mb-4 flex items-center justify-between rounded-[8px] bg-cx-canvas border border-cx-line p-3 text-xs">
+              <span className="text-cx-muted">Same as your permanent residence?</span>
               <Button
                 type="button"
                 variant="outline"
@@ -446,7 +440,7 @@ export function AddressClient({ initialProfile }: { initialProfile?: any }) {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E3E8EF]">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-cx-line">
               <Link href="/student">
                 <Button type="button" variant="outline" size="sm">
                   Cancel

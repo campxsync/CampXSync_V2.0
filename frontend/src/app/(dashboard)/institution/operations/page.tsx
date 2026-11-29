@@ -1,6 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { NoticeBanner } from '@/components/ui/notice-banner';
+import {
+  InstitutionIadmDemoContextStrip,
+  InstitutionIadmDeskShell,
+  getInstitutionIadmDeskMeta,
+  institutionIadmSectionClass,
+} from '../institution-iadm-desk-chrome';
 
 type Row = Record<string, unknown>;
 
@@ -10,9 +18,9 @@ function daysAgoIso(days: number): string {
 
 /**
  * IADM-08 Institution Operations desk (R03).
- * Plain language: own-institute audit activity only; no service health.
  */
 export default function InstitutionOperationsPage() {
+  const desk = getInstitutionIadmDeskMeta('iadm08-institution');
   const [rows, setRows] = useState<Row[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [healthDenied, setHealthDenied] = useState<string | null>(null);
@@ -42,43 +50,51 @@ export default function InstitutionOperationsPage() {
   }, [from, to]);
 
   return (
-    <main className="mx-auto max-w-5xl p-6" data-testid="iadm08-institution-desk">
-      <h1 className="text-2xl font-semibold" data-testid="iadm08-institution-title">
-        My Institute Activity
-      </h1>
-      <p className="mt-1 text-sm text-neutral-600">
-        Own-institute audit activity only. Platform service health is not available here.
-      </p>
+    <InstitutionIadmDeskShell data-testid="iadm08-institution-desk" className="max-w-5xl p-6">
+      <InstitutionIadmDemoContextStrip meta={desk} />
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        description={desk.description}
+        badge={desk.badge}
+        titleTestId="iadm08-institution-title"
+      />
       {error && (
-        <p className="mt-4 text-red-700" data-testid="iadm08-institution-error">
+        <p className="text-red-700" data-testid="iadm08-institution-error">
           {error}
         </p>
       )}
       {healthDenied && (
-        <p className="mt-2 text-sm text-amber-800" data-testid="iadm08-health-denied">
+        <NoticeBanner kind="withheld" data-testid="iadm08-health-denied">
           {healthDenied}
-        </p>
+        </NoticeBanner>
       )}
-      <table className="mt-4 w-full text-left text-sm" data-testid="iadm08-institute-audit">
-        <thead>
-          <tr className="border-b">
-            <th className="py-2">Time</th>
-            <th>Action</th>
-            <th>Outcome</th>
-            <th>Institute</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={String(row.eventId)} className="border-b border-neutral-100" data-testid={`iadm08-inst-row-${row.eventId}`}>
-              <td className="py-2">{String(row.eventTime || '')}</td>
-              <td>{String(row.action || '')}</td>
-              <td>{String(row.outcome || '')}</td>
-              <td>{String(row.institute || '')}</td>
+      <div className={`${institutionIadmSectionClass} overflow-x-auto`}>
+        <table className="w-full text-left text-sm" data-testid="iadm08-institute-audit">
+          <thead>
+            <tr className="border-b border-cx-line">
+              <th className="py-2 font-medium text-cx-muted">Time</th>
+              <th className="font-medium text-cx-muted">Action</th>
+              <th className="font-medium text-cx-muted">Outcome</th>
+              <th className="font-medium text-cx-muted">Institute</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </main>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr
+                key={String(row.eventId)}
+                className="border-b border-cx-line/60"
+                data-testid={`iadm08-inst-row-${row.eventId}`}
+              >
+                <td className="py-2 text-cx-ink">{String(row.eventTime || '')}</td>
+                <td className="text-cx-ink">{String(row.action || '')}</td>
+                <td className="text-cx-ink">{String(row.outcome || '')}</td>
+                <td className="text-cx-ink">{String(row.institute || '')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </InstitutionIadmDeskShell>
   );
 }

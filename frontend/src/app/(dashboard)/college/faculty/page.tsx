@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
 import { FacultyRoster } from './faculty-roster';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 import { query } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -64,18 +66,15 @@ export default async function CollegeFacultyPage() {
     console.error('Error fetching faculty roster:', err);
   }
 
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
-          Faculty & Academic Staff Roster
-        </h1>
-        <p className="text-xs text-[#6B7688] mt-1">
-          Appointed teaching professors, lecturers, and departmental instructors.
-        </p>
-      </div>
+  const desk = getCadmDeskMeta('faculty');
 
+  return (
+    <CollegeDeskShell>
+      <DeskPageHeader
+        title={desk.title}
+        description="Appointed teaching professors, lecturers, and departmental instructors."
+      />
       <FacultyRoster initialFaculty={facultyList} departments={departments} />
-    </div>
+    </CollegeDeskShell>
   );
 }

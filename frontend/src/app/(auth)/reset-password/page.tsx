@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, Suspense, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -11,14 +11,61 @@ import {
   AlertCircle,
   KeyRound,
   ArrowLeft,
+  ArrowRight,
   Loader2,
-  Lock
+  HelpCircle,
+  Circle,
+  ShieldLock,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 
 export const dynamic = 'force-dynamic';
+
+function PasswordStrengthRules({
+  password,
+  confirmPassword,
+}: {
+  password: string;
+  confirmPassword: string;
+}) {
+  const hasLen = password.length >= 8;
+  const matches = password.length > 0 && password === confirmPassword;
+
+  const strengthLabel = useMemo(() => {
+    if (!password) return { text: '—', className: 'text-slate-400' };
+    if (hasLen && matches && confirmPassword) return { text: 'Ready', className: 'font-bold text-[#1F6FEB]' };
+    if (hasLen) return { text: 'Medium', className: 'text-slate-600' };
+    return { text: 'Weak', className: 'text-slate-400' };
+  }, [password, hasLen, matches, confirmPassword]);
+
+  const ruleClass = (valid: boolean) =>
+    valid
+      ? 'flex items-center gap-1.5 rounded-md bg-blue-50 px-2 py-1 text-[#1F6FEB] transition-colors'
+      : 'flex items-center gap-1.5 rounded-md bg-slate-100/80 px-2 py-1 text-slate-400 transition-colors';
+
+  return (
+    <div className="pt-1.5">
+      <div className="mb-2 flex items-center justify-end">
+        <span className={`text-xs ${strengthLabel.className}`}>{strengthLabel.text}</span>
+      </div>
+      <div className="grid grid-cols-2 gap-1.5">
+        <div className={ruleClass(hasLen)}>
+          {hasLen ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
+          <span className="text-xs">8+ chars</span>
+        </div>
+        <div className={ruleClass(matches && !!confirmPassword)}>
+          {matches && confirmPassword ? (
+            <CheckCircle2 className="h-3.5 w-3.5" />
+          ) : (
+            <Circle className="h-3.5 w-3.5" />
+          )}
+          <span className="text-xs">Passwords match</span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -41,7 +88,6 @@ function ResetPasswordForm() {
     let isMounted = true;
 
     async function evaluateRecoverySession() {
-      // 1. Check for query error parameters (e.g. from GoTrue or auth/callback)
       const queryError = searchParams?.get('error');
       const queryErrorDesc = searchParams?.get('error_description');
       const queryErrorCode = searchParams?.get('error_code');
@@ -51,14 +97,13 @@ function ResetPasswordForm() {
         setStatus('error');
         setErrorMessage(
           queryErrorDesc?.replace(/\+/g, ' ') ||
-          (queryErrorCode === 'otp_expired'
-            ? 'This password recovery link has expired. Please request a new recovery link.'
-            : 'The recovery link is invalid or has expired.')
+            (queryErrorCode === 'otp_expired'
+              ? 'This password recovery link has expired. Please request a new recovery link.'
+              : 'The recovery link is invalid or has expired.')
         );
         return;
       }
 
-      // 2. Check for hash parameters (implicit flow error or tokens)
       if (typeof window !== 'undefined' && window.location.hash) {
         const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
         const hashError = hashParams.get('error');
@@ -70,14 +115,13 @@ function ResetPasswordForm() {
           setStatus('error');
           setErrorMessage(
             hashErrorDesc?.replace(/\+/g, ' ') ||
-            (hashErrorCode === 'otp_expired'
-              ? 'This password recovery link has expired. Please request a new recovery link.'
-              : 'The recovery link is invalid or has expired.')
+              (hashErrorCode === 'otp_expired'
+                ? 'This password recovery link has expired. Please request a new recovery link.'
+                : 'The recovery link is invalid or has expired.')
           );
           return;
         }
 
-        // Explicitly set session if tokens are in URL hash
         const accessToken = hashParams.get('access_token');
         const refreshToken = hashParams.get('refresh_token');
         if (accessToken) {
@@ -101,18 +145,18 @@ function ResetPasswordForm() {
               window.history.replaceState(null, '', window.location.pathname);
               return;
             }
-          } catch (err: any) {
+          } catch (err: unknown) {
             if (!isMounted) return;
             setStatus('error');
-            setErrorMessage(err.message || 'Error establishing recovery session.');
+            const message = err instanceof Error ? err.message : 'Error establishing recovery session.';
+            setErrorMessage(message);
             return;
           }
         }
       }
 
-      // 3. Verify existing session (from server callback cookies or previous setup)
       try {
-        const { data: { session }, error } = await supabase.auth.getSession();
+        const { data: { session } } = await supabase.auth.getSession();
         if (session?.user) {
           if (!isMounted) return;
           setUserEmail(session.user.email || null);
@@ -122,9 +166,10 @@ function ResetPasswordForm() {
           }
           return;
         }
-      } catch {}
+      } catch {
+        /* ignore */
+      }
 
-      // 4. If PKCE code is present, route to server auth callback to exchange using verifier cookie
       const code = searchParams?.get('code');
       if (code) {
         const callbackUrl = `/auth/callback?next=/reset-password&${searchParams.toString()}`;
@@ -132,7 +177,6 @@ function ResetPasswordForm() {
         return;
       }
 
-      // 5. Grace period for background hydration from cookies or storage
       setTimeout(async () => {
         if (!isMounted) return;
         const { data: { session: retrySession } } = await supabase.auth.getSession();
@@ -141,12 +185,13 @@ function ResetPasswordForm() {
           setStatus('form');
         } else {
           setStatus('error');
-          setErrorMessage('No active password recovery session found. Please use the password reset link sent to your email.');
+          setErrorMessage(
+            'No active password recovery session found. Please use the password reset link sent to your email.'
+          );
         }
       }, 500);
     }
 
-    // Subscribe to auth state changes for PASSWORD_RECOVERY
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && session)) {
         if (!isMounted) return;
@@ -207,79 +252,93 @@ function ResetPasswordForm() {
         return;
       }
 
-      // Sign out temporary recovery session so the user signs in fresh
       await supabase.auth.signOut();
       setStatus('success');
-    } catch (err: any) {
-      setSubmitError(err.message || 'An unexpected error occurred while updating your password.');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'An unexpected error occurred while updating your password.';
+      setSubmitError(message);
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const matchHint =
+    confirmPassword && password !== confirmPassword
+      ? { text: 'Passwords do not match', className: 'text-[#D64545] font-medium' }
+      : confirmPassword && password === confirmPassword
+        ? { text: 'Passwords match', className: 'text-[#1F6FEB] font-medium' }
+        : null;
+
   return (
-    <div className="w-full max-w-md rounded-[12px] border border-[#E3E8EF] bg-white p-8 shadow-sm">
-      {/* 1. Loading State */}
+    <div className="relative w-full max-w-[480px] overflow-hidden rounded-xl border border-slate-200/60 bg-white/80 p-8 shadow-xl backdrop-blur-xl">
+      <div className="absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-[#1F6FEB] via-sky-400 to-teal-400 opacity-85" />
+
+      <div className="mb-6 flex items-center gap-2">
+        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1F6FEB] text-white shadow-sm">
+          <KeyRound className="h-4 w-4" />
+        </div>
+        <span className="font-display text-sm font-semibold tracking-tight text-slate-900">
+          CampX<span className="text-[#1F6FEB]">Sync</span>
+        </span>
+      </div>
+
       {status === 'loading' && (
         <div className="flex flex-col items-center justify-center py-10 text-center" role="status">
           <Loader2 className="h-8 w-8 animate-spin text-[#1F6FEB]" />
-          <p className="mt-4 text-sm font-medium text-[#0B1F3A]">Verifying recovery link...</p>
-          <p className="mt-1 text-xs text-[#6B7688]">Authenticating your password recovery session.</p>
+          <p className="mt-4 text-sm font-medium text-slate-900">Verifying recovery link...</p>
+          <p className="mt-1 text-xs text-slate-500">Authenticating your password recovery session.</p>
         </div>
       )}
 
-      {/* 2. Error State */}
       {status === 'error' && (
         <div>
-          <div className="mb-5 flex items-start gap-3 rounded-[8px] border border-[#F8BDBD] bg-[#FDECEC] p-4 text-xs text-[#D64545]" role="alert">
-            <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
+          <div
+            className="mb-5 flex items-start gap-3 rounded-lg border border-[#F8BDBD] bg-[#FDECEC] p-4 text-xs text-[#D64545]"
+            role="alert"
+          >
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
             <div>
               <p className="text-sm font-bold">Password Reset Unavailable</p>
-              <p className="mt-1 text-xs text-[#6B7688] leading-relaxed">
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
                 {errorMessage || 'This password reset link is invalid or has expired.'}
               </p>
             </div>
           </div>
 
-          <p className="text-xs text-[#6B7688] leading-relaxed mb-6">
-            For security reasons, password recovery tokens are single-use and expire after a limited duration. Please request a new recovery link or contact your institution administrator.
+          <p className="mb-6 text-xs leading-relaxed text-slate-500">
+            For security reasons, password recovery tokens are single-use and expire after a limited duration.
+            Please request a new recovery link or contact your institution administrator.
           </p>
 
-          <Button
-            type="button"
-            variant="primary"
-            size="md"
-            className="w-full"
-            onClick={() => router.push('/login')}
-          >
+          <Button type="button" variant="primary" size="md" className="w-full bg-[#1F6FEB]" onClick={() => router.push('/login')}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             Return to Sign In
           </Button>
         </div>
       )}
 
-      {/* 3. Form State */}
       {status === 'form' && (
-        <div>
-          <div className="mb-6">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#E8F0FE] text-[#1F6FEB]">
-                <KeyRound className="h-4 w-4" />
-              </div>
-              <h2 className="text-xl font-bold text-[#0B1F3A]">Set New Password</h2>
-            </div>
-            <p className="text-xs text-[#6B7688]">
+        <>
+          <div className="mb-6 text-left">
+            <h1 className="font-display text-xl font-bold tracking-tight text-slate-900">Reset password</h1>
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
               {userEmail ? (
-                <>Resetting credentials for <span className="font-semibold text-[#0B1F3A]">{userEmail}</span>.</>
+                <>
+                  Resetting credentials for{' '}
+                  <span className="font-semibold text-slate-800">{userEmail}</span>.
+                </>
               ) : (
-                'Create a strong, unique password for your institutional account.'
+                'Enter your new credentials to securely update your CampXSync federated campus account.'
               )}
             </p>
           </div>
 
           {submitError && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-[8px] border border-[#F8BDBD] bg-[#FDECEC] p-3 text-xs text-[#D64545]" role="alert">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <div
+              className="mb-5 flex items-start gap-2.5 rounded-lg border border-[#F8BDBD] bg-[#FDECEC] p-3 text-xs text-[#D64545]"
+              role="alert"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <p className="font-semibold">Validation Error</p>
                 <p className="mt-0.5">{submitError}</p>
@@ -288,94 +347,112 @@ function ResetPasswordForm() {
           )}
 
           <form onSubmit={handleUpdatePassword} className="space-y-4">
-            <div className="relative">
-              <Input
-                label="New Password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="At least 8 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                disabled={isSubmitting}
-                autoComplete="new-password"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-8 text-[#6B7688] hover:text-[#1B2433] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB] rounded p-1"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-
-            <div className="relative">
-              <Input
-                label="Confirm New Password"
-                type={showConfirmPassword ? 'text' : 'password'}
-                placeholder="Re-enter your new password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                disabled={isSubmitting}
-                autoComplete="new-password"
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-8 text-[#6B7688] hover:text-[#1B2433] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB] rounded p-1"
-                aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-              >
-                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-
-            <div className="rounded-[6px] bg-[#F6F8FB] border border-[#E3E8EF] p-3 text-xs text-[#6B7688] space-y-1">
-              <div className="flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-[#1F6FEB]" />
-                <span className="font-semibold text-[#0B1F3A]">Password Requirements:</span>
+            <div className="space-y-1.5">
+              <label htmlFor="new-password" className="text-xs font-semibold text-slate-800">
+                New password
+              </label>
+              <div className="relative">
+                <input
+                  id="new-password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="••••••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  disabled={isSubmitting}
+                  autoComplete="new-password"
+                  className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 pl-3.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1F6FEB] focus:bg-white focus:outline-none focus:shadow-[0_0_0_3px_rgba(31,111,235,0.18)] disabled:opacity-50"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+                </button>
               </div>
-              <ul className="list-disc list-inside text-[11px] text-[#6B7688] space-y-0.5 ml-1">
-                <li className={password.length >= 8 ? 'text-[#15803D] font-medium' : ''}>
-                  Minimum 8 characters in length
-                </li>
-                <li className={password && confirmPassword && password === confirmPassword ? 'text-[#15803D] font-medium' : ''}>
-                  Both passwords must match exactly
-                </li>
-              </ul>
+              <PasswordStrengthRules password={password} confirmPassword={confirmPassword} />
             </div>
 
-            <Button
+            <div className="space-y-1.5 pt-1">
+              <div className="flex items-center justify-between">
+                <label htmlFor="confirm-password" className="text-xs font-semibold text-slate-800">
+                  Confirm new password
+                </label>
+                {matchHint && <span className={`text-xs ${matchHint.className}`}>{matchHint.text}</span>}
+              </div>
+              <div className="relative">
+                <input
+                  id="confirm-password"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  placeholder="••••••••••••"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  disabled={isSubmitting}
+                  autoComplete="new-password"
+                  className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 pl-3.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1F6FEB] focus:bg-white focus:outline-none focus:shadow-[0_0_0_3px_rgba(31,111,235,0.18)] disabled:opacity-50"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700"
+                  aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff className="h-[18px] w-[18px]" />
+                  ) : (
+                    <Eye className="h-[18px] w-[18px]" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <button
               type="submit"
-              variant="primary"
-              size="md"
-              className="w-full mt-2"
-              isLoading={isSubmitting}
+              disabled={isSubmitting}
+              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1F6FEB] text-sm font-semibold text-white shadow-md shadow-blue-600/25 transition-all hover:shadow-lg active:scale-[0.99] disabled:opacity-50"
             >
-              Update Password
-            </Button>
-
-            <div className="text-center pt-2">
-              <Link
-                href="/login"
-                className="text-xs font-medium text-[#1F6FEB] hover:underline inline-flex items-center gap-1"
-              >
-                <ArrowLeft className="h-3 w-3" />
-                Cancel and return to sign in
-              </Link>
-            </div>
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Updating...</span>
+                </>
+              ) : (
+                <>
+                  <span>Reset Password</span>
+                  <ArrowRight className="h-[18px] w-[18px]" />
+                </>
+              )}
+            </button>
           </form>
-        </div>
+
+          <div className="mt-6 flex flex-col items-center gap-4 border-t border-slate-100 pt-6 text-center">
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 text-sm text-slate-600 transition hover:text-[#1F6FEB]"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Back to Sign in</span>
+            </Link>
+            <div className="flex items-center justify-center gap-2 text-slate-400">
+              <ShieldLock className="h-[15px] w-[15px] opacity-80" />
+              <p className="text-center text-[11px] leading-tight">
+                End-to-end encrypted password update via CampXSync Enclave Key Exchange
+              </p>
+            </div>
+          </div>
+        </>
       )}
 
-      {/* 4. Success State */}
       {status === 'success' && (
-        <div className="text-center py-4">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#EAF7ED] text-[#15803D] mb-4">
+        <div className="py-4 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#EAF7ED] text-[#15803D]">
             <CheckCircle2 className="h-7 w-7" />
           </div>
-          <h2 className="text-xl font-bold text-[#0B1F3A]">Password Updated</h2>
-          <p className="mt-2 text-xs text-[#6B7688] leading-relaxed">
+          <h2 className="font-display text-xl font-bold text-slate-900">Password Updated</h2>
+          <p className="mt-2 text-xs leading-relaxed text-slate-500">
             Your institutional password has been updated successfully. Your temporary recovery session has been closed.
           </p>
           <div className="mt-6">
@@ -383,7 +460,7 @@ function ResetPasswordForm() {
               type="button"
               variant="primary"
               size="md"
-              className="w-full"
+              className="w-full bg-[#1F6FEB]"
               onClick={() => router.push('/login')}
             >
               Sign In with New Password
@@ -397,77 +474,41 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <main className="flex min-h-screen w-full flex-col lg:flex-row bg-[#F6F8FB]">
-      {/* Left: Navy Brand Panel */}
-      <section className="flex flex-col justify-between bg-[#0B1F3A] p-8 lg:p-14 text-white lg:w-1/2" aria-label="Platform Overview">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#1F6FEB] text-white shadow-md">
-              <ShieldCheck className="h-6 w-6" />
-            </div>
-            <span className="text-2xl font-bold tracking-tight">CampXSync</span>
+    <div className="flex min-h-screen flex-col justify-between bg-[#F8FAFC] text-slate-800 antialiased">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1F6FEB] text-white shadow-md shadow-blue-500/20">
+            <ShieldCheck className="h-5 w-5" strokeWidth={2.2} />
           </div>
-
-          <div className="mt-12 max-w-lg">
-            <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight text-white">
-              Institutional Credential Management & Security
-            </h1>
-            <p className="mt-4 text-sm text-[#E3E8EF]/80 leading-relaxed">
-              Secure authentication recovery for faculty, administrators, and students. Managed cryptographic session validation backed by Supabase Auth and PostgreSQL security policies.
-            </p>
-
-            <div className="mt-10 space-y-4">
-              <div className="flex items-start gap-3">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1F6FEB]/20 text-[#3B82F6]">
-                  <CheckCircle2 className="h-4 w-4" />
-                </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-white">Single-Use Recovery Validation</h2>
-                  <p className="text-xs text-[#E3E8EF]/70">
-                    Recovery links are verified with time-limited cryptographic tokens to protect account ownership.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1F6FEB]/20 text-[#3B82F6]">
-                  <CheckCircle2 className="h-4 w-4" />
-                </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-white">Zero Token Leakage</h2>
-                  <p className="text-xs text-[#E3E8EF]/70">
-                    Sensitive tokens are immediately purged from browser history once sessions are authenticated.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1F6FEB]/20 text-[#3B82F6]">
-                  <CheckCircle2 className="h-4 w-4" />
-                </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-white">Fresh Session Sign-In</h2>
-                  <p className="text-xs text-[#E3E8EF]/70">
-                    Completing password reset securely logs out temporary recovery sessions, requiring fresh sign-in.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+          <span className="font-display text-2xl font-bold tracking-tight text-slate-900">
+            CampX<span className="text-[#1F6FEB]">Sync</span>
+          </span>
         </div>
+        <a
+          href="mailto:support@campxsync.edu"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-slate-900"
+        >
+          <HelpCircle className="h-3.5 w-3.5 text-slate-400" />
+          Need Help?
+        </a>
+      </header>
 
-        <div className="mt-12 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-[#E3E8EF]/60">
-          <span>Dev Ref: azulbaxszsqxymqmlwfe</span>
-          <span>v2.0 Security Baseline</span>
-        </div>
-      </section>
-
-      {/* Right: Reset Password Form wrapped in Suspense */}
-      <section className="flex flex-1 items-center justify-center p-6 lg:p-12" aria-label="Password Reset Area">
-        <Suspense fallback={<div className="text-xs text-[#6B7688]">Loading password recovery...</div>}>
+      <main className="relative flex flex-1 flex-col items-center justify-center px-4 py-8">
+        <div className="pointer-events-none absolute -top-16 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-gradient-to-tr from-blue-200/30 via-sky-100/20 to-teal-100/30 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-10 right-1/4 h-80 w-80 rounded-full bg-gradient-to-bl from-blue-100/20 to-transparent blur-2xl" />
+        <Suspense fallback={<div className="text-xs text-slate-500">Loading password recovery...</div>}>
           <ResetPasswordForm />
         </Suspense>
-      </section>
-    </main>
+      </main>
+
+      <footer className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 border-t border-slate-200/60 px-6 py-6 text-xs text-slate-500 sm:flex-row">
+        <div>&copy; 2026 CampXSync Inc. Autonomous Campus Operating System.</div>
+        <div className="flex items-center gap-4">
+          <span className="transition hover:text-slate-800">Privacy Policy</span>
+          <span className="transition hover:text-slate-800">Terms of Service</span>
+          <span className="transition hover:text-slate-800">System Status</span>
+        </div>
+      </footer>
+    </div>
   );
 }

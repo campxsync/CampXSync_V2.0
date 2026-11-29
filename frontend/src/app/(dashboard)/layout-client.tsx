@@ -32,7 +32,10 @@ export function DashboardClientLayout({ session, children }: DashboardClientLayo
   }, [limited, pathname, router]);
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#F6F8FB]" data-subscription-gate={limited ? 'limited' : 'full'}>
+    <div
+      className="flex h-screen w-full overflow-hidden bg-[#f8faff] text-slate-800 antialiased"
+      data-subscription-gate={limited ? 'limited' : 'full'}
+    >
       <LogoutBroadcastListener />
       <Sidebar
         role={session.role}
@@ -44,7 +47,7 @@ export function DashboardClientLayout({ session, children }: DashboardClientLayo
         subscriptionLimited={limited}
       />
 
-      <div className="flex flex-1 flex-col overflow-hidden min-w-0">
+      <div className="flex min-w-0 h-screen flex-1 flex-col overflow-hidden">
         <Topbar
           displayName={session.displayName}
           email={session.email}

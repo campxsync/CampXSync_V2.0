@@ -7,6 +7,7 @@ import { StatCard } from '@/components/ui/stat-card';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
 import { formatDate } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
@@ -74,24 +75,19 @@ export default async function FacultySessionsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
-            Teaching Sessions & Attendance Archive
-          </h1>
-          <p className="text-xs text-[#6B7688] mt-1">
-            Historical attendance records and active class sessions conducted by {displayName}.
-          </p>
-        </div>
-
-        <Link href="/faculty/attendance">
-          <Button variant="primary" size="sm">
-            <CalendarCheck2 className="mr-1.5 h-4 w-4" />
-            Conduct New Session
-          </Button>
-        </Link>
-      </div>
+      <DeskPageHeader
+        eyebrow="Faculty Portal · Sessions"
+        title="Teaching Sessions & Attendance Archive"
+        description={`Historical attendance records and active class sessions conducted by ${displayName}.`}
+        actions={
+          <Link href="/faculty/attendance">
+            <Button variant="primary" size="sm">
+              <CalendarCheck2 className="mr-1.5 h-4 w-4" />
+              Conduct New Session
+            </Button>
+          </Link>
+        }
+      />
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -116,8 +112,8 @@ export default async function FacultySessionsPage() {
       </div>
 
       {/* Sessions Table */}
-      <Card>
-        <CardHeader>
+      <Card className="rounded-2xl border-slate-200/80 bg-white/90 shadow-sm backdrop-blur-sm">
+        <CardHeader className="border-b border-slate-100">
           <CardTitle>Attendance Sessions History ({sessions.length})</CardTitle>
           <CardDescription>
             Chronological audit of conducted timetable periods and student headcounts
@@ -125,14 +121,14 @@ export default async function FacultySessionsPage() {
         </CardHeader>
         <CardContent>
           {sessions.length === 0 ? (
-            <div className="text-center py-8 text-xs text-[#6B7688]">
+            <div className="text-center py-8 text-xs text-cx-muted">
               No teaching sessions have been created or submitted yet.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                  <tr className="border-b border-cx-line text-cx-muted">
                     <th className="pb-3 font-semibold uppercase tracking-wider">Session Date & Time</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Curriculum Subject</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Cohort Section</th>
@@ -145,20 +141,20 @@ export default async function FacultySessionsPage() {
                   {sessions.map((sess) => {
                     const isClosed = sess.status === 'CLOSED';
                     return (
-                      <tr key={sess.id} className="hover:bg-[#F6F8FB]">
-                        <td className="py-3.5 font-medium text-[#0B1F3A]">
+                      <tr key={sess.id} className="hover:bg-cx-canvas">
+                        <td className="py-3.5 font-medium text-cx-ink">
                           <div>{formatDate(sess.session_date)}</div>
-                          <div className="text-[11px] text-[#6B7688] font-mono">
+                          <div className="text-[11px] text-cx-muted font-mono">
                             {sess.start_time?.slice(0, 5)} - {sess.end_time?.slice(0, 5)}
                           </div>
                         </td>
                         <td className="py-3.5">
-                          <span className="font-semibold text-[#0B1F3A]">{sess.subject_name || 'Academic Class'}</span>
-                          <span className="ml-1.5 font-mono text-[11px] text-[#6B7688]">
+                          <span className="font-semibold text-cx-ink">{sess.subject_name || 'Academic Class'}</span>
+                          <span className="ml-1.5 font-mono text-[11px] text-cx-muted">
                             ({sess.subject_code || 'SUBJ'})
                           </span>
                         </td>
-                        <td className="py-3.5 text-[#1B2433]">
+                        <td className="py-3.5 text-cx-ink">
                           {sess.section_name || 'Section 1'}
                         </td>
                         <td className="py-3.5 text-center">
@@ -170,10 +166,10 @@ export default async function FacultySessionsPage() {
                               <span className="text-[#1E9E6A] font-semibold">{sess.present_count}P</span>
                               {' / '}
                               <span className="text-[#D9383A] font-semibold">{sess.absent_count}A</span>
-                              <span className="text-[#6B7688] text-[11px]"> ({sess.total_students_marked} total)</span>
+                              <span className="text-cx-muted text-[11px]"> ({sess.total_students_marked} total)</span>
                             </span>
                           ) : (
-                            <span className="text-[#6B7688] text-[11px] italic">Not submitted</span>
+                            <span className="text-cx-muted text-[11px] italic">Not submitted</span>
                           )}
                         </td>
                         <td className="py-3.5 text-right">

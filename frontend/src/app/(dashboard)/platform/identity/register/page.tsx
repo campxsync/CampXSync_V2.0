@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '../iadm-desk-chrome';
 
 type RegisterItem = {
   key: string;
@@ -84,19 +85,11 @@ export default function PermissionRegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-6" data-testid="iadm03-register-desk">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-slate-500">IADM-03 · Read-only Register</p>
-          <h1 className="text-2xl font-semibold text-slate-900">Permission-Key Register</h1>
-          <p className="text-sm text-slate-600" data-testid="iadm03-register-summary">
-            Live catalogue total: <strong>{liveTotal}</strong> · Reconciled: <strong>{reconciled ? 'YES' : 'NO'}</strong> · Verified at: {lastVerifiedAt || '—'}
-          </p>
-        </div>
-        <Link href="/platform/identity" className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-700">
-          Back to IADM-03
-        </Link>
-      </header>
+    <IadmPageLayout deskKey="register" testId="iadm03-register-desk" backHref="/platform/identity">
+      <p className="text-sm text-cx-muted" data-testid="iadm03-register-summary">
+        Live catalogue total: <strong>{liveTotal}</strong> · Reconciled: <strong>{reconciled ? 'YES' : 'NO'}</strong> · Verified at:{' '}
+        {lastVerifiedAt || '—'}
+      </p>
 
       {error && (
         <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-testid="iadm03-register-error">
@@ -196,7 +189,7 @@ export default function PermissionRegisterPage() {
                 <th className="px-3 py-2">Live Holders</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-slate-100 bg-cx-surface">
               {items.slice(0, 200).map((item) => (
                 <tr key={item.key}>
                   <td className="px-3 py-2 font-mono text-xs text-slate-900">{item.key}</td>
@@ -222,6 +215,6 @@ export default function PermissionRegisterPage() {
           </table>
         </div>
       )}
-    </div>
+    </IadmPageLayout>
   );
 }

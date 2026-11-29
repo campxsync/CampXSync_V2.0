@@ -1,12 +1,20 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { NoticeBanner } from '@/components/ui/notice-banner';
+import {
+  PlatformIadmDemoContextStrip,
+  PlatformIadmDeskShell,
+  getPlatformIadmDeskMeta,
+  platformIadmSectionClass,
+} from '../../platform-iadm-desk-chrome';
 
 /**
  * IADM-06 Auditor (R28) read-only analytics desk (US-008).
- * Plain language: view platform aggregates; no export control.
  */
 export default function PlatformAnalyticsAuditPage() {
+  const desk = getPlatformIadmDeskMeta('iadm06-platform-audit');
   const [overview, setOverview] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [denyMsg, setDenyMsg] = useState<string | null>(null);
@@ -38,25 +46,37 @@ export default function PlatformAnalyticsAuditPage() {
   };
 
   return (
-    <main data-testid="iadm06-auditor-desk" className="mx-auto max-w-4xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">Analytics evidence (read-only)</h1>
-      <p className="text-slate-600">Auditor may inspect aggregates; export and manage are denied.</p>
-      {error ? <p data-testid="iadm06-access-denied">{error}</p> : null}
+    <PlatformIadmDeskShell data-testid="iadm06-auditor-desk" className="max-w-4xl p-6">
+      <PlatformIadmDemoContextStrip meta={desk} />
+      <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
+      {error ? (
+        <NoticeBanner kind="access-denied" data-testid="iadm06-access-denied">
+          {error}
+        </NoticeBanner>
+      ) : null}
       {overview ? (
-        <section data-testid="iadm06-overview">
-          <p data-testid="iadm06-query-time">Query time: {String(overview.queryTime || '')}</p>
-          <pre className="overflow-auto rounded bg-slate-50 p-3 text-xs">{JSON.stringify(overview.metrics, null, 2)}</pre>
+        <section data-testid="iadm06-overview" className={platformIadmSectionClass}>
+          <p data-testid="iadm06-query-time" className="text-sm text-cx-muted">
+            Query time: {String(overview.queryTime || '')}
+          </p>
+          <pre className="mt-2 overflow-auto rounded-xl border border-cx-line bg-cx-canvas p-3 text-xs">
+            {JSON.stringify(overview.metrics, null, 2)}
+          </pre>
         </section>
       ) : null}
       <button
         type="button"
         data-testid="iadm06-auditor-export-attempt"
-        className="rounded bg-slate-100 px-3 py-2 text-sm"
+        className="rounded-xl border border-cx-line bg-cx-canvas px-3 py-2 text-sm hover:bg-cx-surface"
         onClick={() => void tryExport()}
       >
         Attempt export (must fail)
       </button>
-      {denyMsg ? <p data-testid="iadm06-auditor-export-denied">{denyMsg}</p> : null}
-    </main>
+      {denyMsg ? (
+        <p data-testid="iadm06-auditor-export-denied" className="text-sm text-cx-muted">
+          {denyMsg}
+        </p>
+      ) : null}
+    </PlatformIadmDeskShell>
   );
 }

@@ -2,6 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import {
+  getIadmDeskMeta,
+  IadmDeskShell,
+  IadmInstitutionQuickNav,
+  IadmStatCard,
+  iadmDeskSectionClass,
+} from '@/app/(dashboard)/platform/identity/iadm-desk-chrome';
 
 type Overview = {
   profileCount?: number;
@@ -26,6 +35,7 @@ type ProfileRow = {
  * IADM-03 institution desk (R03) — overview, assignable roles, own-institute profiles.
  */
 export default function InstitutionAccessPage() {
+  const desk = getIadmDeskMeta('institution-overview');
   const [overview, setOverview] = useState<Overview | null>(null);
   const [roles, setRoles] = useState<RoleItem[]>([]);
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
@@ -66,75 +76,38 @@ export default function InstitutionAccessPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 p-6" data-testid="iadm03-institution-desk">
-      <header className="space-y-2">
-        <p className="text-sm uppercase tracking-wide text-slate-500">IADM-03</p>
-        <h1 className="text-3xl font-semibold text-slate-900">Institute access</h1>
-        <p className="max-w-2xl text-slate-600">
-          Overview and catalogues for your institute only. Cross-institute rows are never shown.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/institution/access/delegations"
-            className="inline-block rounded bg-slate-900 px-4 py-2 text-sm text-white"
-            data-testid="iadm03-open-delegations"
-          >
-            Delegations
-          </Link>
-          <Link
-            href="/institution/access/requests"
-            className="inline-block rounded border border-slate-300 px-4 py-2 text-sm"
-            data-testid="iadm03-open-requests"
-          >
-            Access requests
-          </Link>
-          <Link
-            href="/institution/access/reviews"
-            className="inline-block rounded border border-slate-300 px-4 py-2 text-sm"
-            data-testid="iadm03-open-reviews"
-          >
-            Access reviews
-          </Link>
-        </div>
-      </header>
+    <IadmDeskShell className="p-6" data-testid="iadm03-institution-desk">
+      <DeskPageHeader title={desk.title} description={desk.description} />
 
-      {loading && <p data-testid="iadm03-inst-loading">Loading…</p>}
+      <IadmInstitutionQuickNav />
+
+      {loading && <p data-testid="iadm03-inst-loading" className="text-cx-muted">Loading…</p>}
       {error && (
-        <p data-testid="iadm03-inst-error" className="text-red-700">
+        <p data-testid="iadm03-inst-error" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
           {error}
         </p>
       )}
 
       {overview && (
-        <section className="grid gap-4 sm:grid-cols-4" data-testid="iadm03-inst-overview">
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <p className="text-xs uppercase text-slate-500">Profiles</p>
-            <p className="mt-1 text-lg font-medium" data-testid="iadm03-inst-stat-profiles">
-              {overview.profileCount ?? 0}
-            </p>
-          </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <p className="text-xs uppercase text-slate-500">Active</p>
-            <p className="mt-1 text-lg font-medium" data-testid="iadm03-inst-stat-active">
-              {overview.activeProfiles ?? 0}
-            </p>
-          </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <p className="text-xs uppercase text-slate-500">Expiring grants</p>
-            <p className="mt-1 text-lg font-medium">{overview.expiringGrants ?? 0}</p>
-          </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <p className="text-xs uppercase text-slate-500">Scope</p>
-            <p className="mt-1 text-lg font-medium" data-testid="iadm03-inst-stat-scope">
-              {overview.scope || '—'}
-            </p>
-          </div>
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="iadm03-inst-overview">
+          <IadmStatCard label="Profiles" value={overview.profileCount ?? 0} testId="iadm03-inst-stat-profiles" />
+          <IadmStatCard label="Active" value={overview.activeProfiles ?? 0} testId="iadm03-inst-stat-active" />
+          <IadmStatCard
+            label="Expiring grants"
+            value={overview.expiringGrants ?? 0}
+            note={
+              overview.pendingRequests != null
+                ? `Pending requests: ${overview.pendingRequests}`
+                : undefined
+            }
+          />
+          <IadmStatCard label="Scope" value={overview.scope || '—'} testId="iadm03-inst-stat-scope" />
         </section>
       )}
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Assignable roles (institute)</h2>
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <h2 className="font-display text-lg font-semibold text-cx-ink">Assignable roles (institute)</h2>
+        <div className={cn(iadmDeskSectionClass, 'overflow-x-auto')}>
           <table className="min-w-full text-left text-sm" data-testid="iadm03-inst-roles-table">
             <thead className="border-b bg-slate-50 text-slate-600">
               <tr>
@@ -160,7 +133,7 @@ export default function InstitutionAccessPage() {
         <h2 className="text-xl font-semibold">Administrator profiles</h2>
         <ul className="space-y-2" data-testid="iadm03-inst-profiles">
           {profiles.map((p) => (
-            <li key={p.id} className="rounded border border-slate-200 bg-white px-4 py-3 text-sm">
+            <li key={p.id} className={cn(iadmDeskSectionClass, 'px-4 py-3 text-sm')}>
               <Link
                 href={`/institution/access/profiles/${encodeURIComponent(p.id)}`}
                 className="font-medium underline-offset-2 hover:underline"
@@ -180,6 +153,6 @@ export default function InstitutionAccessPage() {
           </p>
         )}
       </section>
-    </div>
+    </IadmDeskShell>
   );
 }

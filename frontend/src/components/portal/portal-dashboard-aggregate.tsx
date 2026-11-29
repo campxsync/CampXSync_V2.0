@@ -76,20 +76,20 @@ export function PortalDashboardAggregatePanel({ initial = null }: Props) {
 
   return (
     <section
-      className="rounded-[8px] border border-[#E3E8EF] bg-white p-4"
+      className="rounded-[8px] border border-cx-line bg-cx-surface p-4"
       data-testid="student-portal-aggregate"
       aria-label="Portal data sections"
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-[#0B1F3A]">Portal data status</h2>
-          <p className="mt-1 text-xs text-[#6B7688]">
+          <h2 className="text-sm font-semibold text-cx-ink">Portal data status</h2>
+          <p className="mt-1 text-xs text-cx-muted">
             Each section loads independently. If one service is down, the others still appear.
           </p>
         </div>
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#E3E8EF] px-3 py-1.5 text-xs font-medium text-[#0B1F3A] hover:bg-[#F8FAFC] disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-[6px] border border-cx-line px-3 py-1.5 text-xs font-medium text-cx-ink hover:bg-cx-canvas disabled:opacity-60"
           data-testid="student-portal-aggregate-retry"
           onClick={() => load(true)}
           disabled={pending}
@@ -128,13 +128,13 @@ export function PortalDashboardAggregatePanel({ initial = null }: Props) {
               <li
                 key={id}
                 className={`rounded-[6px] border p-3 text-xs ${
-                  failed ? 'border-amber-300 bg-amber-50' : 'border-[#E3E8EF] bg-[#F8FAFC]'
+                  failed ? 'border-amber-300 bg-amber-50' : 'border-cx-line bg-cx-canvas'
                 }`}
                 data-testid={`student-portal-section-${id}`}
                 data-section-status={section?.status || 'unknown'}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-medium text-[#0B1F3A]">{label}</span>
+                  <span className="font-medium text-cx-ink">{label}</span>
                   {failed ? (
                     <AlertTriangle className="h-3.5 w-3.5 text-amber-600" aria-hidden />
                   ) : (
@@ -151,7 +151,7 @@ export function PortalDashboardAggregatePanel({ initial = null }: Props) {
                     </p>
                     <button
                       type="button"
-                      className="mt-2 inline-flex items-center gap-1 rounded-[4px] border border-amber-400 bg-white px-2 py-1 text-[11px] font-medium text-amber-900 hover:bg-amber-100 disabled:opacity-60"
+                      className="mt-2 inline-flex items-center gap-1 rounded-[4px] border border-amber-400 bg-cx-surface px-2 py-1 text-[11px] font-medium text-amber-900 hover:bg-amber-100 disabled:opacity-60"
                       data-testid={`student-portal-section-${id}-retry`}
                       onClick={() => load(true, id)}
                       disabled={pending}
@@ -165,7 +165,7 @@ export function PortalDashboardAggregatePanel({ initial = null }: Props) {
                     </button>
                   </>
                 ) : (
-                  <p className="mt-1 text-[#6B7688]" data-testid={`student-portal-section-${id}-ok`}>
+                  <p className="mt-1 text-cx-muted" data-testid={`student-portal-section-${id}-ok`}>
                     {section?.status === 'empty' ? 'Loaded — no items yet.' : 'Loaded.'}
                   </p>
                 )}
@@ -181,7 +181,7 @@ export function PortalDashboardAggregatePanel({ initial = null }: Props) {
             ?.items
         ) && (
           <div className="mt-4" data-testid="student-recent-portal-activities">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-[#6B7688]">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-cx-muted">
               Recent portal activities
             </h3>
             <ul className="mt-2 space-y-2">
@@ -190,18 +190,18 @@ export function PortalDashboardAggregatePanel({ initial = null }: Props) {
               ).map((item) => (
                 <li
                   key={item.id}
-                  className="rounded-[6px] border border-[#E3E8EF] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0B1F3A]"
+                  className="rounded-[6px] border border-cx-line bg-cx-canvas px-3 py-2 text-xs text-cx-ink"
                   data-testid="student-recent-activity-item"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="font-medium">{item.action}</span>
                     {item.occurredAt && (
-                      <time className="text-[11px] text-[#6B7688]" dateTime={item.occurredAt}>
+                      <time className="text-[11px] text-cx-muted" dateTime={item.occurredAt}>
                         {item.occurredAt}
                       </time>
                     )}
                   </div>
-                  <p className="mt-0.5 text-[#6B7688]">{item.summary}</p>
+                  <p className="mt-0.5 text-cx-muted">{item.summary}</p>
                 </li>
               ))}
             </ul>
@@ -210,7 +210,7 @@ export function PortalDashboardAggregatePanel({ initial = null }: Props) {
 
       {aggregate?.sections.activities?.status === 'empty' && (
         <p
-          className="mt-4 text-xs text-[#6B7688]"
+          className="mt-4 text-xs text-cx-muted"
           data-testid="student-recent-portal-activities-empty"
         >
           No recent portal activities yet.
@@ -219,7 +219,7 @@ export function PortalDashboardAggregatePanel({ initial = null }: Props) {
 
       {aggregate && failedCount > 0 && (
         <p
-          className="mt-3 text-xs text-[#6B7688]"
+          className="mt-3 text-xs text-cx-muted"
           data-testid="student-portal-aggregate-partial"
           role="status"
         >

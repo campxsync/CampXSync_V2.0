@@ -1,7 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Users, ShieldCheck, RefreshCw, AlertCircle, Calendar, GraduationCap, CheckCircle2, FileCheck, ThumbsUp, XCircle, MessageSquare } from 'lucide-react';
+import {
+  ShieldCheck,
+  RefreshCw,
+  AlertCircle,
+  Calendar,
+  GraduationCap,
+  CheckCircle2,
+  FileCheck,
+  ThumbsUp,
+} from 'lucide-react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { Button } from '@/components/ui/button';
 
 type Advisee = { studentId: string; status: string; effectiveFrom: string };
 type AdviseeRequest = {
@@ -95,36 +106,32 @@ export default function FacultyAdviseesPage() {
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b pb-4 gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <Users className="h-6 w-6 text-[#1F6FEB]" />
-            <h1 data-testid="faculty-advisees-heading" className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
-              Faculty Advisor & Advisee Tracking Desk
-            </h1>
-          </div>
-          <p className="mt-1 text-sm text-[#475569]">
-            Monitor academic standing and review student lifecycle petitions for students assigned to your advisory roster.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-            <ShieldCheck className="h-4 w-4" />
-            <span>Role: Faculty Advisor (R32 / R10)</span>
-          </div>
-          <button
-            type="button"
-            data-testid="faculty-advisees-refresh-btn"
-            disabled={loading}
-            onClick={() => void loadData()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
-        </div>
-      </div>
+      <DeskPageHeader
+        eyebrow="Faculty Portal · Advisees"
+        title="Faculty Advisor & Advisee Tracking Desk"
+        titleTestId="faculty-advisees-heading"
+        description="Monitor academic standing and review student lifecycle petitions for students assigned to your advisory roster."
+        actions={
+          <>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+              <ShieldCheck className="h-4 w-4" />
+              <span>Role: Faculty Advisor (R32 / R10)</span>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="faculty-advisees-refresh-btn"
+              disabled={loading}
+              onClick={() => void loadData()}
+              className="text-xs"
+            >
+              <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+          </>
+        }
+      />
 
       {/* Success Notification */}
       {message && (
@@ -143,10 +150,10 @@ export default function FacultyAdviseesPage() {
       )}
 
       {/* Advisee Roster Table */}
-      <section className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="p-4 border-b bg-slate-50 flex items-center justify-between">
+      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur-sm">
+        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 p-4">
           <div className="flex items-center gap-2">
-            <GraduationCap className="h-5 w-5 text-[#1F6FEB]" />
+            <GraduationCap className="h-5 w-5 text-cx-primary" />
             <h2 className="text-sm font-semibold text-slate-900">Assigned Student Advisees</h2>
             <span
               data-testid="faculty-advisees-count"
@@ -212,10 +219,13 @@ export default function FacultyAdviseesPage() {
       </section>
 
       {/* Pending Advisee Petitions Section */}
-      <section data-testid="faculty-advisee-requests-section" className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="p-4 border-b bg-slate-50 flex items-center justify-between">
+      <section
+        data-testid="faculty-advisee-requests-section"
+        className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur-sm"
+      >
+        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 p-4">
           <div className="flex items-center gap-2">
-            <FileCheck className="h-5 w-5 text-[#1F6FEB]" />
+            <FileCheck className="h-5 w-5 text-cx-primary" />
             <h2 className="text-sm font-semibold text-slate-900">Pending Advisee Petitions & Departmental Endorsement</h2>
             <span
               data-testid="faculty-advisee-requests-count"
@@ -297,7 +307,7 @@ export default function FacultyAdviseesPage() {
                             setEndorsementRemarks('');
                             setEndorsementType('RECOMMENDED');
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#1F6FEB] px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-[#12315C] transition-colors disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg bg-cx-primary px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-[#12315C] transition-colors disabled:opacity-50"
                         >
                           <ThumbsUp className="h-3.5 w-3.5" />
                           Endorse Petition
@@ -316,8 +326,8 @@ export default function FacultyAdviseesPage() {
       {endorsingReqId && (
         <div data-testid="faculty-endorse-modal" className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-xl shadow-xl border max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center gap-2 text-[#0B1F3A] font-semibold text-base">
-              <FileCheck className="h-5 w-5 text-[#1F6FEB]" />
+            <div className="flex items-center gap-2 text-cx-ink font-semibold text-base">
+              <FileCheck className="h-5 w-5 text-cx-primary" />
               <span>Departmental Review & Endorsement</span>
             </div>
             <p className="text-xs text-slate-500">
@@ -370,7 +380,7 @@ export default function FacultyAdviseesPage() {
                 data-testid="faculty-endorse-confirm-btn"
                 disabled={loading || endorsementRemarks.trim().length < 5}
                 onClick={() => void submitEndorsement()}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#1F6FEB] px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#12315C] transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg bg-cx-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#12315C] transition-colors disabled:opacity-50"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Submit Endorsement

@@ -207,7 +207,7 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
           />
 
           <select
-            className="h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+            className="h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
             value={filterProg}
             onChange={(e) => setFilterProg(e.target.value)}
           >
@@ -220,7 +220,7 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
           </select>
 
           <select
-            className="h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+            className="h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
             value={filterBatch}
             onChange={(e) => setFilterBatch(e.target.value)}
           >
@@ -264,7 +264,7 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
 
       {/* Add Student Form Drawer */}
       {showAddModal && (
-        <Card className="border-[#1F6FEB]/40 bg-[#F6F8FB]/50">
+        <Card className="border-[#1F6FEB]/40 bg-cx-canvas/50">
           <CardHeader>
             <CardTitle>Enroll New Student</CardTitle>
             <CardDescription>
@@ -275,7 +275,7 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
             <form onSubmit={handleCreateStudent} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     First Name <span className="text-[#D64545]">*</span>
                   </label>
                   <Input
@@ -286,7 +286,7 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Last Name <span className="text-[#D64545]">*</span>
                   </label>
                   <Input
@@ -300,7 +300,7 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
 
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Official / Student Email <span className="text-[#D64545]">*</span>
                   </label>
                   <Input
@@ -312,7 +312,7 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Enrollment / Roll No. <span className="text-[#D64545]">*</span>
                   </label>
                   <Input
@@ -324,11 +324,11 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Degree Program <span className="text-[#D64545]">*</span>
                   </label>
                   <select
-                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                     value={programId}
                     onChange={(e) => setProgramId(e.target.value)}
                     required
@@ -341,11 +341,11 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Initial Academic Batch
                   </label>
                   <select
-                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                     value={batchId}
                     onChange={(e) => setBatchId(e.target.value)}
                   >
@@ -378,7 +378,7 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
           <Card className="w-full max-w-md shadow-xl border-[#1F6FEB]/30 bg-white">
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <Layers className="h-5 w-5 text-[#1F6FEB]" />
+                <Layers className="h-5 w-5 text-cx-primary" />
                 Assign Student to Batch
               </CardTitle>
               <CardDescription>
@@ -388,11 +388,11 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
             <CardContent>
               <form onSubmit={handleAssignBatchSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Select Target Batch <span className="text-[#D64545]">*</span>
                   </label>
                   <select
-                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none"
+                    className="w-full h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                     value={assignBatchId}
                     onChange={(e) => setAssignBatchId(e.target.value)}
                     required
@@ -407,7 +407,7 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#0B1F3A] mb-1">
+                  <label className="block text-xs font-medium text-cx-ink mb-1">
                     Cohort Roll No. (Optional)
                   </label>
                   <Input
@@ -416,7 +416,7 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
                     onChange={(e) => setAssignRollNo(e.target.value.toUpperCase())}
                     className="font-mono uppercase"
                   />
-                  <p className="text-[11px] text-[#6B7688] mt-1">
+                  <p className="text-[11px] text-cx-muted mt-1">
                     Defaults to student enrollment number if left blank.
                   </p>
                 </div>
@@ -457,8 +457,8 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-xs text-[#6B7688]">
-                This will soft-delete their academic student record, mark all active batch memberships as inactive, and log an immutable audit event in <code className="font-mono text-[#0B1F3A]">audit.events</code>.
+              <p className="text-xs text-cx-muted">
+                This will soft-delete their academic student record, mark all active batch memberships as inactive, and log an immutable audit event in <code className="font-mono text-cx-ink">audit.events</code>.
               </p>
 
               <div className="flex justify-end gap-2 pt-2">
@@ -510,7 +510,7 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                  <tr className="border-b border-cx-line text-cx-muted">
                     <th className="pb-3 font-semibold uppercase tracking-wider">Student Name</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Enrollment No.</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Degree Program</th>
@@ -522,22 +522,22 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
                 </thead>
                 <tbody className="divide-y divide-[#E3E8EF]">
                   {filtered.map((stu) => (
-                    <tr key={stu.id} className="hover:bg-[#F6F8FB]">
-                      <td className="py-3.5 font-medium text-[#0B1F3A]">
+                    <tr key={stu.id} className="hover:bg-cx-canvas">
+                      <td className="py-3.5 font-medium text-cx-ink">
                         <div className="flex items-center gap-2">
-                          <div className="h-7 w-7 rounded-full bg-[#E8F0FE] text-[#1F6FEB] flex items-center justify-center font-bold text-[10px]">
+                          <div className="h-7 w-7 rounded-full bg-[#E8F0FE] text-cx-primary flex items-center justify-center font-bold text-[10px]">
                             {stu.display_name.charAt(0)}
                           </div>
                           <span>{stu.display_name}</span>
                         </div>
                       </td>
-                      <td className="py-3.5 font-mono text-[#1B2433]">{stu.enrollment_no}</td>
-                      <td className="py-3.5 text-[#1B2433]">
+                      <td className="py-3.5 font-mono text-cx-ink">{stu.enrollment_no}</td>
+                      <td className="py-3.5 text-cx-ink">
                         {stu.program_name || 'Program'}
                       </td>
                       <td className="py-3.5">
                         {stu.batch_code ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-[#E8F0FE] text-[#1F6FEB]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-[#E8F0FE] text-cx-primary">
                             <Layers className="h-3 w-3" />
                             {stu.batch_code}
                           </span>
@@ -548,16 +548,16 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
                               setAssignStudent(stu);
                               setAssignBatchId(batches[0]?.id || '');
                             }}
-                            className="text-[11px] text-[#6B7688] hover:text-[#1F6FEB] underline decoration-dashed flex items-center gap-1"
+                            className="text-[11px] text-cx-muted hover:text-cx-primary underline decoration-dashed flex items-center gap-1"
                           >
                             <UserPlus className="h-3 w-3" />
                             Assign Batch
                           </button>
                         )}
                       </td>
-                      <td className="py-3.5 text-[#6B7688]">
+                      <td className="py-3.5 text-cx-muted">
                         <div className="flex items-center gap-1.5">
-                          <Mail className="h-3.5 w-3.5 text-[#6B7688]" />
+                          <Mail className="h-3.5 w-3.5 text-cx-muted" />
                           <span>{stu.primary_email}</span>
                         </div>
                       </td>
@@ -577,8 +577,8 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
                               setAssignRollNo(stu.roll_no || '');
                             }}
                           >
-                            <Layers className="h-3.5 w-3.5 text-[#1F6FEB]" />
-                            <span className="sr-only sm:not-sr-only sm:ml-1 text-[#1F6FEB]">Batch</span>
+                            <Layers className="h-3.5 w-3.5 text-cx-primary" />
+                            <span className="sr-only sm:not-sr-only sm:ml-1 text-cx-primary">Batch</span>
                           </Button>
                           <Button
                             variant="ghost"

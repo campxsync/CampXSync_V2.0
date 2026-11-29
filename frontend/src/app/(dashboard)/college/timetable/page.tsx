@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
 import { TimetableGrid } from './timetable-grid';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 import { query } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -122,17 +124,14 @@ export default async function CollegeTimetablePage() {
     console.error('Error querying timetable data:', err);
   }
 
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
-          Academic Timetable Master
-        </h1>
-        <p className="text-xs text-[#6B7688] mt-1">
-          Weekly course schedules, section allocations, and instructional faculty slot governance.
-        </p>
-      </div>
+  const desk = getCadmDeskMeta('timetable');
 
+  return (
+    <CollegeDeskShell>
+      <DeskPageHeader
+        title={desk.title}
+        description="Weekly course schedules, section allocations, and instructional faculty slot governance."
+      />
       <TimetableGrid
         timetableId={timetableId}
         timetableVersionId={activeVersionId}
@@ -141,6 +140,6 @@ export default async function CollegeTimetablePage() {
         faculty={faculty}
         sections={sections}
       />
-    </div>
+    </CollegeDeskShell>
   );
 }

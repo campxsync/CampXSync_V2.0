@@ -5,6 +5,8 @@ import { Calendar, Clock, MapPin, BookOpen } from 'lucide-react';
 import { StatCard } from '@/components/ui/stat-card';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CalendarDays } from 'lucide-react';
 
 type TimetableEntry = {
   id?: string;
@@ -68,19 +70,22 @@ export default function StudentTimetablePage() {
   const entries = Array.isArray(payload?.entries) ? payload!.entries! : [];
 
   return (
-    <div className="space-y-6" data-testid="student-timetable-page">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]" data-testid="student-timetable-title">
-          My Timetable
-        </h1>
-        <p className="text-xs text-[#6B7688] mt-1">
-          Your published weekly schedule from your enrolled batch. Batch identity is resolved from your login —
-          never from a browser-supplied batch id.
-        </p>
-      </div>
+    <div className="relative space-y-6" data-testid="student-timetable-page">
+      <DeskPageHeader
+        eyebrow="Student Portal · Timetable"
+        title="Timetable"
+        titleTestId="student-timetable-title"
+        description="Your published weekly schedule from your enrolled batch. Batch identity is resolved from your login — never from a browser-supplied batch id."
+        actions={
+          <div className="flex items-center gap-2 rounded-xl border border-cx-line/80 bg-cx-canvas/80 px-3 py-2 text-xs">
+            <CalendarDays className="h-4 w-4 text-cx-primary" aria-hidden="true" />
+            <span className="font-semibold text-cx-ink">Published periods</span>
+          </div>
+        }
+      />
 
       {loading && (
-        <p className="text-sm text-[#6B7688]" data-testid="student-timetable-loading">
+        <p className="text-sm text-cx-muted" data-testid="student-timetable-loading">
           Loading timetable…
         </p>
       )}
@@ -163,13 +168,13 @@ export default function StudentTimetablePage() {
                       data-testid="student-timetable-entry"
                     >
                       <Badge variant="outline">P{entry.period ?? '—'}</Badge>
-                      <span className="inline-flex items-center gap-1 text-[#0B1F3A]">
+                      <span className="inline-flex items-center gap-1 text-cx-ink">
                         <Clock className="h-3.5 w-3.5" />
                         {entry.startTime || '—'}–{entry.endTime || '—'}
                       </span>
                       <span className="font-medium">{entry.subjectId || 'Subject'}</span>
                       {entry.roomId && (
-                        <span className="inline-flex items-center gap-1 text-[#6B7688]">
+                        <span className="inline-flex items-center gap-1 text-cx-muted">
                           <MapPin className="h-3.5 w-3.5" />
                           {entry.roomId}
                         </span>

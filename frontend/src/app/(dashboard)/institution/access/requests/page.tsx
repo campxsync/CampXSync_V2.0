@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '@/app/(dashboard)/platform/identity/iadm-desk-chrome';
 
 type RequestRow = {
   requestId?: string;
@@ -90,17 +91,16 @@ export default function InstitutionAccessRequestsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6" data-testid="iadm03-requests-desk">
-      <Link href="/institution/access" className="text-sm underline" data-testid="iadm03-requests-back">
-        ← Institute access
-      </Link>
-      <header className="space-y-2">
-        <p className="text-sm uppercase tracking-wide text-slate-500">IADM-03 S3</p>
-        <h1 className="text-3xl font-semibold">Access requests</h1>
-        <p className="text-slate-600">
-          Requests are stored and routed — never granted on submit. Approver cannot be the requester.
-        </p>
-      </header>
+    <IadmPageLayout
+      scope="institution"
+      deskKey="institution-requests"
+      testId="iadm03-requests-desk"
+      backHref="/institution/access"
+      backTestId="iadm03-requests-back"
+    >
+      <p className="text-sm text-cx-muted">
+        Requests are stored and routed — never granted on submit. Approver cannot be the requester.
+      </p>
 
       {error && (
         <p data-testid="iadm03-requests-error" className="text-red-700">
@@ -108,7 +108,7 @@ export default function InstitutionAccessRequestsPage() {
         </p>
       )}
 
-      <section className="space-y-3 rounded border bg-white p-4" data-testid="iadm03-request-form">
+      <section className={cn(iadmDeskSectionClass, 'space-y-3 p-4')} data-testid="iadm03-request-form">
         <h2 className="text-lg font-semibold">Submit request</h2>
         <label className="flex flex-col gap-1 text-sm">
           <span>Subject user id</span>
@@ -172,7 +172,7 @@ export default function InstitutionAccessRequestsPage() {
         {items.map((r) => (
           <li
             key={r.requestId}
-            className="rounded border bg-white p-3 text-sm"
+            className="rounded border bg-cx-surface p-3 text-sm"
             data-testid={`iadm03-request-${r.requestId}`}
           >
             <p className="font-medium">
@@ -204,6 +204,6 @@ export default function InstitutionAccessRequestsPage() {
           </li>
         ))}
       </ul>
-    </div>
+    </IadmPageLayout>
   );
 }

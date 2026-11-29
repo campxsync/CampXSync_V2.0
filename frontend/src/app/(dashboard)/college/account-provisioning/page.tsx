@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { History, Link2, RefreshCw, Shield } from 'lucide-react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 type LinkStatus = {
   studentId?: string;
@@ -136,21 +138,21 @@ export default function CollegeAccountProvisioningDeskPage() {
     }
   }
 
+  const desk = getCadmDeskMeta('account-provisioning');
+
   return (
-    <div className="mx-auto max-w-5xl space-y-8 p-6" data-testid="college-account-provisioning-desk">
-      <header>
-        <h1 className="text-2xl font-semibold text-[#0B1F3A]">Account provisioning desk</h1>
-        <p className="mt-1 text-sm text-[#6B7688]">
-          Staff view of login link status, past login requests, failed-setup retry, and account/role audit.
-        </p>
-      </header>
+    <CollegeDeskShell className="p-6" data-testid="college-account-provisioning-desk">
+      <DeskPageHeader
+        title={desk.title}
+        description="Staff view of login link status, past login requests, failed-setup retry, and account/role audit."
+      />
 
       <section className="rounded-lg border border-[#D7DEE8] bg-white p-4" data-testid="account-link-status-panel">
-        <div className="mb-3 flex items-center gap-2 text-[#0B1F3A]">
+        <div className="mb-3 flex items-center gap-2 text-cx-ink">
           <Link2 className="h-4 w-4" />
           <h2 className="font-medium">Staff view of account link status</h2>
         </div>
-        <label className="block text-xs text-[#6B7688]" htmlFor="ap-student-id">
+        <label className="block text-xs text-cx-muted" htmlFor="ap-student-id">
           Student ID
         </label>
         <div className="mt-1 flex flex-wrap gap-2">
@@ -175,21 +177,21 @@ export default function CollegeAccountProvisioningDeskPage() {
         {linkStatus && (
           <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2" data-testid="account-link-status-result">
             <div>
-              <dt className="text-[#6B7688]">Link status</dt>
+              <dt className="text-cx-muted">Link status</dt>
               <dd className="font-medium" data-testid="account-link-status-value">
                 {linkStatus.linkStatus || '—'}
               </dd>
             </div>
             <div>
-              <dt className="text-[#6B7688]">Verification</dt>
+              <dt className="text-cx-muted">Verification</dt>
               <dd className="font-medium">{linkStatus.verificationStatus || '—'}</dd>
             </div>
             <div>
-              <dt className="text-[#6B7688]">Student status</dt>
+              <dt className="text-cx-muted">Student status</dt>
               <dd className="font-medium">{linkStatus.studentStatus || '—'}</dd>
             </div>
             <div>
-              <dt className="text-[#6B7688]">Portal access</dt>
+              <dt className="text-cx-muted">Portal access</dt>
               <dd className="font-medium">{linkStatus.portalAccessActive ? 'Active' : 'Inactive'}</dd>
             </div>
           </dl>
@@ -197,7 +199,7 @@ export default function CollegeAccountProvisioningDeskPage() {
       </section>
 
       <section className="rounded-lg border border-[#D7DEE8] bg-white p-4" data-testid="provisioning-history-panel">
-        <div className="mb-3 flex items-center gap-2 text-[#0B1F3A]">
+        <div className="mb-3 flex items-center gap-2 text-cx-ink">
           <History className="h-4 w-4" />
           <h2 className="font-medium">See past login requests</h2>
         </div>
@@ -236,7 +238,7 @@ export default function CollegeAccountProvisioningDeskPage() {
             </li>
           ))}
           {requests.length === 0 && (
-            <li className="text-sm text-[#6B7688]" data-testid="provisioning-history-empty">
+            <li className="text-sm text-cx-muted" data-testid="provisioning-history-empty">
               No requests loaded yet.
             </li>
           )}
@@ -244,7 +246,7 @@ export default function CollegeAccountProvisioningDeskPage() {
       </section>
 
       <section className="rounded-lg border border-[#D7DEE8] bg-white p-4" data-testid="account-role-audit-panel">
-        <div className="mb-3 flex items-center gap-2 text-[#0B1F3A]">
+        <div className="mb-3 flex items-center gap-2 text-cx-ink">
           <Shield className="h-4 w-4" />
           <h2 className="font-medium">Audit who changed accounts and roles</h2>
         </div>
@@ -269,7 +271,7 @@ export default function CollegeAccountProvisioningDeskPage() {
             </li>
           ))}
           {auditRows.length === 0 && (
-            <li className="text-sm text-[#6B7688]" data-testid="account-role-audit-empty">
+            <li className="text-sm text-cx-muted" data-testid="account-role-audit-empty">
               No audit rows loaded yet.
             </li>
           )}
@@ -286,6 +288,6 @@ export default function CollegeAccountProvisioningDeskPage() {
           {error}
         </p>
       )}
-    </div>
+    </CollegeDeskShell>
   );
 }

@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '../../iadm-desk-chrome';
 
 type Grant = {
   assignmentId?: string | null;
@@ -190,19 +191,13 @@ export default function PlatformIdentityProfileDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 p-6" data-testid="iadm03-access-detail">
-      <header className="space-y-2">
-        <p className="text-sm uppercase tracking-wide text-slate-500">IADM-03</p>
-        <h1 className="text-3xl font-semibold text-slate-900">Access detail</h1>
-        <Link
-          href="/platform/identity/profiles"
-          className="text-sm text-slate-700 underline"
-          data-testid="iadm03-back-profiles"
-        >
-          ← Profiles
-        </Link>
-      </header>
-
+    <IadmPageLayout
+      deskKey="profile-detail"
+      testId="iadm03-access-detail"
+      backHref="/platform/identity/profiles"
+      backLabel="← Profiles"
+      backTestId="iadm03-back-profiles"
+    >
       {loading && <p data-testid="iadm03-detail-loading">Loading…</p>}
       {error && (
         <p data-testid="iadm03-detail-error" className="text-red-700">
@@ -211,7 +206,7 @@ export default function PlatformIdentityProfileDetailPage() {
       )}
 
       {profile && (
-        <section className="rounded-lg border border-slate-200 bg-white p-4 space-y-2" data-testid="iadm03-detail-profile">
+        <section className="rounded-lg border border-slate-200 bg-cx-surface p-4 space-y-2" data-testid="iadm03-detail-profile">
           <p>
             <span className="text-slate-500">Name:</span> {String(profile.fullName || '—')}
           </p>
@@ -242,7 +237,7 @@ export default function PlatformIdentityProfileDetailPage() {
           {grants.map((g, i) => (
             <li
               key={`${g.assignmentId || g.roleCode}-${i}`}
-              className="rounded border border-slate-200 bg-white p-3 text-sm"
+              className="rounded border border-slate-200 bg-cx-surface p-3 text-sm"
               data-testid={`iadm03-grant-${i}`}
             >
               <p className="font-medium">{g.roleCode}</p>
@@ -275,7 +270,7 @@ export default function PlatformIdentityProfileDetailPage() {
         </label>
       </section>
 
-      <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4" data-testid="iadm03-grant-form">
+      <section className="space-y-3 rounded-lg border border-slate-200 bg-cx-surface p-4" data-testid="iadm03-grant-form">
         <h2 className="text-lg font-semibold">Assign grant</h2>
         <label className="flex flex-col gap-1 text-sm">
           <span>Target role</span>
@@ -315,7 +310,7 @@ export default function PlatformIdentityProfileDetailPage() {
         )}
       </section>
 
-      <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4" data-testid="iadm03-r03-decide-form">
+      <section className="space-y-3 rounded-lg border border-slate-200 bg-cx-surface p-4" data-testid="iadm03-r03-decide-form">
         <h2 className="text-lg font-semibold">Decide R03 grant change (US-020)</h2>
         <label className="flex flex-col gap-1 text-sm">
           <span>Request id</span>
@@ -357,7 +352,7 @@ export default function PlatformIdentityProfileDetailPage() {
         </div>
       </section>
 
-      <section className="space-y-2 rounded-lg border border-slate-200 bg-white p-4" data-testid="iadm03-ceiling-preview">
+      <section className="space-y-2 rounded-lg border border-slate-200 bg-cx-surface p-4" data-testid="iadm03-ceiling-preview">
         <h2 className="text-lg font-semibold">Ceiling denial preview (US-017)</h2>
         <button
           type="button"
@@ -375,7 +370,7 @@ export default function PlatformIdentityProfileDetailPage() {
       </section>
 
       {profile && profile.store === 'IAM_PROFILE' && (
-        <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4" data-testid="iadm03-status-form">
+        <section className={cn(iadmDeskSectionClass, 'space-y-3 p-4')} data-testid="iadm03-status-form">
           <h2 className="text-lg font-semibold">Change account status</h2>
           <p className="text-sm text-slate-600">
             Changes profile status only — never Supabase Auth credentials. Reason is required.
@@ -417,6 +412,6 @@ export default function PlatformIdentityProfileDetailPage() {
           )}
         </section>
       )}
-    </div>
+    </IadmPageLayout>
   );
 }

@@ -9,7 +9,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-[12px] border border-[#E3E8EF] bg-white text-[#1B2433] shadow-sm',
+        'rounded-card border border-cx-line bg-cx-surface text-cx-ink shadow-cx-sm',
         className
       )}
       {...props}
@@ -26,7 +26,7 @@ export function CardHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('flex flex-col space-y-1.5 p-5 border-b border-[#E3E8EF]', className)}
+      className={cn('flex flex-col space-y-1.5 border-b border-cx-line p-5', className)}
       {...props}
     >
       {children}
@@ -41,7 +41,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn('font-semibold leading-none tracking-tight text-base text-[#0B1F3A]', className)}
+      className={cn('font-display text-base font-semibold leading-none tracking-tight text-cx-ink', className)}
       {...props}
     >
       {children}
@@ -56,7 +56,7 @@ export function CardDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn('text-xs text-[#475569]', className)}
+      className={cn('text-xs text-cx-muted', className)}
       {...props}
     >
       {children}
@@ -83,7 +83,7 @@ export function CardFooter({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('flex items-center p-5 pt-0 border-t border-[#E3E8EF] mt-5', className)}
+      className={cn('mt-5 flex items-center border-t border-cx-line p-5 pt-0', className)}
       {...props}
     >
       {children}

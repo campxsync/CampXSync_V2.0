@@ -19,21 +19,21 @@ export function ErrorState({
   return (
     <div
       className={cn(
-        'flex min-h-[200px] flex-col items-center justify-center rounded-[12px] border border-[#F8BDBD] bg-[#FDECEC]/40 p-6 text-center',
+        'flex min-h-[200px] flex-col items-center justify-center rounded-card border border-[var(--cx-danger)]/30 bg-[var(--danger-bg)]/40 p-6 text-center',
         className
       )}
     >
-      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FDECEC] text-[#D64545]">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--danger-bg)] text-cx-danger">
         <AlertTriangle className="h-5 w-5" />
       </div>
-      <h3 className="mt-3 text-sm font-semibold text-[#D64545]">{title}</h3>
-      <p className="mt-1 max-w-md text-xs text-[#6B7688]">{message}</p>
+      <h3 className="mt-3 font-label text-sm font-semibold text-cx-danger">{title}</h3>
+      <p className="mt-1 max-w-md text-xs text-cx-muted">{message}</p>
       {onRetry && (
         <Button
           variant="outline"
           size="sm"
           onClick={onRetry}
-          className="mt-4 border-[#F8BDBD] text-[#D64545] hover:bg-[#FDECEC]"
+          className="mt-4 border-[var(--cx-danger)]/40 text-cx-danger hover:bg-[var(--danger-bg)]"
         >
           <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
           Try Again

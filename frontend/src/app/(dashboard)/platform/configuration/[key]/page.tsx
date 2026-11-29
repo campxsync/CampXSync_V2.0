@@ -3,6 +3,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 type Detail = {
   key?: string;
@@ -74,19 +78,24 @@ export default function ConfigurationKeyPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-6" data-testid="iadm02-key-detail">
-      <Link href="/platform/configuration" className="text-sm text-slate-600 underline">
-        ← Catalogue
+      <Link
+        href="/platform/configuration"
+        className="inline-flex items-center text-xs text-cx-primary"
+      >
+        <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Catalogue
       </Link>
-      <h1 className="text-2xl font-semibold" data-testid="iadm02-key-title">
-        {key}
-      </h1>
+      <DeskPageHeader
+        title={key}
+        titleTestId="iadm02-key-title"
+        description="Read active value and constraints; create a governed draft when permitted."
+      />
       {error && (
         <p className="text-red-700" data-testid="iadm02-key-error">
           {error}
         </p>
       )}
       {detail && (
-        <dl className="grid gap-3 rounded border border-slate-200 bg-white p-4 text-sm sm:grid-cols-2">
+        <dl className={cn(deskGlassPanelClass, 'grid gap-3 p-4 text-sm sm:grid-cols-2')}>
           <div>
             <dt className="text-slate-500">Domain</dt>
             <dd>{detail.domain}</dd>
@@ -111,8 +120,8 @@ export default function ConfigurationKeyPage() {
       )}
 
       {key !== 'iam.delegation.max_validity_days' && (
-        <section className="space-y-3 rounded border border-slate-200 bg-white p-4" data-testid="iadm02-create-draft">
-          <h2 className="text-lg font-medium">Create draft</h2>
+        <section className={cn(deskGlassPanelClass, 'space-y-3 p-4')} data-testid="iadm02-create-draft">
+          <h2 className="text-lg font-medium text-cx-ink">Create configuration draft</h2>
           <label className="block text-sm">
             Proposed value
             <input
@@ -132,15 +141,16 @@ export default function ConfigurationKeyPage() {
               onChange={(e) => setReason(e.target.value)}
             />
           </label>
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             data-testid="iadm02-draft-submit"
-            className="rounded bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-50"
             disabled={!reason.trim()}
             onClick={createDraft}
           >
             Create draft
-          </button>
+          </Button>
           {message && (
             <p className="text-green-800" data-testid="iadm02-draft-success">
               {message}

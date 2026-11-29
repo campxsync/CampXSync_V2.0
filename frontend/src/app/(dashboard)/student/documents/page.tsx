@@ -22,6 +22,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { prepareDocumentFile, formatUploadBytes } from '@/lib/documents/file-upload';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 interface StageRequirement {
   id: string;
@@ -469,41 +471,40 @@ export default function StudentDocumentsPage() {
   const pendingCount = checklist.filter((i) => i.status === 'PENDING').length;
 
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 data-testid="student-documents-heading" className="text-2xl font-bold tracking-tight text-[#0B1F3A]">Student Documents Desk</h1>
-          <p data-testid="student-documents-consent-hint" className="mt-1 text-xs text-slate-500">
-            Sharing consent for a stated purpose can be recorded per document (STM-06-US-013).
-          </p>
-          <p className="text-sm text-gray-500">
-            Verify stage requirements, upload mandatory certifications, and track verification status.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchChecklistAndSubmissions}
-            disabled={loading}
-            className="flex items-center gap-1.5"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
-          <Button
-            id="btn-upload-document"
-            variant="primary"
-            size="sm"
-            onClick={() => openUploadModal()}
-            className="flex items-center gap-1.5 bg-[#1F6FEB] text-white hover:bg-[#1652B0]"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            Upload Document
-          </Button>
-        </div>
-      </div>
+    <div className="relative space-y-6">
+      <DeskPageHeader
+        eyebrow="Student Portal · Documents"
+        title="Student Documents Desk"
+        titleTestId="student-documents-heading"
+        description="Verify stage requirements, upload mandatory certifications, and track verification status."
+        actions={
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={fetchChecklistAndSubmissions}
+              disabled={loading}
+              className="flex items-center gap-1.5"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              Refresh
+            </Button>
+            <Button
+              id="btn-upload-document"
+              variant="primary"
+              size="sm"
+              onClick={() => openUploadModal()}
+              className="flex items-center gap-1.5 bg-cx-primary text-white hover:bg-[#1652B0]"
+            >
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              Upload Document
+            </Button>
+          </div>
+        }
+      />
+      <p data-testid="student-documents-consent-hint" className="-mt-4 text-xs text-cx-muted">
+        Sharing consent for a stated purpose can be recorded per document (STM-06-US-013).
+      </p>
 
       {/* Global Alerts */}
       {successMsg && (
@@ -519,7 +520,7 @@ export default function StudentDocumentsPage() {
       )}
 
       <section data-testid="student-documents-consent-section" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-        <h2 className="text-sm font-semibold text-[#0B1F3A]">Document sharing consent</h2>
+        <h2 className="text-sm font-semibold text-cx-ink">Document sharing consent</h2>
         <div className="grid gap-2 md:grid-cols-2">
           <input
             data-testid="student-documents-consent-doc-input"
@@ -539,7 +540,7 @@ export default function StudentDocumentsPage() {
         <button
           data-testid="student-documents-consent-record-btn"
           disabled={consentBusy}
-          className="rounded bg-[#1F6FEB] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+          className="rounded bg-cx-primary px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
           onClick={async () => {
             setConsentBusy(true);
             setErrorMsg(null);
@@ -567,7 +568,7 @@ export default function StudentDocumentsPage() {
       </section>
 
       <section data-testid="student-documents-secure-download-section" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-        <h2 className="text-sm font-semibold text-[#0B1F3A]">Secure signed download</h2>
+        <h2 className="text-sm font-semibold text-cx-ink">Secure signed download</h2>
         <p className="text-xs text-slate-500">
           Issues a short-lived HMAC signed URL after malware-scan gate (live AV endpoint deferred).
         </p>
@@ -644,7 +645,7 @@ export default function StudentDocumentsPage() {
           onClick={() => setActiveTab('stage')}
           className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
             activeTab === 'stage'
-              ? 'border-[#1F6FEB] text-[#1F6FEB]'
+              ? 'border-[#1F6FEB] text-cx-primary'
               : 'border-transparent text-gray-500 hover:text-gray-700'
           }`}
         >
@@ -656,7 +657,7 @@ export default function StudentDocumentsPage() {
           onClick={() => setActiveTab('submissions')}
           className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
             activeTab === 'submissions'
-              ? 'border-[#1F6FEB] text-[#1F6FEB]'
+              ? 'border-[#1F6FEB] text-cx-primary'
               : 'border-transparent text-gray-500 hover:text-gray-700'
           }`}
         >
@@ -677,7 +678,7 @@ export default function StudentDocumentsPage() {
                   id="select-student-stage"
                   value={selectedStage}
                   onChange={(e) => setSelectedStage(e.target.value)}
-                  className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-800 shadow-sm focus:border-[#1F6FEB] focus:outline-none focus:ring-1 focus:ring-[#1F6FEB]"
+                  className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-800 shadow-sm focus:border-[#1F6FEB] focus:outline-none focus:ring-1 focus:ring-cx-primary"
                 >
                   {STAGES.map((s) => (
                     <option key={s.value} value={s.value}>
@@ -718,7 +719,7 @@ export default function StudentDocumentsPage() {
             <CardContent>
               {loading ? (
                 <div className="flex justify-center items-center py-12">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#1F6FEB]" />
+                  <Loader2 className="h-8 w-8 animate-spin text-cx-primary" />
                   <span className="ml-2 text-sm text-gray-500">Checking requirements...</span>
                 </div>
               ) : checklist.length === 0 ? (
@@ -1142,7 +1143,7 @@ export default function StudentDocumentsPage() {
                   variant="primary"
                   size="sm"
                   disabled={submitting}
-                  className="bg-[#1F6FEB] text-white hover:bg-[#1652B0]"
+                  className="bg-cx-primary text-white hover:bg-[#1652B0]"
                 >
                   {submitting ? (
                     <>

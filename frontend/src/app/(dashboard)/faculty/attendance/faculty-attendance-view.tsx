@@ -366,8 +366,8 @@ export function FacultyAttendanceView({
   return (
     <div className="space-y-6">
       {/* Slot Selection Card */}
-      <Card>
-        <CardHeader>
+      <Card className="rounded-2xl border-slate-200/80 bg-white/90 shadow-sm backdrop-blur-sm">
+        <CardHeader className="border-b border-slate-100">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <CardTitle>Select Timetable Slot & Date</CardTitle>
@@ -386,13 +386,13 @@ export function FacultyAttendanceView({
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="class-slot-select" className="block text-xs font-semibold text-[#0B1F3A] mb-1">
+              <label htmlFor="class-slot-select" className="block text-xs font-semibold text-cx-ink mb-1">
                 Class Slot <span className="text-[#D64545]">*</span>
               </label>
               <select
                 id="class-slot-select"
                 aria-label="Class Slot"
-                className="w-full h-10 px-3 text-xs rounded-[8px] border border-[#E3E8EF] bg-white text-[#1B2433] focus:border-[#1F6FEB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB]"
+                className="w-full h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none focus-visible:ring-2 focus-visible:ring-cx-primary"
                 value={selectedSlotId}
                 onChange={(e) => {
                   if (hasUnsavedChanges && !isSessionLocked) {
@@ -499,11 +499,15 @@ export function FacultyAttendanceView({
       {/* Attendance Roster Grid */}
       {activeSessionId && (
         <div data-testid="faculty-attendance-roster">
-        <Card className={isSessionLocked ? 'border-[#E3E8EF]' : 'border-[#1F6FEB]/40'}>
+        <Card
+          className={`rounded-2xl bg-white/90 shadow-sm backdrop-blur-sm ${
+            isSessionLocked ? 'border-slate-200/80' : 'border-cx-primary/30'
+          }`}
+        >
           <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4">
             <div>
               <div className="flex items-center gap-2">
-                <CardTitle className="text-base text-[#0B1F3A]">
+                <CardTitle className="text-base text-cx-ink">
                   Class Roster ({rosterStudents.length} Students)
                 </CardTitle>
                 {isSessionLocked ? (
@@ -519,7 +523,7 @@ export function FacultyAttendanceView({
 
               {/* Running Counts Breakdown */}
               <div className="flex flex-wrap items-center gap-2 text-xs mt-2 text-[#475569]">
-                <span className="font-semibold text-[#0B1F3A]">Running Breakdown:</span>
+                <span className="font-semibold text-cx-ink">Running Breakdown:</span>
                 <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#EAF8F1] text-[#0D6535] font-semibold">
                   {presentCount} Present
                 </span>
@@ -541,7 +545,7 @@ export function FacultyAttendanceView({
                     {onDutyCount} On Duty
                   </span>
                 )}
-                <span className="font-semibold text-[#0B1F3A] ml-1">
+                <span className="font-semibold text-cx-ink ml-1">
                   Overall: {runningPercentage}%
                 </span>
               </div>
@@ -580,7 +584,7 @@ export function FacultyAttendanceView({
           </CardHeader>
 
           {isSessionLocked && (
-            <div className="mx-6 mb-4 p-3 rounded-[6px] bg-[#F6F8FB] border border-[#E3E8EF] text-xs text-[#475569] flex items-center justify-between gap-3">
+            <div className="mx-6 mb-4 p-3 rounded-[6px] bg-cx-canvas border border-cx-line text-xs text-[#475569] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Lock className="h-4 w-4 text-[#107C41] shrink-0" />
                 <span>
@@ -592,7 +596,7 @@ export function FacultyAttendanceView({
 
           <CardContent className="p-0">
             {/* Search, Filter Pills & Keyboard Navigation Toolbar */}
-            <div className="p-4 border-b border-[#E3E8EF] bg-[#F6F8FB]/60 space-y-3">
+            <div className="p-4 border-b border-cx-line bg-cx-canvas/60 space-y-3">
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div className="relative flex-1 max-w-sm">
                   <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#475569]" />
@@ -606,7 +610,7 @@ export function FacultyAttendanceView({
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-2.5 top-2.5 text-xs text-[#475569] hover:text-[#0B1F3A]"
+                      className="absolute right-2.5 top-2.5 text-xs text-[#475569] hover:text-cx-ink"
                       aria-label="Clear student search"
                     >
                       <X className="h-4 w-4" />
@@ -615,17 +619,17 @@ export function FacultyAttendanceView({
                 </div>
 
                 <div className="hidden lg:flex items-center gap-1.5 text-[11px] text-[#475569]">
-                  <Keyboard className="h-3.5 w-3.5 text-[#1F6FEB]" />
+                  <Keyboard className="h-3.5 w-3.5 text-cx-primary" />
                   <span>Shortcuts:</span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#E3E8EF] font-mono text-[10px] text-[#0B1F3A]">↑/↓</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-cx-line font-mono text-[10px] text-cx-ink">↑/↓</kbd>
                   <span>move</span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#E3E8EF] font-mono text-[10px] text-[#0B1F3A]">P</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-cx-line font-mono text-[10px] text-cx-ink">P</kbd>
                   <span className="text-[#0D6535] font-semibold">Present</span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#E3E8EF] font-mono text-[10px] text-[#0B1F3A]">A</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-cx-line font-mono text-[10px] text-cx-ink">A</kbd>
                   <span className="text-[#B91C1C] font-semibold">Absent</span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#E3E8EF] font-mono text-[10px] text-[#0B1F3A]">L</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-cx-line font-mono text-[10px] text-cx-ink">L</kbd>
                   <span className="text-[#9A3412] font-semibold">Leave</span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#E3E8EF] font-mono text-[10px] text-[#0B1F3A]">Space</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-cx-line font-mono text-[10px] text-cx-ink">Space</kbd>
                   <span>toggle</span>
                 </div>
               </div>
@@ -639,7 +643,7 @@ export function FacultyAttendanceView({
                     'px-2.5 py-1 rounded-[6px] text-xs font-medium border transition-colors',
                     statusFilter === 'ALL'
                       ? 'bg-[#0B1F3A] text-white border-transparent'
-                      : 'bg-white text-[#475569] border-[#E3E8EF] hover:border-[#B8D3FC]'
+                      : 'bg-white text-[#475569] border-cx-line hover:border-[#B8D3FC]'
                   )}
                 >
                   All ({rosterStudents.length})
@@ -650,8 +654,8 @@ export function FacultyAttendanceView({
                   className={cn(
                     'px-2.5 py-1 rounded-[6px] text-xs font-medium border transition-colors',
                     statusFilter === 'UNMARKED'
-                      ? 'bg-[#1F6FEB] text-white border-transparent'
-                      : 'bg-white text-[#475569] border-[#E3E8EF] hover:border-[#B8D3FC]'
+                      ? 'bg-cx-primary text-white border-transparent'
+                      : 'bg-white text-[#475569] border-cx-line hover:border-[#B8D3FC]'
                   )}
                 >
                   Unmarked ({unmarkedCount})
@@ -663,7 +667,7 @@ export function FacultyAttendanceView({
                     'px-2.5 py-1 rounded-[6px] text-xs font-medium border transition-colors',
                     statusFilter === 'PRESENT'
                       ? 'bg-[#107C41] text-white border-transparent'
-                      : 'bg-white text-[#107C41] border-[#E3E8EF] hover:border-[#B2E6CE]'
+                      : 'bg-white text-[#107C41] border-cx-line hover:border-[#B2E6CE]'
                   )}
                 >
                   Present ({presentCount})
@@ -675,7 +679,7 @@ export function FacultyAttendanceView({
                     'px-2.5 py-1 rounded-[6px] text-xs font-medium border transition-colors',
                     statusFilter === 'ABSENT'
                       ? 'bg-[#B91C1C] text-white border-transparent'
-                      : 'bg-white text-[#B91C1C] border-[#E3E8EF] hover:border-[#FCA5A5]'
+                      : 'bg-white text-[#B91C1C] border-cx-line hover:border-[#FCA5A5]'
                   )}
                 >
                   Absent ({absentCount})
@@ -687,7 +691,7 @@ export function FacultyAttendanceView({
                     'px-2.5 py-1 rounded-[6px] text-xs font-medium border transition-colors',
                     statusFilter === 'LEAVE'
                       ? 'bg-[#9A3412] text-white border-transparent'
-                      : 'bg-white text-[#9A3412] border-[#E3E8EF] hover:border-[#FDBA74]'
+                      : 'bg-white text-[#9A3412] border-cx-line hover:border-[#FDBA74]'
                   )}
                 >
                   Leave ({leaveCount})
@@ -708,7 +712,7 @@ export function FacultyAttendanceView({
                     setSearchQuery('');
                     setStatusFilter('ALL');
                   }}
-                  className="mt-2 font-semibold text-[#1F6FEB] hover:underline"
+                  className="mt-2 font-semibold text-cx-primary hover:underline"
                 >
                   Clear search & filter
                 </button>
@@ -717,7 +721,7 @@ export function FacultyAttendanceView({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E3E8EF] text-[#475569] bg-[#F6F8FB]/40">
+                    <tr className="border-b border-cx-line text-[#475569] bg-cx-canvas/40">
                       <th className="py-3 px-4 font-semibold uppercase tracking-wider w-28">Roll No.</th>
                       <th className="py-3 px-4 font-semibold uppercase tracking-wider">Student Name</th>
                       <th className="py-3 px-4 font-semibold uppercase tracking-wider hidden sm:table-cell">Email</th>
@@ -738,14 +742,14 @@ export function FacultyAttendanceView({
                             'min-h-[48px] transition-colors',
                             isFocused
                               ? 'bg-[#E8F0FE]/50 ring-1 ring-[#1F6FEB] ring-inset'
-                              : 'hover:bg-[#F6F8FB]'
+                              : 'hover:bg-cx-canvas'
                           )}
                           onClick={() => setFocusedIndex(idx)}
                         >
-                          <td className="py-3.5 px-4 font-mono font-medium text-[#1B2433]">
+                          <td className="py-3.5 px-4 font-mono font-medium text-cx-ink">
                             {student.enrollment_no}
                           </td>
-                          <td className="py-3.5 px-4 font-medium text-[#0B1F3A]">
+                          <td className="py-3.5 px-4 font-medium text-cx-ink">
                             <span>{student.display_name}</span>
                             {isFocused && (
                               <span className="ml-2 text-[10px] text-[#0A4ABF] font-semibold">
@@ -774,15 +778,15 @@ export function FacultyAttendanceView({
                                 {currentStatus}
                               </span>
                             ) : (
-                              <div className="inline-flex rounded-[6px] border border-[#E3E8EF] p-0.5 bg-white">
+                              <div className="inline-flex rounded-[6px] border border-cx-line p-0.5 bg-white">
                                 <button
                                   type="button"
                                   onClick={() => handleMark(student.id, 'PRESENT')}
                                   aria-label={`Mark ${student.display_name} Present`}
-                                  className={`px-3 py-1.5 min-h-[38px] text-xs font-bold rounded-[4px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB] ${
+                                  className={`px-3 py-1.5 min-h-[38px] text-xs font-bold rounded-[4px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cx-primary ${
                                     currentStatus === 'PRESENT'
                                       ? 'bg-[#107C41] text-white shadow-xs'
-                                      : 'text-[#475569] hover:text-[#0B1F3A]'
+                                      : 'text-[#475569] hover:text-cx-ink'
                                   }`}
                                 >
                                   Present
@@ -791,10 +795,10 @@ export function FacultyAttendanceView({
                                   type="button"
                                   onClick={() => handleMark(student.id, 'ABSENT')}
                                   aria-label={`Mark ${student.display_name} Absent`}
-                                  className={`px-3 py-1.5 min-h-[38px] text-xs font-bold rounded-[4px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB] ${
+                                  className={`px-3 py-1.5 min-h-[38px] text-xs font-bold rounded-[4px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cx-primary ${
                                     currentStatus === 'ABSENT'
                                       ? 'bg-[#D64545] text-white shadow-xs'
-                                      : 'text-[#475569] hover:text-[#0B1F3A]'
+                                      : 'text-[#475569] hover:text-cx-ink'
                                   }`}
                                 >
                                   Absent
@@ -803,10 +807,10 @@ export function FacultyAttendanceView({
                                   type="button"
                                   onClick={() => handleMark(student.id, 'LEAVE')}
                                   aria-label={`Mark ${student.display_name} Leave`}
-                                  className={`px-3 py-1.5 min-h-[38px] text-xs font-bold rounded-[4px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB] ${
+                                  className={`px-3 py-1.5 min-h-[38px] text-xs font-bold rounded-[4px] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cx-primary ${
                                     currentStatus === 'LEAVE'
                                       ? 'bg-[#F2994A] text-white shadow-xs'
-                                      : 'text-[#475569] hover:text-[#0B1F3A]'
+                                      : 'text-[#475569] hover:text-cx-ink'
                                   }`}
                                 >
                                   Leave
@@ -815,10 +819,10 @@ export function FacultyAttendanceView({
                                   type="button"
                                   onClick={() => handleMark(student.id, 'LATE')}
                                   aria-label={`Mark ${student.display_name} Late`}
-                                  className={`px-2.5 py-1.5 min-h-[38px] text-xs font-bold rounded-[4px] transition-all hidden sm:inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB] ${
+                                  className={`px-2.5 py-1.5 min-h-[38px] text-xs font-bold rounded-[4px] transition-all hidden sm:inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cx-primary ${
                                     currentStatus === 'LATE'
                                       ? 'bg-[#D97706] text-white shadow-xs'
-                                      : 'text-[#475569] hover:text-[#0B1F3A]'
+                                      : 'text-[#475569] hover:text-cx-ink'
                                   }`}
                                 >
                                   Late
@@ -827,10 +831,10 @@ export function FacultyAttendanceView({
                                   type="button"
                                   onClick={() => handleMark(student.id, 'ON_DUTY')}
                                   aria-label={`Mark ${student.display_name} On Duty`}
-                                  className={`px-2.5 py-1.5 min-h-[38px] text-xs font-bold rounded-[4px] transition-all hidden sm:inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB] ${
+                                  className={`px-2.5 py-1.5 min-h-[38px] text-xs font-bold rounded-[4px] transition-all hidden sm:inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cx-primary ${
                                     currentStatus === 'ON_DUTY'
                                       ? 'bg-[#1D4ED8] text-white shadow-xs'
-                                      : 'text-[#475569] hover:text-[#0B1F3A]'
+                                      : 'text-[#475569] hover:text-cx-ink'
                                   }`}
                                 >
                                   OD
@@ -847,8 +851,8 @@ export function FacultyAttendanceView({
             )}
 
             {/* Sticky Running Counts & Action Bar */}
-            <div className="sticky bottom-0 z-20 flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-white/95 backdrop-blur-xs border-t border-[#E3E8EF] shadow-lg rounded-b-[12px]">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#0B1F3A]">
+            <div className="sticky bottom-0 z-20 flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-white/95 backdrop-blur-xs border-t border-cx-line shadow-lg rounded-b-[12px]">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-cx-ink">
                 <span className="font-bold">Live Ledger:</span>
                 <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#EAF8F1] text-[#0D6535] font-bold">
                   {presentCount} Present
@@ -862,7 +866,7 @@ export function FacultyAttendanceView({
                 <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#F0F2F5] text-[#475569] font-bold">
                   {unmarkedCount} Unmarked
                 </span>
-                <span className="font-semibold text-[#0B1F3A] ml-1">
+                <span className="font-semibold text-cx-ink ml-1">
                   · {runningPercentage}% Attended
                 </span>
               </div>
@@ -884,7 +888,7 @@ export function FacultyAttendanceView({
                     <span className="text-xs text-[#475569] hidden sm:inline">Locked record</span>
                     <Link href={`/college/attendance?sessionId=${activeSessionId}`}>
                       <Button variant="outline" size="sm" className="min-h-[38px]">
-                        <Edit3 className="mr-1.5 h-4 w-4 text-[#1F6FEB]" />
+                        <Edit3 className="mr-1.5 h-4 w-4 text-cx-primary" />
                         Request / Review Correction
                       </Button>
                     </Link>
@@ -900,13 +904,13 @@ export function FacultyAttendanceView({
       {/* Submission Confirmation Modal */}
       {showSubmitModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-[12px] shadow-xl border border-[#E3E8EF] max-w-md w-full p-6 space-y-4">
+          <div className="bg-white rounded-[12px] shadow-xl border border-cx-line max-w-md w-full p-6 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1F6FEB]/10 text-[#1F6FEB]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cx-primary/10 text-cx-primary">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#0B1F3A]">
+                <h3 className="text-base font-bold text-cx-ink">
                   Confirm Final Attendance Submission
                 </h3>
                 <p className="text-xs text-[#475569]">
@@ -915,44 +919,44 @@ export function FacultyAttendanceView({
               </div>
             </div>
 
-            <div className="p-4 rounded-[8px] bg-[#F6F8FB] border border-[#E3E8EF] space-y-2">
-              <div className="text-xs font-semibold text-[#0B1F3A] mb-1">
+            <div className="p-4 rounded-[8px] bg-cx-canvas border border-cx-line space-y-2">
+              <div className="text-xs font-semibold text-cx-ink mb-1">
                 Attendance Counts Breakdown:
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="flex justify-between p-2 rounded bg-white border border-[#E3E8EF]">
+                <div className="flex justify-between p-2 rounded bg-white border border-cx-line">
                   <span className="text-[#0D6535] font-medium">Present:</span>
-                  <span className="font-bold text-[#0B1F3A]">{presentCount}</span>
+                  <span className="font-bold text-cx-ink">{presentCount}</span>
                 </div>
-                <div className="flex justify-between p-2 rounded bg-white border border-[#E3E8EF]">
+                <div className="flex justify-between p-2 rounded bg-white border border-cx-line">
                   <span className="text-[#B91C1C] font-medium">Absent:</span>
-                  <span className="font-bold text-[#0B1F3A]">{absentCount}</span>
+                  <span className="font-bold text-cx-ink">{absentCount}</span>
                 </div>
                 {leaveCount > 0 && (
-                  <div className="flex justify-between p-2 rounded bg-white border border-[#E3E8EF]">
+                  <div className="flex justify-between p-2 rounded bg-white border border-cx-line">
                     <span className="text-[#9A3412] font-medium">Leave:</span>
-                    <span className="font-bold text-[#0B1F3A]">{leaveCount}</span>
+                    <span className="font-bold text-cx-ink">{leaveCount}</span>
                   </div>
                 )}
                 {lateCount > 0 && (
-                  <div className="flex justify-between p-2 rounded bg-white border border-[#E3E8EF]">
+                  <div className="flex justify-between p-2 rounded bg-white border border-cx-line">
                     <span className="text-[#92400E] font-medium">Late:</span>
-                    <span className="font-bold text-[#0B1F3A]">{lateCount}</span>
+                    <span className="font-bold text-cx-ink">{lateCount}</span>
                   </div>
                 )}
                 {onDutyCount > 0 && (
-                  <div className="flex justify-between p-2 rounded bg-white border border-[#E3E8EF]">
+                  <div className="flex justify-between p-2 rounded bg-white border border-cx-line">
                     <span className="text-[#1D4ED8] font-medium">On Duty:</span>
-                    <span className="font-bold text-[#0B1F3A]">{onDutyCount}</span>
+                    <span className="font-bold text-cx-ink">{onDutyCount}</span>
                   </div>
                 )}
-                <div className="flex justify-between p-2 rounded bg-white border border-[#E3E8EF]">
+                <div className="flex justify-between p-2 rounded bg-white border border-cx-line">
                   <span className="text-[#475569] font-medium">Total Roster:</span>
-                  <span className="font-bold text-[#0B1F3A]">{totalRoster}</span>
+                  <span className="font-bold text-cx-ink">{totalRoster}</span>
                 </div>
-                <div className="flex justify-between p-2 rounded bg-white border border-[#E3E8EF] col-span-2">
-                  <span className="text-[#1F6FEB] font-medium">Attendance Rate:</span>
-                  <span className="font-bold text-[#1F6FEB]">{runningPercentage}%</span>
+                <div className="flex justify-between p-2 rounded bg-white border border-cx-line col-span-2">
+                  <span className="text-cx-primary font-medium">Attendance Rate:</span>
+                  <span className="font-bold text-cx-primary">{runningPercentage}%</span>
                 </div>
               </div>
             </div>

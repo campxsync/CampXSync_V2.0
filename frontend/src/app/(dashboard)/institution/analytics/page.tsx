@@ -1,12 +1,20 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { NoticeBanner } from '@/components/ui/notice-banner';
+import {
+  InstitutionIadmDemoContextStrip,
+  InstitutionIadmDeskShell,
+  getInstitutionIadmDeskMeta,
+  institutionIadmSectionClass,
+} from '../institution-iadm-desk-chrome';
 
 /**
  * IADM-06 Institution Analytics Desk (US-003, US-007).
- * Plain language: Institution Admin sees own-institute aggregates only — no cross-institute comparison.
  */
 export default function InstitutionAnalyticsPage() {
+  const desk = getInstitutionIadmDeskMeta('iadm06-institution');
   const [overview, setOverview] = useState<Record<string, unknown> | null>(null);
   const [exports, setExports] = useState<Array<Record<string, unknown>>>([]);
   const [error, setError] = useState<string | null>(null);
@@ -57,42 +65,55 @@ export default function InstitutionAnalyticsPage() {
     await load();
   };
 
+  const deskHeader = (
+    <>
+      <InstitutionIadmDemoContextStrip meta={desk} />
+      <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
+    </>
+  );
+
   if (loading) {
     return (
-      <main data-testid="iadm06-institution-desk" className="mx-auto max-w-4xl p-6">
-        Loading…
-      </main>
+      <InstitutionIadmDeskShell data-testid="iadm06-institution-desk" className="p-6">
+        {deskHeader}
+        <p className="text-sm text-cx-muted">Loading…</p>
+      </InstitutionIadmDeskShell>
     );
   }
 
   if (error) {
     return (
-      <main data-testid="iadm06-institution-desk" className="mx-auto max-w-4xl p-6">
-        <p data-testid="iadm06-access-denied">{error}</p>
-      </main>
+      <InstitutionIadmDeskShell data-testid="iadm06-institution-desk" className="space-y-3 p-6">
+        {deskHeader}
+        <NoticeBanner kind="access-denied" data-testid="iadm06-access-denied">
+          {error}
+        </NoticeBanner>
+      </InstitutionIadmDeskShell>
     );
   }
 
-  const metrics = (overview?.metrics || {}) as Record<string, { status?: string; groups?: Array<{ key?: string; count?: number }> }>;
+  const metrics = (overview?.metrics || {}) as Record<
+    string,
+    { status?: string; groups?: Array<{ key?: string; count?: number }> }
+  >;
 
   return (
-    <main data-testid="iadm06-institution-desk" className="mx-auto max-w-4xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">My Institute Analytics</h1>
-      <p className="text-slate-600">Own-institute aggregates only. No cross-institute comparison.</p>
-      <p data-testid="iadm06-scope-tenant" className="text-sm">
+    <InstitutionIadmDeskShell data-testid="iadm06-institution-desk" className="space-y-6 p-6">
+      {deskHeader}
+      <p data-testid="iadm06-scope-tenant" className="text-sm text-cx-ink">
         Scope: {String(overview?.scopeTenantId || '')}
       </p>
       {overview?.demoValuesLabel ? (
-        <p data-testid="iadm06-demo-values-label" className="text-amber-700">
+        <NoticeBanner kind="demo" data-testid="iadm06-demo-values-label">
           {String(overview.demoValuesLabel)}
-        </p>
+        </NoticeBanner>
       ) : null}
-      <section data-testid="iadm06-institute-metrics" className="space-y-3">
+      <section data-testid="iadm06-institute-metrics" className={`${institutionIadmSectionClass} space-y-3`}>
         {Object.keys(metrics).map((code) => (
           <div key={code} data-testid={`iadm06-metric-${code}`}>
-            <h3 className="font-medium">{code}</h3>
-            <p className="text-sm">Status: {metrics[code].status}</p>
-            <ul className="list-disc pl-5 text-sm">
+            <h3 className="font-medium text-cx-ink">{code}</h3>
+            <p className="text-sm text-cx-muted">Status: {metrics[code].status}</p>
+            <ul className="list-disc pl-5 text-sm text-cx-ink">
               {(metrics[code].groups || []).map((g, i) => (
                 <li key={i}>
                   {g.key}: {g.count}
@@ -102,17 +123,17 @@ export default function InstitutionAnalyticsPage() {
           </div>
         ))}
       </section>
-      <section data-testid="iadm06-institute-export" className="space-y-2">
+      <section data-testid="iadm06-institute-export" className={`${institutionIadmSectionClass} space-y-2`}>
         <button
           type="button"
           data-testid="iadm06-export-request"
-          className="rounded bg-slate-800 px-3 py-2 text-sm text-white"
+          className="rounded-xl bg-cx-primary px-3 py-2 text-sm font-medium text-white shadow-cx-sm hover:bg-cx-primary-strong"
           onClick={() => void exportOwn()}
         >
           Export aggregate summary
         </button>
-        {actionMsg ? <p data-testid="iadm06-action-msg">{actionMsg}</p> : null}
-        <ul className="text-sm">
+        {actionMsg ? <p data-testid="iadm06-action-msg" className="text-sm text-cx-muted">{actionMsg}</p> : null}
+        <ul className="text-sm text-cx-ink">
           {exports.map((ex) => (
             <li key={String(ex.id)}>
               {String(ex.id)} · {String(ex.status)}
@@ -120,6 +141,6 @@ export default function InstitutionAnalyticsPage() {
           ))}
         </ul>
       </section>
-    </main>
+    </InstitutionIadmDeskShell>
   );
 }

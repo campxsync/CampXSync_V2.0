@@ -7,6 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 function parseProfileField(profile: unknown, key: string): string {
   if (!profile || typeof profile !== 'object') return '';
@@ -106,15 +108,16 @@ export function ProfileClient() {
     <div className="mx-auto max-w-2xl space-y-6 p-6" data-testid="iadm01-profile-desk">
       <Link
         href="/institution"
-        className="inline-flex items-center text-xs text-[#1F6FEB]"
+        className="inline-flex items-center text-xs text-cx-primary"
         data-testid="iadm01-profile-back"
       >
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Institution home
       </Link>
-      <div>
-        <h1 className="text-2xl font-bold text-[#0B1F3A]">Institute profile</h1>
-        <p className="mt-1 text-sm text-[#6B7688]">Update permitted identity fields for your institute (US-018).</p>
-      </div>
+      <DeskPageHeader
+        title="Institute profile"
+        badge="R03"
+        description="Update permitted identity fields for your institute (US-018). Code, status, and plan remain read-only."
+      />
 
       {loading && (
         <p className="flex items-center gap-2 text-sm text-slate-600" data-testid="iadm01-profile-loading">
@@ -148,7 +151,7 @@ export function ProfileClient() {
       )}
 
       {!loading && !error && (
-        <Card data-testid="iadm01-profile-card">
+        <Card className={cn(deskGlassPanelClass, 'border-0')} data-testid="iadm01-profile-card">
           <CardHeader>
             <CardTitle className="text-base">Identity</CardTitle>
             <CardDescription>Lifecycle and plan are controlled by the platform.</CardDescription>
@@ -156,7 +159,7 @@ export function ProfileClient() {
           <CardContent className="space-y-4">
             <ReadOnlyLine label="Institute code" testId="iadm01-profile-code" value={readOnly.code} />
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-[#6B7688]">Status</span>
+              <span className="text-cx-muted">Status</span>
               <Badge variant="outline" data-testid="iadm01-profile-status">
                 {readOnly.status || '—'}
               </Badge>
@@ -226,8 +229,8 @@ function ReadOnlyLine({
 }) {
   return (
     <p className="text-sm">
-      <span className="text-[#6B7688]">{label}: </span>
-      <span className="font-mono text-[#0B1F3A]" data-testid={testId}>
+      <span className="text-cx-muted">{label}: </span>
+      <span className="font-mono text-cx-ink" data-testid={testId}>
         {value || '—'}
       </span>
     </p>

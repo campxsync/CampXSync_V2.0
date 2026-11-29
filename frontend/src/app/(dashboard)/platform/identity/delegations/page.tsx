@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { IadmPageLayout, iadmDeskSectionClass } from '../iadm-desk-chrome';
 
 type Delegation = {
   id: string;
@@ -62,18 +63,11 @@ export default function DelegationsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-6" data-testid="iadm03-delegations-desk">
-      <header className="flex items-center justify-between">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-slate-500">IADM-03 · Recorded Delegations</p>
-          <h1 className="text-2xl font-semibold text-slate-900">Delegation Register</h1>
-        </div>
-        <Link href="/platform/identity" className="rounded border border-slate-300 px-3 py-1.5 text-sm">Back to IADM-03</Link>
-      </header>
+    <IadmPageLayout deskKey="delegations" testId="iadm03-delegations-desk" backHref="/platform/identity">
       {msg && <div className="rounded border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900" data-testid="iadm03-del-msg">{msg}</div>}
       {err && <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-testid="iadm03-del-err">{err}</div>}
 
-      <form onSubmit={create} className="grid grid-cols-1 gap-3 rounded border border-slate-200 bg-white p-4 md:grid-cols-3" data-testid="iadm03-del-form">
+      <form onSubmit={create} className={cn(iadmDeskSectionClass, 'grid grid-cols-1 gap-3 p-4 md:grid-cols-3')} data-testid="iadm03-del-form">
         <input type="text" value={delegateUserId} onChange={(e) => setDelegateUserId(e.target.value)} placeholder="Delegate User UUID" className="rounded border px-3 py-2 text-sm" data-testid="iadm03-del-delegate" required />
         <input type="text" value={allowedAction} onChange={(e) => setAllowedAction(e.target.value)} placeholder="Allowed Action" className="rounded border px-3 py-2 text-sm" data-testid="iadm03-del-action" required />
         <input type="text" value={targetService} onChange={(e) => setTargetService(e.target.value)} placeholder="Target Service" className="rounded border px-3 py-2 text-sm" data-testid="iadm03-del-service" required />
@@ -82,7 +76,7 @@ export default function DelegationsPage() {
         <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm text-white" data-testid="iadm03-del-submit">Create Delegation</button>
       </form>
 
-      <div className="overflow-x-auto rounded border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded border border-slate-200 bg-cx-surface">
         <table className="min-w-full divide-y divide-slate-200 text-left text-xs" data-testid="iadm03-del-table">
           <thead className="bg-slate-50 uppercase text-slate-600">
             <tr>
@@ -108,6 +102,6 @@ export default function DelegationsPage() {
           </tbody>
         </table>
       </div>
-    </div>
+    </IadmPageLayout>
   );
 }

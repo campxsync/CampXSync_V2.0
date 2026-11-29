@@ -5,6 +5,8 @@ import { resolveUserRole } from '@/lib/auth/resolve-role';
 import { StatCard } from '@/components/ui/stat-card';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -99,17 +101,14 @@ export default async function CollegeBatchesPage() {
     serviceUnavailable = true;
   }
 
+  const desk = getCadmDeskMeta('batches');
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
-          Academic Batches & Curriculum Subjects
-        </h1>
-        <p className="text-xs text-[#6B7688] mt-1">
-          Institutional batches, cohort sections, and registered curriculum subjects for {tenantName || 'Active College'}.
-        </p>
-      </div>
+    <CollegeDeskShell>
+      <DeskPageHeader
+        title={desk.title}
+        description={`Institutional batches, cohort sections, and registered curriculum subjects for ${tenantName || 'Active College'}.`}
+      />
 
       {/* Visible Service Degradation Indicator (REC-01) */}
       {serviceUnavailable && (
@@ -154,12 +153,12 @@ export default async function CollegeBatchesPage() {
         </CardHeader>
         <CardContent>
           {batches.length === 0 ? (
-            <div className="text-center py-6 text-xs text-[#6B7688]">No batches configured yet.</div>
+            <div className="text-center py-6 text-xs text-cx-muted">No batches configured yet.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                  <tr className="border-b border-cx-line text-cx-muted">
                     <th className="pb-3 font-semibold uppercase tracking-wider">Batch Name</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Batch Code</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Academic Program</th>
@@ -168,11 +167,11 @@ export default async function CollegeBatchesPage() {
                 </thead>
                 <tbody className="divide-y divide-[#E3E8EF]">
                   {batches.map((b) => (
-                    <tr key={b.id} className="hover:bg-[#F6F8FB]">
-                      <td className="py-3.5 font-medium text-[#0B1F3A]">{b.name}</td>
-                      <td className="py-3.5 font-mono text-[#1F6FEB]">{b.code}</td>
-                      <td className="py-3.5 text-[#1B2433]">
-                        {b.program_name} <span className="text-[#6B7688] font-mono text-[11px]">({b.program_code})</span>
+                    <tr key={b.id} className="hover:bg-cx-canvas">
+                      <td className="py-3.5 font-medium text-cx-ink">{b.name}</td>
+                      <td className="py-3.5 font-mono text-cx-primary">{b.code}</td>
+                      <td className="py-3.5 text-cx-ink">
+                        {b.program_name} <span className="text-cx-muted font-mono text-[11px]">({b.program_code})</span>
                       </td>
                       <td className="py-3.5 text-center">
                         <Badge status={b.status}>{b.status}</Badge>
@@ -196,12 +195,12 @@ export default async function CollegeBatchesPage() {
         </CardHeader>
         <CardContent>
           {subjects.length === 0 ? (
-            <div className="text-center py-6 text-xs text-[#6B7688]">No subjects configured yet.</div>
+            <div className="text-center py-6 text-xs text-cx-muted">No subjects configured yet.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E3E8EF] text-[#6B7688]">
+                  <tr className="border-b border-cx-line text-cx-muted">
                     <th className="pb-3 font-semibold uppercase tracking-wider">Subject Code</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Subject Name</th>
                     <th className="pb-3 font-semibold uppercase tracking-wider">Department</th>
@@ -212,15 +211,15 @@ export default async function CollegeBatchesPage() {
                 </thead>
                 <tbody className="divide-y divide-[#E3E8EF]">
                   {subjects.map((s) => (
-                    <tr key={s.id} className="hover:bg-[#F6F8FB]">
-                      <td className="py-3.5 font-mono font-semibold text-[#0B1F3A]">{s.code}</td>
-                      <td className="py-3.5 font-medium text-[#0B1F3A]">{s.name}</td>
-                      <td className="py-3.5 text-[#1B2433]">
-                        {s.department_name} <span className="text-[#6B7688] font-mono text-[11px]">({s.department_code})</span>
+                    <tr key={s.id} className="hover:bg-cx-canvas">
+                      <td className="py-3.5 font-mono font-semibold text-cx-ink">{s.code}</td>
+                      <td className="py-3.5 font-medium text-cx-ink">{s.name}</td>
+                      <td className="py-3.5 text-cx-ink">
+                        {s.department_name} <span className="text-cx-muted font-mono text-[11px]">({s.department_code})</span>
                       </td>
                       <td className="py-3.5 font-mono text-center font-semibold">{s.credits}</td>
                       <td className="py-3.5 text-center">
-                        <span className="font-mono text-[11px] bg-[#E3E8EF]/50 px-2 py-0.5 rounded text-[#0B1F3A]">
+                        <span className="font-mono text-[11px] bg-[#E3E8EF]/50 px-2 py-0.5 rounded text-cx-ink">
                           {s.subject_type || 'THEORY'}
                         </span>
                       </td>
@@ -235,6 +234,6 @@ export default async function CollegeBatchesPage() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </CollegeDeskShell>
   );
 }

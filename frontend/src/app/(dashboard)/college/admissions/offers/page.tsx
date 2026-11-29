@@ -18,6 +18,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { fetchApplications } from '@/lib/api/admissions';
 import { HandoverTriggerButton } from './handover-trigger-button';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDeskShell, getCadmDeskMeta } from '../../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,31 +45,25 @@ export default async function OffersAndHandoverPage() {
 
   const allOfferRelated = [...acceptedApps, ...offeredApps, ...handedOverApps];
 
-  return (
-    <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-[#1F6FEB] hover:underline mb-2">
-            <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Admissions Hub
-          </Link>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">Admission Offers & STM-01 Handover</h1>
-            <Badge status="ACTIVE" label="STM-01 Integration" />
-          </div>
-          <p className="mt-1 text-sm text-[#475569]">
-            Track issued offers, accepted admissions, and trigger idempotent student identity creation in STM-01.
-          </p>
-        </div>
+  const desk = getCadmDeskMeta('admissions-offers');
 
-        <div className="flex items-center gap-2">
+  return (
+    <CollegeDeskShell className="p-6">
+      <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-cx-primary hover:underline">
+        <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Admissions Hub
+      </Link>
+      <DeskPageHeader
+        title={desk.title}
+        badge="STM-01 Integration"
+        description="Track issued offers, accepted admissions, and trigger idempotent student identity creation in STM-01."
+        actions={
           <Link href="/college/students">
             <Button variant="outline" size="sm">
               <GraduationCap className="mr-2 h-4 w-4" /> View Student Roster
             </Button>
           </Link>
-        </div>
-      </div>
+        }
+      />
 
       {/* Handover Architecture Callout */}
       <div className="flex items-start gap-3 rounded-[8px] border border-[#B2E6CE] bg-[#EAF8F1] p-4 text-sm text-[#15803D]">
@@ -92,7 +88,7 @@ export default async function OffersAndHandoverPage() {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#E3E8EF] bg-[#F8FAFC] text-xs font-semibold uppercase text-[#475569]">
+              <thead className="border-b border-cx-line bg-cx-canvas text-xs font-semibold uppercase text-[#475569]">
                 <tr>
                   <th className="px-5 py-3">Application #</th>
                   <th className="px-5 py-3">Applicant Identity</th>
@@ -105,14 +101,14 @@ export default async function OffersAndHandoverPage() {
               <tbody className="divide-y divide-[#E3E8EF]">
                 {allOfferRelated.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="p-8 text-center text-[#6B7688]">
+                    <td colSpan={6} className="p-8 text-center text-cx-muted">
                       No active offers or student handovers currently recorded.
                     </td>
                   </tr>
                 ) : (
                   allOfferRelated.map((app) => (
-                    <tr key={app.id} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="px-5 py-3 font-semibold text-[#0B1F3A]">
+                    <tr key={app.id} className="hover:bg-cx-canvas transition-colors">
+                      <td className="px-5 py-3 font-semibold text-cx-ink">
                         {app.applicationNumber}
                       </td>
                       <td className="px-5 py-3 font-mono text-xs text-[#475569]">
@@ -156,7 +152,7 @@ export default async function OffersAndHandoverPage() {
                           </Link>
                           {app.status === 'HANDED_OVER' && (
                             <Link href="/college/students">
-                              <Button variant="ghost" size="sm" className="text-xs text-[#1F6FEB]">
+                              <Button variant="ghost" size="sm" className="text-xs text-cx-primary">
                                 View Roster <ExternalLink className="ml-1 h-3 w-3" />
                               </Button>
                             </Link>
@@ -171,6 +167,6 @@ export default async function OffersAndHandoverPage() {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </CollegeDeskShell>
   );
 }
