@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 type RequestRow = {
   requestId: string;
@@ -61,11 +63,13 @@ export function LifecycleInboxClient() {
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-6" data-testid="platform-lifecycle-inbox">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold text-cx-ink">Lifecycle requests</h1>
-        <p className="text-sm text-cx-muted">Approve or reject institute and college lifecycle requests.</p>
-      </header>
-      <label className="block text-sm text-cx-ink">
+      <DeskPageHeader
+        eyebrow="Institutes (IADM-01)"
+        title="Tenant lifecycle inbox"
+        badge="IADM-01 • DEMO ONLY"
+        description="Approve or reject institute and college lifecycle requests submitted by Institution Admins."
+      />
+      <label className={cn(deskGlassPanelClass, 'block p-4 text-sm text-cx-ink')}>
         Decision reason
         <input
           className="mt-1 w-full rounded-[8px] border border-cx-line px-3 py-2 text-sm"
@@ -79,7 +83,7 @@ export function LifecycleInboxClient() {
           {error}
         </p>
       ) : null}
-      <div className="overflow-x-auto rounded-[12px] border border-cx-line bg-cx-surface">
+      <div className={cn(deskGlassPanelClass, 'overflow-x-auto')}>
         <table className="min-w-full text-left text-sm" data-testid="lifecycle-inbox-table">
           <thead className="bg-cx-canvas text-cx-muted">
             <tr>

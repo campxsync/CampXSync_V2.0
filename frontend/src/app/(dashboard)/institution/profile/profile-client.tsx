@@ -7,6 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 function parseProfileField(profile: unknown, key: string): string {
   if (!profile || typeof profile !== 'object') return '';
@@ -111,10 +113,12 @@ export function ProfileClient() {
       >
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Institution home
       </Link>
-      <div>
-        <h1 className="text-2xl font-bold text-cx-ink">Institute profile</h1>
-        <p className="mt-1 text-sm text-cx-muted">Update permitted identity fields for your institute (US-018).</p>
-      </div>
+      <DeskPageHeader
+        eyebrow="IADM-01"
+        title="Institute profile"
+        badge="R03"
+        description="Update permitted identity fields for your institute (US-018). Code, status, and plan remain read-only."
+      />
 
       {loading && (
         <p className="flex items-center gap-2 text-sm text-slate-600" data-testid="iadm01-profile-loading">
@@ -148,7 +152,7 @@ export function ProfileClient() {
       )}
 
       {!loading && !error && (
-        <Card data-testid="iadm01-profile-card">
+        <Card className={cn(deskGlassPanelClass, 'border-0')} data-testid="iadm01-profile-card">
           <CardHeader>
             <CardTitle className="text-base">Identity</CardTitle>
             <CardDescription>Lifecycle and plan are controlled by the platform.</CardDescription>

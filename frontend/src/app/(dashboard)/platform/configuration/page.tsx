@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { FileText, History, Search, Settings2, Shield, Stethoscope } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 type CatalogueItem = {
   key: string;
@@ -74,56 +78,91 @@ export default function PlatformConfigurationPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 p-6" data-testid="iadm02-config-desk">
-      <header className="space-y-2">
-        <p className="text-sm uppercase tracking-wide text-slate-500">IADM-02</p>
-        <h1 className="text-3xl font-semibold text-slate-900">Platform configuration</h1>
-        <p className="max-w-2xl text-slate-600">
-          Catalogue of platform defaults. Draft, validate, and publish through the governed workflow.
-        </p>
-      </header>
+      <DeskPageHeader
+        eyebrow="IADM-02 DESK • OPERATOR (R01)"
+        title="Platform Configuration"
+        badge="IADM-02"
+        description="Catalogue of platform defaults. Draft, validate, and publish through the governed workflow."
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Link href="/platform/configuration/drafts">
+              <Button variant="primary" size="sm" data-testid="iadm02-open-drafts">
+                <FileText className="mr-1.5 h-3.5 w-3.5" />
+                Drafts &amp; validate
+              </Button>
+            </Link>
+            <Link href="/platform/configuration/policies">
+              <Button variant="outline" size="sm" data-testid="iadm02-open-policies">
+                <Shield className="mr-1.5 h-3.5 w-3.5" />
+                Policies
+              </Button>
+            </Link>
+            <Link href="/platform/configuration/versions">
+              <Button variant="outline" size="sm" data-testid="iadm02-open-versions">
+                <History className="mr-1.5 h-3.5 w-3.5" />
+                Versions
+              </Button>
+            </Link>
+            <Link href="/platform/configuration/diagnostics">
+              <Button variant="outline" size="sm" data-testid="iadm02-link-diagnostics">
+                <Stethoscope className="mr-1.5 h-3.5 w-3.5" />
+                Consumer diagnostics
+              </Button>
+            </Link>
+          </div>
+        }
+      />
 
       {dashboard && (
-        <section
-          className="grid gap-4 sm:grid-cols-3"
-          data-testid="iadm02-config-dashboard"
-        >
-          <div className="rounded-lg border border-slate-200 bg-cx-surface p-4">
-            <p className="text-xs uppercase text-slate-500">Active version</p>
-            <p className="mt-1 text-lg font-medium" data-testid="iadm02-active-version">
-              {dashboard.activeVersion?.versionLabel || '—'}
-            </p>
-          </div>
-          <div className="rounded-lg border border-slate-200 bg-cx-surface p-4">
-            <p className="text-xs uppercase text-slate-500">Pending drafts</p>
-            <p className="mt-1 text-lg font-medium" data-testid="iadm02-pending-drafts">
-              {dashboard.pendingDrafts ?? 0}
-            </p>
-          </div>
-          <div className="rounded-lg border border-slate-200 bg-cx-surface p-4">
-            <p className="text-xs uppercase text-slate-500">Validation failures</p>
-            <p className="mt-1 text-lg font-medium" data-testid="iadm02-validation-failures">
-              {dashboard.validationFailures ?? 0}
-            </p>
-          </div>
+        <section className="grid gap-4 sm:grid-cols-3" data-testid="iadm02-config-dashboard">
+          {[
+            {
+              label: 'Active version',
+              value: dashboard.activeVersion?.versionLabel || '—',
+              testId: 'iadm02-active-version',
+            },
+            {
+              label: 'Pending drafts',
+              value: dashboard.pendingDrafts ?? 0,
+              testId: 'iadm02-pending-drafts',
+            },
+            {
+              label: 'Validation failures',
+              value: dashboard.validationFailures ?? 0,
+              testId: 'iadm02-validation-failures',
+            },
+          ].map((tile) => (
+            <div key={tile.testId} className={cn(deskGlassPanelClass, 'p-4')}>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-cx-muted">
+                {tile.label}
+              </p>
+              <p className="mt-1 text-lg font-semibold text-cx-ink" data-testid={tile.testId}>
+                {tile.value}
+              </p>
+            </div>
+          ))}
         </section>
       )}
 
-      <section className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="text-slate-600">Search</span>
-          <input
-            data-testid="iadm02-catalogue-search"
-            className="rounded border border-slate-300 px-3 py-2"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Key or description"
-          />
+      <section className={cn(deskGlassPanelClass, 'flex flex-wrap items-end gap-3 p-4')}>
+        <label className="flex min-w-[12rem] flex-1 flex-col gap-1 text-sm">
+          <span className="text-cx-muted">Search</span>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-cx-muted" />
+            <input
+              data-testid="iadm02-catalogue-search"
+              className="w-full rounded-lg border border-cx-line bg-cx-canvas/50 py-2 pl-9 pr-3 text-sm"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Key or description"
+            />
+          </div>
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-slate-600">Domain</span>
+          <span className="text-cx-muted">Domain</span>
           <select
             data-testid="iadm02-catalogue-domain"
-            className="rounded border border-slate-300 px-3 py-2"
+            className="rounded-lg border border-cx-line bg-cx-canvas/50 px-3 py-2"
             value={domain}
             onChange={(e) => setDomain(e.target.value)}
           >
@@ -135,34 +174,10 @@ export default function PlatformConfigurationPage() {
             ))}
           </select>
         </label>
-        <Link
-          href="/platform/configuration/drafts"
-          className="rounded bg-slate-900 px-4 py-2 text-sm text-white"
-          data-testid="iadm02-open-drafts"
-        >
-          Drafts &amp; validate
-        </Link>
-        <Link
-          href="/platform/configuration/policies"
-          className="rounded border border-slate-300 px-4 py-2 text-sm"
-          data-testid="iadm02-open-policies"
-        >
-          Policies
-        </Link>
-        <Link
-          href="/platform/configuration/diagnostics"
-          className="rounded border border-slate-300 px-4 py-2 text-sm"
-          data-testid="iadm02-link-diagnostics"
-        >
-          Consumer diagnostics
-        </Link>
-        <Link
-          href="/platform/configuration/versions"
-          className="rounded border border-slate-300 px-4 py-2 text-sm"
-          data-testid="iadm02-open-versions"
-        >
-          Versions
-        </Link>
+        <div className="flex items-center gap-2 text-xs text-cx-muted">
+          <Settings2 className="h-4 w-4" />
+          Active Platform Configuration Catalogue
+        </div>
       </section>
 
       {loading && (
@@ -181,9 +196,9 @@ export default function PlatformConfigurationPage() {
         </p>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-cx-surface">
+      <div className={cn(deskGlassPanelClass, 'overflow-x-auto')}>
         <table className="min-w-full text-left text-sm" data-testid="iadm02-catalogue-table">
-          <thead className="border-b bg-slate-50 text-slate-600">
+          <thead className="border-b border-cx-line bg-cx-canvas/60 text-cx-muted">
             <tr>
               <th className="px-4 py-3">Key</th>
               <th className="px-4 py-3">Domain</th>
@@ -198,7 +213,7 @@ export default function PlatformConfigurationPage() {
                 <td className="px-4 py-3">
                   <Link
                     href={`/platform/configuration/${encodeURIComponent(row.key)}`}
-                    className="font-medium text-slate-900 underline-offset-2 hover:underline"
+                    className="font-medium text-cx-ink underline-offset-2 hover:text-cx-primary hover:underline"
                     data-testid={`iadm02-key-link-${row.key}`}
                   >
                     {row.key}

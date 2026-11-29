@@ -8,6 +8,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 export interface InstituteDetail {
   tenantId: string;
@@ -163,25 +165,21 @@ export function InstituteDetailClient({
   const status = (initial.status || '').toUpperCase();
 
   return (
-    <div className="space-y-6" data-testid="institute-detail-desk">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <Link
-            href="/platform/institutes"
-            className="inline-flex items-center text-xs text-cx-primary mb-2"
-            data-testid="institute-back"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 mr-1" /> Institutes & Tenancies
-          </Link>
-          <h1 className="text-2xl font-bold text-cx-ink" data-testid="institute-detail-title">
-            {initial.name}
-          </h1>
-          <p className="text-xs text-cx-muted mt-1 font-mono">
-            {initial.code} · {initial.tenantId}
-          </p>
-        </div>
-        <Badge status={status}>{status}</Badge>
-      </div>
+    <div className="mx-auto max-w-5xl space-y-6 p-6" data-testid="institute-detail-desk">
+      <Link
+        href="/platform/institutes"
+        className="inline-flex items-center text-xs text-cx-primary"
+        data-testid="institute-back"
+      >
+        <ArrowLeft className="h-3.5 w-3.5 mr-1" /> Institutes & Tenancies
+      </Link>
+      <DeskPageHeader
+        eyebrow="Institutes (IADM-01)"
+        title={initial.name}
+        badge={status}
+        titleTestId="institute-detail-title"
+        description={`${initial.code} · ${initial.tenantId}`}
+      />
 
       {error && (
         <div className="flex gap-2 rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
@@ -203,11 +201,12 @@ export function InstituteDetailClient({
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`rounded-[6px] px-3 py-1.5 text-xs font-semibold ${
+            className={cn(
+              'rounded-[6px] px-3 py-1.5 text-xs font-semibold transition-colors',
               tab === id
-                ? 'bg-[#0B1F3A] text-white'
-                : 'border border-cx-line bg-cx-surface text-cx-muted'
-            }`}
+                ? 'bg-cx-ink text-white shadow-sm'
+                : 'border border-cx-line bg-cx-surface text-cx-muted hover:text-cx-ink'
+            )}
             data-testid={`iadm01-tab-${id}`}
           >
             {label}

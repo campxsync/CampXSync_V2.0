@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ArrowLeft, Shield } from 'lucide-react';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 type Policy = {
   policyCode: string;
@@ -54,14 +57,25 @@ export default function ConfigurationPoliciesPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6" data-testid="iadm02-policies-desk">
-      <Link href="/platform/configuration" className="text-sm underline">
-        ← Catalogue
+      <Link href="/platform/configuration" className="inline-flex items-center text-xs text-cx-primary">
+        <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Catalogue
       </Link>
-      <h1 className="text-2xl font-semibold">Policy catalogue</h1>
+      <DeskPageHeader
+        eyebrow="IADM-02 • Policies"
+        title="Policy catalogue"
+        badge="US-014"
+        description="Published policy references enforced through the configuration publication workflow."
+        actions={
+          <span className="inline-flex items-center gap-1 text-xs text-cx-muted">
+            <Shield className="h-3.5 w-3.5" />
+            Read catalogue
+          </span>
+        }
+      />
       {error && <p className="text-red-700">{error}</p>}
       <ul className="space-y-2" data-testid="iadm02-policies-list">
         {items.map((p) => (
-          <li key={p.policyCode} className="rounded border bg-cx-surface p-3 text-sm">
+          <li key={p.policyCode} className={cn(deskGlassPanelClass, 'p-3 text-sm')}>
             <p className="font-medium">{p.policyCode}</p>
             <p className="text-slate-600">
               {p.name} · {p.category} · {p.enforcementMode}
@@ -69,7 +83,7 @@ export default function ConfigurationPoliciesPage() {
           </li>
         ))}
       </ul>
-      <section className="space-y-3 rounded border bg-cx-surface p-4" data-testid="iadm02-policy-draft">
+      <section className={cn(deskGlassPanelClass, 'space-y-3 p-4')} data-testid="iadm02-policy-draft">
         <h2 className="font-medium">Propose policy draft (R01)</h2>
         <input
           className="w-full rounded border px-3 py-2 text-sm"

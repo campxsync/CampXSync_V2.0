@@ -7,6 +7,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 export interface CollegeRow {
   collegeId: string;
@@ -76,22 +78,22 @@ export function CollegesClient() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-6" data-testid="iadm01-colleges-desk">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-cx-ink">Colleges</h1>
-          <p className="mt-1 text-xs text-cx-muted">
-            Register and manage colleges in your institute; hand over to College Administration when ready.
-          </p>
-        </div>
-        <Link href="/institution/colleges/new">
-          <Button variant="primary" size="sm" data-testid="iadm01-colleges-register">
-            <Plus className="mr-1.5 h-4 w-4" />
-            Register college
-          </Button>
-        </Link>
-      </div>
+      <DeskPageHeader
+        eyebrow="IADM-01 — Colleges List"
+        title="Colleges"
+        badge="IADM-01 • DEMO ONLY"
+        description="Register and manage colleges in your institute; hand over to College Administration when ready."
+        actions={
+          <Link href="/institution/colleges/new">
+            <Button variant="primary" size="sm" data-testid="iadm01-colleges-register">
+              <Plus className="mr-1.5 h-4 w-4" />
+              Register college
+            </Button>
+          </Link>
+        }
+      />
 
-      <Card>
+      <Card className={cn(deskGlassPanelClass, 'border-0 shadow-sm')}>
         <CardContent className="space-y-4 pt-5 pb-4">
           <div className="flex flex-wrap gap-1.5 rounded-[8px] border border-cx-line bg-cx-canvas p-1">
             {(

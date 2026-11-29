@@ -17,6 +17,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 type StepStatus = 'PENDING' | 'IN_PROGRESS' | 'SUCCEEDED' | 'FAILED' | 'RETRYABLE';
 
@@ -296,18 +298,21 @@ export function OnboardingWizard() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5" data-testid="iadm01-onboard-wizard">
-      <div>
-        <h1 className="font-display text-2xl font-semibold text-cx-ink">
+    <div className="space-y-5" data-testid="iadm01-onboard-wizard">
+      <div className={cn(deskGlassPanelClass, 'p-4')}>
+        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-cx-muted">
+          {resumeMode ? 'Resume onboarding' : 'Journey 1 — new institute'}
+        </p>
+        <h2 className="mt-1 font-display text-lg font-semibold text-cx-ink">
           {resumeMode ? 'Resume first Institution Admin' : 'Onboard Institute'}
-        </h1>
+        </h2>
         <p className="mt-1 text-sm text-cx-muted">
           {resumeMode
             ? 'You are continuing onboarding for an existing institute. This will not create a new tenant.'
             : 'Register an institute (tenant), then invite its first Institution Admin. Colleges are created later by that administrator — not in this wizard.'}
         </p>
         {resumeMode && instituteId ? (
-          <p className="mt-1 font-mono text-xs text-cx-muted" data-testid="iadm01-resume-institute-id">
+          <p className="mt-2 font-mono text-xs text-cx-muted" data-testid="iadm01-resume-institute-id">
             Resuming institute: {form.code || instituteId}
           </p>
         ) : null}

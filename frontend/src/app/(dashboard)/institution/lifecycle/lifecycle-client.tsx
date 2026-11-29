@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 type RequestRow = {
   requestId: string;
@@ -64,13 +66,17 @@ export function InstitutionLifecycleClient() {
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-6" data-testid="institution-lifecycle">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold text-cx-ink">Lifecycle requests</h1>
-        <p className="text-sm text-cx-muted">
-          Request suspend, archive, decommission, or a full export. You cannot execute these actions yourself.
-        </p>
-      </header>
-      <form className="space-y-3 rounded-[12px] border border-cx-line bg-cx-surface p-4" onSubmit={submit} data-testid="lifecycle-request-form">
+      <DeskPageHeader
+        eyebrow="IADM-01 • Institution lifecycle"
+        title="Lifecycle requests"
+        badge="IADM-01 • DEMO ONLY"
+        description="Request suspend, archive, decommission, or a full export. You cannot execute these actions yourself."
+      />
+      <form
+        className={cn(deskGlassPanelClass, 'space-y-3 p-4')}
+        onSubmit={submit}
+        data-testid="lifecycle-request-form"
+      >
         <label className="block text-sm">
           Action
           <select
@@ -111,7 +117,7 @@ export function InstitutionLifecycleClient() {
         <h2 className="text-sm font-semibold text-cx-ink">Your requests</h2>
         <ul className="space-y-2" data-testid="lifecycle-request-list">
           {rows.map((r) => (
-            <li key={r.requestId} className="rounded-[8px] border border-cx-line bg-cx-surface px-3 py-2 text-sm">
+            <li key={r.requestId} className={cn(deskGlassPanelClass, 'px-3 py-2 text-sm')}>
               <div className="font-medium">
                 {r.requestType} · {r.status}
               </div>

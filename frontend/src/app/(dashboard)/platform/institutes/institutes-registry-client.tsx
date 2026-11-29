@@ -7,7 +7,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { formatDate } from '@/lib/utils';
+import { formatDate, cn } from '@/lib/utils';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
 
 export interface InstituteRecord {
   id: string;
@@ -72,28 +73,23 @@ export function InstitutesRegistryClient({
   }, [initialInstitutes, statusFilter, searchQuery]);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
-            Institutes & Tenancies Registry
-          </h1>
-          <p className="text-xs text-cx-muted mt-1">
-            Authoritative registry of all provisioned institutions, university campuses, and multi-tenant nodes.
-          </p>
-        </div>
+    <div className="mx-auto max-w-6xl space-y-6 p-6" data-testid="iadm01-institutes-registry">
+      <DeskPageHeader
+        eyebrow="IADM-01 — Institutes Registry"
+        title="Institutes & Tenancies Registry"
+        badge="IADM-01 Specimen"
+        description="Authoritative registry of all provisioned institutions, university campuses, and multi-tenant nodes."
+        actions={
+          <Link href="/platform/institutes/new">
+            <Button variant="primary" size="sm">
+              <Plus className="mr-1.5 h-4 w-4" />
+              Onboard New Institute
+            </Button>
+          </Link>
+        }
+      />
 
-        <Link href="/platform/institutes/new">
-          <Button variant="primary" size="sm">
-            <Plus className="mr-1.5 h-4 w-4" />
-            Onboard New Institute
-          </Button>
-        </Link>
-      </div>
-
-      {/* Filter Tabs & Search Bar */}
-      <Card>
+      <Card className={cn(deskGlassPanelClass, 'border-0 shadow-sm')}>
         <CardContent className="pt-5 pb-4 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             {/* Status Filter Buttons */}
@@ -130,8 +126,7 @@ export function InstitutesRegistryClient({
         </CardContent>
       </Card>
 
-      {/* Registry Table */}
-      <Card>
+      <Card className={cn(deskGlassPanelClass, 'border-0 shadow-sm')}>
         <CardHeader className="py-4 border-b border-cx-line">
           <div className="flex items-center justify-between">
             <div>
@@ -185,7 +180,7 @@ export function InstitutesRegistryClient({
                     <th className="pb-3 font-semibold uppercase tracking-wider">Open</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E3E8EF]">
+                <tbody className="divide-y divide-cx-line">
                   {filteredInstitutes.map((inst) => {
                     const norm = normalizeStatus(inst.status);
                     return (

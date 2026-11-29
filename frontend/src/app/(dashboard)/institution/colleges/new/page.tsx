@@ -7,6 +7,8 @@ import { AlertCircle, ArrowLeft, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 /** IADM01-US-006 — register college form. */
 export default function RegisterCollegePage() {
@@ -59,12 +61,12 @@ export default function RegisterCollegePage() {
       >
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Colleges
       </Link>
-      <div>
-        <h1 className="text-2xl font-bold text-cx-ink">Register college</h1>
-        <p className="mt-1 text-sm text-cx-muted">
-          Creates a college under your institute in ONBOARDING state (US-006).
-        </p>
-      </div>
+      <DeskPageHeader
+        eyebrow="IADM-01 • New college"
+        title="Register college"
+        badge="IADM-01 • DEMO ONLY"
+        description="Creates a college under your institute in ONBOARDING state (US-006)."
+      />
 
       {error && (
         <div
@@ -77,7 +79,7 @@ export default function RegisterCollegePage() {
         </div>
       )}
 
-      <Card>
+      <Card className={cn(deskGlassPanelClass, 'border-0 shadow-sm')}>
         <CardHeader>
           <CardTitle className="text-base">College identity</CardTitle>
           <CardDescription>Code must be unique within your institute.</CardDescription>

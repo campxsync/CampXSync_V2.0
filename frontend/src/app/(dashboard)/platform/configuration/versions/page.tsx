@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ArrowLeft, GitCompare } from 'lucide-react';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 type Version = {
   versionId: string;
@@ -91,10 +94,21 @@ export default function ConfigurationVersionsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6" data-testid="iadm02-versions-desk">
-      <Link href="/platform/configuration" className="text-sm underline">
-        ← Catalogue
+      <Link href="/platform/configuration" className="inline-flex items-center text-xs text-cx-primary">
+        <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Catalogue
       </Link>
-      <h1 className="text-2xl font-semibold">Configuration versions</h1>
+      <DeskPageHeader
+        eyebrow="IADM-02 • Versions"
+        title="Configuration versions"
+        badge="US-019"
+        description="Version history, side-by-side compare, and corrective republish (S4 demo)."
+        actions={
+          <span className="inline-flex items-center gap-1 text-xs text-cx-muted">
+            <GitCompare className="h-3.5 w-3.5" />
+            Compare &amp; restore
+          </span>
+        }
+      />
       {error && (
         <p className="text-red-700" data-testid="iadm02-versions-error">
           {error}
@@ -107,7 +121,7 @@ export default function ConfigurationVersionsPage() {
       )}
       <ul className="space-y-2" data-testid="iadm02-versions-list">
         {items.map((v) => (
-          <li key={v.versionId} className="rounded border bg-cx-surface p-3 text-sm">
+          <li key={v.versionId} className={cn(deskGlassPanelClass, 'p-3 text-sm')}>
             <p className="font-medium">
               {v.versionLabel} · {v.status}
             </p>

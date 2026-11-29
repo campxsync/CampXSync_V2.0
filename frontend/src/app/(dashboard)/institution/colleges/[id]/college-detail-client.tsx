@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
 
 type OnboardingStep = { stepKey: string; status: string; lastError?: string | null };
 
@@ -197,17 +198,14 @@ export function CollegeDetailClient({ collegeId }: { collegeId: string }) {
 
       {!loading && !error && college && (
         <>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-bold text-cx-ink" data-testid="iadm01-college-title">
-                {college.name}
-              </h1>
-              <p className="text-xs font-mono text-cx-muted">
-                {college.code} · {collegeId}
-              </p>
-            </div>
-            <Badge variant="outline">{status || '—'}</Badge>
-          </div>
+          <DeskPageHeader
+            eyebrow="IADM-01 • College detail"
+            title={college.name || 'College'}
+            badge="IADM-01 • DEMO ONLY"
+            titleTestId="iadm01-college-title"
+            description={`${college.code} · ${collegeId}`}
+            actions={<Badge variant="outline">{status || '—'}</Badge>}
+          />
 
           {handedOver && (
             <div

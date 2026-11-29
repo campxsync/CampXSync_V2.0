@@ -18,6 +18,8 @@ import { StatCard } from '@/components/ui/stat-card';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 import { PreferenceModal } from '@/components/preferences/preference-modal';
 import { formatDate } from '@/lib/utils';
 import { UserPreferences, PRODUCT_DEFAULTS, ROLE_DEFAULT_WIDGETS } from '@/lib/preferences/preference-model';
@@ -119,17 +121,17 @@ export function PlatformDashboardView({
       case 'lifecycle':
         return (
           <Card key="lifecycle">
-            <CardHeader className="py-3.5 border-b border-[#E3E8EF] bg-[#F6F8FB]/50">
+            <CardHeader className="py-3.5 border-b border-cx-line bg-[#F6F8FB]/50">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-[#1F6FEB]" />
-                  <CardTitle className="text-sm font-semibold text-[#0B1F3A]">
+                  <Building2 className="h-4 w-4 text-cx-primary" />
+                  <CardTitle className="text-sm font-semibold text-cx-ink">
                     Institutes Grouped by Lifecycle Status
                   </CardTitle>
                 </div>
                 <Link
                   href="/platform/institutes"
-                  className="text-xs text-[#1F6FEB] hover:underline flex items-center gap-1"
+                  className="text-xs text-cx-primary hover:underline flex items-center gap-1"
                 >
                   View All ({tenantCount}) <ArrowRight className="h-3 w-3" />
                 </Link>
@@ -142,7 +144,7 @@ export function PlatformDashboardView({
                     <span className="text-[11px] font-semibold text-[#15803D] uppercase tracking-wider block">
                       Active
                     </span>
-                    <span className="text-xl font-bold text-[#0B1F3A] mt-0.5 block">
+                    <span className="text-xl font-bold text-cx-ink mt-0.5 block">
                       {statusCounts.ACTIVE}
                     </span>
                   </div>
@@ -154,7 +156,7 @@ export function PlatformDashboardView({
                     <span className="text-[11px] font-semibold text-[#B45309] uppercase tracking-wider block">
                       Onboarding
                     </span>
-                    <span className="text-xl font-bold text-[#0B1F3A] mt-0.5 block">
+                    <span className="text-xl font-bold text-cx-ink mt-0.5 block">
                       {statusCounts.ONBOARDING}
                     </span>
                   </div>
@@ -166,19 +168,19 @@ export function PlatformDashboardView({
                     <span className="text-[11px] font-semibold text-[#B91C1C] uppercase tracking-wider block">
                       Suspended
                     </span>
-                    <span className="text-xl font-bold text-[#0B1F3A] mt-0.5 block">
+                    <span className="text-xl font-bold text-cx-ink mt-0.5 block">
                       {statusCounts.SUSPENDED}
                     </span>
                   </div>
                   <Badge status="SUSPENDED" />
                 </div>
 
-                <div className="p-3 rounded-[8px] border border-[#E3E8EF] bg-[#F0F2F5]/40 flex items-center justify-between">
+                <div className="p-3 rounded-[8px] border border-cx-line bg-[#F0F2F5]/40 flex items-center justify-between">
                   <div>
                     <span className="text-[11px] font-semibold text-[#374151] uppercase tracking-wider block">
                       Archived
                     </span>
-                    <span className="text-xl font-bold text-[#0B1F3A] mt-0.5 block">
+                    <span className="text-xl font-bold text-cx-ink mt-0.5 block">
                       {statusCounts.ARCHIVED ?? statusCounts.OFFBOARDED}
                     </span>
                   </div>
@@ -206,12 +208,12 @@ export function PlatformDashboardView({
                 </CardHeader>
                 <CardContent>
                     {institutes.length === 0 ? (
-                    <p data-testid="platform-institutes-empty" className="text-xs text-[#475569]">No institutes onboarded yet.</p>
+                    <p data-testid="platform-institutes-empty" className="text-xs text-cx-muted">No institutes onboarded yet.</p>
                   ) : (
                     <div className="overflow-x-auto">
                       <table data-testid="platform-institutes-table" className="w-full text-left text-xs">
                         <thead>
-                          <tr className="border-b border-[#E3E8EF] text-[#475569]">
+                          <tr className="border-b border-cx-line text-cx-muted">
                             <th className="pb-3 font-semibold uppercase tracking-wider">Institute Name</th>
                             <th className="pb-3 font-semibold uppercase tracking-wider">Tenant Code</th>
                             <th className="pb-3 font-semibold uppercase tracking-wider">Status</th>
@@ -226,9 +228,9 @@ export function PlatformDashboardView({
                               data-testid={`platform-institute-row-${inst.code || inst.id}`}
                               className="hover:bg-[#F6F8FB]"
                             >
-                              <td className="py-3 font-medium text-[#0B1F3A]">
+                              <td className="py-3 font-medium text-cx-ink">
                                 <div className="flex items-center gap-2">
-                                  <Building2 className="h-3.5 w-3.5 text-[#1F6FEB]" />
+                                  <Building2 className="h-3.5 w-3.5 text-cx-primary" />
                                   <span>{inst.name || 'Unnamed'}</span>
                                 </div>
                               </td>
@@ -239,7 +241,7 @@ export function PlatformDashboardView({
                               <td className="py-3 text-right font-medium text-[#1B2433]">
                                 {inst.collegeCount ?? inst.college_count ?? 0}
                               </td>
-                              <td className="py-3 text-right font-semibold text-[#0B1F3A]">
+                              <td className="py-3 text-right font-semibold text-cx-ink">
                                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono bg-[#E8F0FE] text-[#1D4ED8]">
                                   {inst.userCount ?? inst.user_count ?? 0} users
                                 </span>
@@ -257,11 +259,11 @@ export function PlatformDashboardView({
             <div className="space-y-6">
               {/* Recent Onboarding Activity */}
               <Card>
-                <CardHeader className="py-3.5 border-b border-[#E3E8EF]">
+                <CardHeader className="py-3.5 border-b border-cx-line">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-[#1F6FEB]" />
-                      <CardTitle className="text-sm font-semibold text-[#0B1F3A]">
+                      <Clock className="h-4 w-4 text-cx-primary" />
+                      <CardTitle className="text-sm font-semibold text-cx-ink">
                         Recent Onboarding Activity
                       </CardTitle>
                     </div>
@@ -272,8 +274,8 @@ export function PlatformDashboardView({
                     {institutes.slice(0, 4).map((inst) => (
                       <div key={inst.id} className="py-2.5 flex items-center justify-between">
                         <div>
-                          <p className="text-xs font-semibold text-[#0B1F3A]">{inst.name}</p>
-                          <p className="text-[11px] text-[#475569] font-mono mt-0.5">
+                          <p className="text-xs font-semibold text-cx-ink">{inst.name}</p>
+                          <p className="text-[11px] text-cx-muted font-mono mt-0.5">
                             Code: {inst.code} · {formatDate(inst.created_at)}
                           </p>
                         </div>
@@ -286,17 +288,17 @@ export function PlatformDashboardView({
 
               {/* Recent Platform Audit Events */}
               <Card>
-                <CardHeader className="py-3.5 border-b border-[#E3E8EF]">
+                <CardHeader className="py-3.5 border-b border-cx-line">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <History className="h-4 w-4 text-[#1F6FEB]" />
-                      <CardTitle className="text-sm font-semibold text-[#0B1F3A]">
+                      <History className="h-4 w-4 text-cx-primary" />
+                      <CardTitle className="text-sm font-semibold text-cx-ink">
                         Recent Platform Audit Events
                       </CardTitle>
                     </div>
                     <Link
                       href="/platform/audit"
-                      className="text-xs text-[#1F6FEB] hover:underline flex items-center gap-1"
+                      className="text-xs text-cx-primary hover:underline flex items-center gap-1"
                     >
                       Ledger <ArrowRight className="h-3 w-3" />
                     </Link>
@@ -304,16 +306,16 @@ export function PlatformDashboardView({
                 </CardHeader>
                 <CardContent className="pt-3">
                   {recentAuditEvents.length === 0 ? (
-                    <p className="text-xs text-[#475569] py-2">No recent audit logs found.</p>
+                    <p className="text-xs text-cx-muted py-2">No recent audit logs found.</p>
                   ) : (
                     <div className="space-y-2.5">
                       {recentAuditEvents.map((evt) => (
                         <div
                           key={evt.id}
-                          className="p-2.5 rounded-[6px] border border-[#E3E8EF] bg-white hover:border-[#1F6FEB] transition-colors"
+                          className="p-2.5 rounded-[6px] border border-cx-line bg-white hover:border-[#1F6FEB] transition-colors"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-mono text-[11px] font-bold text-[#1F6FEB]">
+                            <span className="font-mono text-[11px] font-bold text-cx-primary">
                               {evt.action}
                             </span>
                             <span
@@ -326,7 +328,7 @@ export function PlatformDashboardView({
                               {evt.status}
                             </span>
                           </div>
-                          <div className="flex items-center justify-between text-[10px] text-[#475569] mt-1 font-mono">
+                          <div className="flex items-center justify-between text-[10px] text-cx-muted mt-1 font-mono">
                             <span>Tenant: {evt.tenant_code || 'GLOBAL'}</span>
                             <span>{formatDate(evt.event_time)}</span>
                           </div>
@@ -349,37 +351,33 @@ export function PlatformDashboardView({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 data-testid="platform-dashboard-heading" className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
-            Platform Operator Dashboard
-          </h1>
-          <p className="text-xs text-[#475569] mt-1">
-            Global institute registry, multi-tenant lifecycle states, and platform audit trail.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsCustomizeOpen(true)}
-            className="text-xs"
-          >
-            <Sliders className="mr-1.5 h-3.5 w-3.5 text-[#475569]" />
-            Customize Dashboard
-          </Button>
-
-          <Link href="/platform/institutes/new">
-            <Button variant="primary" size="sm" className="text-xs">
-              <Plus className="mr-1.5 h-4 w-4" />
-              Onboard New Institute
+    <div className="mx-auto max-w-6xl space-y-6 p-6" data-testid="iadm01-platform-home">
+      <DeskPageHeader
+        eyebrow="Institutes (IADM-01)"
+        title="Platform Operator Dashboard"
+        badge="IADM-01"
+        titleTestId="platform-dashboard-heading"
+        description="Global institute registry, multi-tenant lifecycle states, and platform audit trail."
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsCustomizeOpen(true)}
+              className="text-xs"
+            >
+              <Sliders className="mr-1.5 h-3.5 w-3.5 text-cx-muted" />
+              Customize Dashboard
             </Button>
-          </Link>
-        </div>
-      </div>
+            <Link href="/platform/institutes/new">
+              <Button variant="primary" size="sm" className="text-xs">
+                <Plus className="mr-1.5 h-4 w-4" />
+                Onboard New Institute
+              </Button>
+            </Link>
+          </>
+        }
+      />
 
       {/* Render Dynamic Widgets */}
       <div className="space-y-6">{widgetOrder.map((widgetId) => renderWidget(widgetId))}</div>
