@@ -67,6 +67,8 @@ public class GatewayConfig {
         routeTable.put("/api/v1/iadm/07", "http://localhost:8105/api/v1/iadm/07");
         // IADM-08 Audit, Health & Operations Oversight (port 8106) — before legacy /api/v1/admin catch-all
         routeTable.put("/api/v1/iadm/08", "http://localhost:8106/api/v1/iadm/08");
+        // CADM-01 College Profile & Configuration (port 8107) — separate service, read-only until delegation contract exists
+        routeTable.put("/api/v1/cadm/01", "http://localhost:8107/api/v1/cadm/01");
         routeTable.put("/api/v1/admin/internal/delegations",
                 "http://localhost:8081/api/v1/admin/internal/delegations");
         routeTable.put("/api/v1/admin/internal/roles",

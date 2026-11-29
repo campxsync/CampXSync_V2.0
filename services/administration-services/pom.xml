@@ -22,6 +22,7 @@
     <modules>
         <module>institute-admin-service</module>
         <module>college-admin-service</module>
+        <module>cadm-01-college-profile-service</module>
         <module>iadm-01-tenant-lifecycle-service</module>
         <module>iadm-02-platform-config-service</module>
         <module>iadm-03-identity-access-service</module>
