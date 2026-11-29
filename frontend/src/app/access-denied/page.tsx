@@ -111,11 +111,6 @@ function AccessDeniedContent() {
 
   return (
     <div className="relative w-full max-w-xl rounded-xl border border-slate-200/60 bg-white/85 p-8 text-center shadow-2xl backdrop-blur-2xl sm:p-10">
-      <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-800 shadow-sm">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />
-        Demo Only
-      </span>
-
       <div className="relative mx-auto mb-6 flex items-center justify-center">
         <div className="absolute inset-0 scale-110 rounded-full bg-gradient-to-tr from-blue-200/40 via-sky-200/30 to-teal-200/30 opacity-30 blur-md" />
         <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-blue-400 via-sky-400 to-teal-400 p-0.5 shadow-lg">

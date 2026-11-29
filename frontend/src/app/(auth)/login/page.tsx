@@ -20,61 +20,6 @@ import { Button } from '@/components/ui/button';
 
 export const dynamic = 'force-dynamic';
 
-function DevQuickSignInStrip() {
-  return (
-    <div className="mb-4 rounded-xl border border-amber-200/80 bg-amber-50 p-3 shadow-sm">
-      <div className="mb-2 flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          <span className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white bg-amber-500">
-            DEMO / DEV ONLY
-          </span>
-          <span className="text-xs font-medium text-amber-900">Quick test session links (not production sign-in)</span>
-        </div>
-      </div>
-      <div className="flex flex-wrap justify-center gap-2">
-        <a
-          id="btn-quick-login-documents"
-          href="/api/auth/test-session?role=college_admin&returnTo=/college/documents"
-          className="rounded-md border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-50"
-        >
-          College Admin — Documents Desk
-        </a>
-        <a
-          id="btn-quick-login-student-documents"
-          data-testid="login-quick-student-documents"
-          href="/api/auth/test-session?role=student&returnTo=/student/documents"
-          className="rounded-md border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50"
-        >
-          Student — Documents Desk
-        </a>
-        <a
-          id="btn-quick-login-guardians"
-          href="/api/auth/test-session?role=college_admin&returnTo=/college/guardians"
-          className="rounded-md border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
-        >
-          College Admin — Guardians Desk
-        </a>
-        <a
-          id="btn-quick-login-lifecycle"
-          data-testid="login-quick-college-lifecycle"
-          href="/api/auth/test-session?role=college_admin&returnTo=/college/lifecycle"
-          className="rounded-md border border-cyan-200 bg-white px-3 py-1.5 text-xs font-semibold text-cyan-700 transition hover:bg-cyan-50"
-        >
-          College Admin — Lifecycle Desk
-        </a>
-        <a
-          id="btn-quick-login-faculty-advisees"
-          data-testid="login-quick-faculty-advisees"
-          href="/api/auth/test-session?role=faculty&returnTo=/faculty/advisees"
-          className="rounded-md border border-amber-200 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100/70"
-        >
-          Faculty Advisor — Advisees Desk
-        </a>
-      </div>
-    </div>
-  );
-}
-
 function LoginForm() {
   const searchParams = useSearchParams();
   const returnTo = searchParams ? searchParams.get('returnTo') : null;
@@ -346,15 +291,52 @@ function LoginForm() {
           </div>
         </form>
 
-        <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5 text-[11px] text-slate-500">
-          <span className="flex items-center gap-1.5">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            Sync Core Engine Online
-          </span>
-          <span className="font-mono text-slate-400">Node ID: US-WEST-2</span>
+        {/* Quick Dev Test Sign-In */}
+        <div className="mt-6 border-t border-slate-100 pt-5 text-center">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Quick Dev Testing Sign-In
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">Development test-session links only — not production sign-in.</p>
+          <div className="mt-2.5 flex flex-wrap justify-center gap-2">
+            <a
+              id="btn-quick-login-documents"
+              href="/api/auth/test-session?role=college_admin&returnTo=/college/documents"
+              className="rounded-md border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-50"
+            >
+              College Admin — Documents Desk
+            </a>
+            <a
+              id="btn-quick-login-student-documents"
+              data-testid="login-quick-student-documents"
+              href="/api/auth/test-session?role=student&returnTo=/student/documents"
+              className="rounded-md border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50"
+            >
+              Student — Documents Desk
+            </a>
+            <a
+              id="btn-quick-login-guardians"
+              href="/api/auth/test-session?role=college_admin&returnTo=/college/guardians"
+              className="rounded-md border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
+            >
+              College Admin — Guardians Desk
+            </a>
+            <a
+              id="btn-quick-login-lifecycle"
+              data-testid="login-quick-college-lifecycle"
+              href="/api/auth/test-session?role=college_admin&returnTo=/college/lifecycle"
+              className="rounded-md border border-cyan-200 bg-white px-3 py-1.5 text-xs font-semibold text-cyan-700 transition hover:bg-cyan-50"
+            >
+              College Admin — Lifecycle Desk
+            </a>
+            <a
+              id="btn-quick-login-faculty-advisees"
+              data-testid="login-quick-faculty-advisees"
+              href="/api/auth/test-session?role=faculty&returnTo=/faculty/advisees"
+              className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              Faculty Advisor — Advisees Desk
+            </a>
+          </div>
         </div>
       </div>
 
@@ -495,7 +477,6 @@ export default function LoginPage() {
 
       <main className="flex flex-1 flex-col items-center justify-center px-4 py-8">
         <div className="w-full max-w-[440px]">
-          <DevQuickSignInStrip />
           <Suspense
             fallback={
               <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">

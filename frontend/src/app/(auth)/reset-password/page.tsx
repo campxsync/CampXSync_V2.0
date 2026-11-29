@@ -273,18 +273,12 @@ function ResetPasswordForm() {
     <div className="relative w-full max-w-[480px] overflow-hidden rounded-xl border border-slate-200/60 bg-white/80 p-8 shadow-xl backdrop-blur-xl">
       <div className="absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-[#1F6FEB] via-sky-400 to-teal-400 opacity-85" />
 
-      <div className="mb-6 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1F6FEB] text-white shadow-sm">
-            <KeyRound className="h-4 w-4" />
-          </div>
-          <span className="font-display text-sm font-semibold tracking-tight text-slate-900">
-            CampX<span className="text-[#1F6FEB]">Sync</span>
-          </span>
+      <div className="mb-6 flex items-center gap-2">
+        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1F6FEB] text-white shadow-sm">
+          <KeyRound className="h-4 w-4" />
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-800 shadow-sm">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />
-          DEMO / DEV ONLY
+        <span className="font-display text-sm font-semibold tracking-tight text-slate-900">
+          CampX<span className="text-[#1F6FEB]">Sync</span>
         </span>
       </div>
 
