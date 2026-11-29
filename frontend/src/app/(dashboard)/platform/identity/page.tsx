@@ -5,9 +5,7 @@ import { cn } from '@/lib/utils';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
 import {
   getIadmDeskMeta,
-  IadmDemoContextStrip,
   IadmDeskShell,
-  IadmGuardrailBanner,
   IadmPlatformQuickNav,
   IadmStatCard,
   iadmDeskSectionClass,
@@ -55,7 +53,6 @@ export default function PlatformIdentityPage() {
   const [q, setQ] = useState('iam.');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [guardrailOpen, setGuardrailOpen] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,16 +94,9 @@ export default function PlatformIdentityPage() {
 
   return (
     <IadmDeskShell className="p-6" data-testid="iadm03-platform-desk">
-      <IadmDemoContextStrip
-        scope="platform"
-        screenLabel="Identity & Access"
-        routeLabel="Route: /platform/identity"
-      />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
-        description={`${desk.description} RBAC matrix §21 remains provisional for this DEV build.`}
-        badge={desk.badge}
+        description={desk.description}
         actions={
           <button
             type="button"
@@ -128,8 +118,6 @@ export default function PlatformIdentityPage() {
           </button>
         }
       />
-
-      {guardrailOpen ? <IadmGuardrailBanner onDismiss={() => setGuardrailOpen(false)} /> : null}
 
       <IadmPlatformQuickNav />
 

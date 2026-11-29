@@ -6,11 +6,9 @@ import { cn } from '@/lib/utils';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
 import {
   getIadmDeskMeta,
-  IadmDemoContextStrip,
   IadmDeskShell,
   IadmInstitutionQuickNav,
   IadmStatCard,
-  iadmDeskMutedLinkClass,
   iadmDeskSectionClass,
 } from '@/app/(dashboard)/platform/identity/iadm-desk-chrome';
 
@@ -79,34 +77,7 @@ export default function InstitutionAccessPage() {
 
   return (
     <IadmDeskShell className="p-6" data-testid="iadm03-institution-desk">
-      <IadmDemoContextStrip
-        scope="institution"
-        screenLabel="Institute Access"
-        routeLabel="Route: /institution/access"
-      />
-      <DeskPageHeader
-        eyebrow={desk.eyebrow}
-        title={desk.title}
-        description={desk.description}
-        badge={desk.badge}
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={iadmDeskMutedLinkClass} data-testid="iadm03-inst-sync-demo">
-              Sync Access Matrix (DEMO)
-            </button>
-            <button type="button" className={iadmDeskMutedLinkClass} data-testid="iadm03-inst-audit-demo">
-              Enclave Access Audit (DEMO)
-            </button>
-            <button
-              type="button"
-              className="rounded-xl bg-gradient-to-r from-blue-700 via-violet-600 to-fuchsia-600 px-4 py-2 text-sm font-semibold text-white shadow-sm"
-              data-testid="iadm03-inst-elevation-demo"
-            >
-              + Request Enclave Elevation (DEMO)
-            </button>
-          </div>
-        }
-      />
+      <DeskPageHeader title={desk.title} description={desk.description} />
 
       <IadmInstitutionQuickNav />
 
@@ -126,7 +97,7 @@ export default function InstitutionAccessPage() {
             value={overview.expiringGrants ?? 0}
             note={
               overview.pendingRequests != null
-                ? `Pending requests: ${overview.pendingRequests} (stitch _2 SLA DEMO)`
+                ? `Pending requests: ${overview.pendingRequests}`
                 : undefined
             }
           />

@@ -317,9 +317,9 @@ export function IadmGuardrailBanner({
     >
       <p className="max-w-3xl leading-relaxed">
         <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-red-700">
-          Restricted enclave access (DEMO):
+          Restricted access:
         </span>{' '}
-        Elevated probe into sovereign medical node blocked by k-anonymity policy §4.2. Action logged with integrity seal.
+        Elevated probe blocked by access policy. Action logged.
       </p>
       {onDismiss ? (
         <button
