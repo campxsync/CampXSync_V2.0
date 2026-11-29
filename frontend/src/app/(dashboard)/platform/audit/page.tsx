@@ -1,5 +1,13 @@
 import { redirect } from 'next/navigation';
-import { History, ShieldCheck, CheckCircle2, Building2, Lock, Activity } from 'lucide-react';
+import { History, ShieldCheck, Building2, Lock } from 'lucide-react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { NoticeBanner } from '@/components/ui/notice-banner';
+import {
+  PlatformIadmDemoContextStrip,
+  PlatformIadmDeskShell,
+  getPlatformIadmDeskMeta,
+  platformIadmSectionClass,
+} from '../platform-iadm-desk-chrome';
 import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
 import { StatCard } from '@/components/ui/stat-card';
@@ -79,17 +87,15 @@ export default async function PlatformAuditPage() {
     console.error('Failed to query platform audit events via Gateway:', err);
   }
 
+  const desk = getPlatformIadmDeskMeta('iadm08-platform-audit');
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
-          Platform Security & Audit Ledger
-        </h1>
-        <p className="text-xs text-cx-muted mt-1">
-          Global multi-tenant governance events, institute provisioning logs, and system RBAC modifications.
-        </p>
-      </div>
+    <PlatformIadmDeskShell data-testid="iadm08-platform-audit-desk" className="space-y-6 p-6">
+      <PlatformIadmDemoContextStrip meta={desk} />
+      <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
+      <NoticeBanner kind="demo" data-testid="iadm08-audit-demo-banner">
+        DEMO VALUES ONLY — synthetic audit ledger simulation. Zero production PII exposed.
+      </NoticeBanner>
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
@@ -120,7 +126,7 @@ export default async function PlatformAuditPage() {
       </div>
 
       {/* Audit Log Table */}
-      <Card>
+      <Card className={platformIadmSectionClass}>
         <CardHeader>
           <CardTitle>Global Platform Audit Trail ({auditEvents.length})</CardTitle>
           <CardDescription>
@@ -191,6 +197,6 @@ export default async function PlatformAuditPage() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </PlatformIadmDeskShell>
   );
 }

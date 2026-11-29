@@ -1,6 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { NoticeBanner } from '@/components/ui/notice-banner';
+import {
+  PlatformIadmDemoContextStrip,
+  PlatformIadmDeskShell,
+  getPlatformIadmDeskMeta,
+  platformIadmSectionClass,
+} from '../platform-iadm-desk-chrome';
 
 type ClassItem = {
   id: string;
@@ -61,6 +69,7 @@ export default function PlatformGovernancePage() {
     domainCode: 'STM',
     recordCategory: 'demo_record',
   });
+  const desk = getPlatformIadmDeskMeta('iadm05-platform');
 
   const load = async () => {
     setLoading(true);
@@ -118,14 +127,13 @@ export default function PlatformGovernancePage() {
   };
 
   return (
-    <main data-testid="iadm05-platform-desk" className="mx-auto max-w-6xl space-y-8 p-6">
-      <header>
-        <h1 className="text-2xl font-semibold font-display text-cx-ink tracking-tight">Data governance</h1>
-        <p className="mt-1 text-sm text-neutral-600">
-          IADM-05 policy catalogue — DEMO ONLY labels; retention durations stay TBC. Domain services
-          execute export/erasure; this desk governs policy only.
-        </p>
-      </header>
+    <PlatformIadmDeskShell data-testid="iadm05-platform-desk" className="p-6">
+      <PlatformIadmDemoContextStrip meta={desk} />
+      <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
+      <NoticeBanner kind="demo" data-testid="iadm05-demo-banner">
+        DEMO ONLY / NOT LEGAL CLASSIFICATIONS (G-06 open) — retention durations stay TBC. Domain services execute
+        export/erasure; this desk governs policy only.
+      </NoticeBanner>
 
       {loading && <p data-testid="iadm05-loading">Loading…</p>}
       {error && (
@@ -139,9 +147,8 @@ export default function PlatformGovernancePage() {
         </p>
       )}
 
-      <section data-testid="iadm05-classification-catalogue" className="space-y-3">
-        <h2 className="text-lg font-medium">Classification catalogue</h2>
-        <p className="text-xs text-amber-800">DEMO ONLY / NOT LEGAL CLASSIFICATIONS (G-06 open)</p>
+      <section data-testid="iadm05-classification-catalogue" className={`${platformIadmSectionClass} space-y-3`}>
+        <h2 className="text-lg font-medium text-cx-ink">Classification catalogue</h2>
         <ul className="divide-y border border-neutral-200">
           {classes.map((c) => (
             <li key={c.id} data-testid={`iadm05-class-row-${c.code}`} className="flex justify-between gap-4 p-3 text-sm">
@@ -210,7 +217,7 @@ export default function PlatformGovernancePage() {
         </div>
       </section>
 
-      <section data-testid="iadm05-retention-register" className="space-y-3">
+      <section data-testid="iadm05-retention-register" className={`${platformIadmSectionClass} space-y-3`}>
         <h2 className="text-lg font-medium">Retention register</h2>
         <ul className="divide-y border border-neutral-200">
           {retention.map((r) => (
@@ -263,7 +270,7 @@ export default function PlatformGovernancePage() {
         </div>
       </section>
 
-      <section data-testid="iadm05-policy-queue" className="space-y-3">
+      <section data-testid="iadm05-policy-queue" className={`${platformIadmSectionClass} space-y-3`}>
         <h2 className="text-lg font-medium">Policy versions</h2>
         <ul className="divide-y border border-neutral-200">
           {policies.map((p) => (
@@ -340,7 +347,7 @@ export default function PlatformGovernancePage() {
         </ul>
       </section>
 
-      <section data-testid="iadm05-export-queue" className="space-y-3">
+      <section data-testid="iadm05-export-queue" className={`${platformIadmSectionClass} space-y-3`}>
         <h2 className="text-lg font-medium">Governance request queue</h2>
         <p className="text-xs text-neutral-600">
           Export / erasure / sharing metadata only — no payloads. Approval ≠ domain execution.
@@ -504,11 +511,11 @@ export default function PlatformGovernancePage() {
       </section>
 
       {history && (
-        <section data-testid="iadm05-policy-history" className="border border-neutral-200 p-3 text-sm">
+        <section data-testid="iadm05-policy-history" className={`${platformIadmSectionClass} text-sm`}>
           <h2 className="font-medium">Policy history</h2>
           <pre className="mt-2 overflow-auto text-xs">{JSON.stringify(history, null, 2)}</pre>
         </section>
       )}
-    </main>
+    </PlatformIadmDeskShell>
   );
 }

@@ -1,6 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { NoticeBanner } from '@/components/ui/notice-banner';
+import {
+  PlatformIadmDemoContextStrip,
+  PlatformIadmDeskShell,
+  getPlatformIadmDeskMeta,
+  platformIadmSectionClass,
+} from '../platform-iadm-desk-chrome';
 
 type MetricBlock = {
   metricCode?: string;
@@ -29,6 +37,7 @@ export default function PlatformAnalyticsPage() {
   const [error, setError] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [windowGrain, setWindowGrain] = useState('month');
+  const desk = getPlatformIadmDeskMeta('iadm06-platform');
 
   const load = async () => {
     setLoading(true);
@@ -152,12 +161,9 @@ export default function PlatformAnalyticsPage() {
     return (
       <div className="space-y-4" data-testid="iadm06-metrics">
         {payload?.demoValuesLabel ? (
-          <p
-            data-testid="iadm06-demo-values-label"
-            className="rounded-[8px] border border-[var(--cx-demo-border)] bg-[var(--cx-demo-bg)] px-3 py-2 text-sm font-semibold text-[var(--cx-demo-fg)]"
-          >
+          <NoticeBanner kind="demo" data-testid="iadm06-demo-values-label">
             {String(payload.demoValuesLabel)}
-          </p>
+          </NoticeBanner>
         ) : null}
         {payload?.policyResolution ? (
           <p data-testid="iadm06-policy-resolution" className="text-sm text-cx-muted">
@@ -183,12 +189,14 @@ export default function PlatformAnalyticsPage() {
                   </li>
                 ))}
                 {(m.withheldGroups || []).map((g, i) => (
-                  <li
-                    key={`${code}-w-${i}`}
-                    data-testid={`iadm06-withheld-${code}-${i}`}
-                    className="rounded-[6px] border border-[var(--cx-withheld-border)] bg-[var(--cx-withheld-bg)] px-2 py-1 text-[var(--cx-withheld-fg)]"
-                  >
-                    {g.key}: WITHHELD ({g.reason})
+                  <li key={`${code}-w-${i}`} className="list-none">
+                    <NoticeBanner
+                      kind="withheld"
+                      data-testid={`iadm06-withheld-${code}-${i}`}
+                      className="text-xs"
+                    >
+                      {g.key}: WITHHELD ({g.reason})
+                    </NoticeBanner>
                   </li>
                 ))}
               </ul>
@@ -229,12 +237,9 @@ export default function PlatformAnalyticsPage() {
             <option value="quarter">quarter</option>
           </select>
         </label>
-        <span
-          data-testid="iadm06-suppression-threshold"
-          className="rounded-[6px] border border-[var(--cx-demo-border)] bg-[var(--cx-demo-bg)] px-2 py-1 text-sm font-medium text-[var(--cx-demo-fg)]"
-        >
+        <NoticeBanner kind="demo" data-testid="iadm06-suppression-threshold" className="inline-flex py-1">
           Suppression threshold (DEMO ONLY): {String(suppression?.threshold ?? '—')}
-        </span>
+        </NoticeBanner>
         <button type="button" data-testid="iadm06-threshold-low" className="rounded bg-cx-canvas px-2 py-1 text-sm" onClick={() => void setThreshold(1)}>
           Demo low
         </button>
@@ -244,9 +249,9 @@ export default function PlatformAnalyticsPage() {
       </div>
 
       <div className="flex flex-wrap gap-2" data-testid="iadm06-fault-controls">
-        <span className="rounded-[6px] border border-[var(--cx-demo-border)] bg-[var(--cx-demo-bg)] px-2 py-0.5 text-sm font-semibold text-[var(--cx-demo-fg)]">
+        <NoticeBanner kind="demo" className="inline-flex py-1">
           DEMO ONLY faults:
-        </span>
+        </NoticeBanner>
         <button type="button" data-testid="iadm06-fault-policy" className="rounded bg-amber-100 px-2 py-1 text-sm" onClick={() => void setOutage({ iadm05Disabled: true })}>
           Unresolved policy
         </button>
@@ -268,46 +273,48 @@ export default function PlatformAnalyticsPage() {
     </>
   );
 
+  const deskHeader = (
+    <>
+      <PlatformIadmDemoContextStrip meta={desk} />
+      <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
+    </>
+  );
+
   if (loading) {
     return (
-      <main data-testid="iadm06-platform-desk" className="mx-auto max-w-5xl space-y-4 p-6">
-        <h1 className="font-display text-2xl font-semibold text-cx-ink">Platform Analytics &amp; Usage Insights</h1>
+      <PlatformIadmDeskShell data-testid="iadm06-platform-desk" className="max-w-5xl p-6">
+        {deskHeader}
         {controls}
         <p className="text-sm text-cx-muted">Loading analytics…</p>
-      </main>
+      </PlatformIadmDeskShell>
     );
   }
 
   if (error) {
     return (
-      <main data-testid="iadm06-platform-desk" className="mx-auto max-w-5xl space-y-4 p-6">
-        <h1 className="font-display text-2xl font-semibold text-cx-ink">Platform Analytics &amp; Usage Insights</h1>
+      <PlatformIadmDeskShell data-testid="iadm06-platform-desk" className="max-w-5xl p-6">
+        {deskHeader}
         {controls}
-        <p
-          data-testid="iadm06-access-denied"
-          className="rounded-[8px] border border-[var(--cx-danger)]/40 bg-[var(--danger-bg)] px-3 py-2 font-semibold text-cx-danger"
-        >
+        <NoticeBanner kind="access-denied" data-testid="iadm06-access-denied">
           {error}
-        </p>
-      </main>
+        </NoticeBanner>
+      </PlatformIadmDeskShell>
     );
   }
 
   return (
-    <main data-testid="iadm06-platform-desk" className="mx-auto max-w-5xl space-y-6 p-6">
-      <header className="space-y-1">
-        <h1 className="font-display text-2xl font-semibold text-cx-ink">Platform Analytics &amp; Usage Insights</h1>
-        <p className="text-sm text-cx-muted">Aggregates only — no raw or person-level rows.</p>
-      </header>
-
+    <PlatformIadmDeskShell data-testid="iadm06-platform-desk" className="max-w-5xl space-y-6 p-6">
+      {deskHeader}
       {controls}
 
       {tab === 'overview' ? (
-        <section data-testid="iadm06-overview">{renderMetrics(overview)}</section>
+        <section data-testid="iadm06-overview" className={platformIadmSectionClass}>
+          {renderMetrics(overview)}
+        </section>
       ) : null}
 
       {tab === 'catalogue' ? (
-        <section data-testid="iadm06-catalogue">
+        <section data-testid="iadm06-catalogue" className={platformIadmSectionClass}>
           <h2 className="mb-2 text-lg font-medium">Metric catalogue (read-only)</h2>
           <ul className="space-y-2">
             {catalogue.map((row) => (
@@ -323,19 +330,25 @@ export default function PlatformAnalyticsPage() {
       ) : null}
 
       {tab === 'comparison' ? (
-        <section data-testid="iadm06-comparison">{renderMetrics(comparison)}</section>
+        <section data-testid="iadm06-comparison" className={platformIadmSectionClass}>
+          {renderMetrics(comparison)}
+        </section>
       ) : null}
 
       {tab === 'entitlements' ? (
-        <section data-testid="iadm06-entitlements">{renderMetrics(entitlements)}</section>
+        <section data-testid="iadm06-entitlements" className={platformIadmSectionClass}>
+          {renderMetrics(entitlements)}
+        </section>
       ) : null}
 
       {tab === 'trends' ? (
-        <section data-testid="iadm06-trends">{renderMetrics(trends)}</section>
+        <section data-testid="iadm06-trends" className={platformIadmSectionClass}>
+          {renderMetrics(trends)}
+        </section>
       ) : null}
 
       {tab === 'export' ? (
-        <section data-testid="iadm06-export" className="space-y-3">
+        <section data-testid="iadm06-export" className={`${platformIadmSectionClass} space-y-3`}>
           <p>Aggregate Export Review — CSV of currently shown figures; metadata only stored.</p>
           <button
             type="button"
@@ -366,6 +379,6 @@ export default function PlatformAnalyticsPage() {
           </ul>
         </section>
       ) : null}
-    </main>
+    </PlatformIadmDeskShell>
   );
 }

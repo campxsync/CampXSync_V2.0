@@ -1,6 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { NoticeBanner } from '@/components/ui/notice-banner';
+import {
+  PlatformIadmDemoContextStrip,
+  PlatformIadmDeskShell,
+  getPlatformIadmDeskMeta,
+  platformIadmSectionClass,
+} from '../platform-iadm-desk-chrome';
 
 type Tab =
   | 'posture'
@@ -38,6 +46,7 @@ export default function PlatformSecurityPage() {
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [proposeCode, setProposeCode] = useState('SEC-STD-NEW');
   const [proposeTitle, setProposeTitle] = useState('Demo proposed standard');
+  const desk = getPlatformIadmDeskMeta('iadm07-platform');
 
   const itemsOf = (body: Row | null): Row[] => {
     if (!body) return [];
@@ -438,7 +447,9 @@ export default function PlatformSecurityPage() {
       </div>
 
       <div className="flex flex-wrap gap-2" data-testid="iadm07-fault-controls">
-        <span className="text-sm text-cx-muted">DEMO ONLY faults:</span>
+        <NoticeBanner kind="demo" className="inline-flex py-1">
+          DEMO ONLY faults:
+        </NoticeBanner>
         <button
           type="button"
           data-testid="iadm07-fault-audit"
@@ -469,25 +480,32 @@ export default function PlatformSecurityPage() {
     </>
   );
 
+  const deskHeader = (
+    <>
+      <PlatformIadmDemoContextStrip meta={desk} />
+      <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
+    </>
+  );
+
   if (loading) {
     return (
-      <main data-testid="iadm07-platform-desk" className="mx-auto max-w-5xl space-y-4 p-6">
-        <h1 className="text-2xl font-semibold font-display text-cx-ink">Security &amp; Compliance Governance</h1>
+      <PlatformIadmDeskShell data-testid="iadm07-platform-desk" className="max-w-5xl space-y-4 p-6">
+        {deskHeader}
         {deskControls}
-        <p>Loading…</p>
-      </main>
+        <p className="text-sm text-cx-muted">Loading…</p>
+      </PlatformIadmDeskShell>
     );
   }
 
   if (error) {
     return (
-      <main data-testid="iadm07-platform-desk" className="mx-auto max-w-5xl space-y-4 p-6">
-        <h1 className="text-2xl font-semibold font-display text-cx-ink">Security &amp; Compliance Governance</h1>
+      <PlatformIadmDeskShell data-testid="iadm07-platform-desk" className="max-w-5xl space-y-4 p-6">
+        {deskHeader}
         {deskControls}
-        <p data-testid="iadm07-access-denied" className="text-red-700">
+        <NoticeBanner kind="access-denied" data-testid="iadm07-access-denied">
           {error}
-        </p>
-      </main>
+        </NoticeBanner>
+      </PlatformIadmDeskShell>
     );
   }
 
@@ -497,18 +515,15 @@ export default function PlatformSecurityPage() {
     tab !== 'findings';
 
   return (
-    <main data-testid="iadm07-platform-desk" className="mx-auto max-w-5xl space-y-6 p-6">
-      <header>
-        <h1 className="text-2xl font-semibold font-display text-cx-ink">Security &amp; Compliance Governance</h1>
-        <p className="text-cx-muted">Registers &amp; posture — governance only, not enforcement.</p>
-        {seededVisible ? (
-          <p data-testid="iadm07-seeded-hint" className="text-xs text-amber-700">
-            DEMO ONLY seeded rows include SEC-FIND-001, SEC-ALERT-001, SEC-EXC-001, SEC-STD-ACCESS, SEC-SRC-STALE.
-          </p>
-        ) : null}
-      </header>
+    <PlatformIadmDeskShell data-testid="iadm07-platform-desk" className="max-w-5xl space-y-6 p-6">
+      {deskHeader}
+      {seededVisible ? (
+        <NoticeBanner kind="demo" data-testid="iadm07-seeded-hint">
+          DEMO ONLY seeded rows include SEC-FIND-001, SEC-ALERT-001, SEC-EXC-001, SEC-STD-ACCESS, SEC-SRC-STALE.
+        </NoticeBanner>
+      ) : null}
       {deskControls}
-      {tabBody()}
-    </main>
+      <div className={platformIadmSectionClass}>{tabBody()}</div>
+    </PlatformIadmDeskShell>
   );
 }

@@ -1,6 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { NoticeBanner } from '@/components/ui/notice-banner';
+import {
+  PlatformIadmDemoContextStrip,
+  PlatformIadmDeskShell,
+  getPlatformIadmDeskMeta,
+  platformIadmSectionClass,
+} from '../platform-iadm-desk-chrome';
 
 type Tab = 'overview' | 'audit' | 'alerts' | 'sla';
 type Row = Record<string, unknown>;
@@ -28,6 +36,7 @@ export default function PlatformOperationsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const desk = getPlatformIadmDeskMeta('iadm08-platform');
 
   const itemsOf = (body: Row | null): Row[] => {
     if (!body) return [];
@@ -141,15 +150,20 @@ export default function PlatformOperationsPage() {
   };
 
   return (
-    <main className="mx-auto max-w-6xl p-6" data-testid="iadm08-platform-desk">
-      <h1 className="text-2xl font-semibold font-display text-cx-ink tracking-tight" data-testid="iadm08-title">
-        Platform Operations
-      </h1>
-      <p className="mt-1 text-sm text-neutral-600">
-        Audit investigation and on-request service health (IADM-08). Read-only; shared audit is authoritative.
-      </p>
+    <PlatformIadmDeskShell data-testid="iadm08-platform-desk" className="p-6">
+      <PlatformIadmDemoContextStrip meta={desk} />
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        description={desk.description}
+        badge={desk.badge}
+        titleTestId="iadm08-title"
+      />
+      <NoticeBanner kind="demo" data-testid="iadm08-demo-banner">
+        DEMO ONLY — audit investigation and on-request health. Shared audit is authoritative.
+      </NoticeBanner>
 
-      <nav className="mt-4 flex flex-wrap gap-2" data-testid="iadm08-tabs">
+      <nav className="flex flex-wrap gap-2" data-testid="iadm08-tabs">
         {(['overview', 'audit', 'alerts', 'sla'] as Tab[]).map((t) => (
           <button
             key={t}
@@ -164,9 +178,9 @@ export default function PlatformOperationsPage() {
       </nav>
 
       {limits && (
-        <p className="mt-2 text-xs text-neutral-500" data-testid="iadm08-limits">
+        <NoticeBanner kind="demo" data-testid="iadm08-limits" className="text-xs">
           DEMO ONLY limits: max window {String(limits.maxWindowDays)} days · page size {String(limits.pageSize)}
-        </p>
+        </NoticeBanner>
       )}
 
       {loading && <p className="mt-4" data-testid="iadm08-loading">Loading…</p>}
@@ -318,6 +332,6 @@ export default function PlatformOperationsPage() {
           <p className="text-sm text-neutral-600">{String(sla.message)}</p>
         </section>
       )}
-    </main>
+    </PlatformIadmDeskShell>
   );
 }

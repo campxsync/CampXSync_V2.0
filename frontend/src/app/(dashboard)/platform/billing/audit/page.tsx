@@ -1,11 +1,20 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { NoticeBanner } from '@/components/ui/notice-banner';
+import {
+  PlatformIadmDemoContextStrip,
+  PlatformIadmDeskShell,
+  getPlatformIadmDeskMeta,
+  platformIadmSectionClass,
+} from '../../platform-iadm-desk-chrome';
 
 /**
  * IADM-04 Auditor billing evidence desk (US-036) — read-only.
  */
 export default function PlatformBillingAuditPage() {
+  const desk = getPlatformIadmDeskMeta('iadm04-platform-audit');
   const [payload, setPayload] = useState<{
     invoices?: Array<{ id: string; status?: string; internalRef?: string; amountMinorUnits?: number }>;
     subscriptionHistory?: Array<{ subscriptionId?: string; fromStatus?: string; toStatus?: string; reason?: string }>;
@@ -27,21 +36,26 @@ export default function PlatformBillingAuditPage() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-4xl space-y-8 p-6" data-testid="iadm04-audit-evidence-desk">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-cx-ink" data-testid="iadm04-audit-title">
-          Billing audit evidence
-        </h1>
-        <p className="text-sm text-[#5B6573]">Read-only invoices, history, and payment references. No mutations.</p>
-      </header>
+    <PlatformIadmDeskShell data-testid="iadm04-audit-evidence-desk" className="max-w-4xl p-6">
+      <PlatformIadmDemoContextStrip meta={desk} />
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        description={desk.description}
+        badge={desk.badge}
+        titleTestId="iadm04-audit-title"
+      />
+      <NoticeBanner kind="demo" data-testid="iadm04-audit-demo-banner">
+        DEMO ONLY — read-only billing evidence. Mutation controls are absent on this desk.
+      </NoticeBanner>
       {error && (
         <p className="text-sm text-red-700" data-testid="iadm04-audit-error">
           {error}
         </p>
       )}
-      <section className="space-y-2" data-testid="iadm04-audit-invoices">
-        <h2 className="text-lg font-medium">Invoices</h2>
-        <ul className="space-y-1 text-sm">
+      <section className={`${platformIadmSectionClass} space-y-2`} data-testid="iadm04-audit-invoices">
+        <h2 className="text-lg font-medium text-cx-ink">Invoices</h2>
+        <ul className="space-y-1 text-sm text-cx-ink">
           {(payload?.invoices || []).slice(0, 20).map((inv) => (
             <li key={inv.id}>
               {inv.internalRef || inv.id.slice(0, 8)} — {inv.status} — {inv.amountMinorUnits}
@@ -49,9 +63,9 @@ export default function PlatformBillingAuditPage() {
           ))}
         </ul>
       </section>
-      <section className="space-y-2" data-testid="iadm04-audit-history">
-        <h2 className="text-lg font-medium">Subscription history</h2>
-        <ul className="space-y-1 text-sm">
+      <section className={`${platformIadmSectionClass} space-y-2`} data-testid="iadm04-audit-history">
+        <h2 className="text-lg font-medium text-cx-ink">Subscription history</h2>
+        <ul className="space-y-1 text-sm text-cx-ink">
           {(payload?.subscriptionHistory || []).slice(0, 20).map((h, i) => (
             <li key={`${h.subscriptionId}-${i}`}>
               {h.subscriptionId?.slice(0, 8)} {h.fromStatus}→{h.toStatus} ({h.reason})
@@ -59,11 +73,11 @@ export default function PlatformBillingAuditPage() {
           ))}
         </ul>
       </section>
-      <section className="space-y-2">
-        <p className="text-sm text-[#5B6573]">Mutation controls are absent on this desk.</p>
+      <section className={`${platformIadmSectionClass} space-y-2`}>
+        <p className="text-sm text-cx-muted">Mutation controls are absent on this desk.</p>
         <button
           type="button"
-          className="rounded border border-cx-line px-3 py-1.5 text-sm"
+          className="rounded-xl border border-cx-line bg-cx-canvas px-3 py-1.5 text-sm hover:bg-cx-surface"
           data-testid="iadm04-audit-mutation-probe"
           onClick={async () => {
             const res = await fetch('/api/platform/billing?view=invoices', {
@@ -78,11 +92,11 @@ export default function PlatformBillingAuditPage() {
           Probe mutation (expect deny)
         </button>
         {denyMsg && (
-          <p className="text-sm text-[#5B6573]" data-testid="iadm04-audit-deny-msg">
+          <p className="text-sm text-cx-muted" data-testid="iadm04-audit-deny-msg">
             {denyMsg}
           </p>
         )}
       </section>
-    </main>
+    </PlatformIadmDeskShell>
   );
 }

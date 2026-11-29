@@ -1,6 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { NoticeBanner } from '@/components/ui/notice-banner';
+import {
+  InstitutionIadmDemoContextStrip,
+  InstitutionIadmDeskShell,
+  getInstitutionIadmDeskMeta,
+  institutionIadmSectionClass,
+} from '../institution-iadm-desk-chrome';
 
 type Entitlement = {
   entitlementKey?: string;
@@ -56,15 +64,17 @@ export default function InstitutionBillingPage() {
 
   const sub = data?.subscription;
   const pending = sub?.status === 'PENDING';
+  const desk = getInstitutionIadmDeskMeta('iadm04-institution');
 
   return (
-    <main className="mx-auto max-w-3xl space-y-8 p-6" data-testid="iadm04-institution-desk">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-cx-ink">Institute subscription</h1>
-        <p className="text-sm text-[#5B6573]">Your current plan, state, and included entitlements.</p>
-      </header>
+    <InstitutionIadmDeskShell data-testid="iadm04-institution-desk" className="p-6">
+      <InstitutionIadmDemoContextStrip meta={desk} />
+      <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
+      <NoticeBanner kind="demo" data-testid="iadm04-inst-demo-banner">
+        DEMO ONLY — institute subscription view. Commercial access follows live subscription state.
+      </NoticeBanner>
 
-      {loading && <p className="text-sm text-[#5B6573]">Loading…</p>}
+      {loading && <p className="text-sm text-cx-muted">Loading…</p>}
       {error && (
         <p className="text-sm text-red-700" data-testid="iadm04-institution-error">
           {error}
@@ -73,22 +83,22 @@ export default function InstitutionBillingPage() {
 
       {!loading && !error && (
         <>
-          <section className="space-y-2" data-testid="iadm04-own-subscription">
+          <section className={`${institutionIadmSectionClass} space-y-2`} data-testid="iadm04-own-subscription">
             {sub ? (
               <dl className="grid grid-cols-2 gap-3 text-sm">
-                <dt className="text-[#5B6573]">Plan</dt>
+                <dt className="text-cx-muted">Plan</dt>
                 <dd>
                   {sub.planName || sub.planCode}
                 </dd>
-                <dt className="text-[#5B6573]">Status</dt>
+                <dt className="text-cx-muted">Status</dt>
                 <dd data-testid="iadm04-own-status">{sub.status}</dd>
-                <dt className="text-[#5B6573]">Start</dt>
+                <dt className="text-cx-muted">Start</dt>
                 <dd>{sub.startDate || '—'}</dd>
-                <dt className="text-[#5B6573]">Trial / renewal</dt>
+                <dt className="text-cx-muted">Trial / renewal</dt>
                 <dd>{sub.trialEndsOn || sub.endDate || '—'}</dd>
               </dl>
             ) : (
-              <p className="text-sm text-[#5B6573]">No current subscription.</p>
+              <p className="text-sm text-cx-muted">No current subscription.</p>
             )}
             {pending && (
               <div
@@ -125,16 +135,16 @@ export default function InstitutionBillingPage() {
                 subscription exists.
               </p>
             )}
-            <p className="text-sm text-[#5B6573]" data-testid="iadm04-access-flag">
+            <p className="text-sm text-cx-muted" data-testid="iadm04-access-flag">
               Commercial access: {data?.accessAllowed ? 'allowed' : 'denied'}
               {data?.reason ? ` (${data.reason})` : ''}
             </p>
           </section>
 
-          <section className="space-y-2" data-testid="iadm04-own-entitlements">
+          <section className={`${institutionIadmSectionClass} space-y-2`} data-testid="iadm04-own-entitlements">
             <h2 className="text-lg font-medium text-cx-ink">Entitlements</h2>
             {(data?.entitlements || []).length === 0 ? (
-              <p className="text-sm text-[#5B6573]">None available for the current state.</p>
+              <p className="text-sm text-cx-muted">None available for the current state.</p>
             ) : (
               <ul className="space-y-1 text-sm">
                 {(data?.entitlements || []).map((e) => (
@@ -152,7 +162,7 @@ export default function InstitutionBillingPage() {
           <InstitutionPlanChange />
         </>
       )}
-    </main>
+    </InstitutionIadmDeskShell>
   );
 }
 
@@ -171,7 +181,7 @@ function InstitutionUsage() {
     })();
   }, []);
   return (
-    <section className="space-y-2" data-testid="iadm04-own-usage">
+    <section className={`${institutionIadmSectionClass} space-y-2`} data-testid="iadm04-own-usage">
       <h2 className="text-lg font-medium text-cx-ink">Usage vs quota</h2>
       {payload?.incompleteData && (
         <p className="text-sm text-amber-800" data-testid="iadm04-usage-incomplete">
@@ -179,7 +189,7 @@ function InstitutionUsage() {
         </p>
       )}
       {(payload?.limits || []).length === 0 && (payload?.usage || []).length === 0 ? (
-        <p className="text-sm text-[#5B6573]">No usage recorded for this period.</p>
+        <p className="text-sm text-cx-muted">No usage recorded for this period.</p>
       ) : (
         <ul className="space-y-1 text-sm" data-testid="iadm04-usage-list">
           {(payload?.limits || []).map((lim) => {
@@ -207,10 +217,10 @@ function InstitutionInvoices() {
     })();
   }, []);
   return (
-    <section className="space-y-2" data-testid="iadm04-own-invoices">
+    <section className={`${institutionIadmSectionClass} space-y-2`} data-testid="iadm04-own-invoices">
       <h2 className="text-lg font-medium text-cx-ink">Invoices</h2>
       {items.length === 0 ? (
-        <p className="text-sm text-[#5B6573]">No invoices yet.</p>
+        <p className="text-sm text-cx-muted">No invoices yet.</p>
       ) : (
         <ul className="space-y-1 text-sm">
           {items.map((inv) => (
@@ -237,9 +247,9 @@ function InstitutionPlanChange() {
     })();
   }, []);
   return (
-    <section className="space-y-2" data-testid="iadm04-plan-change-request">
+    <section className={`${institutionIadmSectionClass} space-y-2`} data-testid="iadm04-plan-change-request">
       <h2 className="text-lg font-medium text-cx-ink">Request plan change</h2>
-      <p className="text-sm text-[#5B6573]">Creates a request only — Super Admin must approve. Not applied directly.</p>
+      <p className="text-sm text-cx-muted">Creates a request only — Super Admin must approve. Not applied directly.</p>
       <label className="block text-sm">
         Requested plan id (UUID)
         <input
@@ -272,7 +282,7 @@ function InstitutionPlanChange() {
         Submit request
       </button>
       {msg && (
-        <p className="text-sm text-[#5B6573]" data-testid="iadm04-plan-change-msg">
+        <p className="text-sm text-cx-muted" data-testid="iadm04-plan-change-msg">
           {msg}
         </p>
       )}
