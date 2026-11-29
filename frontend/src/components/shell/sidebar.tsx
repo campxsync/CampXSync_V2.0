@@ -132,14 +132,11 @@ export function Sidebar({
 
         {(!collapsed || mobileOpen) && (
           <div className="border-b border-slate-100/80 bg-slate-50/50 px-4 py-3">
-            <div className="flex items-center justify-between rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 shadow-sm">
+            <div className="flex items-center rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 shadow-sm">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-500" />
+                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
                 <span className="truncate text-xs font-semibold text-slate-700">{roleLabel(role)}</span>
               </div>
-              <span className="shrink-0 rounded border border-amber-300 bg-amber-100 px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-amber-800">
-                DEMO ROLE
-              </span>
             </div>
           </div>
         )}
@@ -210,16 +207,10 @@ export function Sidebar({
         )}
 
         {(!collapsed || mobileOpen) && (
-          <div className="flex flex-col gap-2 border-t border-slate-200/80 bg-slate-50/60 p-4">
-            <div className="flex items-center justify-between font-mono text-[11px] text-slate-500">
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-blue-500" />
-                Fabric Mesh
-              </span>
-              <span className="text-slate-400">DEMO</span>
-            </div>
+          <div className="border-t border-slate-200/80 bg-slate-50/60 p-4">
             <div className="text-[10px] leading-tight text-slate-400">
-              Shared Layout · {roleLabel(role)}
+              {roleLabel(role)}
+              {tenantName ? ` · ${tenantName}` : ''}
             </div>
           </div>
         )}

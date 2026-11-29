@@ -8,7 +8,6 @@ import {
   Building,
   ChevronDown,
   Menu,
-  AlertTriangle,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -89,18 +88,10 @@ export function Topbar({
           <span className="max-w-[130px] truncate text-sm font-semibold text-slate-900 sm:max-w-[220px] md:max-w-none">
             {tenantName || 'CampXSync Enterprise Platform'}
           </span>
-          <span className="hidden rounded border border-slate-200/80 bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600 sm:inline">
-            DESK CHROME
-          </span>
         </div>
       </div>
 
       <div className="flex shrink-0 items-center gap-2 sm:gap-3" suppressHydrationWarning>
-        <div className="hidden items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 font-mono text-xs font-medium text-amber-800 md:flex">
-          <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-          <span>DEMO SANDBOX</span>
-        </div>
-
         {getRoleBadge()}
 
         {mounted && onOpenPreferences && (
