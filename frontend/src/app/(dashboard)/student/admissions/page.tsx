@@ -47,9 +47,8 @@ export default async function ApplicantPortalPage() {
   return (
     <div className="space-y-6">
       <DeskPageHeader
-        eyebrow="STM-02 • Applicant Portal"
-        title="STM-02 - Student Admissions"
-        badge="DEMO VIEW"
+        eyebrow="Applicant Portal"
+        title="Applicant Admissions Portal"
         description={`Application lifecycle, track enrollment progress, and institutional admission verification. Welcome, ${displayName || email}.`}
         actions={<Badge status="ACTIVE" label="Self-Service" />}
       />

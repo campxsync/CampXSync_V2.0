@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ShieldCheck, Users } from 'lucide-react';
+import { Users } from 'lucide-react';
 import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
 import { cn } from '@/lib/utils';
 
@@ -104,15 +104,9 @@ export default function StudentGuardiansPage() {
 
   return (
     <main className="relative mx-auto max-w-4xl space-y-6">
-      <div className={cn(deskGlassPanelClass, 'flex items-center gap-2 p-3 text-xs text-cx-muted')} role="status">
-        <ShieldCheck className="h-4 w-4 text-cx-primary" aria-hidden="true" />
-        <span>DEMO ONLY • Guardian ledger and FERPA disclosures for evaluation only.</span>
-      </div>
-
       <DeskPageHeader
-        eyebrow="STM-05 • Student Portal"
-        title="STM-05 - Student Guardians"
-        badge="DEMO VIEW"
+        eyebrow="Student Portal · Guardians"
+        title="Guardians & Consent"
         titleTestId="student-guardians-heading"
         description="Collegiate parent and guardian ledger, emergency proxy authorizations, and FERPA communication disclosures."
         actions={

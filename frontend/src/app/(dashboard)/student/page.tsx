@@ -259,8 +259,7 @@ export default async function StudentDashboardPage() {
       >
         <DeskPageHeader
           eyebrow="Student Portal • Home"
-          title="Student home"
-          badge="DEMO VIEW"
+          title="My Academic Portal & Attendance"
           titleTestId="student-dashboard-heading"
           description="Welcome back to your collegiate student workspace. Overview of academic enrollment, verified credentials, and notifications."
           actions={

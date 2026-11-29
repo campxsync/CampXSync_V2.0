@@ -472,15 +472,9 @@ export default function StudentDocumentsPage() {
 
   return (
     <div className="relative space-y-6">
-      <div className={cn(deskGlassPanelClass, 'flex items-center gap-2 p-3 text-xs text-cx-muted')} role="status">
-        <ShieldCheck className="h-4 w-4 text-cx-primary" aria-hidden="true" />
-        <span>DEMO ONLY • Document verification desk for evaluation only.</span>
-      </div>
-
       <DeskPageHeader
-        eyebrow="STM-06 • Student Portal"
-        title="STM-06 - Student Documents"
-        badge="DEMO VIEW"
+        eyebrow="Student Portal · Documents"
+        title="Student Documents Desk"
         titleTestId="student-documents-heading"
         description="Verify stage requirements, upload mandatory certifications, and track verification status."
         actions={

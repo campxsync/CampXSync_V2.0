@@ -5,9 +5,8 @@ import { Calendar, Clock, MapPin, BookOpen } from 'lucide-react';
 import { StatCard } from '@/components/ui/stat-card';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
-import { cn } from '@/lib/utils';
-import { ShieldCheck, CalendarDays } from 'lucide-react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CalendarDays } from 'lucide-react';
 
 type TimetableEntry = {
   id?: string;
@@ -72,23 +71,9 @@ export default function StudentTimetablePage() {
 
   return (
     <div className="relative space-y-6" data-testid="student-timetable-page">
-      <div
-        className={cn(deskGlassPanelClass, 'flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between')}
-        role="status"
-      >
-        <div className="flex items-center gap-2 text-xs text-cx-muted">
-          <ShieldCheck className="h-4 w-4 text-cx-primary" aria-hidden="true" />
-          <span>DEMO ONLY • Collegiate timetable schedule for evaluation only.</span>
-        </div>
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-cx-muted">
-          Read-Only Demo Mode
-        </span>
-      </div>
-
       <DeskPageHeader
-        eyebrow="Academic Session"
+        eyebrow="Student Portal · Timetable"
         title="Timetable"
-        badge="DEMO VIEW"
         titleTestId="student-timetable-title"
         description="Your published weekly schedule from your enrolled batch. Batch identity is resolved from your login — never from a browser-supplied batch id."
         actions={

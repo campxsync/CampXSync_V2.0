@@ -132,18 +132,9 @@ export default function StudentLifecyclePage() {
 
   return (
     <main className="relative mx-auto max-w-4xl space-y-6">
-      <div
-        className={cn(deskGlassPanelClass, 'flex items-center gap-2 p-3 text-xs text-cx-muted')}
-        role="status"
-      >
-        <ShieldCheck className="h-4 w-4 shrink-0 text-cx-primary" aria-hidden="true" />
-        <span>DEMO ONLY • Lifecycle petitions and status transitions for evaluation only.</span>
-      </div>
-
       <DeskPageHeader
-        eyebrow="STM-04 • Student Portal"
-        title="STM-04 - Student Lifecycle"
-        badge="DEMO VIEW"
+        eyebrow="Student Portal · Lifecycle"
+        title="Student Lifecycle Desk"
         titleTestId="student-lifecycle-heading"
         description="Manage academic status, submit program transfer, leave of absence, and track registrar decisions."
         actions={
