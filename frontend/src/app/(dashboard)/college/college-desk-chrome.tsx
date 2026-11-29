@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 
 export type CadmDeskKey =
   | 'dashboard'
+  | 'profile'
   | 'documents'
   | 'lifecycle'
   | 'governance'
@@ -36,6 +37,12 @@ export const CADM_DESK_META: Record<CadmDeskKey, CadmDeskMeta> = {
     title: 'College Operations Dashboard',
     description:
       'Operational overview with attendance metrics, roster governance, and timetable compliance for your college.',
+  },
+  profile: {
+    eyebrow: '',
+    title: 'College Profile & Configuration',
+    description:
+      'Read-only college identity, effective configuration, and scope context while CADM-01 waits for an IADM delegation contract.',
   },
   documents: {
     eyebrow: '',

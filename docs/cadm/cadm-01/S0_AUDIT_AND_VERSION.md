@@ -22,7 +22,8 @@ Every college change must leave evidence in the one shared audit (`audit.events`
 ### Tests
 
 - Unit: `DurableAuditWriterTest.auditUnavailableRefuses` PASS
-- Live probe: run against DEV after service start (evidence under `docs/cadm/cadm-01/evidence/` when executed)
+- Live labelled test event (no CADM-01 data change): `audit.log_event` → audit_id `16bf7b1f-405a-4a91-b60f-9290f4882267`, action `CADM01_TEST_AUDIT_PROBE`, DEV 2026-11-29
+- Service `POST /audit-probe` available once CADM-01 is running under the gateway
 
 ## CADM-01-US-009 — Version check
 

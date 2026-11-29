@@ -65,6 +65,7 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
   ],
   college_admin: [
     { title: 'Dashboard', href: '/college', icon: LayoutDashboard },
+    { title: 'College Profile', href: '/college/profile', icon: Building2 },
     { title: 'Security summary', href: '/college/security', icon: ClipboardCheck },
     { title: 'Admissions & Applications', href: '/college/admissions', icon: FileText },
     { title: 'Course Registration Desk', href: '/college/enrollment', icon: BookOpen },
