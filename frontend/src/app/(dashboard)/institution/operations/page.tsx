@@ -59,9 +59,6 @@ export default function InstitutionOperationsPage() {
         badge={desk.badge}
         titleTestId="iadm08-institution-title"
       />
-      <NoticeBanner kind="demo" data-testid="iadm08-inst-demo-banner">
-        DEMO ONLY — own-institute audit activity. Platform service health is not available here.
-      </NoticeBanner>
       {error && (
         <p className="text-red-700" data-testid="iadm08-institution-error">
           {error}

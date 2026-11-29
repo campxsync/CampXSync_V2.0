@@ -1,6 +1,5 @@
 import React from 'react';
 import Link from 'next/link';
-import { Fingerprint, Lock, Network, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
 
@@ -42,7 +41,7 @@ export interface IadmDeskMeta {
 
 export const IADM_DESK_META: Record<IadmDeskKey, IadmDeskMeta> = {
   overview: {
-    eyebrow: 'IADM-03 ACCESS DESK',
+    eyebrow: 'PLATFORM ACCESS',
     title: 'Identity and Access',
     description:
       'Federated role-based access control and cryptographic privilege directory across collegiate mesh nodes. Platform Operator (R01) scope.',
@@ -50,7 +49,7 @@ export const IADM_DESK_META: Record<IadmDeskKey, IadmDeskMeta> = {
     route: '/platform/identity',
   },
   governance: {
-    eyebrow: 'IADM-03 • GOVERNANCE READ',
+    eyebrow: 'GOVERNANCE READ',
     title: 'Identity Governance',
     description:
       'Ceiling and claims contract for gateway consumers. Collegiate identity governance policy enforcement, zero-trust role lifecycle, and SoD matrices (DEMO labels where synthetic).',
@@ -125,7 +124,7 @@ export const IADM_DESK_META: Record<IadmDeskKey, IadmDeskMeta> = {
     route: '/platform/identity/catalog-changes',
   },
   evidence: {
-    eyebrow: 'AUDITOR LEDGER (DEMO)',
+    eyebrow: 'AUDITOR LEDGER',
     title: 'Access evidence',
     description:
       'Auditor (R28) read-only view of role catalogue counts, administrator profiles, and IADM-03 audit evidence. No mutation controls on this desk.',
@@ -140,7 +139,7 @@ export const IADM_DESK_META: Record<IadmDeskKey, IadmDeskMeta> = {
     route: '/platform/identity/technical',
   },
   'institution-overview': {
-    eyebrow: 'INSTITUTION ACCESS GOVERNANCE (DEMO)',
+    eyebrow: 'INSTITUTION ACCESS',
     title: 'Access',
     description:
       'Institution-wide access governance for your institute only. Cross-institute rows are never shown (R03 scope).',
@@ -216,55 +215,13 @@ export function IadmDeskShell({
   );
 }
 
-export function IadmDemoContextStrip({
-  scope,
-  screenLabel,
-  routeLabel,
-  className,
-}: {
+export function IadmDemoContextStrip(_props: {
   scope: IadmDeskScope;
   screenLabel: string;
   routeLabel?: string;
   className?: string;
 }) {
-  const scopeLabel = scope === 'platform' ? IADM_PLATFORM_SCOPE : IADM_INSTITUTION_SCOPE;
-  return (
-    <div
-      className={cn(
-        'flex flex-col gap-3 rounded-xl border border-indigo-100/80 bg-indigo-50/40 px-4 py-2.5 shadow-sm backdrop-blur-md md:flex-row md:items-center md:justify-between',
-        className,
-      )}
-    >
-      <div className="flex flex-wrap items-center gap-2.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-rose-800">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-600" />
-          DEMO VIEW • READ-ONLY
-        </span>
-        <span className="text-xs font-medium text-slate-600">IADM-03 — {screenLabel}</span>
-        {routeLabel ? (
-          <span className="hidden font-mono text-[10px] text-cx-muted sm:inline">{routeLabel}</span>
-        ) : null}
-      </div>
-      <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 shadow-sm">
-          <Network className="h-3 w-3 text-blue-600" />
-          {scope === 'platform' ? IADM_DEMO_MESH : 'PHU-FED-01 (DEMO)'}
-        </span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 shadow-sm">
-          <Shield className="h-3 w-3 text-violet-600" />
-          {scopeLabel}
-        </span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 shadow-sm">
-          <Fingerprint className="h-3 w-3 text-fuchsia-700" />
-          SYNTHETIC SANDBOX
-        </span>
-        <span className="hidden items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 shadow-sm lg:inline-flex">
-          <Lock className="h-3 w-3 text-amber-700" />
-          EPOCH #418 (DEMO)
-        </span>
-      </div>
-    </div>
-  );
+  return null;
 }
 
 export function IadmStatCard({

@@ -100,9 +100,6 @@ export default function InstitutionAnalyticsPage() {
   return (
     <InstitutionIadmDeskShell data-testid="iadm06-institution-desk" className="space-y-6 p-6">
       {deskHeader}
-      <NoticeBanner kind="demo" data-testid="iadm06-inst-demo-banner">
-        DEMO ONLY — own-institute aggregates only. No cross-institute comparison.
-      </NoticeBanner>
       <p data-testid="iadm06-scope-tenant" className="text-sm text-cx-ink">
         Scope: {String(overview?.scopeTenantId || '')}
       </p>

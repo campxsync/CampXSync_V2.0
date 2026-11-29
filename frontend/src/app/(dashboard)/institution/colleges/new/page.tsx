@@ -62,9 +62,7 @@ export default function RegisterCollegePage() {
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Colleges
       </Link>
       <DeskPageHeader
-        eyebrow="IADM-01 • New college"
         title="Register college"
-        badge="IADM-01 • DEMO ONLY"
         description="Creates a college under your institute in ONBOARDING state (US-006)."
       />
 

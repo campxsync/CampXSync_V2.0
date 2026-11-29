@@ -353,9 +353,7 @@ export function PlatformDashboardView({
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-6" data-testid="iadm01-platform-home">
       <DeskPageHeader
-        eyebrow="Institutes (IADM-01)"
         title="Platform Operator Dashboard"
-        badge="IADM-01"
         titleTestId="platform-dashboard-heading"
         description="Global institute registry, multi-tenant lifecycle states, and platform audit trail."
         actions={

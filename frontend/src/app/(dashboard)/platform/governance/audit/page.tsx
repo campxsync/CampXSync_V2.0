@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { NoticeBanner } from '@/components/ui/notice-banner';
 import {
   PlatformIadmDemoContextStrip,
   PlatformIadmDeskShell,
@@ -41,9 +40,6 @@ export default function GovernanceAuditPage() {
     <PlatformIadmDeskShell data-testid="iadm05-auditor-desk" className="max-w-4xl p-6">
       <PlatformIadmDemoContextStrip meta={desk} />
       <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
-      <NoticeBanner kind="demo" data-testid="iadm05-auditor-demo-banner">
-        DEMO ONLY — Auditor (R28) read-only view. No write or audit-administration controls.
-      </NoticeBanner>
       {error && (
         <p data-testid="iadm05-auditor-error" className="text-sm text-red-700">
           {error}

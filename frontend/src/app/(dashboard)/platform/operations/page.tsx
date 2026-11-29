@@ -159,10 +159,6 @@ export default function PlatformOperationsPage() {
         badge={desk.badge}
         titleTestId="iadm08-title"
       />
-      <NoticeBanner kind="demo" data-testid="iadm08-demo-banner">
-        DEMO ONLY — audit investigation and on-request health. Shared audit is authoritative.
-      </NoticeBanner>
-
       <nav className="flex flex-wrap gap-2" data-testid="iadm08-tabs">
         {(['overview', 'audit', 'alerts', 'sla'] as Tab[]).map((t) => (
           <button

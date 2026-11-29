@@ -50,9 +50,7 @@ export function InstitutionHomeClient() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6" data-testid="iadm01-r03-home">
       <DeskPageHeader
-        eyebrow="IADM-01 • Institution Admin"
         title="Institution Admin home"
-        badge="IADM-01 • DEMO ONLY"
         description="Your institute workspace and next onboarding steps."
       />
 

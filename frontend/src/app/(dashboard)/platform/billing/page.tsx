@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { NoticeBanner } from '@/components/ui/notice-banner';
 import {
   PlatformIadmDemoContextStrip,
   PlatformIadmDeskShell,
@@ -156,10 +155,6 @@ export default function PlatformBillingPage() {
         badge={desk.badge}
         titleTestId="iadm04-platform-title"
       />
-      <NoticeBanner kind="demo" data-testid="iadm04-demo-banner">
-        DEMO ONLY — billing desk uses simulated plans, invoices, and payment callbacks. No live settlement.
-      </NoticeBanner>
-
       {loading && (
         <p className="text-sm text-cx-muted" data-testid="iadm04-loading">
           Loading…

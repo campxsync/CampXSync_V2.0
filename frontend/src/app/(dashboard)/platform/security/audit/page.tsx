@@ -51,9 +51,6 @@ export default function PlatformSecurityAuditPage() {
     <PlatformIadmDeskShell data-testid="iadm07-auditor-desk" className="max-w-4xl p-6">
       <PlatformIadmDemoContextStrip meta={desk} />
       <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
-      <NoticeBanner kind="demo" data-testid="iadm07-auditor-demo-banner">
-        DEMO ONLY — Auditor may inspect IADM07_% audit rows; mutations are denied.
-      </NoticeBanner>
       {error ? (
         <NoticeBanner kind="access-denied" data-testid="iadm07-access-denied">
           {error}

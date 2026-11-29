@@ -75,9 +75,7 @@ export function InstitutesRegistryClient({
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-6" data-testid="iadm01-institutes-registry">
       <DeskPageHeader
-        eyebrow="IADM-01 — Institutes Registry"
         title="Institutes & Tenancies Registry"
-        badge="IADM-01 Specimen"
         description="Authoritative registry of all provisioned institutions, university campuses, and multi-tenant nodes."
         actions={
           <Link href="/platform/institutes/new">

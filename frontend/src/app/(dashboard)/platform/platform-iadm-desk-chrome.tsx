@@ -2,10 +2,8 @@ import React from 'react';
 import {
   Activity,
   BarChart3,
-  CreditCard,
   FileSearch,
   Gauge,
-  Network,
   Scale,
   Shield,
   Wallet,
@@ -37,8 +35,8 @@ export interface PlatformIadmDeskMeta {
 
 export const PLATFORM_IADM_DESK_META: Record<PlatformIadmDeskKey, PlatformIadmDeskMeta> = {
   'iadm04-platform': {
-    module: 'IADM-04',
-    eyebrow: 'CONSORTIUM LICENSING (DEMO)',
+    module: 'iadm04',
+    eyebrow: 'BILLING & SUBSCRIPTIONS',
     title: 'Billing & subscriptions',
     description:
       'Plan catalogue, institute subscriptions, invoices, payments, renewals, and DEMO trial policy. Monolith billing remains until cutover.',
@@ -47,8 +45,8 @@ export const PLATFORM_IADM_DESK_META: Record<PlatformIadmDeskKey, PlatformIadmDe
     icon: Wallet,
   },
   'iadm04-platform-audit': {
-    module: 'IADM-04',
-    eyebrow: 'BILLING AUDIT EVIDENCE (DEMO)',
+    module: 'iadm04',
+    eyebrow: 'BILLING AUDIT EVIDENCE',
     title: 'Billing audit evidence',
     description: 'Read-only invoices, subscription history, and payment references. No mutations on this desk.',
     badge: 'AUDITOR',
@@ -56,8 +54,8 @@ export const PLATFORM_IADM_DESK_META: Record<PlatformIadmDeskKey, PlatformIadmDe
     icon: FileSearch,
   },
   'iadm05-platform': {
-    module: 'IADM-05',
-    eyebrow: 'DATA GOVERNANCE DESK (DEMO)',
+    module: 'iadm05',
+    eyebrow: 'DATA GOVERNANCE',
     title: 'Data governance',
     description:
       'Classification and retention policy catalogue with governed proposals. DEMO ONLY labels; domain services execute export/erasure.',
@@ -66,8 +64,8 @@ export const PLATFORM_IADM_DESK_META: Record<PlatformIadmDeskKey, PlatformIadmDe
     icon: Scale,
   },
   'iadm05-platform-audit': {
-    module: 'IADM-05',
-    eyebrow: 'GOVERNANCE AUDIT (DEMO)',
+    module: 'iadm05',
+    eyebrow: 'GOVERNANCE AUDIT',
     title: 'Governance audit evidence',
     description: 'Read-only policy artefacts, request queues, and publication history for audit review.',
     badge: 'AUDITOR',
@@ -75,8 +73,8 @@ export const PLATFORM_IADM_DESK_META: Record<PlatformIadmDeskKey, PlatformIadmDe
     icon: FileSearch,
   },
   'iadm06-platform': {
-    module: 'IADM-06',
-    eyebrow: 'PLATFORM ANALYTICS (DEMO)',
+    module: 'iadm06',
+    eyebrow: 'PLATFORM ANALYTICS',
     title: 'Platform analytics & usage insights',
     description: 'Platform-level aggregates and usage insights only — no raw or person-level rows.',
     badge: 'R01 / R02',
@@ -84,8 +82,8 @@ export const PLATFORM_IADM_DESK_META: Record<PlatformIadmDeskKey, PlatformIadmDe
     icon: BarChart3,
   },
   'iadm06-platform-audit': {
-    module: 'IADM-06',
-    eyebrow: 'ANALYTICS AUDIT (DEMO)',
+    module: 'iadm06',
+    eyebrow: 'ANALYTICS AUDIT',
     title: 'Analytics audit evidence',
     description: 'Export metadata, catalogue versions, and suppression settings (read-only evidence).',
     badge: 'AUDITOR',
@@ -93,17 +91,18 @@ export const PLATFORM_IADM_DESK_META: Record<PlatformIadmDeskKey, PlatformIadmDe
     icon: FileSearch,
   },
   'iadm07-platform': {
-    module: 'IADM-07',
-    eyebrow: 'SECURITY DESK (DEMO)',
-    title: 'Platform security',
-    description: 'Security posture, standards register, exceptions, and DEMO fault injection for Super Admin review.',
+    module: 'iadm07',
+    eyebrow: 'SECURITY & COMPLIANCE',
+    title: 'Security & compliance governance',
+    description:
+      'Security posture, standards register, exceptions, and DEMO fault injection for Super Admin review.',
     badge: 'R01 / R02',
     routeLabel: '/platform/security',
     icon: Shield,
   },
   'iadm07-platform-audit': {
-    module: 'IADM-07',
-    eyebrow: 'SECURITY AUDIT (DEMO)',
+    module: 'iadm07',
+    eyebrow: 'SECURITY AUDIT',
     title: 'Security audit evidence',
     description: 'Read-only security findings, alerts, and standards publication evidence.',
     badge: 'AUDITOR',
@@ -111,17 +110,18 @@ export const PLATFORM_IADM_DESK_META: Record<PlatformIadmDeskKey, PlatformIadmDe
     icon: FileSearch,
   },
   'iadm08-platform': {
-    module: 'IADM-08',
-    eyebrow: 'OPERATIONS DESK (DEMO)',
+    module: 'iadm08',
+    eyebrow: 'OPERATIONS',
     title: 'Platform operations',
-    description: 'Audit investigation, on-request service health, alerts, and SLA views (IADM-08). Shared audit is authoritative.',
+    description:
+      'Audit investigation, on-request service health, alerts, and SLA views. Shared audit is authoritative.',
     badge: 'R01 / R02',
     routeLabel: '/platform/operations',
     icon: Activity,
   },
   'iadm08-platform-audit': {
-    module: 'IADM-08',
-    eyebrow: 'PLATFORM AUDIT LEDGER (DEMO)',
+    module: 'iadm08',
+    eyebrow: 'PLATFORM AUDIT',
     title: 'Platform audit',
     description: 'Cross-service audit ledger search and read-only event detail for platform operators and auditors.',
     badge: 'AUDITOR',
@@ -134,7 +134,7 @@ export function getPlatformIadmDeskMeta(key: PlatformIadmDeskKey): PlatformIadmD
   return PLATFORM_IADM_DESK_META[key];
 }
 
-/** Dense-calm admin section surface (IADM-06 design tokens via cx-*). */
+/** Dense-calm admin section surface (design tokens via cx-*). */
 export const platformIadmSectionClass = cn(deskGlassPanelClass, 'p-4 md:p-5');
 
 export function PlatformIadmDeskShell({
@@ -164,54 +164,9 @@ export function PlatformIadmDeskShell({
   );
 }
 
-export function PlatformIadmDemoContextStrip({
-  meta,
-  className,
-}: {
+export function PlatformIadmDemoContextStrip(_props: {
   meta: PlatformIadmDeskMeta;
   className?: string;
 }) {
-  const Icon = meta.icon;
-  return (
-    <div
-      className={cn(
-        'flex flex-col gap-3 rounded-2xl border border-cx-line/80 bg-cx-surface/90 px-4 py-3 shadow-sm backdrop-blur-sm md:flex-row md:items-center md:justify-between',
-        className,
-      )}
-      data-testid={`${meta.module.toLowerCase()}-demo-context-strip`}
-    >
-      <div className="flex min-w-0 items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-cx-primary to-cx-secondary text-white shadow-sm">
-          <Icon className="h-[18px] w-[18px]" aria-hidden />
-        </div>
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[var(--cx-demo-border)] bg-[var(--cx-demo-bg)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--cx-demo-fg)]">
-              DEMO ONLY
-            </span>
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-cx-muted">
-              {meta.module} • ROUTE: {meta.routeLabel}
-            </span>
-          </div>
-          <p className="text-xs leading-relaxed text-cx-muted">
-            Simulated consortium federation testbed. No live payment instruments or production ledger writes.
-          </p>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-wide text-cx-muted">
-        <span className="inline-flex items-center gap-1 rounded-full border border-cx-line/80 bg-cx-canvas px-2 py-0.5">
-          <Network className="h-3 w-3 text-cx-primary" aria-hidden />
-          GLOBAL MESH (DEMO)
-        </span>
-        <span className="inline-flex items-center gap-1 rounded-full border border-cx-line/80 bg-cx-canvas px-2 py-0.5">
-          <Shield className="h-3 w-3 text-cx-secondary" aria-hidden />
-          {meta.badge || 'PLATFORM'}
-        </span>
-        <span className="inline-flex items-center gap-1 rounded-full border border-cx-line/80 bg-cx-canvas px-2 py-0.5">
-          <CreditCard className="h-3 w-3 text-cx-tertiary" aria-hidden />
-          SIMULATED MESH
-        </span>
-      </div>
-    </div>
-  );
+  return null;
 }

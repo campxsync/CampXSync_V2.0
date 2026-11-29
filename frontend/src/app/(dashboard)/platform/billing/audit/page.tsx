@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { NoticeBanner } from '@/components/ui/notice-banner';
 import {
   PlatformIadmDemoContextStrip,
   PlatformIadmDeskShell,
@@ -45,9 +44,6 @@ export default function PlatformBillingAuditPage() {
         badge={desk.badge}
         titleTestId="iadm04-audit-title"
       />
-      <NoticeBanner kind="demo" data-testid="iadm04-audit-demo-banner">
-        DEMO ONLY — read-only billing evidence. Mutation controls are absent on this desk.
-      </NoticeBanner>
       {error && (
         <p className="text-sm text-red-700" data-testid="iadm04-audit-error">
           {error}

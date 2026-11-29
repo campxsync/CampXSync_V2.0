@@ -147,9 +147,6 @@ export default function InstitutionSecurityPage() {
   return (
     <InstitutionIadmDeskShell data-testid="iadm07-institution-desk" className="space-y-6 p-6">
       {deskHeader}
-      <NoticeBanner kind="demo" data-testid="iadm07-inst-demo-banner">
-        DEMO ONLY — own institute registers only. No standard edits or resolve.
-      </NoticeBanner>
       <p data-testid="iadm07-scope-tenant" className="text-sm">
         Scope: {String(posture?.scopeTenantId ?? '')}
       </p>

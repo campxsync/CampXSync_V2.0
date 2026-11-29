@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { NoticeBanner } from '@/components/ui/notice-banner';
 import {
   InstitutionIadmDemoContextStrip,
   InstitutionIadmDeskShell,
@@ -38,9 +37,6 @@ export default function InstitutionGovernancePage() {
     <InstitutionIadmDeskShell data-testid="iadm05-institution-desk" className="max-w-4xl p-6">
       <InstitutionIadmDemoContextStrip meta={desk} />
       <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
-      <NoticeBanner kind="demo" data-testid="iadm05-inst-demo-banner">
-        DEMO ONLY — view-only adherence desk. No write controls (G-16).
-      </NoticeBanner>
       {error && (
         <p data-testid="iadm05-institution-error" className="text-sm text-red-700">
           {error}

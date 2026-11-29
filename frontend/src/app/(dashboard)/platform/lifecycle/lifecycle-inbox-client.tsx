@@ -64,9 +64,7 @@ export function LifecycleInboxClient() {
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-6" data-testid="platform-lifecycle-inbox">
       <DeskPageHeader
-        eyebrow="Institutes (IADM-01)"
-        title="Tenant lifecycle inbox"
-        badge="IADM-01 • DEMO ONLY"
+        title="Lifecycle requests"
         description="Approve or reject institute and college lifecycle requests submitted by Institution Admins."
       />
       <label className={cn(deskGlassPanelClass, 'block p-4 text-sm text-cx-ink')}>

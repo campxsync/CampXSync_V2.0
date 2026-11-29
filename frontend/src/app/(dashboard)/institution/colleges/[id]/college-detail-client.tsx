@@ -199,9 +199,7 @@ export function CollegeDetailClient({ collegeId }: { collegeId: string }) {
       {!loading && !error && college && (
         <>
           <DeskPageHeader
-            eyebrow="IADM-01 • College detail"
             title={college.name || 'College'}
-            badge="IADM-01 • DEMO ONLY"
             titleTestId="iadm01-college-title"
             description={`${college.code} · ${collegeId}`}
             actions={<Badge variant="outline">{status || '—'}</Badge>}

@@ -114,7 +114,6 @@ export function ProfileClient() {
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Institution home
       </Link>
       <DeskPageHeader
-        eyebrow="IADM-01"
         title="Institute profile"
         badge="R03"
         description="Update permitted identity fields for your institute (US-018). Code, status, and plan remain read-only."

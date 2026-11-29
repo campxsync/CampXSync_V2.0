@@ -67,9 +67,7 @@ export function InstitutionLifecycleClient() {
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-6" data-testid="institution-lifecycle">
       <DeskPageHeader
-        eyebrow="IADM-01 • Institution lifecycle"
         title="Lifecycle requests"
-        badge="IADM-01 • DEMO ONLY"
         description="Request suspend, archive, decommission, or a full export. You cannot execute these actions yourself."
       />
       <form

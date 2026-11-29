@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { NoticeBanner } from '@/components/ui/notice-banner';
 import {
   InstitutionIadmDemoContextStrip,
   InstitutionIadmDeskShell,
@@ -70,10 +69,6 @@ export default function InstitutionBillingPage() {
     <InstitutionIadmDeskShell data-testid="iadm04-institution-desk" className="p-6">
       <InstitutionIadmDemoContextStrip meta={desk} />
       <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
-      <NoticeBanner kind="demo" data-testid="iadm04-inst-demo-banner">
-        DEMO ONLY — institute subscription view. Commercial access follows live subscription state.
-      </NoticeBanner>
-
       {loading && <p className="text-sm text-cx-muted">Loading…</p>}
       {error && (
         <p className="text-sm text-red-700" data-testid="iadm04-institution-error">

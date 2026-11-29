@@ -79,9 +79,7 @@ export function CollegesClient() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-6" data-testid="iadm01-colleges-desk">
       <DeskPageHeader
-        eyebrow="IADM-01 — Colleges List"
         title="Colleges"
-        badge="IADM-01 • DEMO ONLY"
         description="Register and manage colleges in your institute; hand over to College Administration when ready."
         actions={
           <Link href="/institution/colleges/new">

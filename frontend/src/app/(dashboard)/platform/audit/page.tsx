@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation';
 import { History, ShieldCheck, Building2, Lock } from 'lucide-react';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { NoticeBanner } from '@/components/ui/notice-banner';
 import {
   PlatformIadmDemoContextStrip,
   PlatformIadmDeskShell,
@@ -93,10 +92,6 @@ export default async function PlatformAuditPage() {
     <PlatformIadmDeskShell data-testid="iadm08-platform-audit-desk" className="space-y-6 p-6">
       <PlatformIadmDemoContextStrip meta={desk} />
       <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} badge={desk.badge} />
-      <NoticeBanner kind="demo" data-testid="iadm08-audit-demo-banner">
-        DEMO VALUES ONLY — synthetic audit ledger simulation. Zero production PII exposed.
-      </NoticeBanner>
-
       {/* KPI Stats */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         <StatCard

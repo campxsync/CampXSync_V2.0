@@ -18,9 +18,7 @@ export default async function NewInstituteOnboardingPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-6" data-testid="iadm01-onboard-page">
       <DeskPageHeader
-        eyebrow="IADM-01 • Tenant Onboarding"
         title="Institutional Tenant Onboarding"
-        badge="DEMO ONLY"
         description="Provision a new college, university, or multi-campus institution into the multi-tenant architecture."
       />
 
