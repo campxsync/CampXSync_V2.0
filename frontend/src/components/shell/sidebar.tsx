@@ -7,9 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ShieldCheck,
-  Building,
-  GraduationCap,
-  CalendarCheck2,
   X,
 } from 'lucide-react';
 import { navConfigs, NavItem } from '@/lib/nav-config';
@@ -25,6 +22,31 @@ export interface SidebarProps {
   onCloseMobile?: () => void;
   /** IADM-04 S5: R03 PENDING subscription — only subscription + profile links. */
   subscriptionLimited?: boolean;
+}
+
+function roleLabel(role: UserRole): string {
+  switch (role) {
+    case 'platform_admin':
+      return 'Platform Operator';
+    case 'system_admin':
+      return 'System Admin';
+    case 'auditor':
+      return 'Auditor';
+    case 'institution_admin':
+      return 'Institution Admin';
+    case 'college_admin':
+      return 'College Admin';
+    case 'registrar':
+      return 'Registrar';
+    case 'faculty':
+      return 'Faculty Advisor';
+    case 'student':
+      return 'Student';
+    default: {
+      const _exhaustive: never = role;
+      return String(_exhaustive);
+    }
+  }
 }
 
 export function Sidebar({
@@ -48,37 +70,11 @@ export function Sidebar({
       )
     : allItems;
 
-  const getRoleIcon = () => {
-    switch (role) {
-      case 'platform_admin':
-        return Building;
-      case 'system_admin':
-        return ShieldCheck;
-      case 'auditor':
-        return ShieldCheck;
-      case 'institution_admin':
-        return Building;
-      case 'college_admin':
-        return ShieldCheck;
-      case 'registrar':
-        return ShieldCheck;
-      case 'faculty':
-        return CalendarCheck2;
-      case 'student':
-        return GraduationCap;
-      default:
-        return Building;
-    }
-  };
-
-  const RoleIcon = getRoleIcon();
-
   return (
     <>
-      {/* Mobile Backdrop Overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs md:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm md:hidden"
           onClick={onCloseMobile}
           aria-hidden="true"
         />
@@ -86,34 +82,34 @@ export function Sidebar({
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex shrink-0 select-none flex-col border-r border-[#12315C] bg-cx-rail text-white transition-all duration-200',
+          'glass-sidebar fixed inset-y-0 left-0 z-50 flex shrink-0 select-none flex-col text-slate-800 shadow-[2px_0_12px_rgba(0,0,0,0.02)] transition-all duration-200',
           'md:relative md:translate-x-0',
-          mobileOpen ? 'w-64 translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0',
+          mobileOpen ? 'w-64 translate-x-0' : '-translate-x-full md:translate-x-0',
           collapsed ? 'md:w-16' : 'md:w-64'
         )}
       >
-        {/* Brand & Collapse Header */}
-        <div className="flex h-16 items-center justify-between border-b border-[#12315C] px-4">
+        <div className="flex h-16 items-center justify-between border-b border-slate-100 px-4">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-cx-primary text-white">
-              <RoleIcon className="h-5 w-5" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-sky-500 text-white shadow-md shadow-blue-500/25">
+              <ShieldCheck className="h-5 w-5" strokeWidth={2.2} />
             </div>
             {(!collapsed || mobileOpen) && (
               <div className="flex flex-col">
-                <span className="font-display text-sm font-bold tracking-tight text-white">CampXSync</span>
-                <span className="max-w-[150px] truncate text-[10px] text-[#E3E8EF]/60">
-                  {tenantName || 'Enterprise'}
+                <span className="text-lg font-extrabold leading-none tracking-tight text-slate-900">
+                  CampX<span className="text-blue-600">Sync</span>
+                </span>
+                <span className="mt-0.5 max-w-[140px] truncate text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  {tenantName || 'Desktop Shell'}
                 </span>
               </div>
             )}
           </div>
 
-          {/* Desktop Collapse Toggle */}
           <button
             suppressHydrationWarning
             onClick={onToggleCollapsed}
             className={cn(
-              'hidden md:flex h-7 w-7 items-center justify-center rounded-[6px] text-[#E3E8EF]/70 hover:bg-[#12315C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB]',
+              'hidden h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:flex',
               collapsed && 'hidden'
             )}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -122,12 +118,11 @@ export function Sidebar({
             <ChevronLeft className="h-4 w-4" />
           </button>
 
-          {/* Mobile Close Button */}
           {mobileOpen && (
             <button
               suppressHydrationWarning
               onClick={onCloseMobile}
-              className="flex h-8 w-8 items-center justify-center rounded-[6px] text-[#E3E8EF]/70 hover:bg-[#12315C] hover:text-white md:hidden"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 md:hidden"
               aria-label="Close navigation menu"
             >
               <X className="h-5 w-5" />
@@ -135,15 +130,34 @@ export function Sidebar({
           )}
         </div>
 
-        {/* Navigation List */}
+        {(!collapsed || mobileOpen) && (
+          <div className="border-b border-slate-100/80 bg-slate-50/50 px-4 py-3">
+            <div className="flex items-center justify-between rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 shadow-sm">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-500" />
+                <span className="truncate text-xs font-semibold text-slate-700">{roleLabel(role)}</span>
+              </div>
+              <span className="shrink-0 rounded border border-amber-300 bg-amber-100 px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-amber-800">
+                DEMO ROLE
+              </span>
+            </div>
+          </div>
+        )}
+
         <nav
-          className="flex-1 overflow-y-auto py-4 px-2 space-y-1"
+          className="flex-1 space-y-1 overflow-y-auto px-3 py-4"
           aria-label="Main Navigation"
           data-testid={`${role}-main-nav`}
         >
+          {(!collapsed || mobileOpen) && (
+            <div className="px-3 pb-2 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              System Desks
+            </div>
+          )}
           {items.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href || (item.href !== `/${role}` && pathname.startsWith(item.href));
+            const isActive =
+              pathname === item.href || (item.href !== `/${role}` && pathname.startsWith(item.href));
 
             return (
               <Link
@@ -154,20 +168,25 @@ export function Sidebar({
                   if (onCloseMobile) onCloseMobile();
                 }}
                 className={cn(
-                  'group flex items-center gap-3 rounded-[8px] px-3 py-2.5 text-xs font-medium transition-colors min-h-[44px] md:min-h-0',
+                  'group flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm transition md:min-h-0',
                   isActive
-                    ? 'bg-cx-primary font-semibold text-white shadow-cx-sm'
-                    : 'text-[#E3E8EF]/80 hover:bg-[#12315C] hover:text-white',
+                    ? 'border border-blue-200/60 bg-blue-50/80 font-semibold text-blue-700 shadow-sm'
+                    : 'font-medium text-slate-600 hover:bg-slate-100/70 hover:text-slate-900',
                   collapsed && !mobileOpen && 'justify-center px-0'
                 )}
                 title={collapsed && !mobileOpen ? item.title : undefined}
                 aria-current={isActive ? 'page' : undefined}
                 data-testid={`${role}-nav-${item.href.replace(/\//g, '-').replace(/^-/, '') || 'home'}`}
               >
-                <Icon className={cn('h-4 w-4 shrink-0', isActive ? 'text-white' : 'text-[#E3E8EF]/70')} />
-                {(!collapsed || mobileOpen) && <span className="truncate">{item.title}</span>}
+                <Icon
+                  className={cn('h-4 w-4 shrink-0', isActive ? 'text-blue-600' : 'text-slate-400')}
+                />
+                {(!collapsed || mobileOpen) && <span className="flex-1 truncate">{item.title}</span>}
+                {(!collapsed || mobileOpen) && isActive && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                )}
                 {(!collapsed || mobileOpen) && item.badge && (
-                  <span className="ml-auto rounded-full bg-[#12315C] px-1.5 py-0.5 text-[10px] text-[#3B82F6]">
+                  <span className="ml-auto rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] text-blue-600">
                     {item.badge}
                   </span>
                 )}
@@ -176,13 +195,12 @@ export function Sidebar({
           })}
         </nav>
 
-        {/* Toggle Button when Collapsed (Desktop only) */}
         {collapsed && (
-          <div className="hidden md:block p-2 border-t border-[#12315C]">
+          <div className="hidden border-t border-slate-200/80 p-2 md:block">
             <button
               suppressHydrationWarning
               onClick={onToggleCollapsed}
-              className="flex w-full h-8 items-center justify-center rounded-[6px] text-[#E3E8EF]/70 hover:bg-[#12315C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB]"
+              className="flex h-8 w-full items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               title="Expand sidebar"
               aria-label="Expand sidebar"
             >
@@ -191,14 +209,17 @@ export function Sidebar({
           </div>
         )}
 
-        {/* Footer Role Identifier */}
         {(!collapsed || mobileOpen) && (
-          <div className="border-t border-[#12315C] p-3 text-[11px] text-white/80">
-            <div className="flex items-center justify-between">
-              <span className="uppercase tracking-wider font-medium text-white/70">Role Scope</span>
-              <span className="capitalize font-mono text-white text-[10px] font-semibold">
-                {role.replace('_', ' ')}
+          <div className="flex flex-col gap-2 border-t border-slate-200/80 bg-slate-50/60 p-4">
+            <div className="flex items-center justify-between font-mono text-[11px] text-slate-500">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-blue-500" />
+                Fabric Mesh
               </span>
+              <span className="text-slate-400">DEMO</span>
+            </div>
+            <div className="text-[10px] leading-tight text-slate-400">
+              Shared Layout · {roleLabel(role)}
             </div>
           </div>
         )}

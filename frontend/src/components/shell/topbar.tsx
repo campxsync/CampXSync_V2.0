@@ -6,12 +6,9 @@ import {
   LogOut,
   Sliders,
   Building,
-  User,
-  Shield,
-  Sun,
-  Moon,
   ChevronDown,
   Menu,
+  AlertTriangle,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -47,7 +44,6 @@ export function Topbar({
   }, []);
 
   const handleSignOut = async () => {
-    // STM-10-US-020: existing sign-out path + clear portal browser data + all-tab broadcast + replace
     await secureLogoutInBrowser(supabase);
     router.refresh();
   };
@@ -74,31 +70,37 @@ export function Topbar({
   };
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-cx-line bg-cx-surface px-4 shadow-cx-sm sm:px-6">
-      {/* Left: Mobile Toggle & Tenant / Institutional Context */}
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+    <header className="glass-topbar sticky top-0 z-20 flex h-16 w-full shrink-0 items-center justify-between px-4 sm:px-6">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-4">
         {onToggleMobileMenu && (
           <button
             type="button"
             suppressHydrationWarning
             onClick={onToggleMobileMenu}
-            className="flex h-10 w-10 items-center justify-center rounded-[8px] text-[#0B1F3A] hover:bg-[#F6F8FB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB] md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:hidden"
             aria-label="Toggle navigation menu"
           >
             <Menu className="h-5 w-5" />
           </button>
         )}
 
-        <div className="flex items-center gap-2 min-w-0">
-          <Building className="h-4 w-4 text-[#1F6FEB] shrink-0" />
-          <span className="text-sm font-semibold text-[#0B1F3A] truncate max-w-[130px] sm:max-w-[220px] md:max-w-none">
-            {tenantName || 'CampSync Enterprise Platform'}
+        <div className="flex min-w-0 items-center gap-2">
+          <Building className="h-4 w-4 shrink-0 text-blue-600" />
+          <span className="max-w-[130px] truncate text-sm font-semibold text-slate-900 sm:max-w-[220px] md:max-w-none">
+            {tenantName || 'CampXSync Enterprise Platform'}
+          </span>
+          <span className="hidden rounded border border-slate-200/80 bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600 sm:inline">
+            DESK CHROME
           </span>
         </div>
       </div>
 
-      {/* Right: Actions, Role Badge, Preferences & User Menu */}
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0" suppressHydrationWarning>
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3" suppressHydrationWarning>
+        <div className="hidden items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 font-mono text-xs font-medium text-amber-800 md:flex">
+          <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+          <span>DEMO SANDBOX</span>
+        </div>
+
         {getRoleBadge()}
 
         {mounted && onOpenPreferences && (
@@ -107,42 +109,39 @@ export function Topbar({
             size="sm"
             suppressHydrationWarning
             onClick={onOpenPreferences}
-            className="text-[#475569] hover:text-[#1B2433]"
+            className="text-slate-500 hover:text-slate-800"
             title="Workspace Preferences"
           >
             <Sliders className="h-4 w-4" />
           </Button>
         )}
 
-        {/* User Menu Trigger */}
         <div className="relative">
           <button
             type="button"
             suppressHydrationWarning
             onClick={() => setShowUserMenu(!showUserMenu)}
-            className="flex items-center gap-2 rounded-[8px] p-1.5 hover:bg-[#F6F8FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6FEB]"
+            className="flex items-center gap-2.5 rounded-lg p-1 pl-1.5 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             aria-haspopup="menu"
             aria-expanded={showUserMenu}
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1F6FEB] text-xs font-bold text-white shadow-xs">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-tr from-blue-600 to-indigo-700 text-xs font-bold text-white shadow-sm ring-2 ring-blue-100">
               {getInitials(displayName)}
             </div>
-            <div className="hidden md:flex flex-col text-left">
-              <span className="text-xs font-semibold text-[#0B1F3A] leading-tight">
-                {displayName}
-              </span>
-              <span className="text-[10px] text-[#475569] leading-tight truncate max-w-[120px]">
+            <div className="hidden flex-col text-left sm:flex">
+              <span className="text-xs font-semibold leading-tight text-slate-800">{displayName}</span>
+              <span className="max-w-[120px] truncate font-mono text-[10px] leading-tight text-slate-400">
                 {email}
               </span>
             </div>
-            <ChevronDown className="h-3 w-3 text-[#475569]" />
+            <ChevronDown className="hidden h-3 w-3 text-slate-400 sm:block" />
           </button>
 
           {showUserMenu && (
-            <div className="absolute right-0 mt-2 w-56 rounded-[8px] border border-[#E3E8EF] bg-white py-1.5 shadow-lg z-50">
-              <div className="border-b border-[#E3E8EF] px-3 py-2">
-                <p className="text-xs font-semibold text-[#0B1F3A]">{displayName}</p>
-                <p className="text-[11px] text-[#475569] truncate">{email}</p>
+            <div className="absolute right-0 z-50 mt-2 w-56 rounded-lg border border-slate-200 bg-white py-1.5 shadow-lg">
+              <div className="border-b border-slate-100 px-3 py-2">
+                <p className="text-xs font-semibold text-slate-900">{displayName}</p>
+                <p className="truncate text-[11px] text-slate-500">{email}</p>
               </div>
 
               {onOpenPreferences && (
@@ -153,21 +152,21 @@ export function Topbar({
                     setShowUserMenu(false);
                     onOpenPreferences();
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-xs text-[#1B2433] hover:bg-[#F6F8FB]"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-xs text-slate-700 hover:bg-slate-50"
                 >
-                  <Sliders className="h-3.5 w-3.5 text-[#475569]" />
+                  <Sliders className="h-3.5 w-3.5 text-slate-400" />
                   Preferences & Display
                 </button>
               )}
 
-              <div className="border-t border-[#E3E8EF] my-1" />
+              <div className="my-1 border-t border-slate-100" />
 
               <button
                 type="button"
                 suppressHydrationWarning
                 onClick={handleSignOut}
                 data-testid="student-secure-logout"
-                className="flex w-full items-center gap-2 px-3 py-2 text-xs text-[#D64545] hover:bg-[#FDECEC]"
+                className="flex w-full items-center gap-2 px-3 py-2 text-xs text-rose-600 hover:bg-rose-50"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Sign Out

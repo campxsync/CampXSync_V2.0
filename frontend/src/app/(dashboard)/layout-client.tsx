@@ -32,7 +32,10 @@ export function DashboardClientLayout({ session, children }: DashboardClientLayo
   }, [limited, pathname, router]);
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#F6F8FB]" data-subscription-gate={limited ? 'limited' : 'full'}>
+    <div
+      className="flex h-screen w-full overflow-hidden bg-[#f8faff] text-slate-800 antialiased"
+      data-subscription-gate={limited ? 'limited' : 'full'}
+    >
       <LogoutBroadcastListener />
       <Sidebar
         role={session.role}
@@ -44,7 +47,7 @@ export function DashboardClientLayout({ session, children }: DashboardClientLayo
         subscriptionLimited={limited}
       />
 
-      <div className="flex flex-1 flex-col overflow-hidden min-w-0">
+      <div className="flex min-w-0 h-screen flex-1 flex-col overflow-hidden">
         <Topbar
           displayName={session.displayName}
           email={session.email}
@@ -53,6 +56,25 @@ export function DashboardClientLayout({ session, children }: DashboardClientLayo
           onOpenPreferences={() => setShowPreferences(true)}
           onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
         />
+
+        <div
+          className="flex shrink-0 items-center justify-between border-b border-amber-500/25 bg-amber-500/10 px-4 py-2 text-xs text-amber-900 sm:px-6"
+          data-testid="shell-demo-only-banner"
+        >
+          <div className="flex items-center gap-2">
+            <span className="rounded bg-amber-500 px-1.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-white">
+              DEMO ONLY
+            </span>
+            <span className="font-medium text-amber-950">
+              Interactive evaluation sandbox. Synthetic records stay scoped to this environment.
+            </span>
+          </div>
+          <div className="hidden items-center gap-3 font-mono text-[11px] text-amber-800/80 md:flex">
+            <span>ENCLAVE: #SANDBOX</span>
+            <span>•</span>
+            <span>SECURITY: DEMO</span>
+          </div>
+        </div>
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
           <div className="mx-auto max-w-[1280px]">

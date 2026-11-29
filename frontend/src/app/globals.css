@@ -3,17 +3,17 @@
 @tailwind utilities;
 
 :root {
-  /* CampXSync Product System (Phase 1) — see docs/design/DESIGN_SYSTEM.md */
+  /* CampXSync Stitch shell tokens (shared_app_shell) */
   --cx-primary: #1F6FEB;
-  --cx-primary-strong: #1557C0;
+  --cx-primary-strong: #2563eb;
   --cx-secondary: #0D9488;
   --cx-tertiary: #F59E0B;
-  --cx-canvas: #F4F7FB;
+  --cx-canvas: #f8faff;
   --cx-surface: #FFFFFF;
   --cx-ink: #0F172A;
   --cx-muted: #64748B;
   --cx-line: #E2E8F0;
-  --cx-rail: #0B1F3A;
+  --cx-rail: #FFFFFF;
   --cx-success: #059669;
   --cx-warn: #D97706;
   --cx-danger: #DC2626;
@@ -26,10 +26,16 @@
   --cx-withheld-border: #94A3B8;
   --cx-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
   --cx-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --cx-brand-50: #eff6ff;
+  --cx-brand-100: #dbeafe;
+  --cx-brand-500: #3b82f6;
+  --cx-brand-600: #2563eb;
+  --cx-brand-700: #1d4ed8;
+  --cx-brand-900: #1e3a8a;
 
   /* Legacy aliases → product system (keep existing class usage working) */
   --navy-950: #081629;
-  --navy-900: var(--cx-rail);
+  --navy-900: #0B1F3A;
   --navy-700: #12315C;
   --blue-600: var(--cx-primary);
   --blue-500: #3B82F6;
@@ -51,7 +57,7 @@
   --danger-bg: #FDECEC;
   --info-bg: #E8F0FE;
 
-  --role-platform: var(--cx-rail);
+  --role-platform: #0B1F3A;
   --role-college: var(--cx-primary);
   --role-faculty: var(--cx-secondary);
   --role-student: #64748B;
@@ -97,7 +103,7 @@ html {
 body {
   color: var(--ink);
   background: var(--bg);
-  font-family: var(--font-inter), 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family: var(--font-outfit), 'Outfit', var(--font-plus-jakarta), 'Plus Jakarta Sans', system-ui, sans-serif;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -106,6 +112,21 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   max-width: 100vw;
+}
+
+/* Shared shell glass chrome (shared_app_shell) */
+.glass-sidebar {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-right: 1px solid rgba(226, 232, 240, 0.85);
+}
+
+.glass-topbar {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
 }
 
 /* Tabular numerals for figures, stats, timetables, and calculations */
