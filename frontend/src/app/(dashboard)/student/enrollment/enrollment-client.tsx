@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
+import { ShieldCheck, GraduationCap } from 'lucide-react';
 
 export type Enrolment = {
   id: string;
@@ -351,18 +354,28 @@ export function EnrollmentClient({
   const canRegister = !!active && active.status !== 'ENROLLED' && active.status !== 'REJECTED' && active.status !== 'SUSPENDED';
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-6" data-testid="student-enrollment-desk">
-      <div className="space-y-1">
-        <h1 className="text-xl font-semibold text-cx-ink" data-testid="student-enrollment-heading">
-          Course registration
-        </h1>
-        <p className="text-sm text-[#475569]">
-          Choose an open enrolment, pick a section for each course, then submit your registration.
-        </p>
+    <main className="relative mx-auto max-w-3xl space-y-6" data-testid="student-enrollment-desk">
+      <div className={cn(deskGlassPanelClass, 'flex items-center gap-2 p-3 text-xs text-cx-muted')} role="status">
+        <ShieldCheck className="h-4 w-4 text-cx-primary" aria-hidden="true" />
+        <span>DEMO ONLY • Course enrollment and registration for evaluation only.</span>
       </div>
 
+      <DeskPageHeader
+        eyebrow="STM-03 • Portal"
+        title="STM-03 - Student Enrollment"
+        badge="DEMO VIEW"
+        titleTestId="student-enrollment-heading"
+        description="Collegiate course enrollment, credit load verification, and course registration requests."
+        actions={
+          <div className="flex items-center gap-2 rounded-xl border border-cx-line bg-cx-canvas/80 px-3 py-2 text-xs">
+            <GraduationCap className="h-4 w-4 text-cx-primary" aria-hidden="true" />
+            <span className="font-semibold text-cx-ink">Course registration</span>
+          </div>
+        }
+      />
+
       <div
-        className="space-y-1 rounded border border-[#BFDBFE] bg-[#EFF6FF] p-3 text-sm text-[#1E3A8A]"
+        className={cn(deskGlassPanelClass, 'space-y-1 p-3 text-sm text-cx-ink')}
         data-testid="student-enrollment-alerts"
       >
         {alerts.length > 0 ? (

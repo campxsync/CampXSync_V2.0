@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { fetchApplications, fetchActiveIntakes } from '@/lib/api/admissions';
 import { ApplyIntakeDialog } from './apply-intake-dialog';
 import { AcceptOfferButton } from './accept-offer-button';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,19 +45,14 @@ export default async function ApplicantPortalPage() {
   ]);
 
   return (
-    <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-cx-ink">Applicant Admissions Portal</h1>
-            <Badge status="ACTIVE" label="Self-Service" />
-          </div>
-          <p className="mt-1 text-sm text-[#475569]">
-            Welcome, <span className="font-semibold text-cx-ink">{displayName || email}</span>. Track your applications, view admissions offers, and complete student enrolment.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <DeskPageHeader
+        eyebrow="STM-02 • Applicant Portal"
+        title="STM-02 - Student Admissions"
+        badge="DEMO VIEW"
+        description={`Application lifecycle, track enrollment progress, and institutional admission verification. Welcome, ${displayName || email}.`}
+        actions={<Badge status="ACTIVE" label="Self-Service" />}
+      />
 
       {/* Active Applications Section */}
       <div className="space-y-4">

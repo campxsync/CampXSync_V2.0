@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  Activity,
   ArrowRightLeft,
   Calendar,
   CheckCircle2,
@@ -12,8 +11,10 @@ import {
   History,
   Send,
   ShieldCheck,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 type StatusView = { status?: string; effectiveFrom?: string; studentId?: string };
 type HistoryRow = { status: string; action: string; actorRole: string; at: string };
@@ -130,28 +131,33 @@ export default function StudentLifecyclePage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b pb-4 gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <Activity className="h-6 w-6 text-cx-primary" />
-            <h1 data-testid="student-lifecycle-heading" className="text-2xl font-bold tracking-tight text-cx-ink">Student Lifecycle Desk</h1>
-          </div>
-          <p className="mt-1 text-sm text-[#475569]">
-            Manage academic status, submit program transfer, leave of absence, and track registrar decisions.
-          </p>
-        </div>
-        <Link
-          href="/student/documents"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-cx-primary hover:underline"
-        >
-          <FileText className="h-4 w-4" /> Go to Documents Desk
-        </Link>
+    <main className="relative mx-auto max-w-4xl space-y-6">
+      <div
+        className={cn(deskGlassPanelClass, 'flex items-center gap-2 p-3 text-xs text-cx-muted')}
+        role="status"
+      >
+        <ShieldCheck className="h-4 w-4 shrink-0 text-cx-primary" aria-hidden="true" />
+        <span>DEMO ONLY • Lifecycle petitions and status transitions for evaluation only.</span>
       </div>
 
+      <DeskPageHeader
+        eyebrow="STM-04 • Student Portal"
+        title="STM-04 - Student Lifecycle"
+        badge="DEMO VIEW"
+        titleTestId="student-lifecycle-heading"
+        description="Manage academic status, submit program transfer, leave of absence, and track registrar decisions."
+        actions={
+          <Link
+            href="/student/documents"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-cx-line bg-cx-canvas px-3 py-2 text-xs font-semibold text-cx-primary hover:bg-cx-surface"
+          >
+            <FileText className="h-4 w-4" aria-hidden="true" /> Documents desk
+          </Link>
+        }
+      />
+
       {/* Current Status Card */}
-      <section data-testid="student-lifecycle-status-section" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section data-testid="student-lifecycle-status-section" className={cn(deskGlassPanelClass, 'p-5')}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Current Academic Standing</span>

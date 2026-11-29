@@ -13,10 +13,13 @@ import {
   Save,
   MapPin,
   Copy,
+  ShieldCheck,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 interface AddressData {
   id?: string;
@@ -210,28 +213,30 @@ export function AddressClient({ initialProfile }: { initialProfile?: any }) {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Breadcrumb & Navigation */}
+    <div className="relative space-y-6">
+      <div
+        className={cn(deskGlassPanelClass, 'flex items-center gap-2 p-3 text-xs text-cx-muted')}
+        role="status"
+      >
+        <ShieldCheck className="h-4 w-4 text-cx-primary" aria-hidden="true" />
+        <span>DEMO ONLY • Collegiate permanent, campus residential, and emergency mailing addresses.</span>
+      </div>
+
       <div className="flex items-center gap-2 text-xs text-cx-muted">
         <Link href="/student" className="flex items-center gap-1 hover:text-cx-primary transition-colors">
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Dashboard
         </Link>
         <span>/</span>
-        <span className="font-semibold text-cx-ink">Contact & Address</span>
+        <span className="font-semibold text-cx-ink">Address Records</span>
       </div>
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
-            Contact & Address Management
-          </h1>
-          <p className="text-xs text-cx-muted mt-1">
-            Maintain your official residential addresses on file with the registrar.
-          </p>
-        </div>
-      </div>
+      <DeskPageHeader
+        eyebrow="Student Portal • Address Records"
+        title="Address Management"
+        badge="DEMO ONLY"
+        description="Maintain your official residential addresses on file with the registrar."
+      />
 
       {/* Identity & Contact Details Card */}
       <Card>

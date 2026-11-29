@@ -22,6 +22,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { prepareDocumentFile, formatUploadBytes } from '@/lib/documents/file-upload';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 interface StageRequirement {
   id: string;
@@ -469,41 +471,46 @@ export default function StudentDocumentsPage() {
   const pendingCount = checklist.filter((i) => i.status === 'PENDING').length;
 
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 data-testid="student-documents-heading" className="text-2xl font-bold tracking-tight text-cx-ink">Student Documents Desk</h1>
-          <p data-testid="student-documents-consent-hint" className="mt-1 text-xs text-slate-500">
-            Sharing consent for a stated purpose can be recorded per document (STM-06-US-013).
-          </p>
-          <p className="text-sm text-gray-500">
-            Verify stage requirements, upload mandatory certifications, and track verification status.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchChecklistAndSubmissions}
-            disabled={loading}
-            className="flex items-center gap-1.5"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
-          <Button
-            id="btn-upload-document"
-            variant="primary"
-            size="sm"
-            onClick={() => openUploadModal()}
-            className="flex items-center gap-1.5 bg-cx-primary text-white hover:bg-[#1652B0]"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            Upload Document
-          </Button>
-        </div>
+    <div className="relative space-y-6">
+      <div className={cn(deskGlassPanelClass, 'flex items-center gap-2 p-3 text-xs text-cx-muted')} role="status">
+        <ShieldCheck className="h-4 w-4 text-cx-primary" aria-hidden="true" />
+        <span>DEMO ONLY • Document verification desk for evaluation only.</span>
       </div>
+
+      <DeskPageHeader
+        eyebrow="STM-06 • Student Portal"
+        title="STM-06 - Student Documents"
+        badge="DEMO VIEW"
+        titleTestId="student-documents-heading"
+        description="Verify stage requirements, upload mandatory certifications, and track verification status."
+        actions={
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={fetchChecklistAndSubmissions}
+              disabled={loading}
+              className="flex items-center gap-1.5"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              Refresh
+            </Button>
+            <Button
+              id="btn-upload-document"
+              variant="primary"
+              size="sm"
+              onClick={() => openUploadModal()}
+              className="flex items-center gap-1.5 bg-cx-primary text-white hover:bg-[#1652B0]"
+            >
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              Upload Document
+            </Button>
+          </div>
+        }
+      />
+      <p data-testid="student-documents-consent-hint" className="-mt-4 text-xs text-cx-muted">
+        Sharing consent for a stated purpose can be recorded per document (STM-06-US-013).
+      </p>
 
       {/* Global Alerts */}
       {successMsg && (

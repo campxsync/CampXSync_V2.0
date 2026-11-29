@@ -31,6 +31,8 @@ import { StudentWidgetGate } from '@/components/preferences/student-widget-gate'
 import { StudentShortcutsStrip } from '@/components/preferences/student-shortcuts-strip';
 import { StudentDisplayEffects } from '@/components/preferences/student-display-effects';
 import { PortalDashboardAggregatePanel } from '@/components/portal/portal-dashboard-aggregate';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -226,7 +228,11 @@ export default async function StudentDashboardPage() {
   const isShortage = overallPercentage < 75.0 && totalConducted > 0;
 
   return (
-    <div className="space-y-6" data-testid="student-dashboard">
+    <div className="relative space-y-6" data-testid="student-dashboard">
+      <div
+        className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-cx-primary/10 blur-3xl"
+        aria-hidden="true"
+      />
       <a
         href="#student-main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-sm"
@@ -248,23 +254,31 @@ export default async function StudentDashboardPage() {
       <StudentWidgetGate widgetId="profile" userId={userId} tenantId={tenantId}>
       <div
         id="student-main-content"
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+        className={cn(deskGlassPanelClass, 'relative overflow-hidden p-6')}
         data-testid="student-profile-panel"
       >
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-cx-ink" data-testid="student-dashboard-heading">
-            My Academic Portal & Attendance
-          </h1>
-          <p className="mt-1 text-xs text-cx-muted" data-testid="student-profile-summary">
-            Welcome, {student ? `${student.first_name} ${student.last_name}` : displayName}. Student Enrollment: <span className="font-mono font-semibold text-cx-primary">{student?.enrollment_number || 'N/A'}</span> &bull; {student?.program_name || 'Academic Program'} ({student?.section_name || 'General Section'})
-          </p>
-        </div>
-
-        {student && (
-          <Badge status={isShortage ? 'CANCELLED' : 'ACTIVE'}>
-            {isShortage ? 'Shortage Alert (<75%)' : 'Attendance Good Standing'}
-          </Badge>
-        )}
+        <DeskPageHeader
+          eyebrow="Student Portal • Home"
+          title="Student home"
+          badge="DEMO VIEW"
+          titleTestId="student-dashboard-heading"
+          description="Welcome back to your collegiate student workspace. Overview of academic enrollment, verified credentials, and notifications."
+          actions={
+            student ? (
+              <Badge status={isShortage ? 'CANCELLED' : 'ACTIVE'}>
+                {isShortage ? 'Shortage Alert (<75%)' : 'Attendance Good Standing'}
+              </Badge>
+            ) : undefined
+          }
+        />
+        <p className="text-xs text-cx-muted" data-testid="student-profile-summary">
+          Welcome, {student ? `${student.first_name} ${student.last_name}` : displayName}. Student
+          Enrollment:{' '}
+          <span className="font-mono font-semibold text-cx-primary">
+            {student?.enrollment_number || 'N/A'}
+          </span>{' '}
+          &bull; {student?.program_name || 'Academic Program'} ({student?.section_name || 'General Section'})
+        </p>
       </div>
       </StudentWidgetGate>
 
@@ -293,7 +307,7 @@ export default async function StudentDashboardPage() {
       )}
 
       <section
-        className="rounded-[8px] border border-cx-line bg-cx-surface p-4 shadow-cx-sm"
+        className={cn(deskGlassPanelClass, 'p-4')}
         data-testid="student-account-link-status"
         aria-label="Account link status"
       >
@@ -335,7 +349,7 @@ export default async function StudentDashboardPage() {
         aria-label="Portal summaries"
       >
         <StudentWidgetGate widgetId="documents" userId={userId} tenantId={tenantId}>
-        <div className="rounded-[8px] border border-cx-line bg-white p-4" data-testid="student-document-summary">
+        <div className={cn(deskGlassPanelClass, 'p-4')} data-testid="student-document-summary">
           <h2 className="text-sm font-semibold text-cx-ink">Document summaries</h2>
           <p className="mt-1 text-xs text-cx-muted">
             Review checklist status and uploads in the documents desk.
@@ -351,7 +365,7 @@ export default async function StudentDashboardPage() {
         </div>
         </StudentWidgetGate>
         <StudentWidgetGate widgetId="notifications" userId={userId} tenantId={tenantId}>
-        <div className="rounded-[8px] border border-cx-line bg-white p-4" data-testid="student-notifications">
+        <div className={cn(deskGlassPanelClass, 'p-4')} data-testid="student-notifications">
           <h2 className="text-sm font-semibold text-cx-ink">Notifications & announcements</h2>
           <p className="mt-1 text-xs text-cx-muted" data-testid="student-notifications-empty">
             No in-service announcements right now. Enrollment and lifecycle alerts appear on their desks.

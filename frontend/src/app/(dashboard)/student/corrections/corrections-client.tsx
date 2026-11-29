@@ -15,7 +15,9 @@ import {
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { formatDate } from '@/lib/utils';
+import { formatDate, cn } from '@/lib/utils';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { ShieldCheck } from 'lucide-react';
 
 const SUPPORTED_FIELDS = [
   { key: 'legalName', label: 'Legal Name (Display Name)' },
@@ -200,28 +202,27 @@ export function CorrectionsClient({
   }
 
   return (
-    <div className="space-y-6">
-      {/* Breadcrumb & Navigation */}
+    <div className="relative space-y-6">
+      <div className={cn(deskGlassPanelClass, 'flex items-center gap-2 p-3 text-xs text-cx-muted')} role="status">
+        <ShieldCheck className="h-4 w-4 text-cx-primary" aria-hidden="true" />
+        <span>DEMO ONLY • Profile correction petitions for evaluation only.</span>
+      </div>
+
       <div className="flex items-center gap-2 text-xs text-cx-muted">
         <Link href="/student" className="flex items-center gap-1 hover:text-cx-primary transition-colors">
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Dashboard
         </Link>
         <span>/</span>
         <span className="font-semibold text-cx-ink">Profile Corrections</span>
       </div>
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
-            Profile Correction Requests
-          </h1>
-          <p className="text-xs text-cx-muted mt-1">
-            Request formal changes to protected biographical fields. All changes undergo institutional verification.
-          </p>
-        </div>
-      </div>
+      <DeskPageHeader
+        eyebrow="Student Portal • Corrections"
+        title="Profile Correction Requests"
+        badge="DEMO VIEW"
+        description="Request formal changes to protected biographical fields. All changes undergo institutional verification."
+      />
 
       {/* Notifications */}
       {successMsg && (

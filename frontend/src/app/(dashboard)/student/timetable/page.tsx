@@ -5,6 +5,9 @@ import { Calendar, Clock, MapPin, BookOpen } from 'lucide-react';
 import { StatCard } from '@/components/ui/stat-card';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { DeskPageHeader, deskGlassPanelClass } from '@/components/ui/desk-page-header';
+import { cn } from '@/lib/utils';
+import { ShieldCheck, CalendarDays } from 'lucide-react';
 
 type TimetableEntry = {
   id?: string;
@@ -68,16 +71,33 @@ export default function StudentTimetablePage() {
   const entries = Array.isArray(payload?.entries) ? payload!.entries! : [];
 
   return (
-    <div className="space-y-6" data-testid="student-timetable-page">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-cx-ink" data-testid="student-timetable-title">
-          My Timetable
-        </h1>
-        <p className="text-xs text-cx-muted mt-1">
-          Your published weekly schedule from your enrolled batch. Batch identity is resolved from your login —
-          never from a browser-supplied batch id.
-        </p>
+    <div className="relative space-y-6" data-testid="student-timetable-page">
+      <div
+        className={cn(deskGlassPanelClass, 'flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between')}
+        role="status"
+      >
+        <div className="flex items-center gap-2 text-xs text-cx-muted">
+          <ShieldCheck className="h-4 w-4 text-cx-primary" aria-hidden="true" />
+          <span>DEMO ONLY • Collegiate timetable schedule for evaluation only.</span>
+        </div>
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-cx-muted">
+          Read-Only Demo Mode
+        </span>
       </div>
+
+      <DeskPageHeader
+        eyebrow="Academic Session"
+        title="Timetable"
+        badge="DEMO VIEW"
+        titleTestId="student-timetable-title"
+        description="Your published weekly schedule from your enrolled batch. Batch identity is resolved from your login — never from a browser-supplied batch id."
+        actions={
+          <div className="flex items-center gap-2 rounded-xl border border-cx-line/80 bg-cx-canvas/80 px-3 py-2 text-xs">
+            <CalendarDays className="h-4 w-4 text-cx-primary" aria-hidden="true" />
+            <span className="font-semibold text-cx-ink">Published periods</span>
+          </div>
+        }
+      />
 
       {loading && (
         <p className="text-sm text-cx-muted" data-testid="student-timetable-loading">
