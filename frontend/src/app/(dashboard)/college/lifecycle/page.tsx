@@ -18,6 +18,8 @@ import {
   Sparkles,
   BarChart3
 } from 'lucide-react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 type LifecycleReport = {
   studentCount: number;
@@ -263,26 +265,24 @@ export default function CollegeLifecycleDeskPage() {
     }
   }
 
+  const desk = getCadmDeskMeta('lifecycle');
+
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b pb-4 gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <Activity className="h-6 w-6 text-cx-primary" />
-            <h1 data-testid="college-lifecycle-heading" className="text-2xl font-bold tracking-tight text-cx-ink">
-              Student Lifecycle & Leave Review Desk
-            </h1>
+    <CollegeDeskShell className="p-6">
+      <CollegeDemoContextStrip screenLabel="Lifecycle" />
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        badge={desk.badge}
+        description="Review, approve, and reject formal student leave-of-absence, program transfer, and status transition requests."
+        data-testid="college-lifecycle-heading"
+        actions={
+          <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+            <ShieldCheck className="h-4 w-4 text-cx-primary" />
+            <span>Role: Registrar / College Administrator (R31)</span>
           </div>
-          <p className="mt-1 text-sm text-[#475569]">
-            Review, approve, and reject formal student leave-of-absence, program transfer, and status transition requests.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700">
-          <ShieldCheck className="h-4 w-4 text-cx-primary" />
-          <span>Role: Registrar / College Administrator (R31)</span>
-        </div>
-      </div>
+        }
+      />
 
       {/* Notifications */}
       {message && (
@@ -867,6 +867,6 @@ export default function CollegeLifecycleDeskPage() {
           </button>
         </div>
       </section>
-    </main>
+    </CollegeDeskShell>
   );
 }

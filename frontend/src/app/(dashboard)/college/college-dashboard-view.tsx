@@ -37,6 +37,8 @@ import { Badge } from '@/components/ui/badge';
 import { PreferenceModal } from '@/components/preferences/preference-modal';
 import { formatDate } from '@/lib/utils';
 import { UserPreferences, PRODUCT_DEFAULTS, ROLE_DEFAULT_WIDGETS } from '@/lib/preferences/preference-model';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from './college-desk-chrome';
 
 export interface CollegeDashboardProps {
   stats: {
@@ -539,39 +541,36 @@ export function CollegeDashboardView({
     }
   };
 
+  const desk = getCadmDeskMeta('dashboard');
+
   return (
-    <div className="space-y-6">
-      {/* Dashboard Header & Quick Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
-            College Operations Dashboard
-          </h1>
-          <p className="text-xs text-[#475569] mt-1">
-            Real-time attendance metrics, roster governance, and timetable compliance for{' '}
-            <span className="font-semibold text-cx-ink">{tenantName}</span>.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsCustomizeOpen(true)}
-            className="text-xs"
-          >
-            <Sliders className="mr-1.5 h-3.5 w-3.5 text-[#475569]" />
-            Customize Dashboard
-          </Button>
-
-          <Link href="/college/attendance">
-            <Button variant="primary" size="sm" className="text-xs">
-              <ClipboardList className="mr-1.5 h-4 w-4" />
-              Manage Attendance
+    <CollegeDeskShell>
+      <CollegeDemoContextStrip screenLabel="Dashboard" />
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        badge={desk.badge}
+        description={`Real-time attendance metrics, roster governance, and timetable compliance for ${tenantName}.`}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsCustomizeOpen(true)}
+              className="text-xs"
+            >
+              <Sliders className="mr-1.5 h-3.5 w-3.5 text-[#475569]" />
+              Customize Dashboard
             </Button>
-          </Link>
-        </div>
-      </div>
+            <Link href="/college/attendance">
+              <Button variant="primary" size="sm" className="text-xs">
+                <ClipboardList className="mr-1.5 h-4 w-4" />
+                Manage Attendance
+              </Button>
+            </Link>
+          </div>
+        }
+      />
 
       {/* Render Dynamic Widgets in User Preferred Order */}
       <div className="space-y-6">{widgetOrder.map((widgetId) => renderWidget(widgetId))}</div>
@@ -630,6 +629,6 @@ export function CollegeDashboardView({
         tenantId={tenantId}
         onPreferencesSaved={(newPrefs) => setPreferences(newPrefs)}
       />
-    </div>
+    </CollegeDeskShell>
   );
 }

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 type Term = { id: string; yearCode: string; termCode: string; name: string };
 type Enrolment = { id: string; studentId: string; status: string; programId?: string; termId?: string };
@@ -101,16 +103,17 @@ export default function CollegeEnrollmentDeskPage() {
     return parsed;
   }
 
+  const desk = getCadmDeskMeta('enrollment');
+
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-6" data-testid="college-enrollment-desk">
-      <div>
-        <h1 className="text-xl font-semibold text-cx-ink" data-testid="college-enrollment-heading">
-          Course registration desk
-        </h1>
-        <p className="text-sm text-[#475569]">
-          Open the term, publish courses and sections, then hand the student an enrolment they can register against.
-        </p>
-      </div>
+    <CollegeDeskShell className="p-6" data-testid="college-enrollment-desk">
+      <CollegeDemoContextStrip screenLabel="Enrollment" />
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        description="Open the term, publish courses and sections, then hand the student an enrolment they can register against."
+        data-testid="college-enrollment-heading"
+      />
 
       <section className="space-y-2 rounded border p-4" data-testid="college-enrollment-term-section">
         <h2 className="text-sm font-semibold">1. Term and window</h2>
@@ -337,6 +340,6 @@ export default function CollegeEnrollmentDeskPage() {
           {error}
         </pre>
       ) : null}
-    </main>
+    </CollegeDeskShell>
   );
 }

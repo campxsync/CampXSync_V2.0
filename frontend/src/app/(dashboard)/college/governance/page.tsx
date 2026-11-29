@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta, collegeDeskSectionClass } from '../college-desk-chrome';
 
 /**
  * IADM-05 College Admin desk (US-011) — view applicable policy + informational domain entry points.
@@ -28,21 +30,22 @@ export default function CollegeGovernancePage() {
     ? (data!.domainWorkflowEntryPoints as unknown[])
     : [];
 
+  const desk = getCadmDeskMeta('governance');
+
   return (
-    <main data-testid="iadm05-college-desk" className="mx-auto max-w-4xl space-y-6 p-6">
-      <header>
-        <h1 className="text-2xl font-semibold font-display text-cx-ink">College policy view</h1>
-        <p className="text-sm text-neutral-600">
-          Applicable published policy and informational domain-workflow entry points. IADM-05 does
-          not trigger domain execution from this screen.
-        </p>
-      </header>
+    <CollegeDeskShell data-testid="iadm05-college-desk" className="p-6">
+      <CollegeDemoContextStrip screenLabel="Governance" />
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        description="Applicable published policy and informational domain-workflow entry points. IADM-05 does not trigger domain execution from this screen."
+      />
       {error && (
         <p data-testid="iadm05-college-error" className="text-sm text-red-700">
           {error}
         </p>
       )}
-      <section data-testid="iadm05-college-policies">
+      <section data-testid="iadm05-college-policies" className={collegeDeskSectionClass}>
         <h2 className="font-medium">Applicable policy</h2>
         <ul className="mt-2 divide-y border">
           {policies.map((p, i) => {
@@ -55,7 +58,7 @@ export default function CollegeGovernancePage() {
           })}
         </ul>
       </section>
-      <section data-testid="iadm05-college-entry-points">
+      <section data-testid="iadm05-college-entry-points" className={collegeDeskSectionClass}>
         <h2 className="font-medium">Domain workflow entry points (informational)</h2>
         <ul className="mt-2 divide-y border">
           {entries.map((e, i) => {
@@ -73,6 +76,6 @@ export default function CollegeGovernancePage() {
       <p data-testid="iadm05-college-readonly" className="text-xs text-neutral-500">
         canEditPolicy=false · canTriggerDomain=false
       </p>
-    </main>
+    </CollegeDeskShell>
   );
 }

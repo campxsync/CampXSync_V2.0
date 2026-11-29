@@ -17,6 +17,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { fetchActiveIntakes } from '@/lib/api/admissions';
 import { CreateIntakeDialog } from './create-intake-dialog';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,32 +45,30 @@ export default async function AdmissionsIntakesManagementPage() {
     { id: '11111111-2222-3333-4444-555555555553', name: 'B.Tech Mechanical Engineering', code: 'MECH-UG' },
   ];
 
-  return (
-    <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-cx-primary hover:underline mb-2">
-            <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Admissions Hub
-          </Link>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-cx-ink">Admission Intakes & Eligibility</h1>
-            <Badge status="ACTIVE" label={`${intakes.length} Active`} />
-          </div>
-          <p className="mt-1 text-sm text-[#475569]">
-            Configure academic intake cycles, program capacities, application windows, and automated eligibility criteria.
-          </p>
-        </div>
+  const desk = getCadmDeskMeta('admissions-intakes');
 
-        <div className="flex items-center gap-2">
-          <CreateIntakeDialog programs={defaultPrograms} />
-          <Link href="/college/admissions">
-            <Button variant="outline" size="sm">
-              View Applications
-            </Button>
-          </Link>
-        </div>
-      </div>
+  return (
+    <CollegeDeskShell className="p-6">
+      <CollegeDemoContextStrip screenLabel="Intakes" />
+      <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-cx-primary hover:underline">
+        <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Admissions Hub
+      </Link>
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        badge={`${intakes.length} Active`}
+        description="Configure academic intake cycles, program capacities, application windows, and automated eligibility criteria."
+        actions={
+          <div className="flex items-center gap-2">
+            <CreateIntakeDialog programs={defaultPrograms} />
+            <Link href="/college/admissions">
+              <Button variant="outline" size="sm">
+                View Applications
+              </Button>
+            </Link>
+          </div>
+        }
+      />
 
       {/* Intakes List */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -141,6 +141,6 @@ export default async function AdmissionsIntakesManagementPage() {
           ))
         )}
       </div>
-    </div>
+    </CollegeDeskShell>
   );
 }

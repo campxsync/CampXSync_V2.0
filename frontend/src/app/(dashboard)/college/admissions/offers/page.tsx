@@ -18,6 +18,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { fetchApplications } from '@/lib/api/admissions';
 import { HandoverTriggerButton } from './handover-trigger-button';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,31 +45,27 @@ export default async function OffersAndHandoverPage() {
 
   const allOfferRelated = [...acceptedApps, ...offeredApps, ...handedOverApps];
 
-  return (
-    <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-cx-primary hover:underline mb-2">
-            <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Admissions Hub
-          </Link>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-cx-ink">Admission Offers & STM-01 Handover</h1>
-            <Badge status="ACTIVE" label="STM-01 Integration" />
-          </div>
-          <p className="mt-1 text-sm text-[#475569]">
-            Track issued offers, accepted admissions, and trigger idempotent student identity creation in STM-01.
-          </p>
-        </div>
+  const desk = getCadmDeskMeta('admissions-offers');
 
-        <div className="flex items-center gap-2">
+  return (
+    <CollegeDeskShell className="p-6">
+      <CollegeDemoContextStrip screenLabel="Offers" />
+      <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-cx-primary hover:underline">
+        <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Admissions Hub
+      </Link>
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        badge="STM-01 Integration"
+        description="Track issued offers, accepted admissions, and trigger idempotent student identity creation in STM-01."
+        actions={
           <Link href="/college/students">
             <Button variant="outline" size="sm">
               <GraduationCap className="mr-2 h-4 w-4" /> View Student Roster
             </Button>
           </Link>
-        </div>
-      </div>
+        }
+      />
 
       {/* Handover Architecture Callout */}
       <div className="flex items-start gap-3 rounded-[8px] border border-[#B2E6CE] bg-[#EAF8F1] p-4 text-sm text-[#15803D]">
@@ -171,6 +169,6 @@ export default async function OffersAndHandoverPage() {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </CollegeDeskShell>
   );
 }

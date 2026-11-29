@@ -6,6 +6,8 @@ import { StatCard } from '@/components/ui/stat-card';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { formatDate } from '@/lib/utils';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,17 +75,16 @@ export default async function CollegeAuditLogPage() {
     console.error('Failed to query audit logs via API gateway:', err);
   }
 
+  const desk = getCadmDeskMeta('audit');
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
-          Institutional Audit & Governance Log
-        </h1>
-        <p className="text-xs text-cx-muted mt-1">
-          Immutable, tamper-evident audit ledger tracking all administrative, roster, timetable, and attendance events for {tenantName || 'Current Institute'}.
-        </p>
-      </div>
+    <CollegeDeskShell>
+      <CollegeDemoContextStrip screenLabel="Audit" />
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        description={`Immutable, tamper-evident audit ledger tracking all administrative, roster, timetable, and attendance events for ${tenantName || 'Current Institute'}.`}
+      />
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -178,6 +179,6 @@ export default async function CollegeAuditLogPage() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </CollegeDeskShell>
   );
 }

@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
 import { DepartmentsManager } from './departments-manager';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,18 +61,17 @@ export default async function CollegeDepartmentsPage() {
     console.error('Error querying departments or programs via API gateway:', err);
   }
 
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
-          Academic Departments & Programs
-        </h1>
-        <p className="text-xs text-cx-muted mt-1">
-          Organize academic faculty departments, degree curricula, and program tracks for your institution.
-        </p>
-      </div>
+  const desk = getCadmDeskMeta('departments');
 
+  return (
+    <CollegeDeskShell>
+      <CollegeDemoContextStrip screenLabel="Departments" />
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        description="Organize academic faculty departments, degree curricula, and program tracks for your institution."
+      />
       <DepartmentsManager initialDepartments={departments} initialPrograms={programs} />
-    </div>
+    </CollegeDeskShell>
   );
 }

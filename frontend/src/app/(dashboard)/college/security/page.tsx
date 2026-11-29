@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta, collegeDeskSectionClass } from '../college-desk-chrome';
 
 type Row = Record<string, unknown>;
 
@@ -42,27 +44,37 @@ export default function CollegeSecurityPage() {
     })();
   }, []);
 
+  const desk = getCadmDeskMeta('security');
+
   if (loading) {
     return (
-      <main data-testid="iadm07-college-desk" className="mx-auto max-w-4xl p-6">
+      <CollegeDeskShell data-testid="iadm07-college-desk" className="p-6">
+        <CollegeDemoContextStrip screenLabel="Security" />
+        <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} />
         Loading…
-      </main>
+      </CollegeDeskShell>
     );
   }
 
   if (error) {
     return (
-      <main data-testid="iadm07-college-desk" className="mx-auto max-w-4xl p-6">
+      <CollegeDeskShell data-testid="iadm07-college-desk" className="p-6">
+        <CollegeDemoContextStrip screenLabel="Security" />
+        <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} />
         <p data-testid="iadm07-access-denied">{error}</p>
-      </main>
+      </CollegeDeskShell>
     );
   }
 
   return (
-    <main data-testid="iadm07-college-desk" className="mx-auto max-w-4xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold font-display text-cx-ink">College Security Summary</h1>
-      <p className="text-cx-muted">Published standards and institute posture counts only — no finding detail.</p>
-      <section data-testid="iadm07-college-summary" className="space-y-2">
+    <CollegeDeskShell data-testid="iadm07-college-desk" className="p-6">
+      <CollegeDemoContextStrip screenLabel="Security" />
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        description="Published standards and institute posture counts only — no finding detail."
+      />
+      <section data-testid="iadm07-college-summary" className={`${collegeDeskSectionClass} space-y-2`}>
         <p data-testid="iadm07-scope-tenant" className="text-sm">
           Scope: {String(summary?.scopeTenantId ?? '')}
         </p>
@@ -71,7 +83,7 @@ export default function CollegeSecurityPage() {
         </p>
         <pre className="rounded bg-cx-canvas p-3 text-xs">{JSON.stringify(summary?.indicators ?? summary, null, 2)}</pre>
       </section>
-      <section data-testid="iadm07-college-standards">
+      <section data-testid="iadm07-college-standards" className={collegeDeskSectionClass}>
         <h2 className="mb-2 text-lg font-medium">Published standards</h2>
         <ul className="space-y-2 text-sm">
           {standards.map((row) => (
@@ -81,6 +93,6 @@ export default function CollegeSecurityPage() {
           ))}
         </ul>
       </section>
-    </main>
+    </CollegeDeskShell>
   );
 }

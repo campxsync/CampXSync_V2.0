@@ -19,6 +19,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { fetchApplicationDetails } from '@/lib/api/admissions';
 import { ApplicationActions } from './application-actions';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../../../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,39 +64,33 @@ export default async function ApplicationDetailPage({
     );
   }
 
-  return (
-    <div className="space-y-6 p-6">
-      {/* Back button and Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-[#1F6FEB] hover:underline mb-2">
-            <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Application Queue
-          </Link>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">{application.applicationNumber}</h1>
-            <Badge status={application.status} label={application.status} />
-          </div>
-          <p className="mt-1 text-sm text-[#475569]">
-            Applicant Person: <span className="font-mono text-xs">{application.applicantPersonId}</span> | Intake: <span className="font-mono text-xs">{application.intakeId}</span>
-          </p>
-        </div>
+  const desk = getCadmDeskMeta('application-detail');
 
-        <div className="flex items-center gap-2">
-          {application.status === 'OFFERED' && (
-            <Badge status="ACTIVE" label="Offer Pending Response" />
-          )}
-          {application.status === 'ACCEPTED' && (
-            <Badge status="ACTIVE" label="Ready for STM-01 Handover" />
-          )}
-          {application.status === 'HANDED_OVER' && (
-            <Link href="/college/students">
-              <Button variant="secondary" size="sm">
-                <UserCheck className="mr-2 h-4 w-4 text-[#15803D]" /> Enrolled in STM-01
-              </Button>
-            </Link>
-          )}
-        </div>
-      </div>
+  return (
+    <CollegeDeskShell className="p-6">
+      <CollegeDemoContextStrip screenLabel="Application Detail" />
+      <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-[#1F6FEB] hover:underline">
+        <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Application Queue
+      </Link>
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        badge={application.applicationNumber}
+        description={`Status: ${application.status} · Applicant: ${application.applicantPersonId} · Intake: ${application.intakeId}`}
+        actions={
+          <div className="flex items-center gap-2">
+            {application.status === 'OFFERED' && <Badge status="ACTIVE" label="Offer Pending Response" />}
+            {application.status === 'ACCEPTED' && <Badge status="ACTIVE" label="Ready for STM-01 Handover" />}
+            {application.status === 'HANDED_OVER' && (
+              <Link href="/college/students">
+                <Button variant="secondary" size="sm">
+                  <UserCheck className="mr-2 h-4 w-4 text-[#15803D]" /> Enrolled in STM-01
+                </Button>
+              </Link>
+            )}
+          </div>
+        }
+      />
 
       {/* Interactive Actions Panel */}
       <Card className="border-[#B8D3FC] bg-[#F4F8FE]">
@@ -284,6 +280,6 @@ export default async function ApplicationDetailPage({
           )}
         </div>
       </div>
-    </div>
+    </CollegeDeskShell>
   );
 }

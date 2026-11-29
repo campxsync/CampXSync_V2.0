@@ -17,6 +17,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { fetchApplications, fetchActiveIntakes } from '@/lib/api/admissions';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,31 +48,27 @@ export default async function AdmissionsApproverWorkspacePage({
     collegeId
   );
 
-  return (
-    <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-cx-primary hover:underline mb-2">
-            <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Admissions Hub
-          </Link>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-cx-ink">Admissions Approver Workspace</h1>
-            <Badge status="ACTIVE" label="Executive Authority" />
-          </div>
-          <p className="mt-1 text-sm text-[#475569]">
-            Review faculty rubric recommendations, verify separation-of-duties boundaries, and record binding admission decisions.
-          </p>
-        </div>
+  const desk = getCadmDeskMeta('admissions-approvals');
 
-        <div className="flex items-center gap-2">
+  return (
+    <CollegeDeskShell className="p-6">
+      <CollegeDemoContextStrip screenLabel="Approvals" />
+      <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-cx-primary hover:underline">
+        <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Admissions Hub
+      </Link>
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        badge="Executive Authority"
+        description="Review faculty rubric recommendations, verify separation-of-duties boundaries, and record binding admission decisions."
+        actions={
           <Link href="/college/admissions/offers">
             <Button variant="outline" size="sm">
               View Issued Offers
             </Button>
           </Link>
-        </div>
-      </div>
+        }
+      />
 
       {/* Segregation of Duties Notice */}
       <div className="flex items-start gap-3 rounded-[8px] border border-[#B8D3FC] bg-[#E8F0FE] p-4 text-sm text-[#1D4ED8]">
@@ -147,7 +145,7 @@ export default async function AdmissionsApproverWorkspacePage({
           </div>
         </CardContent>
       </Card>
-    </div>
+    </CollegeDeskShell>
   );
 }
 

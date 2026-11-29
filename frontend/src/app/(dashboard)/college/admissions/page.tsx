@@ -22,6 +22,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { fetchApplications, fetchFunnelIntelligence, fetchActiveIntakes } from '@/lib/api/admissions';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -75,37 +77,35 @@ export default async function AdmissionsOfficerWorkspacePage({
   const acceptedCount = applications.filter(a => a.status === 'ACCEPTED').length;
   const handedOverCount = applications.filter(a => a.status === 'HANDED_OVER').length;
 
-  return (
-    <div className="space-y-6 p-6">
-      {/* Top Header & Fast Actions */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-cx-ink">Admissions & Application Management</h1>
-          </div>
-          <p className="mt-1 text-sm text-[#475569]">
-            Manage admission intakes, review applicant submissions, score rubrics, and orchestrate student handover.
-          </p>
-        </div>
+  const desk = getCadmDeskMeta('admissions');
 
-        <div className="flex items-center gap-3">
-          <Link href="/college/admissions/intakes">
-            <Button variant="outline" size="sm">
-              <Settings className="mr-2 h-4 w-4" /> Intakes & Rules
-            </Button>
-          </Link>
-          <Link href="/college/admissions/approvals">
-            <Button variant="outline" size="sm">
-              <ShieldCheck className="mr-2 h-4 w-4 text-cx-primary" /> Approver Queue
-            </Button>
-          </Link>
-          <Link href="/college/admissions/offers">
-            <Button variant="secondary" size="sm">
-              <UserCheck className="mr-2 h-4 w-4 text-[#15803D]" /> Offers & Handover
-            </Button>
-          </Link>
-        </div>
-      </div>
+  return (
+    <CollegeDeskShell className="p-6">
+      <CollegeDemoContextStrip screenLabel="Admissions" />
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        description="Manage admission intakes, review applicant submissions, score rubrics, and orchestrate student handover."
+        actions={
+          <div className="flex items-center gap-3">
+            <Link href="/college/admissions/intakes">
+              <Button variant="outline" size="sm">
+                <Settings className="mr-2 h-4 w-4" /> Intakes & Rules
+              </Button>
+            </Link>
+            <Link href="/college/admissions/approvals">
+              <Button variant="outline" size="sm">
+                <ShieldCheck className="mr-2 h-4 w-4 text-cx-primary" /> Approver Queue
+              </Button>
+            </Link>
+            <Link href="/college/admissions/offers">
+              <Button variant="secondary" size="sm">
+                <UserCheck className="mr-2 h-4 w-4 text-[#15803D]" /> Offers & Handover
+              </Button>
+            </Link>
+          </div>
+        }
+      />
 
       {/* 7.6 Operational Dashboard Metrics */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
@@ -296,7 +296,7 @@ export default async function AdmissionsOfficerWorkspacePage({
           </div>
         </CardContent>
       </Card>
-    </div>
+    </CollegeDeskShell>
   );
 }
 

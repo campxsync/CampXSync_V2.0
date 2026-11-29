@@ -5,6 +5,8 @@ import { resolveUserRole } from '@/lib/auth/resolve-role';
 import { StatCard } from '@/components/ui/stat-card';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -99,17 +101,16 @@ export default async function CollegeBatchesPage() {
     serviceUnavailable = true;
   }
 
+  const desk = getCadmDeskMeta('batches');
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-cx-ink">
-          Academic Batches & Curriculum Subjects
-        </h1>
-        <p className="text-xs text-cx-muted mt-1">
-          Institutional batches, cohort sections, and registered curriculum subjects for {tenantName || 'Active College'}.
-        </p>
-      </div>
+    <CollegeDeskShell>
+      <CollegeDemoContextStrip screenLabel="Batches" />
+      <DeskPageHeader
+        eyebrow={desk.eyebrow}
+        title={desk.title}
+        description={`Institutional batches, cohort sections, and registered curriculum subjects for ${tenantName || 'Active College'}.`}
+      />
 
       {/* Visible Service Degradation Indicator (REC-01) */}
       {serviceUnavailable && (
@@ -235,6 +236,6 @@ export default async function CollegeBatchesPage() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </CollegeDeskShell>
   );
 }
