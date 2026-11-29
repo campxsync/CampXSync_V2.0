@@ -18,7 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { fetchApplications, fetchActiveIntakes } from '@/lib/api/admissions';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,12 +52,10 @@ export default async function AdmissionsApproverWorkspacePage({
 
   return (
     <CollegeDeskShell className="p-6">
-      <CollegeDemoContextStrip screenLabel="Approvals" />
       <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-cx-primary hover:underline">
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Admissions Hub
       </Link>
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         badge="Executive Authority"
         description="Review faculty rubric recommendations, verify separation-of-duties boundaries, and record binding admission decisions."

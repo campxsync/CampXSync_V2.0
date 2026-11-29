@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { fetchActiveIntakes } from '@/lib/api/admissions';
 import { CreateIntakeDialog } from './create-intake-dialog';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,12 +49,10 @@ export default async function AdmissionsIntakesManagementPage() {
 
   return (
     <CollegeDeskShell className="p-6">
-      <CollegeDemoContextStrip screenLabel="Intakes" />
       <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-cx-primary hover:underline">
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Admissions Hub
       </Link>
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         badge={`${intakes.length} Active`}
         description="Configure academic intake cycles, program capacities, application windows, and automated eligibility criteria."

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 /**
  * College desk for STM-05-US-001. A registrar adds a parent or guardian for a student record.
@@ -309,9 +309,7 @@ export default function CollegeGuardiansPage() {
 
   return (
     <CollegeDeskShell className="p-6">
-      <CollegeDemoContextStrip screenLabel="Guardians" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         description="Add a parent or guardian for a student. Students cannot create this link themselves."
         data-testid="college-guardians-heading"

@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
 import { TimetableGrid } from './timetable-grid';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 import { query } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -128,9 +128,7 @@ export default async function CollegeTimetablePage() {
 
   return (
     <CollegeDeskShell>
-      <CollegeDemoContextStrip screenLabel="Timetable" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         description="Weekly course schedules, section allocations, and instructional faculty slot governance."
       />

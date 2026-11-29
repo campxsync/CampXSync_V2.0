@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
 import { DepartmentsManager } from './departments-manager';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,9 +65,7 @@ export default async function CollegeDepartmentsPage() {
 
   return (
     <CollegeDeskShell>
-      <CollegeDemoContextStrip screenLabel="Departments" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         description="Organize academic faculty departments, degree curricula, and program tracks for your institution."
       />

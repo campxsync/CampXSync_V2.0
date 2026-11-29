@@ -23,7 +23,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { fetchApplications, fetchFunnelIntelligence, fetchActiveIntakes } from '@/lib/api/admissions';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -81,9 +81,7 @@ export default async function AdmissionsOfficerWorkspacePage({
 
   return (
     <CollegeDeskShell className="p-6">
-      <CollegeDemoContextStrip screenLabel="Admissions" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         description="Manage admission intakes, review applicant submissions, score rubrics, and orchestrate student handover."
         actions={

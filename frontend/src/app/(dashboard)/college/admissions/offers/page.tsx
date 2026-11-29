@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { fetchApplications } from '@/lib/api/admissions';
 import { HandoverTriggerButton } from './handover-trigger-button';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,12 +49,10 @@ export default async function OffersAndHandoverPage() {
 
   return (
     <CollegeDeskShell className="p-6">
-      <CollegeDemoContextStrip screenLabel="Offers" />
       <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-cx-primary hover:underline">
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Admissions Hub
       </Link>
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         badge="STM-01 Integration"
         description="Track issued offers, accepted admissions, and trigger idempotent student identity creation in STM-01."

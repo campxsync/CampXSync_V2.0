@@ -1,8 +1,5 @@
 import React from 'react';
-import { Eye, Network, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-export const COLLEGE_DEMO_NODE = '#ENG-CORVALLIS (DEMO)';
 
 export type CadmDeskKey =
   | 'dashboard'
@@ -35,126 +32,116 @@ export interface CadmDeskMeta {
 
 export const CADM_DESK_META: Record<CadmDeskKey, CadmDeskMeta> = {
   dashboard: {
-    eyebrow: 'CADM ORCHESTRATION',
-    title: 'College dashboard',
+    eyebrow: '',
+    title: 'College Operations Dashboard',
     description:
-      'Collegiate administration workspace for College of Engineering (#ENG-CORVALLIS DEMO). Scoped operational overview and department routing.',
-    badge: 'R04 COLLEGE ADMIN',
+      'Operational overview with attendance metrics, roster governance, and timetable compliance for your college.',
   },
   documents: {
-    eyebrow: 'ENCLAVE CREDENTIAL DESK (DEMO)',
-    title: 'CADM - Documents',
+    eyebrow: '',
+    title: 'Student Document Governance',
     description:
-      'Collegiate document verification desk, incoming student credential dossier review, official transcript ingestion, and attestation queue scoped to Enclave #ENG-CORVALLIS (DEMO ONLY).',
+      'Institutional document catalog, stage-wise mandatory requirements, and compliance rules.',
   },
   lifecycle: {
-    eyebrow: 'CADM - LIFECYCLE • DEMO VALUES ONLY',
-    title: 'Lifecycle',
+    eyebrow: '',
+    title: 'Student Lifecycle & Leave Review Desk',
     description:
-      'Collegiate student lifecycle events, academic leave petitions, program status adjustments, and graduation audit filings scoped to the College of Engineering Enclave (DEMO ONLY).',
-    badge: 'R31 / R04',
+      'Review, approve, and reject formal student leave-of-absence, program transfer, and status transition requests.',
   },
   governance: {
-    eyebrow: 'Collegiate Enclave Governance',
-    title: 'CADM - Governance',
+    eyebrow: '',
+    title: 'College policy view',
     description:
-      'Policy enforcement matrices, localized FERPA/HIPAA lifecycle schedules, and student subject data privacy petitions scoped to the Engineering College Enclave.',
+      'Applicable published policy and informational domain-workflow entry points. IADM-05 does not trigger domain execution from this screen.',
   },
   security: {
-    eyebrow: 'Collegiate Enclave Governance',
-    title: 'CADM - Security',
-    description:
-      'Node #ENG-CORVALLIS (DEMO) · Federated collegiate node · Read-only collegiate security posture and published standards.',
+    eyebrow: '',
+    title: 'College Security Summary',
+    description: 'Published standards and institute posture counts only — no finding detail.',
   },
   guardians: {
-    eyebrow: 'COLLEGIATE PROXY DESK (DEMO)',
+    eyebrow: '',
     title: 'Guardians',
-    description:
-      'Collegiate parent and guardian proxy records, emergency contact authorizations, and FERPA disclosure releases scoped to Enclave #ENG-CORVALLIS (DEMO ONLY).',
+    description: 'Add a parent or guardian for a student. Students cannot create this link themselves.',
   },
   students: {
-    eyebrow: 'COLLEGIATE STUDENT REGISTER (DEMO)',
-    title: 'Students',
-    description:
-      'Collegiate enrolled scholar roster, program batch allocations, and academic standing registry scoped to Enclave #ENG-CORVALLIS (DEMO ONLY).',
+    eyebrow: '',
+    title: 'Student Body Roster',
+    description: 'Enrolled undergraduate, graduate, and research scholars across all degree tracks.',
   },
   faculty: {
-    eyebrow: 'COLLEGIATE FACULTY REGISTER (DEMO)',
-    title: 'CADM - Faculty Directory',
-    description:
-      'Collegiate faculty registry, departmental chairs, instructional appointments, and advisory load allocations scoped to Enclave #ENG-CORVALLIS (DEMO ONLY).',
+    eyebrow: '',
+    title: 'Faculty & Academic Staff Roster',
+    description: 'Appointed teaching professors, lecturers, and departmental instructors.',
   },
   departments: {
-    eyebrow: 'ACADEMIC ORG CHART (DEMO)',
-    title: 'Departments',
-    description:
-      'Academic department hierarchy, degree program catalogs, and collegiate organizational nodes for the Engineering Enclave (DEMO ONLY).',
+    eyebrow: '',
+    title: 'Academic Departments & Programs',
+    description: 'Organize academic faculty departments, degree curricula, and program tracks for your institution.',
   },
   batches: {
-    eyebrow: 'COHORT ALLOCATION DESK (DEMO)',
-    title: 'Batches',
-    description:
-      'Collegiate intake cohorts, section allocations, and batch capacity planning for degree programs (DEMO ONLY).',
+    eyebrow: '',
+    title: 'Academic Batches & Curriculum Subjects',
+    description: 'Institutional batches, cohort sections, and registered curriculum subjects.',
   },
   enrollment: {
-    eyebrow: 'COURSE REGISTRATION DESK (DEMO)',
-    title: 'Enrollment',
+    eyebrow: '',
+    title: 'Course registration desk',
     description:
-      'Monitor active course seat allocations, credit load verifications, and add/drop period request queues.',
+      'Open the term, publish courses and sections, then hand the student an enrolment they can register against.',
   },
   timetable: {
-    eyebrow: 'INSTRUCTIONAL SCHEDULING (DEMO)',
-    title: 'Timetable',
-    description:
-      'Published collegiate timetable slots, room assignments, and faculty teaching load grid scoped to #ENG-CORVALLIS (DEMO).',
+    eyebrow: '',
+    title: 'Academic Timetable Master',
+    description: 'Weekly course schedules, section allocations, and instructional faculty slot governance.',
   },
   attendance: {
-    eyebrow: 'STATUTORY ATTENDANCE DESK (DEMO)',
-    title: 'CADM - Attendance',
+    eyebrow: '',
+    title: 'Institutional Attendance Oversight',
     description:
-      'Institutional attendance oversight, session submission tracking, shortage metrics, and audited attendance records.',
+      'Monitor class attendance submissions, track shortage metrics, and inspect audited attendance records.',
   },
   audit: {
-    eyebrow: 'GOVERNANCE AUDIT TRAIL (DEMO)',
-    title: 'Audit',
+    eyebrow: '',
+    title: 'Institutional Audit & Governance Log',
     description:
-      'Tamper-evident administrative mutation log and collegiate governance audit events for the Engineering Enclave.',
+      'Immutable, tamper-evident audit ledger tracking administrative, roster, timetable, and attendance events.',
   },
   'account-provisioning': {
-    eyebrow: 'IDENTITY PROVISIONING (DEMO)',
-    title: 'Account Provisioning',
+    eyebrow: '',
+    title: 'Account provisioning desk',
     description:
-      'Collegiate identity onboarding, role grants, and first-login credential handover for students and faculty (DEMO ONLY).',
+      'Staff view of login link status, past login requests, failed-setup retry, and account/role audit.',
   },
   admissions: {
-    eyebrow: 'ADMISSIONS ORCHESTRATION (DEMO)',
-    title: 'CADM - Admissions',
+    eyebrow: '',
+    title: 'Admissions & Application Management',
     description:
-      'Undergraduate and graduate applicant pipelines, collegiate intake routing, and department admissions decisions (DEMO ONLY).',
+      'Manage admission intakes, review applicant submissions, score rubrics, and orchestrate student handover.',
   },
   'admissions-approvals': {
-    eyebrow: 'DEAN APPROVAL QUEUE (DEMO)',
-    title: 'Approvals',
+    eyebrow: '',
+    title: 'Admissions Approver Workspace',
     description:
-      'Pending collegiate admission endorsements, dean clearance queue, and departmental approval workflows (DEMO ONLY).',
+      'Review faculty rubric recommendations, verify separation-of-duties boundaries, and record binding admission decisions.',
   },
   'admissions-intakes': {
-    eyebrow: 'INTAKE CYCLE PLANNING (DEMO)',
-    title: 'Intakes',
+    eyebrow: '',
+    title: 'Admission Intakes & Eligibility',
     description:
-      'Collegiate applicant intake windows, program cohort allocations, and active admission cycle schedules (DEMO ONLY).',
+      'Configure academic intake cycles, program capacities, application windows, and automated eligibility criteria.',
   },
   'admissions-offers': {
-    eyebrow: 'ADMISSION OFFERS DESK (DEMO)',
-    title: 'Offers',
+    eyebrow: '',
+    title: 'Admission Offers & STM-01 Handover',
     description:
-      'Conditional and final admission offers, enrollment handover triggers, and offer letter issuance (DEMO ONLY).',
+      'Track issued offers, accepted admissions, and trigger idempotent student identity creation in STM-01.',
   },
   'application-detail': {
-    eyebrow: 'APPLICANT DOSSIER (DEMO)',
-    title: 'Application detail',
-    description:
-      'Single applicant dossier review, document checklist, departmental scoring, and admission decision actions (DEMO ONLY).',
+    eyebrow: '',
+    title: 'Application',
+    description: 'Applicant dossier review, document checklist, departmental scoring, and admission decision actions.',
   },
 };
 
@@ -194,41 +181,7 @@ export function CollegeDeskShell({
   );
 }
 
-export function CollegeDemoContextStrip({
-  screenLabel,
-  className,
-}: {
-  screenLabel: string;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        'flex flex-col gap-3 rounded-xl border border-indigo-100/80 bg-indigo-50/40 px-4 py-2.5 shadow-sm backdrop-blur-md md:flex-row md:items-center md:justify-between',
-        className,
-      )}
-    >
-      <div className="flex flex-wrap items-center gap-2.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-rose-800">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-600" />
-          DEMO VIEW • READ-ONLY
-        </span>
-        <span className="text-xs font-medium text-slate-600">CADM — {screenLabel}</span>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 shadow-sm">
-          <Network className="h-3 w-3 text-blue-600" />
-          {COLLEGE_DEMO_NODE}
-        </span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 shadow-sm">
-          <Shield className="h-3 w-3 text-violet-600" />
-          R04 COLLEGE ADMIN (DEMO)
-        </span>
-        <span className="hidden items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 shadow-sm sm:inline-flex">
-          <Eye className="h-3 w-3 text-fuchsia-700" />
-          DEMO ENVIRONMENT
-        </span>
-      </div>
-    </div>
-  );
+/** Stitch-only demo strip — removed from production college desks. */
+export function CollegeDemoContextStrip(_props: { screenLabel: string; className?: string }) {
+  return null;
 }

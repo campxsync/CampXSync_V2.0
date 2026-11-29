@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
 import { AttendanceManager } from './attendance-manager';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,9 +67,7 @@ export default async function CollegeAttendancePage() {
 
   return (
     <CollegeDeskShell data-testid="college-attendance-page">
-      <CollegeDemoContextStrip screenLabel="Attendance" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         description="Monitor class attendance submissions, track shortage metrics, and inspect audited attendance records."
         data-testid="college-attendance-heading"

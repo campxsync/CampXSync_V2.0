@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 type Term = { id: string; yearCode: string; termCode: string; name: string };
 type Enrolment = { id: string; studentId: string; status: string; programId?: string; termId?: string };
@@ -107,9 +107,7 @@ export default function CollegeEnrollmentDeskPage() {
 
   return (
     <CollegeDeskShell className="p-6" data-testid="college-enrollment-desk">
-      <CollegeDemoContextStrip screenLabel="Enrollment" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         description="Open the term, publish courses and sections, then hand the student an enrolment they can register against."
         data-testid="college-enrollment-heading"

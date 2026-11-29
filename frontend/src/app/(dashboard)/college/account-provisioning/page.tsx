@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { History, Link2, RefreshCw, Shield } from 'lucide-react';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 type LinkStatus = {
   studentId?: string;
@@ -142,9 +142,7 @@ export default function CollegeAccountProvisioningDeskPage() {
 
   return (
     <CollegeDeskShell className="p-6" data-testid="college-account-provisioning-desk">
-      <CollegeDemoContextStrip screenLabel="Account Provisioning" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         description="Staff view of login link status, past login requests, failed-setup retry, and account/role audit."
       />

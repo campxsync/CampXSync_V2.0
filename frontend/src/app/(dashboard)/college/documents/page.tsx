@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 interface DocumentTypeItem {
   id: string;
@@ -360,9 +360,7 @@ export default function CollegeDocumentsPage() {
 
   return (
     <CollegeDeskShell className="p-8 font-sans">
-      <CollegeDemoContextStrip screenLabel="Documents" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         description="Institutional document catalog, stage-wise mandatory requirements, and compliance rules."
         data-testid="college-documents-heading"

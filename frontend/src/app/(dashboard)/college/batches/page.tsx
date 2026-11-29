@@ -6,7 +6,7 @@ import { StatCard } from '@/components/ui/stat-card';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -105,9 +105,7 @@ export default async function CollegeBatchesPage() {
 
   return (
     <CollegeDeskShell>
-      <CollegeDemoContextStrip screenLabel="Batches" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         description={`Institutional batches, cohort sections, and registered curriculum subjects for ${tenantName || 'Active College'}.`}
       />

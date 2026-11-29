@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { formatDate } from '@/lib/utils';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -79,9 +79,7 @@ export default async function CollegeAuditLogPage() {
 
   return (
     <CollegeDeskShell>
-      <CollegeDemoContextStrip screenLabel="Audit" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         description={`Immutable, tamper-evident audit ledger tracking all administrative, roster, timetable, and attendance events for ${tenantName || 'Current Institute'}.`}
       />

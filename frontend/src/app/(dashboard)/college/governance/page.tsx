@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta, collegeDeskSectionClass } from '../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta, collegeDeskSectionClass } from '../college-desk-chrome';
 
 /**
  * IADM-05 College Admin desk (US-011) — view applicable policy + informational domain entry points.
@@ -34,9 +34,7 @@ export default function CollegeGovernancePage() {
 
   return (
     <CollegeDeskShell data-testid="iadm05-college-desk" className="p-6">
-      <CollegeDemoContextStrip screenLabel="Governance" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         description="Applicable published policy and informational domain-workflow entry points. IADM-05 does not trigger domain execution from this screen."
       />

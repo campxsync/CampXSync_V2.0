@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
 import { FacultyRoster } from './faculty-roster';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 import { query } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -70,9 +70,7 @@ export default async function CollegeFacultyPage() {
 
   return (
     <CollegeDeskShell>
-      <CollegeDemoContextStrip screenLabel="Faculty Directory" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         description="Appointed teaching professors, lecturers, and departmental instructors."
       />

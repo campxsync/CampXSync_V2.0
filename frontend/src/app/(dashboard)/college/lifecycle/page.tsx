@@ -19,7 +19,7 @@ import {
   BarChart3
 } from 'lucide-react';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
 
 type LifecycleReport = {
   studentCount: number;
@@ -269,11 +269,8 @@ export default function CollegeLifecycleDeskPage() {
 
   return (
     <CollegeDeskShell className="p-6">
-      <CollegeDemoContextStrip screenLabel="Lifecycle" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
-        badge={desk.badge}
         description="Review, approve, and reject formal student leave-of-absence, program transfer, and status transition requests."
         data-testid="college-lifecycle-heading"
         actions={

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta, collegeDeskSectionClass } from '../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta, collegeDeskSectionClass } from '../college-desk-chrome';
 
 type Row = Record<string, unknown>;
 
@@ -49,8 +49,7 @@ export default function CollegeSecurityPage() {
   if (loading) {
     return (
       <CollegeDeskShell data-testid="iadm07-college-desk" className="p-6">
-        <CollegeDemoContextStrip screenLabel="Security" />
-        <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} />
+      <DeskPageHeader title={desk.title} description={desk.description} />
         Loading…
       </CollegeDeskShell>
     );
@@ -59,8 +58,7 @@ export default function CollegeSecurityPage() {
   if (error) {
     return (
       <CollegeDeskShell data-testid="iadm07-college-desk" className="p-6">
-        <CollegeDemoContextStrip screenLabel="Security" />
-        <DeskPageHeader eyebrow={desk.eyebrow} title={desk.title} description={desk.description} />
+      <DeskPageHeader title={desk.title} description={desk.description} />
         <p data-testid="iadm07-access-denied">{error}</p>
       </CollegeDeskShell>
     );
@@ -68,9 +66,7 @@ export default function CollegeSecurityPage() {
 
   return (
     <CollegeDeskShell data-testid="iadm07-college-desk" className="p-6">
-      <CollegeDemoContextStrip screenLabel="Security" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
         description="Published standards and institute posture counts only — no finding detail."
       />

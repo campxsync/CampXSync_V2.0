@@ -38,7 +38,7 @@ import { PreferenceModal } from '@/components/preferences/preference-modal';
 import { formatDate } from '@/lib/utils';
 import { UserPreferences, PRODUCT_DEFAULTS, ROLE_DEFAULT_WIDGETS } from '@/lib/preferences/preference-model';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from './college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from './college-desk-chrome';
 
 export interface CollegeDashboardProps {
   stats: {
@@ -545,11 +545,8 @@ export function CollegeDashboardView({
 
   return (
     <CollegeDeskShell>
-      <CollegeDemoContextStrip screenLabel="Dashboard" />
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
         title={desk.title}
-        badge={desk.badge}
         description={`Real-time attendance metrics, roster governance, and timetable compliance for ${tenantName}.`}
         actions={
           <div className="flex flex-wrap items-center gap-2">

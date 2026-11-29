@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button';
 import { fetchApplicationDetails } from '@/lib/api/admissions';
 import { ApplicationActions } from './application-actions';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
-import { CollegeDemoContextStrip, CollegeDeskShell, getCadmDeskMeta } from '../../../college-desk-chrome';
+import { CollegeDeskShell, getCadmDeskMeta } from '../../../college-desk-chrome';
 
 export const dynamic = 'force-dynamic';
 
@@ -68,14 +68,11 @@ export default async function ApplicationDetailPage({
 
   return (
     <CollegeDeskShell className="p-6">
-      <CollegeDemoContextStrip screenLabel="Application Detail" />
       <Link href="/college/admissions" className="inline-flex items-center text-xs font-semibold text-[#1F6FEB] hover:underline">
         <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back to Application Queue
       </Link>
       <DeskPageHeader
-        eyebrow={desk.eyebrow}
-        title={desk.title}
-        badge={application.applicationNumber}
+        title={application.applicationNumber}
         description={`Status: ${application.status} · Applicant: ${application.applicantPersonId} · Intake: ${application.intakeId}`}
         actions={
           <div className="flex items-center gap-2">
