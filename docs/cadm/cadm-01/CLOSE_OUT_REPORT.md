@@ -132,4 +132,4 @@ Legacy college-admin reusable validators for website/email/phone: **NOT FOUND**.
 |---|---|---|
 | `74fd364` | `fix(iadm-02): elevate consumer delegation lookup after verified headers` | IADM lets College Admin lookups see grant rows under RLS |
 | `f78d0cb` | `feat(cadm-01): bind live IADM lookup and delegated profile saves with S06 results` | Live adapter + save path + Change Result panel + headed demo script |
-| *(docs commit follows)* | `docs(cadm-01): S2 evidence, Stitch S06, close-out and CSV statuses` | Screenshots, video report, designs, CSV Status column |
+| `b0458d6` | `docs(cadm-01): record S2 demo evidence, Stitch S06 designs, close-out and CSV statuses` | Screenshots, video report, designs, CSV Status column |
