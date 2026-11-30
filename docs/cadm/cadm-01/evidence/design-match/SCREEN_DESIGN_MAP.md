@@ -1,15 +1,15 @@
 # CADM-01 Stitch Design Map
 
-This map records the Stitch design source currently used for each CADM-01 screen while S2 save flows remain on hold.
+Dedicated CADM-01 designs generated 2026-11-30 into Stitch project `6612063462076726814` (CADM-01 Design Pack) using Blueprint V1.2 Part C, then exported under `docs/design/stitch/cadm-01/`. Shared Product Design System tokens reused; no second design system invented. S2 save flows remain on hold.
 
 | Screen | CADM-01 meaning | Stitch design source | Notes |
 |---|---|---|---|
-| S01 | College Profile Overview | `docs/design/stitch/cadm_dashboard` | Shell, hero header, context ribbon, summary-card density. |
-| S02 | View / Edit College Profile | `docs/design/stitch/iadm_01_college_detail` | Detail-page layout, metadata cards, section framing. |
-| S03 | Effective Configuration | `docs/design/stitch/cadm_governance` | Dense admin table/list treatment, status framing, inspector rhythm. |
-| S04 | Delegated Settings Editor | `docs/design/stitch/iadm_03_institution_delegations` | Delegation-focused table + inspector reference only; live save/edit remains on hold pending contract. |
-| S05 | Configuration Change History | `docs/design/stitch/iadm_08_platform_audit` | Audit/event list treatment, row density, status chips, reference IDs. |
-| S06 | Change Result panel | `NO DESIGN FOUND` | Attempted Stitch generation for an explicit CADM-01 S06 asset timed out in MCP on 2026-11-29; no local exported CADM-01 Stitch asset exists yet. |
+| S01 | College Profile Overview | `docs/design/stitch/cadm-01/s01_overview/` | Generated screen `b22cc6bd…`; live page rebuilt to header + dual posture banners + 3-column identity/delegation/nav. |
+| S02 | View / Edit College Profile | `docs/design/stitch/cadm-01/s02_profile/` | Generated screen `8e15ddf3…`; read-only field cards retained. |
+| S03 | Effective Configuration | `docs/design/stitch/cadm-01/s03_effective_config/` | Generated screen `ad912ce6…`; four states with text labels retained. |
+| S04 | Delegated Settings Editor | `docs/design/stitch/cadm-01/s04_delegated_editor/` | Generated screen `250e9451…`; live editable editor **HOLD** (contract pending) — design asset only. |
+| S05 | Configuration Change History | `docs/design/stitch/cadm-01/s05_history/` | Generated screen `a466d4d6…`; shared audit list retained. |
+| S06 | Change Result panel | **NO DESIGN FOUND** | Stitch generate returned `CLARIFICATION_REQUIRED` / timeout again; not invented. |
 
 ## Shared design-system references
 
@@ -39,6 +39,9 @@ One shared-token gap was corrected during this pass:
 
 ## Deliberate differences
 
-- CADM-01 remains a single read-side page today, so the side-by-side captures compare one live page against the closest approved Stitch sibling for each section rather than a one-screen-per-route implementation.
-- S04 is intentionally not implemented as a live editable screen because the college-delegation contract does not exist yet.
-- S06 has no exported local Stitch asset yet; MCP screen generation timed out, so it remains unmapped rather than invented.
+- Live product keeps the existing CampXSync admin shell/nav (not the invented Stitch side-nav items such as “Catalog Sync” / “Scheduling Rosters” / fake FERPA claims — blueprint forbids inventing capabilities).
+- CADM-01 remains one read-side route (`/college/profile`) with in-page sections matching S01–S03/S05; not separate routes per Stitch screen.
+- Stitch screens use placeholder college names (e.g. North Valley); live page uses real DEV college data.
+- S04 design exists; live editable editor remains HOLD until the IADM college-delegation contract exists.
+- S06 still **NO DESIGN FOUND** (Stitch refused/timed out); no invented result-panel chrome beyond current refuse-save messages.
+- DEV fault switch remains on the live page for demo states (not in Stitch).

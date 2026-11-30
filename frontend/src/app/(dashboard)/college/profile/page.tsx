@@ -255,103 +255,113 @@ export default function CollegeProfilePage() {
 
       {overview && screenState !== 'loading' && screenState !== 'failure' && (
         <section className={`${collegeDeskSectionClass} mb-4 overflow-hidden p-5`} data-testid="cadm01-overview">
-          <div className="grid gap-5 xl:grid-cols-[1.35fr_0.95fr]">
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge status="OPEN" className="gap-1 normal-case tracking-normal">
-                  <Building2 className="h-3.5 w-3.5" />
+          {/* Stitch S01 layout: college header card → dual posture banners → 3-column identity/delegation/nav */}
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-cx-line/80 bg-cx-surface px-4 py-3">
+              <div className="space-y-1">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-cx-muted">
                   Active college context
-                </Badge>
-                <Badge status="LOCKED" className="gap-1 normal-case tracking-normal">
-                  <Lock className="h-3.5 w-3.5" />
-                  Read path only
-                </Badge>
-              </div>
-              <div className="space-y-2">
-                <h2 className="font-display text-3xl font-bold tracking-tight text-cx-ink" data-testid="cadm01-college-name">
+                </p>
+                <h2 className="font-display text-2xl font-bold tracking-tight text-cx-ink" data-testid="cadm01-college-name">
                   {String(overview.collegeName || '—')}
                 </h2>
                 <div className="flex flex-wrap items-center gap-2 text-sm text-cx-muted">
-                  <span className="rounded-full bg-cx-canvas px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-primary">
+                  <span className="rounded bg-cx-canvas px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-cx-primary">
                     {String(overview.collegeCode || '—')}
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    <ChevronRight className="h-4 w-4" />
-                    CADM-01 college profile and configuration
-                  </span>
+                  <span>Last updated {String(overview.lastUpdatedAt || 'not supplied')}</span>
                 </div>
               </div>
-              <div className="grid gap-3 md:grid-cols-3">
-                <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4 shadow-sm">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-muted">Active college</p>
-                  <p className="mt-3 font-display text-xl font-semibold text-cx-ink">{String(overview.collegeName || '—')}</p>
-                  <p className="mt-1 text-sm text-cx-muted">{String(overview.collegeCode || '—')}</p>
-                </div>
-                <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4 shadow-sm">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-muted">Role posture</p>
-                  <p className="mt-3 text-lg font-semibold text-cx-ink" data-testid="cadm01-role-posture">
-                    {String(overview.roleLabel || overview.posture || '—')}
-                  </p>
-                  <p className="mt-1 text-sm text-cx-muted">{String(overview.posture || '—')}</p>
-                </div>
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 shadow-sm">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-muted">Delegation</p>
-                  <p className="mt-3 text-lg font-semibold text-cx-ink" data-testid="cadm01-delegation-state">
-                    {String(overview.delegationState || '—')}
-                  </p>
-                  <p className="mt-1 text-sm text-cx-muted">Contract pending, so edits stay blocked until IADM confirms delegation.</p>
-                </div>
-              </div>
-              <nav className="flex flex-wrap gap-2" data-testid="cadm01-overview-links">
-                {overviewLinks.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    className="inline-flex items-center gap-2 rounded-xl border border-cx-line/80 bg-cx-surface px-3 py-2 text-sm font-medium text-cx-ink shadow-sm transition hover:border-cx-primary/30 hover:text-cx-primary"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                    {link.label}
-                  </a>
-                ))}
-              </nav>
+              <Badge status="LOCKED" className="gap-1 normal-case tracking-normal">
+                <Lock className="h-3.5 w-3.5" />
+                View: read-only desk
+              </Badge>
             </div>
 
-            <Card className="border-cx-line/80 bg-cx-surface/90 shadow-sm">
-              <CardHeader className="border-b border-cx-line/70">
-                <CardTitle>Authority boundary</CardTitle>
-                <CardDescription>Visible explanation of why edit controls are unavailable today.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="rounded-2xl border border-cx-line/70 bg-cx-canvas p-4">
-                  <div className="flex items-start gap-3">
-                    <div className="rounded-xl bg-[var(--warn-bg)] p-2 text-cx-warn">
-                      <Landmark className="h-5 w-5" />
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm font-semibold text-cx-ink">IADM contract pending</p>
-                      <p className="text-sm text-cx-muted">
-                        CADM-01 fails closed until the college-delegation contract exists and is verified.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div className="space-y-3 text-sm">
-                  <div className="flex items-start gap-3">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 text-cx-primary" />
-                    <p className="text-cx-muted">Read-only role labels stay explicit, including the Institution Admin view-only posture.</p>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Settings2 className="mt-0.5 h-4 w-4 text-cx-primary" />
-                    <p className="text-cx-muted">Effective configuration keeps source, scope, and version visible even when overrides are unavailable.</p>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <FileClock className="mt-0.5 h-4 w-4 text-cx-primary" />
-                    <p className="text-cx-muted">History appears only for authorized actors and is read from the shared audit search path.</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <div className="grid gap-3 lg:grid-cols-2">
+              <div className="rounded-xl border border-cx-primary/25 bg-[#EFF6FF] px-4 py-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-primary">Active posture</p>
+                <p className="mt-1 text-base font-semibold text-cx-ink" data-testid="cadm01-role-posture">
+                  {String(overview.roleLabel || overview.posture || '—')}
+                </p>
+                <p className="mt-1 text-sm text-cx-muted">{String(overview.posture || '—')}</p>
+              </div>
+              <div className="rounded-xl border border-cx-line bg-slate-50 px-4 py-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-muted">Institutional context</p>
+                <p className="mt-1 text-base font-semibold text-cx-ink">View only outside explicit IADM delegation</p>
+                <p className="mt-1 text-sm text-cx-muted">
+                  Principal, Registrar and Institution Admin stay view-only here. Institution Admin labels include “View only”.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-3">
+              <div className="rounded-xl border border-cx-line/80 bg-cx-surface p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-muted">College identity</p>
+                <p className="mt-3 font-display text-lg font-semibold text-cx-ink">{String(overview.collegeName || '—')}</p>
+                <p className="mt-1 font-mono text-xs text-cx-muted">{String(overview.collegeCode || '—')}</p>
+                <p className="mt-3 text-sm text-cx-muted">Context from verified identity and authoritative records.</p>
+              </div>
+              <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-muted">Delegation status</p>
+                <p className="mt-3 text-lg font-semibold text-cx-ink" data-testid="cadm01-delegation-state">
+                  {String(overview.delegationState || '—')}
+                </p>
+                <p className="mt-1 text-sm text-cx-muted">Contract pending — edits stay blocked until IADM confirms delegation.</p>
+              </div>
+              <div className="rounded-xl border border-cx-line/80 bg-cx-surface p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-muted">Resource navigation</p>
+                <nav className="mt-3 flex flex-col gap-2" data-testid="cadm01-overview-links">
+                  {overviewLinks.map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      className="inline-flex items-center gap-2 rounded-lg border border-cx-line/80 bg-cx-canvas px-3 py-2 text-sm font-medium text-cx-ink transition hover:border-cx-primary/30 hover:text-cx-primary"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                      {link.label}
+                    </a>
+                  ))}
+                </nav>
+              </div>
+            </div>
           </div>
+
+          <Card className="mt-5 border-cx-line/80 bg-cx-surface/90 shadow-sm">
+            <CardHeader className="border-b border-cx-line/70">
+              <CardTitle>Authority boundary</CardTitle>
+              <CardDescription>Visible explanation of why edit controls are unavailable today.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="rounded-2xl border border-cx-line/70 bg-cx-canvas p-4">
+                <div className="flex items-start gap-3">
+                  <div className="rounded-xl bg-[var(--warn-bg)] p-2 text-cx-warn">
+                    <Landmark className="h-5 w-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-semibold text-cx-ink">IADM contract pending</p>
+                    <p className="text-sm text-cx-muted">
+                      CADM-01 fails closed until the college-delegation contract exists and is verified.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-3 text-sm">
+                <div className="flex items-start gap-3">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 text-cx-primary" />
+                  <p className="text-cx-muted">Read-only role labels stay explicit, including the Institution Admin view-only posture.</p>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Settings2 className="mt-0.5 h-4 w-4 text-cx-primary" />
+                  <p className="text-cx-muted">Effective configuration keeps source, scope, and version visible even when overrides are unavailable.</p>
+                </div>
+                <div className="flex items-start gap-3">
+                  <FileClock className="mt-0.5 h-4 w-4 text-cx-primary" />
+                  <p className="text-cx-muted">History appears only for authorized actors and is read from the shared audit search path.</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </section>
       )}
 

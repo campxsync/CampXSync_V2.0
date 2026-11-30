@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Outfit:wght@600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      "colors": {
+        "inverse-surface": "#283044",
+        "tertiary-container": "#a46800",
+        "surface-container": "#eaedff",
+        "on-tertiary-fixed": "#2a1700",
+        "secondary-fixed-dim": "#6bd8cb",
+        "on-secondary-fixed": "#00201d",
+        "surface-container-highest": "#dae2fd",
+        "on-error": "#ffffff",
+        "secondary": "#006a61",
+        "surface-variant": "#dae2fd",
+        "surface-bright": "#faf8ff",
+        "surface-dim": "#d2d9f4",
+        "primary": "#0057c3",
+        "background": "#faf8ff",
+        "on-primary-container": "#fffcff",
+        "inverse-on-surface": "#eef0ff",
+        "surface-container-low": "#f2f3ff",
+        "primary-fixed-dim": "#afc6ff",
+        "tertiary": "#835200",
+        "on-surface-variant": "#424754",
+        "on-tertiary-fixed-variant": "#653e00",
+        "tertiary-fixed-dim": "#ffb95f",
+        "on-secondary-container": "#006f66",
+        "on-primary-fixed-variant": "#004299",
+        "on-tertiary-container": "#fffdff",
+        "on-tertiary": "#ffffff",
+        "primary-container": "#1f6feb",
+        "secondary-container": "#86f2e4",
+        "on-primary": "#ffffff",
+        "on-secondary-fixed-variant": "#005049",
+        "primary-fixed": "#d9e2ff",
+        "on-secondary": "#ffffff",
+        "surface-tint": "#0059c8",
+        "outline-variant": "#c2c6d6",
+        "error": "#ba1a1a",
+        "surface-container-lowest": "#ffffff",
+        "on-surface": "#131b2e",
+        "outline": "#727786",
+        "error-container": "#ffdad6",
+        "surface": "#faf8ff",
+        "inverse-primary": "#afc6ff",
+        "on-error-container": "#93000a",
+        "on-primary-fixed": "#001944",
+        "tertiary-fixed": "#ffddb8",
+        "surface-container-high": "#e2e7ff",
+        "secondary-fixed": "#89f5e7",
+        "on-background": "#131b2e"
+      },
+      "borderRadius": {
+        "DEFAULT": "0.125rem",
+        "lg": "0.25rem",
+        "xl": "0.5rem",
+        "full": "0.75rem"
+      },
+      "spacing": {
+        "gutter": "1rem",
+        "space-md": "0.75rem",
+        "margin": "1.5rem",
+        "space-xl": "1.5rem",
+        "space-xs": "0.25rem",
+        "gutter-compact": "0.5rem",
+        "margin-dock": "1rem",
+        "space-sm": "0.5rem",
+        "space-lg": "1rem"
+      },
+      "fontFamily": {
+        "body-md": [
+          "Inter"
+        ],
+        "headline-xl": [
+          "Outfit"
+        ],
+        "label-md": [
+          "Plus Jakarta Sans"
+        ],
+        "headline-sm": [
+          "Outfit"
+        ],
+        "headline-md": [
+          "Outfit"
+        ],
+        "code-sm": [
+          "Plus Jakarta Sans"
+        ],
+        "label-sm": [
+          "Plus Jakarta Sans"
+        ],
+        "display-lg": [
+          "Outfit"
+        ],
+        "label-caps": [
+          "Plus Jakarta Sans"
+        ],
+        "body-lg": [
+          "Inter"
+        ],
+        "body-sm": [
+          "Inter"
+        ]
+      },
+      "fontSize": {
+        "body-md": [
+          "13px",
+          {
+            "lineHeight": "18px",
+            "fontWeight": "400"
+          }
+        ],
+        "headline-xl": [
+          "24px",
+          {
+            "lineHeight": "32px",
+            "letterSpacing": "-0.015em",
+            "fontWeight": "600"
+          }
+        ],
+        "label-md": [
+          "12px",
+          {
+            "lineHeight": "16px",
+            "letterSpacing": "0.01em",
+            "fontWeight": "600"
+          }
+        ],
+        "headline-sm": [
+          "16px",
+          {
+            "lineHeight": "24px",
+            "letterSpacing": "-0.005em",
+            "fontWeight": "600"
+          }
+        ],
+        "headline-md": [
+          "20px",
+          {
+            "lineHeight": "28px",
+            "letterSpacing": "-0.01em",
+            "fontWeight": "600"
+          }
+        ],
+        "code-sm": [
+          "11px",
+          {
+            "lineHeight": "16px",
+            "fontWeight": "500"
+          }
+        ],
+        "label-sm": [
+          "11px",
+          {
+            "lineHeight": "14px",
+            "letterSpacing": "0.02em",
+            "fontWeight": "600"
+          }
+        ],
+        "display-lg": [
+          "32px",
+          {
+            "lineHeight": "40px",
+            "letterSpacing": "-0.02em",
+            "fontWeight": "600"
+          }
+        ],
+        "label-caps": [
+          "10px",
+          {
+            "lineHeight": "12px",
+            "letterSpacing": "0.06em",
+            "fontWeight": "700"
+          }
+        ],
+        "body-lg": [
+          "15px",
+          {
+            "lineHeight": "22px",
+            "fontWeight": "400"
+          }
+        ],
+        "body-sm": [
+          "12px",
+          {
+            "lineHeight": "16px",
+            "fontWeight": "400"
+          }
+        ]
+      }
+    },
+  }
+}</script></head><body class="bg-surface-container-low font-body-md text-on-surface"><aside class="fixed left-0 top-0 h-screen w-64 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between select-none shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="px-space-lg pt-space-lg pb-space-md flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-7 h-7 bg-primary flex items-center justify-center rounded"><span class="material-symbols-outlined text-on-primary text-[18px]">account_balance</span></div><span class="font-headline-sm text-headline-sm text-white tracking-wider font-semibold">CAMPXSYNC</span></div><span class="px-1.5 py-0.5 bg-primary-container text-on-primary font-label-caps text-label-caps rounded">CADM-01</span></div><div class="mx-space-lg px-space-md py-space-sm bg-surface-container-lowest/10 rounded mb-space-md"><div class="font-label-caps text-label-caps text-outline-variant uppercase">Collegiate Unit</div><div class="font-headline-sm text-headline-sm text-white font-medium truncate">North Valley College</div><div class="font-code-sm text-code-sm text-outline-variant">COL-ID #8492-NVC</div></div><nav class="flex flex-col gap-0.5 px-space-sm" data-active-classes="bg-primary text-white font-semibold"><a class="flex items-center gap-space-md px-space-md py-2 rounded text-outline-variant hover:bg-surface-container-lowest/10 hover:text-white transition-colors" data-path="profile-and-overview" href="#"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label-md text-label-md">Profile &amp; Overview</span></a><a class="flex items-center gap-space-md px-space-md py-2 rounded text-outline-variant hover:bg-surface-container-lowest/10 hover:text-white transition-colors" data-path="profile-and-configuration" href="#"><span class="material-symbols-outlined text-[18px]">tune</span><span class="font-label-md text-label-md">Profile &amp; Configuration</span></a><a class="flex items-center gap-space-md px-space-md py-2 rounded text-outline-variant hover:bg-surface-container-lowest/10 hover:text-white transition-colors" data-path="delegation-matrix" href="#"><span class="material-symbols-outlined text-[18px]">badge</span><span class="font-label-md text-label-md">Delegation Matrix</span></a><a class="flex items-center gap-space-md px-space-md py-2 rounded text-outline-variant hover:bg-surface-container-lowest/10 hover:text-white transition-colors" data-path="catalog-sync" href="#"><span class="material-symbols-outlined text-[18px]">sync_alt</span><span class="font-label-md text-label-md">Catalog Sync</span></a><a class="flex items-center gap-space-md px-space-md py-2 rounded text-outline-variant hover:bg-surface-container-lowest/10 hover:text-white transition-colors" data-path="scheduling-rosters" href="#"><span class="material-symbols-outlined text-[18px]">calendar_month</span><span class="font-label-md text-label-md">Scheduling Rosters</span></a><a class="flex items-center gap-space-md px-space-md py-2 rounded text-outline-variant hover:bg-surface-container-lowest/10 hover:text-white transition-colors" data-path="audit-and-change-history" href="#"><span class="material-symbols-outlined text-[18px]">history</span><span class="font-label-md text-label-md">Audit &amp; Change History</span></a></nav></div><div class="p-space-lg"><div class="bg-surface-container-lowest/5 rounded p-space-sm flex items-center justify-between"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-secondary-fixed-dim text-[16px]">verified_user</span><span class="font-label-caps text-label-caps text-secondary-fixed-dim">FERPA ENFORCED</span></div><span class="font-code-sm text-code-sm text-outline-variant">v4.18.2-cadm</span></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest z-40 px-space-xl flex items-center justify-between border-b border-outline-variant/30"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant"><span class="hover:text-on-surface transition-colors cursor-pointer">Apex State University System</span><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="text-on-surface font-semibold">North Valley College</span></div><div class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container font-label-caps text-label-caps text-primary"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>PROD-SYNC-US-EAST</div></div><div class="flex items-center gap-space-xl"><div class="relative flex items-center w-80"><span class="material-symbols-outlined absolute left-space-md text-[18px] text-outline">search</span><input class="w-full h-8 pl-9 pr-space-md bg-surface-container-low rounded font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Search profiles, settings, delegations (/)..." type="text"/></div><div class="flex items-center gap-space-md pl-space-md"><div class="flex flex-col text-right"><span class="font-label-md text-label-md text-on-surface">Dr. Marcus Vance (CADM)</span><span class="font-body-sm text-body-sm text-on-surface-variant">Dean of Academic Operations</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface-container-low min-h-screen"><div class="flex flex-col w-full">
+<div class="px-space-xl py-space-lg flex flex-col gap-space-lg max-w-[1520px] mx-auto w-full">
+<!-- SECTION 1: Page Header & Dense Breadcrumbs -->
+<div class="flex flex-col gap-1">
+<nav class="flex items-center gap-1.5 font-label-caps text-label-caps text-outline uppercase tracking-wider select-none">
+<span class="hover:text-on-surface transition-colors cursor-pointer">Institution Admin (IADM)</span>
+<span class="text-outline-variant font-bold">/</span>
+<span class="hover:text-on-surface transition-colors cursor-pointer">College Admin (CADM-01)</span>
+<span class="text-outline-variant font-bold">/</span>
+<span class="hover:text-on-surface transition-colors cursor-pointer">Academic Settings</span>
+<span class="text-outline-variant font-bold">/</span>
+<span class="text-primary font-semibold">Profile &amp; Configuration Overview</span>
+</nav>
+<div class="flex flex-col md:flex-row md:items-baseline justify-between gap-2 pt-0.5">
+<div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight font-bold">
+            College Profile &amp; Configuration
+          </h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+            Operational overview, delegated authority governance, and institutional synchronization status for North Valley College.
+          </p>
+</div>
+<div class="flex items-center gap-space-sm self-start md:self-auto shrink-0">
+<span class="px-2 py-1 bg-surface-container font-code-sm text-code-sm text-on-surface-variant rounded">
+            SPEC-REV #2026.04
+          </span>
+<div class="h-6 w-px bg-outline-variant/40"></div>
+<span class="font-code-sm text-code-sm text-outline">VIEW: READ-ONLY DESK</span>
+</div>
+</div>
+</div>
+<!-- SECTION 2: Active College Context Ribbon -->
+<section class="bg-surface-container-lowest rounded-lg p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center gap-space-md min-w-0">
+<div class="w-11 h-11 rounded bg-surface-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[26px]">apartment</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight truncate">
+              North Valley College of Science &amp; Engineering
+            </span>
+<span class="px-2 py-0.5 bg-surface-container-high text-primary font-code-sm text-code-sm font-semibold rounded">
+              NVC-8492
+            </span>
+</div>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-outline">hub</span>
+<span>Apex State University System · Node #0042</span>
+</span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-1 font-code-sm text-code-sm text-outline">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+              Last synchronized: October 24, 2025 · 14:32:08 UTC
+            </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-md self-start xl:self-auto shrink-0">
+<div class="flex items-center gap-2 px-3 py-1.5 bg-secondary-container/20 rounded">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-caps text-label-caps text-on-secondary-container tracking-wider font-bold">
+            STATUS: OPERATIONAL (SYNCED)
+          </span>
+</div>
+</div>
+</section>
+<!-- SECTION 3: Role Posture Callouts (Dual Posture System Architecture) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+<!-- Active Posture Box -->
+<div class="lg:col-span-7 bg-surface-container-lowest rounded-lg p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<div class="flex flex-col gap-2 pl-2">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+<span class="font-label-md text-label-md text-on-surface font-bold">
+                Active Posture: College Admin — Can manage delegated items
+              </span>
+</div>
+<span class="px-2 py-0.5 bg-primary/10 text-primary font-label-caps text-label-caps font-bold rounded">
+              DELEGATED ADMIN AUTHORITY ENABLED
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            Operating under authenticated collegiate sub-tenant permissions. Mutation capabilities are partitioned strictly to declared departmental schedules, section manifests, and designated sub-ledger catalogs. All foundational institutional contracts remain non-editable at this terminal layer.
+          </p>
+</div>
+</div>
+<!-- Institutional Context Box (View Only) -->
+<div class="lg:col-span-5 bg-surface-container-high/60 rounded-lg p-space-md flex flex-col justify-between shadow-sm">
+<div class="flex flex-col gap-2">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant font-bold uppercase tracking-wider flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-outline">visibility</span>
+              Institutional Context
+            </span>
+<span class="px-2 py-0.5 bg-inverse-surface text-inverse-on-surface font-label-caps text-label-caps font-bold rounded tracking-wider">
+              VIEW ONLY
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Principal / Registrar / Institution Admin posture restricts sub-charter writes from this node. Institutional delegation parameters, campus root policies, and multi-college federation structures are managed exclusively under central authority governance.
+          </p>
+</div>
+</div>
+</section>
+<!-- SECTION 4: Summary Cards Grid (Information Density) -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-lg">
+<!-- Card 1: College Identity -->
+<div class="bg-surface-container-lowest rounded-lg shadow-sm flex flex-col">
+<div class="px-space-lg py-space-md bg-surface-container-low/50 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">domain</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">College Identity</span>
+</div>
+<span class="font-code-sm text-code-sm text-outline">REC-REF: #ID-8492</span>
+</div>
+<div class="p-space-lg flex flex-col divide-y divide-outline-variant/20 gap-3">
+<div class="flex flex-col pt-1 first:pt-0">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Legal Entity Name</span>
+<span class="font-body-md text-body-md text-on-surface font-medium mt-0.5">
+              North Valley College of Science &amp; Engineering
+            </span>
+</div>
+<div class="flex flex-col pt-2.5">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Campus Division</span>
+<span class="font-body-md text-body-md text-on-surface font-medium mt-0.5">
+              Division of STEM &amp; Applied Technologies
+            </span>
+</div>
+<div class="flex flex-col pt-2.5">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Accredited Authority</span>
+<span class="font-body-md text-body-md text-on-surface font-medium mt-0.5">
+              Apex System Board of Regents
+            </span>
+</div>
+<div class="flex flex-col pt-2.5">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Physical / Node Routing</span>
+<span class="font-body-md text-body-md text-on-surface font-medium mt-0.5">
+              Building Alpha, Campus Core, Suite 400
+            </span>
+</div>
+<div class="flex flex-col pt-2.5">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Primary Administrative Contact</span>
+<div class="flex items-baseline justify-between mt-0.5">
+<span class="font-body-md text-body-md text-on-surface font-medium">Dr. Marcus Vance</span>
+<span class="font-code-sm text-code-sm text-outline-variant">Dean, Acad. Ops</span>
+</div>
+<span class="font-code-sm text-code-sm text-primary">mvance@northvalley.edu</span>
+</div>
+<div class="flex items-center justify-between pt-2.5">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">FERPA Classification</span>
+<span class="px-2 py-0.5 bg-secondary-container/20 text-on-secondary-container font-label-caps text-label-caps rounded font-bold">
+              Tier 1 Regulated Campus Entity
+            </span>
+</div>
+</div>
+</div>
+<!-- Card 2: Delegation Status -->
+<div class="bg-surface-container-lowest rounded-lg shadow-sm flex flex-col">
+<div class="px-space-lg py-space-md bg-surface-container-low/50 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-tertiary">gavel</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Delegation Status</span>
+</div>
+<span class="font-code-sm text-code-sm text-outline">AUTH-TIER: 02</span>
+</div>
+<div class="p-space-lg flex flex-col gap-3.5">
+<!-- Explicit Unavailable Status Banner -->
+<div class="bg-tertiary-fixed/40 p-space-md rounded flex flex-col gap-1.5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[18px]">warning</span>
+<span class="font-label-md text-label-md text-on-tertiary-fixed font-bold tracking-tight">
+                Status: Unavailable / delegation not confirmed while contract pending
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-tertiary-fixed-variant leading-relaxed">
+              Institutional agreement revision #AGR-2025-Q4 is awaiting final multi-campus federation countersignature. Sub-charter §4.2 delegated rule mutations remain read-only until institutional contract confirmation is registered.
+            </p>
+</div>
+<div class="flex flex-col divide-y divide-outline-variant/20">
+<div class="flex items-center justify-between py-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Authority Level</span>
+<span class="font-code-sm text-code-sm text-on-surface font-semibold bg-surface-container px-2 py-0.5 rounded">
+                Level 2 College Sub-Authority
+              </span>
+</div>
+<div class="flex items-center justify-between py-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Current Mutation Mode</span>
+<span class="px-2 py-0.5 bg-error-container text-on-error-container font-label-caps text-label-caps rounded font-bold">
+                SUSPENDED MUTATION MODE
+              </span>
+</div>
+<div class="flex items-center justify-between py-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">SIS Synchronization State</span>
+<span class="font-body-sm text-body-sm text-on-surface flex items-center gap-1 font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                Read-Only Ledger Ingestion active
+              </span>
+</div>
+<div class="flex items-center justify-between py-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Delegation Ratification</span>
+<span class="font-code-sm text-code-sm text-outline">PENDING FEDERATION BOARD</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 3: Quick Links & Resource Navigation -->
+<div class="bg-surface-container-lowest rounded-lg shadow-sm flex flex-col justify-between">
+<div>
+<div class="px-space-lg py-space-md bg-surface-container-low/50 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">alt_route</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Resource Navigation</span>
+</div>
+<span class="font-code-sm text-code-sm text-outline">DIRECT ACCESS</span>
+</div>
+<div class="p-space-lg flex flex-col gap-2.5">
+<!-- Link 1 -->
+<a class="group p-space-md bg-surface-container-low hover:bg-surface-container transition-colors rounded flex items-center justify-between" href="#">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-surface-container-lowest flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">badge</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface group-hover:text-primary transition-colors font-semibold">
+                    Profile Details &amp; Identifiers
+                  </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Full identity specifications and campus metadata</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:translate-x-0.5 transition-transform text-[18px]">chevron_right</span>
+</a>
+<!-- Link 2 -->
+<a class="group p-space-md bg-surface-container-low hover:bg-surface-container transition-colors rounded flex items-center justify-between" href="#">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-surface-container-lowest flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">menu_book</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface group-hover:text-primary transition-colors font-semibold">
+                    Effective Configuration Ledger
+                  </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Inspect active term ceilings, census flags, &amp; masks</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:translate-x-0.5 transition-transform text-[18px]">chevron_right</span>
+</a>
+<!-- Link 3: College Admin Only restricted -->
+<div class="p-space-md bg-surface-container-high/40 rounded flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-[18px]">lock_clock</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">
+                    Audit &amp; Change History
+                  </span>
+</div>
+<span class="px-2 py-0.5 bg-inverse-surface text-inverse-on-surface font-label-caps text-label-caps rounded font-bold tracking-wider">
+                  [COLLEGE ADMIN ONLY]
+                </span>
+</div>
+<p class="font-body-sm text-body-sm text-outline pl-6 leading-tight">
+                Restricted access: Change History link available only for College Admin role. Ledger mutations, timestamped signatures, and operator audit trail.
+              </p>
+</div>
+</div>
+</div>
+<div class="px-space-lg pb-space-lg pt-0">
+<div class="p-space-sm bg-surface-container-lowest flex items-center justify-between rounded shadow-sm">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Policy Engine Node</span>
+<span class="font-code-sm text-code-sm text-primary font-semibold">SYNC-RULESET-V4</span>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION 5: Operational Parameters Summary Table / Key-Value Audit Grid -->
+<section class="bg-surface-container-lowest rounded-lg shadow-sm flex flex-col overflow-hidden mb-space-xl">
+<div class="px-space-lg py-space-md bg-surface-container-low/50 flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">rule_settings</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">
+            Operational Parameters Summary
+          </h2>
+</div>
+<span class="font-label-caps text-label-caps text-outline tracking-wider uppercase">
+          LIVE DESK LEDGER VALUES
+        </span>
+</div>
+<!-- High Density Table Structure -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low/30 border-b border-outline-variant/30">
+<th class="px-space-lg py-2.5 font-label-caps text-label-caps text-outline uppercase tracking-wider font-bold">Parameter Key</th>
+<th class="px-space-lg py-2.5 font-label-caps text-label-caps text-outline uppercase tracking-wider font-bold">Configured Value</th>
+<th class="px-space-lg py-2.5 font-label-caps text-label-caps text-outline uppercase tracking-wider font-bold">Operational Context</th>
+<th class="px-space-lg py-2.5 font-label-caps text-label-caps text-outline uppercase tracking-wider font-bold text-right">Ledger Lock Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/20 font-body-sm text-body-sm">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="px-space-lg py-3 font-medium text-on-surface flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                Base Inheritance Mode
+              </td>
+<td class="px-space-lg py-3 font-code-sm text-code-sm text-on-surface font-semibold">
+                System-Enforced Root Policy
+              </td>
+<td class="px-space-lg py-3 text-on-surface-variant">
+                Global institutional defaults cascade without local overrides permitted at this tier.
+              </td>
+<td class="px-space-lg py-3 text-right">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-surface-container font-label-caps text-label-caps text-on-surface-variant rounded font-semibold">
+<span class="material-symbols-outlined text-[13px]">lock</span>
+                  ROOT RESTRICTED
+                </span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors bg-surface-container-lowest/50">
+<td class="px-space-lg py-3 font-medium text-on-surface flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                Term Credit Maximum
+              </td>
+<td class="px-space-lg py-3 font-code-sm text-code-sm text-on-surface font-semibold">
+                18.0 units (Inherited default)
+              </td>
+<td class="px-space-lg py-3 text-on-surface-variant">
+                Standard undergraduate full-time enrollment cap applied across all academic divisions.
+              </td>
+<td class="px-space-lg py-3 text-right">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-surface-container font-label-caps text-label-caps text-on-surface-variant rounded font-semibold">
+<span class="material-symbols-outlined text-[13px]">lock</span>
+                  READ ONLY
+                </span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="px-space-lg py-3 font-medium text-on-surface flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                Realtime Census Sync
+              </td>
+<td class="px-space-lg py-3 font-code-sm text-code-sm text-secondary font-semibold">
+                Active (Banner SIS listener connected)
+              </td>
+<td class="px-space-lg py-3 text-on-surface-variant">
+                Bi-directional enrollment state push verification synchronized with Apex Central Datastore.
+              </td>
+<td class="px-space-lg py-3 text-right">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-secondary-container/20 font-label-caps text-label-caps text-on-secondary-container rounded font-bold">
+<span class="material-symbols-outlined text-[13px]">sync</span>
+                  CONNECTED
+                </span>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors bg-surface-container-lowest/50">
+<td class="px-space-lg py-3 font-medium text-on-surface flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                Authority Bitmask
+              </td>
+<td class="px-space-lg py-3 font-code-sm text-code-sm text-tertiary font-bold tracking-wider">
+                0x0F (Read-only delegation lock)
+              </td>
+<td class="px-space-lg py-3 text-on-surface-variant">
+                Delegation mutation bit flagged off pending ratification of multi-campus contract #AGR-2025-Q4.
+              </td>
+<td class="px-space-lg py-3 text-right">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-tertiary-fixed/40 font-label-caps text-label-caps text-on-tertiary-fixed rounded font-bold">
+<span class="material-symbols-outlined text-[13px]">verified_user</span>
+                  ENFORCED 0x0F
+                </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Footer Metadata Rail inside Summary Table -->
+<div class="px-space-lg py-2.5 bg-surface-container-low/30 border-t border-outline-variant/30 flex flex-wrap items-center justify-between text-outline">
+<span class="font-code-sm text-code-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+          CampXSync Core Protocol v4.18 · Standard Administrative Ledger Guard Active
+        </span>
+<span class="font-code-sm text-code-sm">SYSTEM REVISION: #8492-42-A</span>
+</div>
+</section>
+</div>
+</div></main></div></body></html>

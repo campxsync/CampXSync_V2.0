@@ -519,7 +519,9 @@ public class Cadm01DomainService {
         if (isInstitutionAdmin(role)) return "Institution Admin — View only";
         if (role == null) return "Unknown";
         String n = role.trim().toUpperCase();
-        if ("COLLEGE_ADMIN".equals(n) || "R04".equals(n)) return "College Admin";
+        if ("COLLEGE_ADMIN".equals(n) || "R04".equals(n)) {
+            return "College Admin — Can manage delegated items";
+        }
         if ("PRINCIPAL".equals(n) || "R05".equals(n)) return "Principal — View only";
         if ("REGISTRAR".equals(n) || "R31".equals(n)) return "Registrar — View only";
         return role;

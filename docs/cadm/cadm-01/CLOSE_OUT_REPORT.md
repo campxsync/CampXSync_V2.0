@@ -62,16 +62,19 @@
 
 ## Design match
 
+Dedicated CADM-01 Stitch pack generated into project `6612063462076726814` and exported under `docs/design/stitch/cadm-01/`. Inventory: `evidence/design-match/STITCH_INVENTORY.md`.
+
 | Screen | Stitch source | Evidence |
 |---|---|---|
-| S01 Overview | `docs/design/stitch/cadm_dashboard` | `evidence/design-match/S01_overview_side_by_side.png` |
-| S02 Profile | `docs/design/stitch/iadm_01_college_detail` | `evidence/design-match/S02_profile_side_by_side.png` |
-| S03 Effective configuration | `docs/design/stitch/cadm_governance` | `evidence/design-match/S03_effective_config_side_by_side.png` |
-| S04 Delegated settings editor | `docs/design/stitch/iadm_03_institution_delegations` | reference only; live save HOLD |
-| S05 History | `docs/design/stitch/iadm_08_platform_audit` | `evidence/design-match/S05_history_side_by_side.png` |
-| S06 Change result panel | **NO DESIGN FOUND** | Stitch MCP generation timed out; not invented |
+| S01 Overview | `docs/design/stitch/cadm-01/s01_overview/` | `evidence/design-match/S01_overview_side_by_side.png` |
+| S02 Profile | `docs/design/stitch/cadm-01/s02_profile/` | `evidence/design-match/S02_profile_side_by_side.png` |
+| S03 Effective configuration | `docs/design/stitch/cadm-01/s03_effective_config/` | `evidence/design-match/S03_effective_config_side_by_side.png` |
+| S04 Delegated settings editor | `docs/design/stitch/cadm-01/s04_delegated_editor/` | design asset only; live save HOLD |
+| S05 History | `docs/design/stitch/cadm-01/s05_history/` | `evidence/design-match/S05_history_side_by_side.png` |
+| S06 Change result panel | **NO DESIGN FOUND** | Stitch generate `CLARIFICATION_REQUIRED` / timeout; not invented |
 
-Map: `evidence/design-match/SCREEN_DESIGN_MAP.md`
+Map + deliberate differences: `evidence/design-match/SCREEN_DESIGN_MAP.md`  
+Session blockers (R31/R03): `evidence/SESSION_BLOCKERS_R31_R03.md`
 
 ## R03 Institution Admin data setup (this session)
 
