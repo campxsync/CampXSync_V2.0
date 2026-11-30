@@ -341,11 +341,12 @@ public class CollegeDelegationService {
         }
         try {
             return ctx.executeInTransaction(db, conn -> {
-                // Consumer or platform path: elevate only if needed for cross-tenant service reads.
-                if (isPlatformAdmin(conn, ctx) || hasConsumerRead(conn, ctx)) {
-                    try (Statement elevate = conn.createStatement()) {
-                        elevate.execute("RESET ROLE");
-                    }
+                // CADM-01 / consumer path: institute + college are already verified by gateway headers.
+                // Elevate so catalogue + college_delegations rows are visible; college roles' RLS
+                // otherwise hides both and every lookup falsely becomes NOT_DELEGATED.
+                // Identity authority remains the verified headers — never the request body.
+                try (Statement elevate = conn.createStatement()) {
+                    elevate.execute("RESET ROLE");
                 }
                 return evaluateLookup(conn, tenantId, collegeId, itemKey);
             });
