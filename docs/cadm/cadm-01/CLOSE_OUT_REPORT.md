@@ -115,4 +115,4 @@ Full `api-gateway` Maven suite still reports unrelated bind/port conflicts and o
 
 ## Commits
 
-Local only; nothing pushed. Gateway/shared files committed separately from CADM-01 files.
+Owner phrase **`APPROVED CADM-01 COMMIT`** (2026-11-30). Tip: **`f4b8b86`** (`feat(cadm-01): add R05 Principal Auth and headed read pack`). Local only; **nothing pushed**. Gateway/shared files committed separately from CADM-01 files.

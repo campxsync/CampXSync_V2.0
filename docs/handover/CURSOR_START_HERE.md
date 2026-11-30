@@ -2,15 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-11-30 (CADM-01 R05 Principal Auth + headed pack; S2 HOLD; not pushed)
+**Last current-state refresh:** 2026-11-30 (CADM-01 `APPROVED CADM-01 COMMIT` `f4b8b86`; S2 HOLD; not pushed)
 
 ---
 
 ## What to do next
 
-1. **CADM-01** read-side pack now includes R05 Principal — await `APPROVED CADM-01` / `APPROVED CADM-01 COMMIT`. Push **not** authorized.
+1. **CADM-01** interim read-side close-out **APPROVED COMMIT** locally (`f4b8b86`). Push **not** authorized.
 2. S2 saves remain **HOLD** until IADM college-delegation contract exists; S06 still **NO DESIGN FOUND**.
-3. Do **not** invent CADM delegation.
+3. Do **not** invent CADM delegation. Await next-module authorization.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 
@@ -18,7 +18,7 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 
 ## 1. Current State in 10 Bullets (context)
 
-1. **Branch:** `feature/java-backend-integration` — CADM-01 R05 demo Auth created; local commits pending owner phrase.
+1. **Branch:** `feature/java-backend-integration` — CADM-01 `APPROVED CADM-01 COMMIT` **`f4b8b86`**; not pushed.
 2. **CADM-01:** `:8107` via gateway `:8080`; `/college/profile` read pack Demo-verified for R04/R31/R03/R05.
 3. **R05 Auth:** `principal.campx@gmail.com` ↔ PRINCIPAL assignment on DEV_TEST_COLLEGE; creds in `.env.audit`.
 4. **S2:** HOLD (no invented delegation); US-033 Partial (R05 done, save film blocked).

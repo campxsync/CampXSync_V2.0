@@ -5,7 +5,8 @@
 
 ## Owner decisions – CADM-01 R05 Principal demo user (30-11-2026)
 
-**Authorized by:** owner (`create demo R05 user and proceed`). DEV only; local commit; no push.
+**Authorized by:** owner (`create demo R05 user and proceed`). DEV only; local commit; no push.  
+**Approval:** owner `APPROVED CADM-01 COMMIT` (2026-11-30) — tip commit **`f4b8b86`**; **not pushed**.
 
 | Item | Status |
 |---|---|
@@ -14,7 +15,8 @@
 | Middleware | Principal may open `/college/profile` only |
 | Headed R05 | **16/16 PASS** — `docs/cadm/cadm-01/evidence/DEMO.md` |
 | S2 / S06 | Still **HOLD** / **NO DESIGN FOUND** |
-| Next | STOP for `APPROVED CADM-01` / `APPROVED CADM-01 COMMIT`; do not push |
+| Commit | **`f4b8b86`** local on `feature/java-backend-integration` |
+| Next | Await next-module authorization; push **not** authorized |
 
 ## Owner decisions – IADM-03 restore Legacy V1.4 endpoints (28-11-2026)
 
