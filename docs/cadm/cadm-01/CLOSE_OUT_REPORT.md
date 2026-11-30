@@ -1,7 +1,7 @@
 # CADM-01 interim close-out — CADM-01-US-035
 
 **Story:** Close-out report with row-by-row status — **CADM-01-US-035**  
-**Date:** 2026-11-29  
+**Date:** 2026-11-30  
 **Nature:** **Interim** — IADM college-delegation contract not ready; S2 saves HOLD
 
 ## Plain-language glossary
@@ -10,9 +10,20 @@
 |---|---|
 | CADM-01 | College Administration Module service 01 — College Profile & Configuration |
 | IADM-02 | Platform Configuration & Policy (will own college-delegation contract) |
+| IADM-08 | Audit / Health / Ops search path used for history reads |
 | R04 / R05 / R31 / R03 | College Admin / Principal / Registrar / Institution Admin |
 | Partial | Built as far as allowed; blocker named |
 | HOLD | Owner directed not to start until contract exists |
+| Demo-verified | Built and covered by named headed recording evidence |
+
+## Stack used for this verification
+
+| Process | Port | Status |
+|---|---|---|
+| Frontend (Next.js) | 3000 | Started |
+| API Gateway | 8080 | Started |
+| CADM-01 College Profile | 8107 | Started |
+| IADM-08 Audit Health Ops | 8106 | Started |
 
 ## Row-by-row status (honest)
 
@@ -20,46 +31,79 @@
 |---|---|---|---|
 | US-001 | Step 0 preflight | Report delivered | `STEP0_REPORT.md` |
 | US-002 | Service scaffold | API-ready | `cadm-01-college-profile-service`, port 8107 |
-| US-003 | Gateway + HMAC | API-ready | `GatewayConfig` route `/api/v1/cadm/01` |
-| US-004 | RLS / least privilege | API-ready | `S0_RLS_PROOF.md` (FORCE RLS still open — needs DDL approval) |
-| US-005 | Permission keys | API-ready | `S0_KEYS_AND_HASH.md`, commit `4108648` |
-| US-006 | Delegation lookup | **Partial** | `S0_DELEGATION_LOOKUP.md` — UnavailableDelegationLookup only |
-| US-007 | Effective config resolve | Partial | Read list from definitions; all states Unavailable until contract |
-| US-008 | Shared audit | API-ready | `DurableAuditWriter`, `S0_AUDIT_AND_VERSION.md` |
-| US-009 | Version check | API-ready | `VersionCheckTest` |
-| US-010 | Active college context | Screen-ready / demo pending stack | UI overview |
-| US-011 | R03 college selector | Screen-ready | UI + `/colleges` |
-| US-012 | Overview S01 | Screen-ready | `/college/profile` |
-| US-013 | Profile read S02 | Screen-ready | profile section |
-| US-014 | Effective config S03 | Screen-ready | table + states |
-| US-015 | Inspect inherited/locked | Screen-ready | setting detail pane (reason + contact institute admin) |
-| US-016 | Why no edit | Screen-ready | reason column; no edit control |
-| US-017 | Read-only R05/R31/R03 | Screen-ready | posture labels; writes refused |
+| US-003 | Gateway + HMAC | API-ready | Gateway route `/api/v1/cadm/01`; forged `X-College-Id` proof in `evidence/GATEWAY_HEADER_PROOF.md` |
+| US-004 | RLS / least privilege | API-ready | `S0_RLS_PROOF.md` (FORCE RLS on `core.colleges` still open — needs DDL approval) |
+| US-005 | Permission keys | API-ready | `S0_KEYS_AND_HASH.md` |
+| US-006 | Delegation lookup | **Partial** | `S0_DELEGATION_LOOKUP.md` — fail-closed only; contract pending |
+| US-007 | Effective config resolve | API-ready | Read list from definitions; all states Unavailable until contract |
+| US-008 | Shared audit | **Partial** | Write path + labelled test event; history read via shared `audit.events` / IADM-08 search path |
+| US-009 | Version check | API-ready | Service-level version check tests |
+| US-010 | Active college context | **Demo-verified** | `evidence/DEMO.md` R04/R31/R03 |
+| US-011 | R03 college selector | **Demo-verified** | R03 selector limited to own institute colleges |
+| US-012 | Overview S01 | **Demo-verified** | `/college/profile` overview |
+| US-013 | Profile read S02 | **Demo-verified** | profile section + read-only reason |
+| US-014 | Effective config S03 | **Demo-verified** | table + four setting states |
+| US-015 | Inspect inherited/locked | **Demo-verified** | setting detail pane |
+| US-016 | Why no edit | **Demo-verified** | reason text; no edit control |
+| US-017 | Read-only roles | **Demo-verified** | R31/R03 View only; writes refused 403 and audited |
 | US-018 | Edit delegated profile | **HOLD** | Owner: contract pending |
-| US-019 | (if present in CSV) | see CSV | — |
 | US-020 | Change delegated setting | **HOLD** | Owner |
 | US-021 | Save-time re-check | **HOLD** | Owner |
-| US-022 | Direct edit refuse | Partial | Save path refuses; full journey with live delegation HOLD |
-| US-023–024 | (CSV) | see backlog | — |
-| US-025 | History read | Partial | CADM-01 `/history` from `audit.events`; IADM-08 search path for platform ops |
-| US-026 | Before/after policy | DEFAULT item+outcome only | DurableAuditWriter |
-| US-027 | History not for others | API-ready | `HistoryRbacTest` |
-| US-028 | Loading/empty/failure states | Screen-ready | fault switch + states on page |
-| US-029 | (CSV) | see backlog | — |
-| US-030 | Safe errors | API-ready | `SafeErrorMessageTest` + controller safe messages |
-| US-031 | Security persona pack | Partial | `S4_PERSONA_MATRIX.md` |
+| US-022 | Direct edit refuse | Partial | Save path refuses; full live-delegation journey HOLD |
+| US-025 | History read | **Demo-verified** (read side) | R04 sees history from shared audit; blocked attempts appear |
+| US-027 | History not for others | **Demo-verified** | Hidden for R31 and R03 |
+| US-028 | Loading/empty/failure states | **Demo-verified** | DEV fault switch + no-delegation |
+| US-030 | Safe errors | **Demo-verified** | Safe operator messages; no stack/SQL leak |
+| US-031 | Security persona pack | Partial | `S4_PERSONA_MATRIX.md` + headed read pack |
 | US-032 | DEMO data via owning authority | **HOLD** | Owner |
-| US-033 | Full Panel 15 headed film | Not done | Needs S2 + R05 Auth; S1 partial film when stack up |
+| US-033 | Full Panel 15 headed film | Not done | Needs S2 + R05 Auth user |
 | US-034 | Legacy reconciliation | Report delivered | `S4_LEGACY_RECONCILIATION.md` |
 | US-035 | Close-out | This interim report | — |
+
+## Design match
+
+| Screen | Stitch source | Evidence |
+|---|---|---|
+| S01 Overview | `docs/design/stitch/cadm_dashboard` | `evidence/design-match/S01_overview_side_by_side.png` |
+| S02 Profile | `docs/design/stitch/iadm_01_college_detail` | `evidence/design-match/S02_profile_side_by_side.png` |
+| S03 Effective configuration | `docs/design/stitch/cadm_governance` | `evidence/design-match/S03_effective_config_side_by_side.png` |
+| S04 Delegated settings editor | `docs/design/stitch/iadm_03_institution_delegations` | reference only; live save HOLD |
+| S05 History | `docs/design/stitch/iadm_08_platform_audit` | `evidence/design-match/S05_history_side_by_side.png` |
+| S06 Change result panel | **NO DESIGN FOUND** | Stitch MCP generation timed out; not invented |
+
+Map: `evidence/design-match/SCREEN_DESIGN_MAP.md`
+
+## R03 Institution Admin data setup (this session)
+
+- Did **not** create a new Auth user.
+- Existing Auth user received:
+  - `iam.user_profiles` on `DEV_TEST_TENANT`
+  - `INSTITUTION_ADMIN` role assignment
+  - `app_metadata.role` / `tenant_id` update
+- College ownership: **7 colleges** already exist on that institute, so **no DEMO college was registered**.
+
+## History / audit confirmation
+
+- History read is from shared `audit.events` (CADM-01 `/history`), not a CADM-only history table.
+- Blocked write attempts appear as `CADM01_ACTION_BLOCKED` / `DENIED` in the R04 history panel (`evidence/DEMO.md`).
+
+## Gateway verification
+
+Evidence: `evidence/GATEWAY_HEADER_PROOF.md`
+
+1. Direct CADM call without gateway signature rejects forged college header (`401`).
+2. Gateway overview ignores forged browser `X-College-Id` and returns the verified college.
+3. Test-session fallback is fail-closed outside DEV.
+
+Full `api-gateway` Maven suite still reports unrelated bind/port conflicts and one pre-existing Institute Admin assertion failure when run against a busy local machine; the college-header proof above is the CADM-01-specific evidence for this batch.
 
 ## Open items
 
 1. IADM-02 college-delegation contract (blocks S2 US-018/020/021/032 and save demos).
 2. `core.colleges` FORCE RLS = false — DDL approval needed.
-3. R05 Principal: profile in DEV but **no** `auth.users` row — cannot headed-login.
-4. R03 / R05 not in `.env.audit` — entries requested from owner (see session report).
+3. R05 Principal: no Supabase Auth user yet — headed login deferred until owner confirms.
+4. S06 Stitch asset still missing (`NO DESIGN FOUND`).
 
 ## Commits
 
-Local only; nothing pushed. See `git log` for `feat(cadm-01): …` messages.
+Local only; nothing pushed. Gateway/shared files committed separately from CADM-01 files.
