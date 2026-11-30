@@ -1,7 +1,6 @@
 /**
  * CADM-01 headed read-side demo (S1 + S3).
- * Personas: R04 College Admin, R31 Registrar, R03 Institution Admin.
- * R05 Principal stays out until a real Supabase Auth user exists.
+ * Personas: R04 College Admin, R31 Registrar, R03 Institution Admin, R05 Principal.
  */
 import fs from 'fs';
 import path from 'path';
@@ -59,6 +58,15 @@ const personas = [
     expectsHistory: false,
     expectsSelector: true,
   },
+  {
+    id: 'R05',
+    roleName: 'Principal',
+    email: process.env.PRINCIPAL_EMAIL || seed.r05demo?.email || '',
+    password: process.env.PRINCIPAL_PW || seed.r05demo?.password || '',
+    expectsHistory: false,
+    expectsSelector: false,
+    expectsPosture: /Principal — View only/i,
+  },
 ];
 
 const results = [];
@@ -71,7 +79,8 @@ async function login(page, persona) {
   const testRole =
     persona.id === 'R04' ? 'college_admin' :
     persona.id === 'R31' ? 'registrar' :
-    persona.id === 'R03' ? 'institution_admin' : null;
+    persona.id === 'R03' ? 'institution_admin' :
+    persona.id === 'R05' ? 'principal' : null;
   if (testRole) {
     await page.goto(`${BASE}/api/auth/test-session?role=${testRole}&returnTo=/college/profile`, {
       waitUntil: 'domcontentloaded',
@@ -147,8 +156,10 @@ async function runPersona(browser, persona) {
       await saveShot(page, `${persona.id}_us010_context.png`));
 
     const posture = await page.getByTestId('cadm01-role-posture').textContent().catch(() => '');
-    push(`${stepPrefix} US-010 role posture`, !!posture && /View only|Can manage delegated items/i.test(posture),
-      String(posture || '').trim());
+    const postureOk = persona.expectsPosture
+      ? persona.expectsPosture.test(String(posture || ''))
+      : !!posture && /View only|Can manage delegated items/i.test(posture);
+    push(`${stepPrefix} US-010 role posture`, postureOk, String(posture || '').trim());
 
     const selectorCount = await page.getByTestId('cadm01-college-selector').count();
     push(`${stepPrefix} US-011 selector visibility`,
@@ -243,24 +254,51 @@ async function runPersona(browser, persona) {
 }
 
 (async () => {
+  const only = (process.env.CADM01_PERSONA || '').trim().toUpperCase();
+  const selected = only ? personas.filter((p) => p.id === only) : personas;
+  if (!selected.length) {
+    console.error('No personas selected. CADM01_PERSONA=', only || '(all)');
+    process.exit(2);
+  }
   const browser = await chromium.launch({ headless: false });
-  for (const persona of personas) {
+  for (const persona of selected) {
     await runPersona(browser, persona);
   }
   await browser.close();
 
-  const lines = [
-    '# CADM-01 headed read-side demo',
-    '',
-    `Base: ${BASE}`,
-    '',
-    '| Step | Result | Detail |',
-    '|---|---|---|',
-    ...results.map((r) => `| ${r.step} | ${r.ok ? 'PASS' : 'FAIL'} | ${String(r.detail).replace(/\|/g, '/')} |`),
-    '',
-  ];
-  fs.writeFileSync(path.join(OUT, 'DEMO.md'), lines.join('\n'));
-  console.log('Wrote', path.join(OUT, 'DEMO.md'));
+  const demoPath = path.join(OUT, 'DEMO.md');
+  const newRows = results.map(
+    (r) => `| ${r.step} | ${r.ok ? 'PASS' : 'FAIL'} | ${String(r.detail).replace(/\|/g, '/')} |`
+  );
+  if (only && fs.existsSync(demoPath)) {
+    // Persona-scoped runs keep other roles' prior evidence rows.
+    const prev = fs.readFileSync(demoPath, 'utf8').split(/\r?\n/);
+    const headerEnd = prev.findIndex((l) => l.startsWith('|---'));
+    const kept = prev.filter((l, i) => i <= headerEnd || (l.startsWith('| ') && !l.includes(`| ${only} `)));
+    const base = kept.length > headerEnd + 1 ? kept : [
+      '# CADM-01 headed read-side demo',
+      '',
+      `Base: ${BASE}`,
+      '',
+      '| Step | Result | Detail |',
+      '|---|---|---|',
+    ];
+    while (base.length && base[base.length - 1] === '') base.pop();
+    fs.writeFileSync(demoPath, [...base, ...newRows, ''].join('\n'));
+  } else {
+    const lines = [
+      '# CADM-01 headed read-side demo',
+      '',
+      `Base: ${BASE}`,
+      '',
+      '| Step | Result | Detail |',
+      '|---|---|---|',
+      ...newRows,
+      '',
+    ];
+    fs.writeFileSync(demoPath, lines.join('\n'));
+  }
+  console.log('Wrote', demoPath);
   process.exit(results.some((r) => !r.ok) ? 1 : 0);
 })().catch((e) => {
   console.error(e);

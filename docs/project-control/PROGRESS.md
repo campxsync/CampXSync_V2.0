@@ -1,7 +1,20 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-11-28 (IADM-03 legacy V1.4 restore verified; await owner approval; do not push)
+**Updated:** 2026-11-30 (CADM-01 R05 Principal Auth + headed read pack; S2 still HOLD; do not push)
+
+## Owner decisions – CADM-01 R05 Principal demo user (30-11-2026)
+
+**Authorized by:** owner (`create demo R05 user and proceed`). DEV only; local commit; no push.
+
+| Item | Status |
+|---|---|
+| Auth user | Created `principal.campx@gmail.com` → id `c05a0000-…0005` (existing PRINCIPAL profile/assignment) |
+| Credentials | `PRINCIPAL_EMAIL` / `PRINCIPAL_PW` in `.env.audit` (not printed) |
+| Middleware | Principal may open `/college/profile` only |
+| Headed R05 | **16/16 PASS** — `docs/cadm/cadm-01/evidence/DEMO.md` |
+| S2 / S06 | Still **HOLD** / **NO DESIGN FOUND** |
+| Next | STOP for `APPROVED CADM-01` / `APPROVED CADM-01 COMMIT`; do not push |
 
 ## Owner decisions – IADM-03 restore Legacy V1.4 endpoints (28-11-2026)
 

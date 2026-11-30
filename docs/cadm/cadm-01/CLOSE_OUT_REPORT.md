@@ -38,25 +38,25 @@
 | US-007 | Effective config resolve | API-ready | Read list from definitions; all states Unavailable until contract |
 | US-008 | Shared audit | **Partial** | Write path + labelled test event; history read via shared `audit.events` / IADM-08 search path |
 | US-009 | Version check | API-ready | Service-level version check tests |
-| US-010 | Active college context | **Demo-verified** | `evidence/DEMO.md` R04/R31/R03 |
+| US-010 | Active college context | **Demo-verified** | `evidence/DEMO.md` R04/R31/R03/R05 |
 | US-011 | R03 college selector | **Demo-verified** | R03 selector limited to own institute colleges |
 | US-012 | Overview S01 | **Demo-verified** | `/college/profile` overview |
 | US-013 | Profile read S02 | **Demo-verified** | profile section + read-only reason |
 | US-014 | Effective config S03 | **Demo-verified** | table + four setting states |
 | US-015 | Inspect inherited/locked | **Demo-verified** | setting detail pane |
 | US-016 | Why no edit | **Demo-verified** | reason text; no edit control |
-| US-017 | Read-only roles | **Demo-verified** | R31/R03 View only; writes refused 403 and audited |
+| US-017 | Read-only roles | **Demo-verified** | R05/R31/R03 View only; writes refused 403 and audited |
 | US-018 | Edit delegated profile | **HOLD** | Owner: contract pending |
 | US-020 | Change delegated setting | **HOLD** | Owner |
 | US-021 | Save-time re-check | **HOLD** | Owner |
 | US-022 | Direct edit refuse | Partial | Save path refuses; full live-delegation journey HOLD |
 | US-025 | History read | **Demo-verified** (read side) | R04 sees history from shared audit; blocked attempts appear |
-| US-027 | History not for others | **Demo-verified** | Hidden for R31 and R03 |
+| US-027 | History not for others | **Demo-verified** | Hidden for R05, R31 and R03 |
 | US-028 | Loading/empty/failure states | **Demo-verified** | DEV fault switch + no-delegation |
 | US-030 | Safe errors | **Demo-verified** | Safe operator messages; no stack/SQL leak |
-| US-031 | Security persona pack | Partial | `S4_PERSONA_MATRIX.md` + headed read pack |
+| US-031 | Security persona pack | Partial | `S4_PERSONA_MATRIX.md` + headed read pack (R05 now included) |
 | US-032 | DEMO data via owning authority | **HOLD** | Owner |
-| US-033 | Full Panel 15 headed film | Not done | Needs S2 + R05 Auth user |
+| US-033 | Full Panel 15 headed film | Partial | R05 Auth + read pack done; full S2 save film still HOLD |
 | US-034 | Legacy reconciliation | Report delivered | `S4_LEGACY_RECONCILIATION.md` |
 | US-035 | Close-out | This interim report | — |
 
@@ -97,12 +97,21 @@ Evidence: `evidence/GATEWAY_HEADER_PROOF.md`
 
 Full `api-gateway` Maven suite still reports unrelated bind/port conflicts and one pre-existing Institute Admin assertion failure when run against a busy local machine; the college-header proof above is the CADM-01-specific evidence for this batch.
 
+## R05 Principal Auth (this session)
+
+- Created DEV Auth user `principal.campx@gmail.com` with id `c05a0000-0000-4000-8000-000000000005`.
+- Linked to existing `iam.user_profiles` + PRINCIPAL assignment on `DEV_TEST_TENANT` / `DEV_TEST_COLLEGE`.
+- Credentials stored as `PRINCIPAL_EMAIL` / `PRINCIPAL_PW` in `.env.audit` (never printed).
+- Seed helper: `scripts/dev/cadm01_seed_r05_principal.mjs`.
+- Middleware allows Principal on `/college/profile` only; CADM returns `Principal — View only`.
+- Headed pack: `CADM01_PERSONA=R05 node scripts/demo/cadm01_s1_headed.mjs` — **16/16 PASS** in `evidence/DEMO.md`.
+
 ## Open items
 
 1. IADM-02 college-delegation contract (blocks S2 US-018/020/021/032 and save demos).
 2. `core.colleges` FORCE RLS = false — DDL approval needed.
-3. R05 Principal: no Supabase Auth user yet — headed login deferred until owner confirms.
-4. S06 Stitch asset still missing (`NO DESIGN FOUND`).
+3. S06 Stitch asset still missing (`NO DESIGN FOUND`).
+4. Full Panel 15 film still needs S2 live-delegation saves (HOLD).
 
 ## Commits
 

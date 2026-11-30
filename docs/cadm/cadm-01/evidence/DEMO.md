@@ -1,4 +1,4 @@
-# CADM-01 headed read-side demo
+﻿# CADM-01 headed read-side demo
 
 Base: http://localhost:3000
 
@@ -55,3 +55,20 @@ Base: http://localhost:3000
 | R03 Institution Admin US-028 empty state | PASS | D:\CampXSync\CampXSync_V2.0\docs\cadm\cadm-01\evidence\R03_us028_empty.png |
 | R03 Institution Admin US-028 no-access state | PASS | D:\CampXSync\CampXSync_V2.0\docs\cadm\cadm-01\evidence\R03_us028_no_access.png |
 | R03 Institution Admin US-028 loading/no-delegation loaded state | PASS | D:\CampXSync\CampXSync_V2.0\docs\cadm\cadm-01\evidence\R03_us028_no_delegation.png |
+| R05 Principal US-010 active college context | PASS | D:\CampXSync\CampXSync_V2.0\docs\cadm\cadm-01\evidence\R05_us010_context.png |
+| R05 Principal US-010 role posture | PASS | Principal — View only |
+| R05 Principal US-011 selector visibility | PASS | hidden for bound roles |
+| R05 Principal US-012 overview | PASS |  |
+| R05 Principal US-013 profile read mode | PASS |  |
+| R05 Principal US-014 effective configuration | PASS |  |
+| R05 Principal US-015 inspect inherited or locked | PASS | D:\CampXSync\CampXSync_V2.0\docs\cadm\cadm-01\evidence\R05_us015_setting_detail.png |
+| R05 Principal US-016 why no edit | PASS | attendance.min_pctNo edit or override controlIADM college-delegation contract not connected (contract pending)Contact your institute administrator — owning IADM process route not y |
+| R05 Principal US-017 no edit save approve publish controls | PASS | No save/approve/publish visible |
+| R05 Principal US-017 direct write refused | PASS | D:\CampXSync\CampXSync_V2.0\docs\cadm\cadm-01\evidence\R05_us017_write_refused.png status=403 |
+| R05 Principal US-027 history hidden from non-R04 | PASS | D:\CampXSync\CampXSync_V2.0\docs\cadm\cadm-01\evidence\R05_us027_history_hidden.png |
+| R05 Principal US-028 service-failure state | PASS | D:\CampXSync\CampXSync_V2.0\docs\cadm\cadm-01\evidence\R05_us028_service_failure.png |
+| R05 Principal US-030 safe error message | PASS | Service unavailableCollege Profile is temporarily unavailable. Try again shortly.Safe next step: reload the page or contact your institute administrator. |
+| R05 Principal US-028 empty state | PASS | D:\CampXSync\CampXSync_V2.0\docs\cadm\cadm-01\evidence\R05_us028_empty.png |
+| R05 Principal US-028 no-access state | PASS | D:\CampXSync\CampXSync_V2.0\docs\cadm\cadm-01\evidence\R05_us028_no_access.png |
+| R05 Principal US-028 loading/no-delegation loaded state | PASS | D:\CampXSync\CampXSync_V2.0\docs\cadm\cadm-01\evidence\R05_us028_no_delegation.png |
+

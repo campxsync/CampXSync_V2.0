@@ -142,11 +142,17 @@ export async function middleware(request: NextRequest) {
     (rawRole === 'INSTITUTION_ADMIN' || rawRole === 'R03') && !isPlatformUser;
   const isCollegeAdminUser =
     (rawRole === 'COLLEGE_ADMIN' || rawRole === 'ADMIN') && !isPlatformUser && !isInstitutionAdminUser;
+  const isPrincipalUser =
+    (rawRole === 'PRINCIPAL' || rawRole === 'R05') &&
+    !isPlatformUser &&
+    !isInstitutionAdminUser &&
+    !isCollegeAdminUser;
   const isRegistrarUser =
     (rawRole === 'REGISTRAR' || rawRole === 'R31') &&
     !isPlatformUser &&
     !isCollegeAdminUser &&
-    !isInstitutionAdminUser;
+    !isInstitutionAdminUser &&
+    !isPrincipalUser;
   const isFacultyUser = (rawRole === 'FACULTY' || rawRole === 'HOD' || rawRole === 'DEAN' || rawRole === 'TEACHER') && !isPlatformUser;
   const isStudentUser = rawRole === 'STUDENT' && !isPlatformUser;
   // Auditor (R28) — IADM-02 read-only configuration history (US-028)
@@ -244,6 +250,9 @@ export async function middleware(request: NextRequest) {
       if (isCollegeAdminUser) {
         return NextResponse.redirect(new URL('/college', request.url));
       }
+      if (isPrincipalUser) {
+        return NextResponse.redirect(new URL('/college/profile', request.url));
+      }
       if (isRegistrarUser) {
         return NextResponse.redirect(new URL('/college/lifecycle', request.url));
       }
@@ -310,6 +319,10 @@ export async function middleware(request: NextRequest) {
       const institutionProfileOk =
         isInstitutionAdminUser &&
         (pathname === '/college/profile' || pathname.startsWith('/college/profile/'));
+      // CADM-01 R05 — Principal may open College Profile desk (view-only); other college desks stay closed.
+      const principalProfileOk =
+        isPrincipalUser &&
+        (pathname === '/college/profile' || pathname.startsWith('/college/profile/'));
       // STM-07-US-003 / B3-D5 — R01 platform admin may open staff account-link desk
       const platformAccountDeskOk =
         isPlatformUser &&
@@ -320,6 +333,7 @@ export async function middleware(request: NextRequest) {
         !facultyAdmissionsException &&
         !registrarOk &&
         !institutionProfileOk &&
+        !principalProfileOk &&
         !platformAccountDeskOk
       ) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));

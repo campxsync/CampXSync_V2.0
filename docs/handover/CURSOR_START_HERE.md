@@ -2,15 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-11-28 (IADM-03 APPROVED COMMIT `086f3c8` local; not pushed)
+**Last current-state refresh:** 2026-11-30 (CADM-01 R05 Principal Auth + headed pack; S2 HOLD; not pushed)
 
 ---
 
 ## What to do next
 
-1. **IADM-03** closed locally — owner `APPROVED IADM-03 COMMIT` (`086f3c8`). Push **not** authorized.
-2. Suggested next (when authorized): read-only **tenant-parameter sweep** → `docs/iadm/TENANT_PARAMETER_SWEEP.md`.
-3. **D-03** (apply vs record-only) stays with the owner.
+1. **CADM-01** read-side pack now includes R05 Principal — await `APPROVED CADM-01` / `APPROVED CADM-01 COMMIT`. Push **not** authorized.
+2. S2 saves remain **HOLD** until IADM college-delegation contract exists; S06 still **NO DESIGN FOUND**.
+3. Do **not** invent CADM delegation.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 
@@ -18,16 +18,16 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 
 ## 1. Current State in 10 Bullets (context)
 
-1. **Branch:** `feature/java-backend-integration` — IADM-03 V1.4 restore **APPROVED COMMIT** locally (`086f3c8`); not pushed.
-2. **IADM-03:** `:8101` `/api/v1/iadm/03` — V2 record-only (`iadm03.*`) **coexists** with restored Legacy V1.4 apply routes.
-3. **Legacy routes:** `/grants/appoint-r03|assign|revoke`, `/grants/r03-change/{id}/decide`, `/catalog-changes` (+ decide) marked `LEGACY V1.4`.
-4. **20 `iam.*` keys** labeled **`IADM-03 V1.4 (legacy)`** (not Unknown).
-5. **API hash proof PASS:** V2 decisions leave catalogue/grant hashes equal; only legacy mutators change grants.
-6. **Headed demos PASS:** `iadm03_prestep_p_headed.mjs`, `iadm03_s2_headed.mjs`, `iadm03_s3b_headed.mjs`.
-7. **Unrelated:** `appoint-r03` invented-tenant probe → `503 IADM03_AUTH_ADMIN_UNAVAILABLE`.
-8. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
-9. **CSV:** `docs/user-stories/IADM-03-user-stories.csv` (US-021/022/024 claims adjusted for coexistence).
-10. **IADM-07** previously APPROVED COMMIT & pushed (`3e92222` / `788e31c`).
+1. **Branch:** `feature/java-backend-integration` — CADM-01 R05 demo Auth created; local commits pending owner phrase.
+2. **CADM-01:** `:8107` via gateway `:8080`; `/college/profile` read pack Demo-verified for R04/R31/R03/R05.
+3. **R05 Auth:** `principal.campx@gmail.com` ↔ PRINCIPAL assignment on DEV_TEST_COLLEGE; creds in `.env.audit`.
+4. **S2:** HOLD (no invented delegation); US-033 Partial (R05 done, save film blocked).
+5. **S06:** NO DESIGN FOUND (Stitch timeout; not invented).
+6. **Evidence:** `docs/cadm/cadm-01/evidence/DEMO.md`, `CLOSE_OUT_REPORT.md`.
+7. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
+8. **IADM-03** earlier APPROVED COMMIT locally (`086f3c8`); not pushed.
+9. **IADM-07** previously APPROVED COMMIT & pushed (`3e92222` / `788e31c`).
+10. **D-03** (apply vs record-only) stays with the owner.
 ---
 
 ## 2. File Map & Project Artifacts

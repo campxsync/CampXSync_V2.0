@@ -6,6 +6,7 @@ export type AuditPersona =
   | 'college_admin'
   | 'institution_admin'
   | 'registrar'
+  | 'principal'
   | 'faculty'
   | 'student';
 
@@ -14,19 +15,20 @@ const PERSONA_ENV: Record<AuditPersona, { emailKey: string; passwordKey: string 
   college_admin: { emailKey: 'COLLEGE_ADMIN_EMAIL', passwordKey: 'COLLEGE_ADMIN_PW' },
   institution_admin: { emailKey: 'INSTITUTION_ADMIN_EMAIL', passwordKey: 'INSTITUTION_ADMIN_PW' },
   registrar: { emailKey: 'REGISTRAR_PILOT_EMAIL', passwordKey: 'REGISTRAR_PILOT_PW' },
+  principal: { emailKey: 'PRINCIPAL_EMAIL', passwordKey: 'PRINCIPAL_PW' },
   faculty: { emailKey: 'FACULTY_EMAIL', passwordKey: 'FACULTY_PW' },
   student: { emailKey: 'STUDENT1_EMAIL', passwordKey: 'STUDENT1_PW' },
 };
 
-function loadCadmSeedInstitutionAdmin(): { email: string; password: string } | null {
+function loadCadmSeedPersona(key: 'r03demo' | 'r05demo'): { email: string; password: string } | null {
   try {
     const seedPath = path.resolve(process.cwd(), '..', 'docs', 'iadm', 'iadm-02', 'evidence', '.local', 'seed_accounts.json');
     const altSeedPath = path.resolve(process.cwd(), 'docs', 'iadm', 'iadm-02', 'evidence', '.local', 'seed_accounts.json');
     const filePath = fs.existsSync(seedPath) ? seedPath : altSeedPath;
     if (!fs.existsSync(filePath)) return null;
     const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    const email = raw?.r03demo?.email;
-    const password = raw?.r03demo?.password;
+    const email = raw?.[key]?.email;
+    const password = raw?.[key]?.password;
     if (!email || !password) return null;
     return { email, password };
   } catch {
@@ -67,7 +69,15 @@ export function loadAuditPersonaCredentials(persona: AuditPersona): { email: str
   }
 
   if (persona === 'institution_admin' && (!email || !password)) {
-    const seeded = loadCadmSeedInstitutionAdmin();
+    const seeded = loadCadmSeedPersona('r03demo');
+    if (seeded) {
+      email = seeded.email;
+      password = seeded.password;
+    }
+  }
+
+  if (persona === 'principal' && (!email || !password)) {
+    const seeded = loadCadmSeedPersona('r05demo');
     if (seeded) {
       email = seeded.email;
       password = seeded.password;

@@ -44,6 +44,20 @@ function buildLegacySession(role: string, authUserId?: string, email?: string) {
       },
     };
   }
+  if (role === 'principal') {
+    return {
+      id: authUserId || 'c05a0000-0000-4000-8000-000000000005',
+      email: email || 'principal.campx@gmail.com',
+      app_metadata: {
+        tenant_id: 'a0000000-0000-0000-0000-000000000001',
+        college_id: 'a0000000-0000-0000-0000-000000000002',
+        role: 'PRINCIPAL',
+      },
+      user_metadata: {
+        full_name: 'Dr. Dev Principal (R05)',
+      },
+    };
+  }
   if (role === 'faculty') {
     return {
       id: authUserId || '11111111-9e05-0000-0000-000000000001',
@@ -137,6 +151,7 @@ export async function POST(req: NextRequest) {
     role === 'college_admin' ||
     role === 'institution_admin' ||
     role === 'registrar' ||
+    role === 'principal' ||
     role === 'faculty' ||
     role === 'student'
       ? role
@@ -148,7 +163,7 @@ export async function POST(req: NextRequest) {
     const redirectTo =
       persona === 'platform_admin'
         ? '/platform'
-        : persona === 'institution_admin'
+        : persona === 'institution_admin' || persona === 'principal'
           ? '/college/profile'
         : persona === 'faculty'
           ? '/faculty/advisees'
@@ -195,6 +210,7 @@ export async function GET(req: NextRequest) {
     role === 'college_admin' ||
     role === 'institution_admin' ||
     role === 'registrar' ||
+    role === 'principal' ||
     role === 'faculty' ||
     role === 'student'
       ? role

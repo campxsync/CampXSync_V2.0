@@ -290,9 +290,9 @@ export default function CollegeProfilePage() {
                 <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4 shadow-sm">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-muted">Role posture</p>
                   <p className="mt-3 text-lg font-semibold text-cx-ink" data-testid="cadm01-role-posture">
-                    {String(overview.posture || overview.roleLabel || '—')}
+                    {String(overview.roleLabel || overview.posture || '—')}
                   </p>
-                  <p className="mt-1 text-sm text-cx-muted">{String(overview.roleLabel || '—')}</p>
+                  <p className="mt-1 text-sm text-cx-muted">{String(overview.posture || '—')}</p>
                 </div>
                 <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 shadow-sm">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-muted">Delegation</p>
