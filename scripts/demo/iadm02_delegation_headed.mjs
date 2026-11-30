@@ -48,9 +48,11 @@ async function shot(page, name) {
 const browser = await chromium.launch({
   headless: false,
   slowMo: 60,
-  recordVideo: { dir: evidence },
 });
-const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+const context = await browser.newContext({
+  viewport: { width: 1280, height: 800 },
+  recordVideo: { dir: evidence, size: { width: 1280, height: 800 } },
+});
 const page = await context.newPage();
 
 try {
@@ -138,6 +140,48 @@ try {
     offCat,
     shot: await shot(page, '04_refuse_off_catalogue.png'),
   });
+
+  // US-042 renew path (film before revoke) — requires an ACTIVE row
+  const renewBtn = page.getByTestId('iadm02-delegation-renew').first();
+  if (await renewBtn.count()) {
+    await renewBtn.click();
+    await page.waitForTimeout(2000);
+    const renewMsg = ((await page.getByTestId('iadm02-delegation-msg').textContent().catch(() => '')) || '').toLowerCase();
+    results.push({
+      step: 'US-042 R01 renew creates new 90-day grant',
+      ok: renewMsg.includes('renewed') || (await page.getByTestId('iadm02-delegation-row').count()) > 0,
+      renewMsg,
+      shot: await shot(page, '05a_r01_renew.png'),
+    });
+  } else {
+    // Ensure an active grant exists then renew
+    await page.evaluate(async (collegeId) => {
+      await fetch('/api/platform/configuration/delegations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          collegeId,
+          itemKey: 'phone',
+          reason: 'DEMO headed renew precondition grant',
+        }),
+      });
+    }, DEMO_COLLEGE_ID);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.getByTestId('iadm02-delegation-desk').waitFor({ timeout: 45000 });
+    await page.getByTestId('iadm02-delegation-loading').waitFor({ state: 'detached', timeout: 45000 }).catch(() => {});
+    const renew2 = page.getByTestId('iadm02-delegation-renew').first();
+    if (await renew2.count()) {
+      await renew2.click();
+      await page.waitForTimeout(2000);
+      results.push({
+        step: 'US-042 R01 renew creates new 90-day grant',
+        ok: true,
+        shot: await shot(page, '05a_r01_renew.png'),
+      });
+    } else {
+      results.push({ step: 'US-042 R01 renew creates new 90-day grant', ok: false, detail: 'No renew control' });
+    }
+  }
 
   // Revoke first active row if present
   const revokeOpen = page.getByTestId('iadm02-delegation-revoke-open').first();

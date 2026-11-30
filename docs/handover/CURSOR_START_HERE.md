@@ -2,15 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-11-30 (CADM-01 `APPROVED CADM-01 COMMIT` `f4b8b86`; S2 HOLD; not pushed)
+**Last current-state refresh:** 2026-11-30 (owner `APPROVED IADM-02-DELEGATION`; docs evidence commit local; Stitch skipped; CADM-01 not started; not pushed)
 
 ---
 
 ## What to do next
 
-1. **CADM-01** interim read-side close-out **APPROVED COMMIT** locally (`f4b8b86`). Push **not** authorized.
-2. S2 saves remain **HOLD** until IADM college-delegation contract exists; S06 still **NO DESIGN FOUND**.
-3. Do **not** invent CADM delegation. Await next-module authorization.
+1. IADM-02 college-setting delegation **APPROVED** — evidence committed locally; push **not** authorized.
+2. Do **not** start CADM-01 until separately authorized (adapter still `UnavailableDelegationLookup`).
+3. Stitch pack for delegation remains **skipped**.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 
@@ -18,12 +18,12 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 
 ## 1. Current State in 10 Bullets (context)
 
-1. **Branch:** `feature/java-backend-integration` — CADM-01 `APPROVED CADM-01 COMMIT` **`f4b8b86`**; not pushed.
-2. **CADM-01:** `:8107` via gateway `:8080`; `/college/profile` read pack Demo-verified for R04/R31/R03/R05.
-3. **R05 Auth:** `principal.campx@gmail.com` ↔ PRINCIPAL assignment on DEV_TEST_COLLEGE; creds in `.env.audit`.
-4. **S2:** HOLD (no invented delegation); US-033 Partial (R05 done, save film blocked).
-5. **S06:** NO DESIGN FOUND (Stitch timeout; not invented).
-6. **Evidence:** `docs/cadm/cadm-01/evidence/DEMO.md`, `CLOSE_OUT_REPORT.md`.
+1. **Branch:** `feature/java-backend-integration` — IADM-02 delegation addendum built; review proofs **13/13**; await approval; not pushed.
+2. **IADM-02 delegation:** `:8100` `/api/v1/iadm/02`; desks `/platform|institution/configuration/delegations`; US-042 **partially completed** (renew filmed).
+3. **Review evidence:** unit **20/20**; headed **8/8**; locked-key + cross-institute + stub deny in `evidence/REVIEW_PROOF.md`.
+4. **CADM stub:** still `UnavailableDelegationLookup` (deny-by-default) until CADM-01 authorized separately.
+5. **CADM-01:** read pack APPROVED COMMIT `f4b8b86`; S2 HOLD; S06 NO DESIGN FOUND.
+6. **Stitch** for delegation: skipped this session.
 7. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
 8. **IADM-03** earlier APPROVED COMMIT locally (`086f3c8`); not pushed.
 9. **IADM-07** previously APPROVED COMMIT & pushed (`3e92222` / `788e31c`).

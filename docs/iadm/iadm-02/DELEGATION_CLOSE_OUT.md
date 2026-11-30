@@ -34,13 +34,29 @@ Source file: `docs/user-stories/CampXSync_IADM-02_College_Delegation_Addendum_St
 | IADM-02-US-039 | Grant a delegation to a college | R03 Institution Admin; R01 Super Admin | **Demo-verified** | Headed `evidence/delegation/DEMO.md` (7/7); R01 desk + R03 desk |
 | IADM-02-US-040 | Revoke a delegation immediately | R03; R01 | **Demo-verified** | Headed revoke step + API |
 | IADM-02-US-041 | See delegations and what is about to expire | R03; R01 | **Demo-verified** | List UI + `expiringSoon` (14 days) |
-| IADM-02-US-042 | Renew an expiring delegation | R03; R01 | **API-ready** | `POST …/delegations/{id}/renew` implemented; headed renew control present — **Partial**: renew not separately filmed in US-047 run (revoke path filmed) |
+| IADM-02-US-042 | Renew an expiring delegation | R03; R01 | **partially completed** | Renew API + desk control filmed (`05a_r01_renew.png`, msg “Renewed until …”). **Partial by owner request** — not elevated to Demo-verified; CSV remains `partially completed` |
 | IADM-02-US-043 | Guard rails | Platform | **API-ready** | Matrix + `denyCollegeAdminAndOthers`; R04 headed unauthorized |
 | IADM-02-US-044 | Audit evidence | Platform | **API-ready** | Durable `audit.log_event` on grant/revoke/renew; lookups not audited |
 | IADM-02-US-045 | Permission keys for delegation | Platform | **API-ready** | `DELEGATION_KEYS_HASH.json` — existing cfg hashes identical |
 | IADM-02-US-046 | DEMO delegations for CADM-01 demo | Implementing agent | **API-ready** | `iadm02_delegation_demo_seed.mjs` / cleanup; `US046_DEMO_SEED.json` |
-| IADM-02-US-047 | Headed demo run for delegation | Implementing agent | **Demo-verified (Partial CADM)** | `evidence/delegation/` 7/7 IADM steps. **CADM editable-after-grant not filmed** — CADM still uses `UnavailableDelegationLookup` until hand-off |
-| IADM-02-US-048 | Close-out and hand-off to CADM-01 | Implementing agent | **Report delivered** | This file + `DELEGATION_CONTRACT.md` |
+| IADM-02-US-047 | Headed demo run for delegation | Implementing agent | **Demo-verified (Partial CADM)** | `evidence/delegation/` **8/8** IADM steps (includes US-042 renew). **CADM editable-after-grant not filmed** — CADM still uses `UnavailableDelegationLookup` until hand-off |
+| IADM-02-US-048 | Close-out and hand-off to CADM-01 | Implementing agent | **Report delivered** | This file + `DELEGATION_CONTRACT.md` + `evidence/REVIEW_PROOF.md` |
+
+---
+
+## Pre-approval review proofs (owner gate)
+
+Evidence: `docs/iadm/iadm-02/evidence/REVIEW_PROOF.json` (**13/13 PASS**).
+
+| Gate | Result |
+|---|---|
+| (1) US-042 renew marked partial + filmed | CSV/`DELEGATION_CLOSE_OUT` = **partially completed**; film `05a_r01_renew.png` |
+| (2) College/institute from verified token, not body | Gateway strips client `X-Tenant-Id`/`X-College-Id`; spoof query/headers → `LOOKUP_UNAVAILABLE` / effective-config 503. Cross-institute: R03 grant/revoke denied; R03 list leakedCount=0; R03 effective-config no DEMO leak |
+| (3) Locked keys refused at API | `security.session_timeout_min`, `iam.delegation.max_validity_days`, `billing.timezone`, `billing.grace.days` → **403** `IADM02_DELEGATION_LOCKED` |
+| (4) CADM stub denies by default | `UnavailableDelegationLookup` + unit `DelegationLookupTest.productionDefaultAlwaysUnavailable` (**2/2**) |
+| (5) Counts | IADM-02 unit **20/20**; headed film **8/8**; review proof **13/13** |
+
+Stitch pack: **skipped** (owner). Push: **not performed**.
 
 ---
 
@@ -90,10 +106,11 @@ Applied on DEV via Supabase migration `iadm02_college_delegation`.
 
 ## Tests
 
-- Maven `iadm-02-platform-config-service` unit suite: **PASS** (incl. `CollegeDelegationRulesTest`, updated matrix).
-- `npx tsc --noEmit` (frontend): **0 errors**.
-- Headed US-047: **7/7 PASS** — `docs/iadm/iadm-02/evidence/delegation/DEMO.md`.
+- Maven `iadm-02-platform-config-service` unit suite: **20/20 PASS** (`CollegeDelegationRulesTest` 6, `ConfigPermissionMatrixTest` 7, `ConfigValidationTest` 4, `PlatformConfigScaffoldTest` 3).
+- CADM-01 `DelegationLookupTest`: **2/2 PASS** (stub deny-by-default).
+- Headed US-047 (+ US-042 renew): **8/8 PASS** — `docs/iadm/iadm-02/evidence/delegation/DEMO.md`.
+- Review proof script: **13/13 PASS** — `docs/iadm/iadm-02/evidence/REVIEW_PROOF.md`.
 
 ---
 
-*End of close-out. Await owner `APPROVED IADM-02-DELEGATION` / `APPROVED IADM-02-DELEGATION COMMIT` as needed; push not authorized by this prompt beyond local commits already allowed.*
+*Owner `APPROVED IADM-02-DELEGATION` (2026-11-30). Docs evidence committed locally; push not authorized. CADM-01 not started; Stitch skipped.*

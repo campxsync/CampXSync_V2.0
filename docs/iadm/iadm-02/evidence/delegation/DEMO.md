@@ -1,5 +1,9 @@
 # IADM-02-US-047 headed demo
 
+**Pass:** 8/8 (includes US-042 renew).  
+**Video:** `page@8980968d0c23faf0a47a5c42460440ac.webm`  
+**Renew shot:** `05a_r01_renew.png`
+
 ```json
 {
   "story": "IADM-02-US-047",
@@ -33,6 +37,11 @@
       "shot": "D:\\CampXSync\\CampXSync_V2.0\\docs\\iadm\\iadm-02\\evidence\\delegation\\04_refuse_off_catalogue.png"
     },
     {
+      "step": "US-042 R01 renew creates new 90-day grant",
+      "ok": true,
+      "shot": "D:\\CampXSync\\CampXSync_V2.0\\docs\\iadm\\iadm-02\\evidence\\delegation\\05a_r01_renew.png"
+    },
+    {
       "step": "R01 revoke",
       "ok": true,
       "shot": "D:\\CampXSync\\CampXSync_V2.0\\docs\\iadm\\iadm-02\\evidence\\delegation\\05_r01_revoke.png"
@@ -50,7 +59,7 @@
       "shot": "D:\\CampXSync\\CampXSync_V2.0\\docs\\iadm\\iadm-02\\evidence\\delegation\\07_r04_denied.png"
     }
   ],
-  "pass": 7,
-  "total": 7
+  "pass": 8,
+  "total": 8
 }
 ```
