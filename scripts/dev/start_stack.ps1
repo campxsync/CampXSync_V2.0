@@ -245,6 +245,7 @@ if (Test-Path "$iadm08Dir\classpath.txt") {
 Write-Host "Starting CADM-01 College Profile Service on port 8107 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
 $cadm01Dir = "$baseDir\services\administration-services\cadm-01-college-profile-service"
 if (Test-Path "$cadm01Dir\classpath.txt") {
+    $env:CAMPX_IADM02_BASE_URL = if ($env:CAMPX_IADM02_BASE_URL) { $env:CAMPX_IADM02_BASE_URL } else { "http://127.0.0.1:8100" }
     $cadm01Cp = (Get-Content "$cadm01Dir\classpath.txt" -Raw).Trim()
     $cadm01Proc = Start-Process -FilePath "java" -ArgumentList @(
         "-Xms32m",
@@ -256,7 +257,7 @@ if (Test-Path "$cadm01Dir\classpath.txt") {
         "com.campx.cadm.profile.Cadm01Application",
         "8107"
     ) -WorkingDirectory $cadm01Dir -RedirectStandardOutput "$logDir\cadm-01.log" -RedirectStandardError "$logDir\cadm-01.err" -WindowStyle Minimized -PassThru
-    Write-Host "CADM-01 launched with PID $($cadm01Proc.Id)" -ForegroundColor DarkGray
+    Write-Host "CADM-01 launched with PID $($cadm01Proc.Id) (IADM-02 lookup base=$($env:CAMPX_IADM02_BASE_URL))" -ForegroundColor DarkGray
 } else {
     Write-Host "CADM-01 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }

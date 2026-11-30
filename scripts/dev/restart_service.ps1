@@ -577,6 +577,7 @@ switch ($Service.ToLower()) {
         Write-Host "2. Stopping port 8107 listener..." -ForegroundColor Cyan
         Stop-PortListener 8107
         Write-Host "3. Launching cadm-01..." -ForegroundColor Cyan
+        $env:CAMPX_IADM02_BASE_URL = if ($env:CAMPX_IADM02_BASE_URL) { $env:CAMPX_IADM02_BASE_URL } else { "http://127.0.0.1:8100" }
         $cp = (Get-Content "$cadmDir\classpath.txt" -Raw).Trim()
         $cadmProc = Start-Process -FilePath "java" -ArgumentList @(
             "-Xms32m",

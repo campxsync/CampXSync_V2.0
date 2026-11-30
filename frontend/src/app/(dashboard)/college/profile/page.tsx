@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   AlertCircle,
-  Building2,
   ChevronRight,
   Clock3,
   FileClock,
@@ -11,6 +10,7 @@ import {
   Info,
   Landmark,
   Lock,
+  Save,
   Settings2,
   ShieldAlert,
   ShieldCheck,
@@ -19,11 +19,29 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
+import { ChangeResultPanel, type SaveResult } from '@/components/cadm/ChangeResultPanel';
 import { CollegeDeskShell, collegeDeskSectionClass, getCadmDeskMeta } from '../college-desk-chrome';
 
 type Json = Record<string, unknown>;
 
 type ScreenState = 'loading' | 'loaded' | 'empty' | 'no-delegation' | 'failure' | 'no-access';
+
+function clientValidate(field: string, value: string): string | null {
+  const v = value.trim();
+  if (!v) return null;
+  if (field === 'email' && !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v)) {
+    return 'Enter a valid email address (DEFAULT format check).';
+  }
+  if (field === 'website' && !/^https?:\/\/[A-Za-z0-9][A-Za-z0-9.\-]*(\.[A-Za-z]{2,})?(:[0-9]+)?(\/\S*)?$/i.test(v)) {
+    return 'Website must start with http:// or https:// (DEFAULT format check).';
+  }
+  if (field === 'phone') {
+    const digits = v.replace(/[^0-9]/g, '');
+    if (digits.length < 7 || digits.length > 20) return 'Phone must contain 7–20 digits (DEFAULT format check).';
+    if (!/^[0-9+()\-.\s]+$/.test(v)) return 'Phone may only include digits, spaces, +, -, ., and parentheses.';
+  }
+  return null;
+}
 
 function stateIcon(state: string): string {
   if (state === 'College-managed') return '●';
@@ -60,15 +78,26 @@ export default function CollegeProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const [screenState, setScreenState] = useState<ScreenState>('loading');
   const [fault, setFault] = useState<string>('');
+  const [draft, setDraft] = useState<{ website: string; email: string; phone: string }>({
+    website: '',
+    email: '',
+    phone: '',
+  });
+  const [dirty, setDirty] = useState(false);
+  const [savingField, setSavingField] = useState<string | null>(null);
+  const [saveResult, setSaveResult] = useState<SaveResult | null>(null);
+  const [fieldError, setFieldError] = useState<string | null>(null);
+  const [revealHistoryValues, setRevealHistoryValues] = useState(false);
   const desk = getCadmDeskMeta('profile');
 
-  const load = useCallback(async (collegeId?: string, faultSwitch?: string) => {
+  const load = useCallback(async (collegeId?: string, faultSwitch?: string, revealValues?: boolean) => {
     setScreenState('loading');
     setError(null);
     try {
       const q = new URLSearchParams();
       if (collegeId) q.set('selectedCollegeId', collegeId);
       if (faultSwitch) q.set('fault', faultSwitch);
+      if (revealValues) q.set('revealValues', 'true');
       const suffix = q.toString() ? `&${q.toString()}` : '';
       const [o, p, c] = await Promise.all([
         fetch(`/api/college/profile?view=overview${suffix}`, { cache: 'no-store' }),
@@ -89,6 +118,12 @@ export default function CollegeProfilePage() {
       setOverview(ob);
       setProfile(pb);
       setConfig(cb);
+      setDraft({
+        website: String(pb.website || ''),
+        email: String(pb.email || ''),
+        phone: String(pb.phone || ''),
+      });
+      setDirty(false);
       if (ob.showCollegeSelector) {
         const colRes = await fetch(`/api/college/profile?view=colleges${suffix}`, { cache: 'no-store' });
         const colBody = await colRes.json();
@@ -107,10 +142,9 @@ export default function CollegeProfilePage() {
         setHistory(null);
       }
       const items = Array.isArray(cb.items) ? (cb.items as Json[]) : [];
-      // DEV empty fault must still show the empty surface even while the contract is pending.
       if (faultSwitch === 'empty' || (items.length === 0 && !cb.noDelegatedSettingsAvailable && !cb.contractPending)) {
         setScreenState('empty');
-      } else if (cb.noDelegatedSettingsAvailable || cb.contractPending) {
+      } else if (cb.noDelegatedSettingsAvailable) {
         setScreenState('no-delegation');
       } else if (items.length === 0) {
         setScreenState('empty');
@@ -124,8 +158,72 @@ export default function CollegeProfilePage() {
   }, []);
 
   useEffect(() => {
-    void load(selectedCollegeId || undefined, fault || undefined);
-  }, [load, selectedCollegeId, fault]);
+    void load(selectedCollegeId || undefined, fault || undefined, revealHistoryValues);
+  }, [load, selectedCollegeId, fault, revealHistoryValues]);
+
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!dirty) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty]);
+
+  const fieldEditable = (name: string) => {
+    const meta = (Array.isArray(profile?.fields) ? (profile!.fields as Json[]) : []).find(
+      (f) => String(f.name) === name
+    );
+    return String(meta?.editability || '') === 'editable';
+  };
+
+  const saveField = async (field: 'website' | 'email' | 'phone') => {
+    const value = draft[field];
+    const localErr = clientValidate(field, value);
+    if (localErr) {
+      setFieldError(localErr);
+      setSaveResult({
+        outcome: 'validation',
+        field,
+        newValue: value,
+        message: localErr,
+        code: 'CADM01_VALIDATION',
+      });
+      return;
+    }
+    setFieldError(null);
+    setSavingField(field);
+    try {
+      const q = new URLSearchParams();
+      if (fault) q.set('fault', fault);
+      const res = await fetch(`/api/college/profile${q.toString() ? `?${q}` : ''}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          field,
+          value,
+          expectedVersion: profile?.currentVersion ?? null,
+          selectedCollegeId: selectedCollegeId || undefined,
+        }),
+      });
+      const body = (await res.json()) as SaveResult;
+      setSaveResult(body);
+      if (body.saved) {
+        setDirty(false);
+        await load(selectedCollegeId || undefined, fault || undefined, revealHistoryValues);
+      }
+    } catch {
+      setSaveResult({
+        outcome: 'technical',
+        field,
+        message: 'College Profile could not complete this action.',
+        code: 'CADM01_SERVICE_UNAVAILABLE',
+      });
+    } finally {
+      setSavingField(null);
+    }
+  };
 
   const items = Array.isArray(config?.items) ? (config!.items as Json[]) : [];
   const historyItems = Array.isArray(history?.items) ? (history!.items as Json[]) : [];
@@ -143,9 +241,9 @@ export default function CollegeProfilePage() {
         description={desk.description}
       />
       <div className="mb-4 flex flex-wrap items-center gap-2" data-testid="cadm01-fault-switch">
-        <Badge status="PENDING" className="gap-1 normal-case tracking-normal">
+        <Badge status={overview?.canEditProfile ? 'APPROVED' : 'PENDING'} className="gap-1 normal-case tracking-normal">
           <Clock3 className="h-3.5 w-3.5" />
-          Contract pending
+          {overview?.canEditProfile ? 'Delegated edits available' : 'No active profile delegation'}
         </Badge>
         <label className="flex items-center gap-2 rounded-xl border border-cx-line/80 bg-white/90 px-3 py-2 text-xs text-cx-muted shadow-sm">
           <SlidersHorizontal className="h-3.5 w-3.5 text-cx-primary" />
@@ -160,9 +258,24 @@ export default function CollegeProfilePage() {
             <option value="empty">empty state</option>
             <option value="no-access">no access</option>
             <option value="service">service failure</option>
+            <option value="stale-version">stale version conflict</option>
+            <option value="audit-unavailable">audit unavailable</option>
           </select>
         </label>
+        {dirty && (
+          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-cx-ink" data-testid="cadm01-unsaved-warning">
+            You have unsaved profile changes. Leaving this page will discard them.
+          </p>
+        )}
       </div>
+
+      {saveResult && (
+        <ChangeResultPanel
+          result={saveResult}
+          onDismiss={() => setSaveResult(null)}
+          onReload={() => void load(selectedCollegeId || undefined, fault || undefined, revealHistoryValues)}
+        />
+      )}
 
       {Boolean(overview?.showCollegeSelector) && (
         <section className={`${collegeDeskSectionClass} mb-4 p-4`} data-testid="cadm01-college-selector">
@@ -307,7 +420,9 @@ export default function CollegeProfilePage() {
                 <p className="mt-3 text-lg font-semibold text-cx-ink" data-testid="cadm01-delegation-state">
                   {String(overview.delegationState || '—')}
                 </p>
-                <p className="mt-1 text-sm text-cx-muted">Contract pending — edits stay blocked until IADM confirms delegation.</p>
+                <p className="mt-1 text-sm text-cx-muted">
+                  Website, email and phone are editable only after a live IADM-02 DELEGATED_VALID lookup.
+                </p>
               </div>
               <div className="rounded-xl border border-cx-line/80 bg-cx-surface p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-muted">Resource navigation</p>
@@ -339,9 +454,9 @@ export default function CollegeProfilePage() {
                     <Landmark className="h-5 w-5" />
                   </div>
                   <div className="space-y-1">
-                    <p className="text-sm font-semibold text-cx-ink">IADM contract pending</p>
+                    <p className="text-sm font-semibold text-cx-ink">IADM-02 delegation required</p>
                     <p className="text-sm text-cx-muted">
-                      CADM-01 fails closed until the college-delegation contract exists and is verified.
+                      Profile writes for website, email and phone require a live DELEGATED_VALID lookup; settings writes stay deferred (US-020).
                     </p>
                   </div>
                 </div>
@@ -371,7 +486,7 @@ export default function CollegeProfilePage() {
             <CardHeader className="border-b border-cx-line/70">
               <CardTitle>College profile</CardTitle>
               <CardDescription>
-                Read-only identity fields that stay within the CADM-01 field boundary while delegation is unresolved.
+                Identity fields within CADM-01. Website, email and phone become editable only after a valid IADM-02 delegation.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
@@ -384,23 +499,55 @@ export default function CollegeProfilePage() {
                   <dt className="text-xs uppercase tracking-[0.14em] text-cx-muted">Legal name</dt>
                   <dd className="mt-2 text-base font-semibold text-cx-ink">{String(profile.legalName || '—')}</dd>
                 </div>
-                <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-cx-muted">Email</dt>
-                  <dd className="mt-2 text-base font-semibold text-cx-ink">{String(profile.email || '—')}</dd>
-                </div>
-                <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-cx-muted">Phone</dt>
-                  <dd className="mt-2 text-base font-semibold text-cx-ink">{String(profile.phone || '—')}</dd>
-                </div>
-                <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4">
-                  <dt className="text-xs uppercase tracking-[0.14em] text-cx-muted">Website</dt>
-                  <dd className="mt-2 text-base font-semibold text-cx-ink">{String(profile.website || '—')}</dd>
-                </div>
+                {(['email', 'phone', 'website'] as const).map((field) => {
+                  const editable = fieldEditable(field);
+                  return (
+                    <div key={field} className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4" data-testid={`cadm01-field-${field}-wrap`}>
+                      <dt className="text-xs uppercase tracking-[0.14em] text-cx-muted">{field}</dt>
+                      {editable ? (
+                        <dd className="mt-2 space-y-2">
+                          <input
+                            className="w-full rounded-lg border border-cx-line bg-white px-3 py-2 text-sm text-cx-ink"
+                            value={draft[field]}
+                            data-testid={`cadm01-input-${field}`}
+                            onChange={(e) => {
+                              setDraft((d) => ({ ...d, [field]: e.target.value }));
+                              setDirty(true);
+                              setFieldError(null);
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-1 rounded-lg bg-cx-ink px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+                            disabled={savingField === field}
+                            data-testid={`cadm01-save-${field}`}
+                            onClick={() => void saveField(field)}
+                          >
+                            <Save className="h-3.5 w-3.5" />
+                            {savingField === field ? 'Saving…' : 'Save'}
+                          </button>
+                        </dd>
+                      ) : (
+                        <dd className="mt-2 text-base font-semibold text-cx-ink" data-testid={`cadm01-field-${field}`}>
+                          {String(profile[field] || '—')}
+                        </dd>
+                      )}
+                    </div>
+                  );
+                })}
                 <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4">
                   <dt className="text-xs uppercase tracking-[0.14em] text-cx-muted">Affiliating university</dt>
                   <dd className="mt-2 text-base font-semibold text-cx-ink">{String(profile.affiliatingUniversity || '—')}</dd>
                 </div>
               </dl>
+              {fieldError && (
+                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-cx-ink" data-testid="cadm01-field-error">
+                  {fieldError}
+                </p>
+              )}
+              <p className="text-xs text-cx-muted" data-testid="cadm01-profile-version">
+                Current version {String(profile.currentVersion ?? '—')} · DEFAULT validation for website / email / phone
+              </p>
 
               <div className="overflow-hidden rounded-2xl border border-cx-line/70 bg-cx-surface/90 shadow-sm">
                 <div className="border-b border-cx-line/70 bg-cx-canvas px-4 py-3">
@@ -460,8 +607,8 @@ export default function CollegeProfilePage() {
           </div>
           {screenState === 'no-delegation' && (
             <p className="mb-3 rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-sm text-cx-muted" data-testid="cadm01-no-delegation">
-              No delegated settings available — IADM college-delegation contract pending. Every setting shows
-              Unavailable / delegation not confirmed.
+              No delegated settings available — first catalogue has profile fields only (US-020 deferred). Settings stay
+              Inherited, Locked, or Unavailable from IADM-02.
             </p>
           )}
           {screenState === 'empty' && (
@@ -535,12 +682,25 @@ export default function CollegeProfilePage() {
           <div className="mb-3 flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <h2 className="text-lg font-medium text-cx-ink">Change history</h2>
-              <p className="text-sm text-cx-muted">History remains a read-side search over the shared audit path.</p>
+              <p className="text-sm text-cx-muted">
+                Shared audit path. Before/after values stay hidden by default (US-026).
+              </p>
             </div>
-            <Badge status="OPEN" className="w-fit gap-1 normal-case tracking-normal">
-              <FileClock className="h-3.5 w-3.5" />
-              {String(history.source || '')}
-            </Badge>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-2 rounded-lg border border-cx-line bg-white px-3 py-1.5 text-xs text-cx-muted">
+                <input
+                  type="checkbox"
+                  checked={revealHistoryValues}
+                  onChange={(e) => setRevealHistoryValues(e.target.checked)}
+                  data-testid="cadm01-history-reveal"
+                />
+                Reveal before/after values
+              </label>
+              <Badge status="OPEN" className="w-fit gap-1 normal-case tracking-normal">
+                <FileClock className="h-3.5 w-3.5" />
+                {String(history.source || '')}
+              </Badge>
+            </div>
           </div>
           {historyItems.length === 0 ? (
             <p data-testid="cadm01-history-empty" className="rounded-2xl border border-cx-line/70 bg-cx-canvas px-4 py-3 text-sm text-cx-muted">
@@ -558,6 +718,9 @@ export default function CollegeProfilePage() {
                     <div className="space-y-1">
                       <p className="font-medium text-cx-ink">{String(h.item || '—')}</p>
                       <p className="text-xs text-cx-muted">{String(h.time || '—')}</p>
+                      <p className="text-xs text-cx-muted" data-testid={`cadm01-history-values-${idx}`}>
+                        Before: {String(h.beforeValue ?? 'hidden')} → After: {String(h.afterValue ?? 'hidden')}
+                      </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge status={String(h.outcome || '').toUpperCase() === 'SUCCESS' ? 'APPROVED' : 'REJECTED'} className="normal-case tracking-normal">

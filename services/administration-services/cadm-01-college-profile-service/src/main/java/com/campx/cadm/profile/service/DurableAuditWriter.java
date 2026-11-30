@@ -17,8 +17,10 @@ public final class DurableAuditWriter {
     public static final String ACTION_TEST_PROBE = "CADM01_TEST_AUDIT_PROBE";
     public static final String ACTION_BLOCKED = "CADM01_ACTION_BLOCKED";
     public static final String ACTION_FAILED = "CADM01_ACTION_FAILED";
+    public static final String ACTION_PROFILE_UPDATED = "CADM01_PROFILE_UPDATED";
 
     private static volatile boolean auditDisabledForTests = false;
+    private static volatile boolean auditUnavailableFault = false;
 
     private DurableAuditWriter() {
     }
@@ -27,10 +29,22 @@ public final class DurableAuditWriter {
         auditDisabledForTests = disabled;
     }
 
+    /** DEV fault switch: audit unavailable means no success message (US-029). */
+    public static void setAuditUnavailableFault(boolean unavailable) {
+        auditUnavailableFault = unavailable;
+    }
+
     public static UUID append(Connection conn, UserSecurityContext ctx, UUID tenantId,
                               String action, String entityType, String entityId,
                               String item, String outcome) throws SQLException {
-        if (auditDisabledForTests) {
+        return append(conn, ctx, tenantId, action, entityType, entityId, item, outcome, null, null);
+    }
+
+    public static UUID append(Connection conn, UserSecurityContext ctx, UUID tenantId,
+                              String action, String entityType, String entityId,
+                              String item, String outcome,
+                              String beforeValue, String afterValue) throws SQLException {
+        if (auditDisabledForTests || auditUnavailableFault) {
             throw new IllegalStateException("CADM01_AUDIT_UNAVAILABLE");
         }
         if (conn == null) {
@@ -39,7 +53,9 @@ public final class DurableAuditWriter {
         String payload = "{\"item\":\"" + escape(item)
                 + "\",\"outcome\":\"" + escape(outcome)
                 + "\",\"actor\":\"" + safe(ctx != null ? ctx.getUserId() : null)
-                + "\",\"collegeOrEntity\":\"" + escape(entityId) + "\"}";
+                + "\",\"collegeOrEntity\":\"" + escape(entityId) + "\""
+                + ",\"beforeValue\":\"" + escape(beforeValue)
+                + "\",\"afterValue\":\"" + escape(afterValue) + "\"}";
         try (PreparedStatement ps = conn.prepareStatement(
                 "SELECT audit.log_event(?, ?, ?, ?, ?, ?, 'INFO', NULL, ?::jsonb, NULL)")) {
             ps.setObject(1, tenantId);

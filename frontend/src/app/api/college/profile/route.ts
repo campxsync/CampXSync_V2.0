@@ -39,12 +39,14 @@ export async function GET(request: NextRequest) {
   }
   const selectedCollegeId = request.nextUrl.searchParams.get('selectedCollegeId');
   const fault = request.nextUrl.searchParams.get('fault');
+  const revealValues = request.nextUrl.searchParams.get('revealValues');
   const endpoint = new URL(
     `/api/v1/cadm/01/${view}`,
     process.env.API_GATEWAY_URL || process.env.NEXT_PUBLIC_GATEWAY_URL || 'http://localhost:8080'
   );
   if (selectedCollegeId) endpoint.searchParams.set('selectedCollegeId', selectedCollegeId);
   if (fault) endpoint.searchParams.set('fault', fault);
+  if (revealValues) endpoint.searchParams.set('revealValues', revealValues);
 
   try {
     const res = await fetchFromGateway(endpoint.toString(), {
@@ -79,7 +81,6 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  // HOLD S2 — forward refuse-save path only; no client-side success claim
   const supabase = await createClient();
   const resolution = await resolveUserRole(supabase);
   if (!resolution.success) {
@@ -88,10 +89,21 @@ export async function POST(request: NextRequest) {
       { status: 403 }
     );
   }
+  const allowed = ['college_admin', 'institution_admin', 'registrar', 'principal'];
+  if (!allowed.includes(resolution.session.role)) {
+    return NextResponse.json(
+      { errorCode: 'FORBIDDEN', detail: 'You are not authorized for this action.' },
+      { status: 403 }
+    );
+  }
+
+  const fault = request.nextUrl.searchParams.get('fault');
   const endpoint = new URL(
-    '/api/v1/cadm/01/save',
+    '/api/v1/cadm/01/profile',
     process.env.API_GATEWAY_URL || process.env.NEXT_PUBLIC_GATEWAY_URL || 'http://localhost:8080'
   );
+  if (fault) endpoint.searchParams.set('fault', fault);
+
   try {
     const res = await fetchFromGateway(endpoint.toString(), {
       method: 'POST',
@@ -115,7 +127,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ errorCode: err.code, detail: err.message }, { status: err.status });
     }
     return NextResponse.json(
-      { saved: false, detail: 'College Profile could not complete this action.' },
+      { saved: false, outcome: 'technical', detail: 'College Profile could not complete this action.' },
       { status: 503 }
     );
   }

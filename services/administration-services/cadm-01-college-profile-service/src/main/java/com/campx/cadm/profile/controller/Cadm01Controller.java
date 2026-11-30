@@ -74,7 +74,8 @@ public class Cadm01Controller implements HttpHandler {
                 return;
             }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/history")) {
-                sendJson(exchange, 200, toJson(service.history(ctx, role, selectedCollegeId, fault)));
+                boolean reveal = "true".equalsIgnoreCase(queryParam(exchange, "revealValues"));
+                sendJson(exchange, 200, toJson(service.history(ctx, role, selectedCollegeId, fault, reveal)));
                 return;
             }
             if ("POST".equalsIgnoreCase(method) && path.endsWith("/audit-probe")) {
@@ -88,10 +89,21 @@ public class Cadm01Controller implements HttpHandler {
                 return;
             }
             if (("POST".equalsIgnoreCase(method) || "PUT".equalsIgnoreCase(method))
-                    && (path.endsWith("/profile") || path.endsWith("/settings") || path.endsWith("/save"))) {
-                // HOLD S2 — refuse every save until IADM college-delegation contract exists
-                Map<String, Object> refused = service.refuseSave(ctx, role, path.endsWith("/profile")
-                        ? "profile" : "setting");
+                    && (path.endsWith("/profile") || path.endsWith("/save"))) {
+                Map<String, Object> body = parseSimpleJson(new String(bodyBytes, StandardCharsets.UTF_8));
+                if (selectedCollegeId != null && body.get("selectedCollegeId") == null) {
+                    body.put("selectedCollegeId", selectedCollegeId);
+                }
+                if (fault != null && body.get("fault") == null) {
+                    // fault stays query-only; body must not invent authority
+                }
+                Map<String, Object> result = service.saveProfileField(ctx, role, body, fault);
+                sendJson(exchange, statusForSave(result), toJson(result));
+                return;
+            }
+            if (("POST".equalsIgnoreCase(method) || "PUT".equalsIgnoreCase(method))
+                    && path.endsWith("/settings")) {
+                Map<String, Object> refused = service.refuseSave(ctx, role, "setting");
                 int status = "CADM01_AUDIT_UNAVAILABLE".equals(String.valueOf(refused.get("code"))) ? 503 : 403;
                 sendJson(exchange, status, toJson(refused));
                 return;
@@ -113,14 +125,31 @@ public class Cadm01Controller implements HttpHandler {
         }
     }
 
+    private static int statusForSave(Map<String, Object> result) {
+        String outcome = result == null ? "" : String.valueOf(result.get("outcome"));
+        String code = result == null ? "" : String.valueOf(result.get("code"));
+        if ("saved".equals(outcome)) return 200;
+        if ("conflict".equals(outcome) || "CADM01_VERSION_CONFLICT".equals(code)) return 409;
+        if ("validation".equals(outcome) || "CADM01_VALIDATION".equals(code)) return 400;
+        if ("technical".equals(outcome) || "CADM01_AUDIT_UNAVAILABLE".equals(code)
+                || "CADM01_SERVICE_UNAVAILABLE".equals(code)) {
+            return 503;
+        }
+        return 403;
+    }
+
     private static int statusFor(String code) {
         if ("CADM01_SCOPE_DENIED".equals(code) || "CADM01_FORBIDDEN".equals(code)
                 || "CADM01_HISTORY_FORBIDDEN".equals(code) || "CADM01_SELECTOR_FORBIDDEN".equals(code)
-                || "CADM01_CONTRACT_PENDING".equals(code)) {
+                || "CADM01_CONTRACT_PENDING".equals(code) || "CADM01_NOT_DELEGATED".equals(code)
+                || "CADM01_SETTING_WRITE_DEFERRED".equals(code)) {
             return 403;
         }
         if ("CADM01_SERVICE_UNAVAILABLE".equals(code) || "CADM01_AUDIT_UNAVAILABLE".equals(code)) {
             return 503;
+        }
+        if ("CADM01_VERSION_CONFLICT".equals(code)) {
+            return 409;
         }
         if ("CADM01_NOT_FOUND".equals(code)) {
             return 404;
@@ -142,8 +171,11 @@ public class Cadm01Controller implements HttpHandler {
         if ("CADM01_AUDIT_UNAVAILABLE".equals(code)) {
             return "The change was not reported as successful because audit recording could not be confirmed.";
         }
-        if ("CADM01_CONTRACT_PENDING".equals(code)) {
-            return "Saving is unavailable until institute delegation is confirmed.";
+        if ("CADM01_NOT_DELEGATED".equals(code)) {
+            return "Save blocked — this field is not delegated to your college.";
+        }
+        if ("CADM01_VERSION_CONFLICT".equals(code)) {
+            return "The data changed since you loaded it. Reload and try again.";
         }
         return "This action could not be completed. Try again or contact your institute administrator.";
     }
@@ -178,19 +210,52 @@ public class Cadm01Controller implements HttpHandler {
         return null;
     }
 
-    private static Map<String, Object> parseSimpleJson(String raw) {
+    /** Minimal JSON object parser for flat string/number fields used by CADM-01 saves. */
+    static Map<String, Object> parseSimpleJson(String raw) {
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         if (raw == null || raw.trim().isEmpty()) return out;
         String s = raw.trim();
         if (s.startsWith("{") && s.endsWith("}")) {
             s = s.substring(1, s.length() - 1);
         }
-        for (String part : s.split(",")) {
-            String[] kv = part.split(":", 2);
-            if (kv.length != 2) continue;
-            String k = kv[0].trim().replace("\"", "");
-            String v = kv[1].trim().replace("\"", "");
-            out.put(k, v);
+        int i = 0;
+        while (i < s.length()) {
+            while (i < s.length() && (Character.isWhitespace(s.charAt(i)) || s.charAt(i) == ',')) i++;
+            if (i >= s.length()) break;
+            if (s.charAt(i) != '"') break;
+            i++;
+            StringBuilder key = new StringBuilder();
+            while (i < s.length() && s.charAt(i) != '"') {
+                if (s.charAt(i) == '\\' && i + 1 < s.length()) {
+                    key.append(s.charAt(i + 1));
+                    i += 2;
+                    continue;
+                }
+                key.append(s.charAt(i++));
+            }
+            if (i < s.length() && s.charAt(i) == '"') i++;
+            while (i < s.length() && (Character.isWhitespace(s.charAt(i)) || s.charAt(i) == ':')) i++;
+            if (i >= s.length()) break;
+            String value;
+            if (s.charAt(i) == '"') {
+                i++;
+                StringBuilder vb = new StringBuilder();
+                while (i < s.length() && s.charAt(i) != '"') {
+                    if (s.charAt(i) == '\\' && i + 1 < s.length()) {
+                        vb.append(s.charAt(i + 1));
+                        i += 2;
+                        continue;
+                    }
+                    vb.append(s.charAt(i++));
+                }
+                if (i < s.length() && s.charAt(i) == '"') i++;
+                value = vb.toString();
+            } else {
+                int start = i;
+                while (i < s.length() && s.charAt(i) != ',') i++;
+                value = s.substring(start, i).trim();
+            }
+            out.put(key.toString(), value);
         }
         return out;
     }
