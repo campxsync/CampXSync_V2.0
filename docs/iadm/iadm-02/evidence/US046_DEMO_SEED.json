@@ -1,0 +1,25 @@
+{
+  "story": "IADM-02-US-046",
+  "demoCollegeId": "51c51e38-fcbc-4447-ac14-0d83cebed08a",
+  "demoTenantId": "c3b5362f-da10-43fe-b465-25ad19725fbd",
+  "grantedItem": "website",
+  "undelegatedCatalogueItems": [
+    "email",
+    "phone"
+  ],
+  "lockedSettingExample": "security.session_timeout_min",
+  "inheritedSettingExample": "attendance.min_pct",
+  "grantStatus": 201,
+  "grantBody": {
+    "delegationId": "a01b4722-0150-439f-9172-cd165ee62e86",
+    "tenantId": "c3b5362f-da10-43fe-b465-25ad19725fbd",
+    "collegeId": "51c51e38-fcbc-4447-ac14-0d83cebed08a",
+    "itemKey": "website",
+    "status": "ACTIVE",
+    "validFrom": "2026-11-30T12:44:47.109Z",
+    "validUntil": "2027-02-28T12:44:47.109Z",
+    "validityDays": 90,
+    "schemaVersion": 1
+  },
+  "removableBy": "scripts/dev/iadm02_delegation_demo_cleanup.mjs"
+}

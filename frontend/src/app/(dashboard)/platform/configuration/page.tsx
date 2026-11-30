@@ -108,6 +108,12 @@ export default function PlatformConfigurationPage() {
                 Consumer diagnostics
               </Button>
             </Link>
+            <Link href="/platform/configuration/delegations">
+              <Button variant="outline" size="sm" data-testid="iadm02-link-delegations">
+                <Shield className="mr-1.5 h-3.5 w-3.5" />
+                College delegations
+              </Button>
+            </Link>
           </div>
         }
       />

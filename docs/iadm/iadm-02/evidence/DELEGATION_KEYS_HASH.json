@@ -1,0 +1,28 @@
+{
+  "story": "IADM-02-US-045",
+  "plainMeaning": "Before/after hash of existing cfg.* permission keys and role grants must be identical; new cfg.delegation.* keys are additive only.",
+  "devProject": "azulbaxszsqxymqmlwfe",
+  "before": {
+    "existingCfgPermHash": "a98d2b6281a84016bc8d715cf81c0321",
+    "existingCfgGrantHash": "7b5ff7ed4f300748537f0073d818bd0c"
+  },
+  "after": {
+    "existingCfgPermHash": "a98d2b6281a84016bc8d715cf81c0321",
+    "existingCfgGrantHash": "7b5ff7ed4f300748537f0073d818bd0c",
+    "existingUnchanged": true
+  },
+  "newKeys": [
+    "cfg.delegation.view",
+    "cfg.delegation.grant",
+    "cfg.delegation.revoke",
+    "cfg.delegation.catalogue"
+  ],
+  "holders": {
+    "cfg.delegation.view": "R01 Super Admin, R03 Institution Admin, R28 Auditor",
+    "cfg.delegation.grant": "R01 Super Admin, R03 Institution Admin",
+    "cfg.delegation.revoke": "R01 Super Admin, R03 Institution Admin",
+    "cfg.delegation.catalogue": "R01 Super Admin only"
+  },
+  "wildcards": false,
+  "iadm02PrefixKeys": 0
+}

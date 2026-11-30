@@ -19,7 +19,11 @@ public final class ConfigPermissionMatrix {
             "cfg.approve",
             "cfg.publish",
             "cfg.policy.draft",
-            "cfg.consumer.read"
+            "cfg.consumer.read",
+            "cfg.delegation.view",
+            "cfg.delegation.grant",
+            "cfg.delegation.revoke",
+            "cfg.delegation.catalogue"
     };
 
     public static final String[] PERSONAS = {
@@ -32,11 +36,15 @@ public final class ConfigPermissionMatrix {
         Map<String, Set<String>> m = new HashMap<String, Set<String>>();
         m.put("R01", setOf(
                 "cfg.catalog.view", "cfg.draft", "cfg.approve", "cfg.publish",
-                "cfg.policy.draft", "cfg.consumer.read"));
+                "cfg.policy.draft", "cfg.consumer.read",
+                "cfg.delegation.view", "cfg.delegation.grant", "cfg.delegation.revoke",
+                "cfg.delegation.catalogue"));
         m.put("R02", setOf("cfg.catalog.view", "cfg.draft"));
-        m.put("R03", setOf("cfg.catalog.view"));
+        m.put("R03", setOf(
+                "cfg.catalog.view",
+                "cfg.delegation.view", "cfg.delegation.grant", "cfg.delegation.revoke"));
         m.put("R04", Collections.<String>emptySet());
-        m.put("R28", setOf("cfg.catalog.view"));
+        m.put("R28", setOf("cfg.catalog.view", "cfg.delegation.view"));
         BY_ROLE = Collections.unmodifiableMap(m);
     }
 

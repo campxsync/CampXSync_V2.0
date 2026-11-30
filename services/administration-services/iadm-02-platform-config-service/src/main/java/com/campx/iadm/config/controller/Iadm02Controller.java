@@ -4,6 +4,7 @@ import com.campx.iadm.config.exception.InstituteAdminException;
 import com.campx.iadm.config.exception.UserProfileAccessDeniedException;
 import com.campx.iadm.config.security.GatewayHmacVerifier;
 import com.campx.iadm.config.security.UserSecurityContext;
+import com.campx.iadm.config.service.CollegeDelegationService;
 import com.campx.iadm.config.service.ConfigDomainService;
 import com.campx.logger.CampXLogger;
 import com.campx.logger.CampXLoggerFactory;
@@ -39,12 +40,20 @@ public class Iadm02Controller implements HttpHandler {
     private static final Pattern VERSION_COMPARE = Pattern.compile(".*/versions/([^/]+)/compare/([^/]+)/?$");
     private static final Pattern VERSION_CORRECTIVE = Pattern.compile(".*/versions/([^/]+)/corrective-publish/?$");
     private static final Pattern POLICY_DRAFT = Pattern.compile(".*/policies/([^/]+)/drafts/?$");
+    private static final Pattern DELEGATION_REVOKE = Pattern.compile(".*/delegations/([^/]+)/revoke/?$");
+    private static final Pattern DELEGATION_RENEW = Pattern.compile(".*/delegations/([^/]+)/renew/?$");
 
     private final ConfigDomainService service;
+    private final CollegeDelegationService delegationService;
     private final GatewayHmacVerifier hmacVerifier = new GatewayHmacVerifier();
 
     public Iadm02Controller(ConfigDomainService service) {
+        this(service, new CollegeDelegationService());
+    }
+
+    public Iadm02Controller(ConfigDomainService service, CollegeDelegationService delegationService) {
         this.service = service;
+        this.delegationService = delegationService != null ? delegationService : new CollegeDelegationService();
     }
 
     @Override
@@ -224,6 +233,66 @@ public class Iadm02Controller implements HttpHandler {
                 return;
             }
 
+            // --- College-setting delegation extension (US-034…037, 039…045) ---
+            if ("GET".equalsIgnoreCase(method)
+                    && (path.endsWith("/delegable-catalogue") || path.endsWith("/delegable-catalogue/"))) {
+                sendJson(exchange, 200, "{\"items\":" + toJsonArray(delegationService.listCatalogue(ctx)) + "}");
+                return;
+            }
+            if ("GET".equalsIgnoreCase(method)
+                    && (path.endsWith("/delegations") || path.endsWith("/delegations/"))) {
+                String status = queryParam(exchange, "status");
+                String collegeId = queryParam(exchange, "collegeId");
+                String itemKey = queryParam(exchange, "itemKey");
+                sendJson(exchange, 200, "{\"items\":"
+                        + toJsonArray(delegationService.listDelegations(ctx, status, collegeId, itemKey))
+                        + ",\"expiringSoonDays\":" + CollegeDelegationService.EXPIRING_SOON_DAYS
+                        + ",\"validityDays\":" + CollegeDelegationService.VALIDITY_DAYS + "}");
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method)
+                    && (path.endsWith("/delegations") || path.endsWith("/delegations/"))) {
+                Map<String, Object> r = delegationService.grant(ctx,
+                        extract(body, "collegeId"),
+                        extract(body, "itemKey"),
+                        extract(body, "reason"),
+                        firstNonEmpty(extract(body, "correlationId"), correlationId));
+                sendJson(exchange, 201, toJson(r));
+                return;
+            }
+            Matcher revoke = DELEGATION_REVOKE.matcher(path);
+            if ("POST".equalsIgnoreCase(method) && revoke.matches()) {
+                UUID delegationId = UUID.fromString(revoke.group(1));
+                sendJson(exchange, 200, toJson(delegationService.revoke(ctx, delegationId, extract(body, "reason"))));
+                return;
+            }
+            Matcher renew = DELEGATION_RENEW.matcher(path);
+            if ("POST".equalsIgnoreCase(method) && renew.matches()) {
+                UUID delegationId = UUID.fromString(renew.group(1));
+                sendJson(exchange, 201, toJson(delegationService.renew(ctx, delegationId,
+                        extract(body, "reason"),
+                        firstNonEmpty(extract(body, "correlationId"), correlationId))));
+                return;
+            }
+            if ("GET".equalsIgnoreCase(method)
+                    && (path.endsWith("/consumer/delegation-lookup")
+                    || path.endsWith("/consumer/delegation-lookup/"))) {
+                // Institute + college from verified identity headers only — never request body.
+                UUID tenantId = parseHeaderUuid(header(exchange, "X-Tenant-Id"));
+                UUID collegeId = parseHeaderUuid(header(exchange, "X-College-Id"));
+                String itemKey = queryParam(exchange, "itemKey");
+                sendJson(exchange, 200, toJson(delegationService.lookup(ctx, tenantId, collegeId, itemKey)));
+                return;
+            }
+            if ("GET".equalsIgnoreCase(method)
+                    && (path.endsWith("/consumer/effective-college-config")
+                    || path.endsWith("/consumer/effective-college-config/"))) {
+                UUID tenantId = parseHeaderUuid(header(exchange, "X-Tenant-Id"));
+                UUID collegeId = parseHeaderUuid(header(exchange, "X-College-Id"));
+                sendJson(exchange, 200, toJson(delegationService.effectiveCollegeConfig(ctx, tenantId, collegeId)));
+                return;
+            }
+
             sendJson(exchange, 404, problem("IADM02_NOT_FOUND", "No route for " + method + " " + path));
         } catch (UserProfileAccessDeniedException e) {
             tracker.markFailed(e);
@@ -315,6 +384,31 @@ public class Iadm02Controller implements HttpHandler {
             value = exchange.getRequestHeaders().getFirst(name.toLowerCase());
         }
         return value;
+    }
+
+    private static String queryParam(HttpExchange exchange, String name) {
+        String query = exchange.getRequestURI().getRawQuery();
+        if (query == null || name == null) {
+            return null;
+        }
+        String prefix = name + "=";
+        for (String part : query.split("&")) {
+            if (part.startsWith(prefix)) {
+                return urlDecode(part.substring(prefix.length()));
+            }
+        }
+        return null;
+    }
+
+    private static UUID parseHeaderUuid(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(raw.trim());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private static String toJson(Map<String, Object> map) {

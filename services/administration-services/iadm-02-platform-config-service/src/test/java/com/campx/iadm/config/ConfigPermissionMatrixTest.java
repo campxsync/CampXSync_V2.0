@@ -52,13 +52,17 @@ public class ConfigPermissionMatrixTest {
     }
 
     @Test
-    public void r03CatalogViewOnly() {
+    public void r03CatalogViewAndDelegationControls() {
         assertTrue(ConfigPermissionMatrix.allows("R03", "cfg.catalog.view"));
+        assertTrue(ConfigPermissionMatrix.allows("R03", "cfg.delegation.view"));
+        assertTrue(ConfigPermissionMatrix.allows("R03", "cfg.delegation.grant"));
+        assertTrue(ConfigPermissionMatrix.allows("R03", "cfg.delegation.revoke"));
         assertFalse(ConfigPermissionMatrix.allows("INSTITUTION_ADMIN", "cfg.draft"));
         assertFalse(ConfigPermissionMatrix.allows("R03", "cfg.approve"));
         assertFalse(ConfigPermissionMatrix.allows("R03", "cfg.publish"));
         assertFalse(ConfigPermissionMatrix.allows("R03", "cfg.policy.draft"));
         assertFalse(ConfigPermissionMatrix.allows("R03", "cfg.consumer.read"));
+        assertFalse(ConfigPermissionMatrix.allows("R03", "cfg.delegation.catalogue"));
     }
 
     @Test
@@ -70,14 +74,18 @@ public class ConfigPermissionMatrixTest {
     }
 
     @Test
-    public void r28AuditorCatalogViewOnly() {
+    public void r28AuditorCatalogAndDelegationViewOnly() {
         assertTrue(ConfigPermissionMatrix.allows("R28", "cfg.catalog.view"));
         assertTrue(ConfigPermissionMatrix.allows("AUDITOR", "cfg.catalog.view"));
+        assertTrue(ConfigPermissionMatrix.allows("R28", "cfg.delegation.view"));
         assertFalse(ConfigPermissionMatrix.allows("R28", "cfg.draft"));
         assertFalse(ConfigPermissionMatrix.allows("R28", "cfg.approve"));
         assertFalse(ConfigPermissionMatrix.allows("R28", "cfg.publish"));
         assertFalse(ConfigPermissionMatrix.allows("R28", "cfg.policy.draft"));
         assertFalse(ConfigPermissionMatrix.allows("R28", "cfg.consumer.read"));
+        assertFalse(ConfigPermissionMatrix.allows("R28", "cfg.delegation.grant"));
+        assertFalse(ConfigPermissionMatrix.allows("R28", "cfg.delegation.revoke"));
+        assertFalse(ConfigPermissionMatrix.allows("R28", "cfg.delegation.catalogue"));
     }
 
     @Test
@@ -90,6 +98,10 @@ public class ConfigPermissionMatrixTest {
                 {"cfg.publish", "1", "0", "0", "0", "0"},
                 {"cfg.policy.draft", "1", "0", "0", "0", "0"},
                 {"cfg.consumer.read", "1", "0", "0", "0", "0"},
+                {"cfg.delegation.view", "1", "0", "1", "0", "1"},
+                {"cfg.delegation.grant", "1", "0", "1", "0", "0"},
+                {"cfg.delegation.revoke", "1", "0", "1", "0", "0"},
+                {"cfg.delegation.catalogue", "1", "0", "0", "0", "0"},
         };
         for (String[] row : expected) {
             String key = row[0];

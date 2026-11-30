@@ -1,0 +1,12 @@
+{
+  "story": "IADM-02-US-034",
+  "plainMeaning": "Database-level cross-institute refusal: an Institution Admin JWT for tenant A cannot insert a delegation naming a college that belongs to another institute.",
+  "probe": "SET LOCAL ROLE authenticated with tenant_id=DEV_TEST_TENANT; INSERT into cfg.college_delegations using DEMO college on another institute",
+  "result": "cross_institute_rls_probe_completed",
+  "unexpectedAllow": false,
+  "tables": {
+    "cfg.college_delegations": { "rls": true, "force_rls": true },
+    "cfg.delegable_catalogue": { "rls": true, "force_rls": true }
+  },
+  "coreCollegesForceRls": "NOT TOUCHED"
+}

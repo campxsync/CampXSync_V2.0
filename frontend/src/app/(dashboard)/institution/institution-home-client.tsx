@@ -104,13 +104,22 @@ export function InstitutionHomeClient() {
                 </div>
               </div>
             ) : (
-              <Link
-                href="/institution/colleges"
-                data-testid="iadm01-open-colleges"
-                className="inline-flex items-center rounded-md border px-4 py-2 text-sm"
-              >
-                View colleges
-              </Link>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href="/institution/colleges"
+                  data-testid="iadm01-open-colleges"
+                  className="inline-flex items-center rounded-md border px-4 py-2 text-sm"
+                >
+                  View colleges
+                </Link>
+                <Link
+                  href="/institution/configuration/delegations"
+                  data-testid="iadm02-r03-open-delegations"
+                  className="inline-flex items-center rounded-md border px-4 py-2 text-sm"
+                >
+                  College setting delegations
+                </Link>
+              </div>
             )}
           </CardContent>
         </Card>
