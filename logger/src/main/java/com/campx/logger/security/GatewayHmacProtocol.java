@@ -26,6 +26,7 @@ public final class GatewayHmacProtocol {
     public static final String HEADER_USER_ID = "X-User-Id";
     public static final String HEADER_TENANT_ID = "X-Tenant-Id";
     public static final String HEADER_USER_ROLE = "X-User-Role";
+    public static final String HEADER_COLLEGE_ID = "X-College-Id";
 
     /**
      * Unconditional set of client-supplied identity and gateway headers that MUST
@@ -35,6 +36,7 @@ public final class GatewayHmacProtocol {
             "x-user-id",
             "x-tenant-id",
             "x-user-role",
+            "x-college-id",
             "x-gateway-timestamp",
             "x-gateway-signature"
     )));

@@ -78,6 +78,7 @@ public class GatewayDatabaseManager implements AutoCloseable {
         hikariConfig.setMinimumIdle(1);
         hikariConfig.setConnectionTimeout(15000);
         hikariConfig.setPoolName("CampXSync-Gateway-Pool");
+        hikariConfig.addDataSourceProperty("prepareThreshold", "0");
 
         this.dataSource = new HikariDataSource(hikariConfig);
         this.initialized = true;

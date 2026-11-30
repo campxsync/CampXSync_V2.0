@@ -281,7 +281,8 @@ public class ReverseProxyHandler implements HttpHandler {
                 verifiedClaims = new SupabaseJwtValidator.VerifiedClaims(
                         identity.getUserId(),
                         identity.getTenantId() != null ? identity.getTenantId() : "",
-                        identity.getBusinessRole());
+                        identity.getBusinessRole(),
+                        identity.getCollegeId());
             }
 
             logger.debug("Proxying [{}] {} -> {}", method, path, destinationUrlStr);
@@ -440,6 +441,10 @@ public class ReverseProxyHandler implements HttpHandler {
                     verifiedClaims.getTenantId());
             conn.setRequestProperty(com.campx.logger.security.GatewayHmacProtocol.HEADER_USER_ROLE,
                     verifiedClaims.getRole());
+            if (verifiedClaims.getCollegeId() != null && !verifiedClaims.getCollegeId().trim().isEmpty()) {
+                conn.setRequestProperty(com.campx.logger.security.GatewayHmacProtocol.HEADER_COLLEGE_ID,
+                        verifiedClaims.getCollegeId().trim());
+            }
 
             if (internalSecret != null && !internalSecret.trim().isEmpty()) {
                 String canonicalPayload = com.campx.logger.security.GatewayHmacProtocol.buildCanonicalPayload(

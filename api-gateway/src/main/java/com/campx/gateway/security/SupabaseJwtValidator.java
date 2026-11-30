@@ -49,11 +49,17 @@ public final class SupabaseJwtValidator {
         private final String userId;
         private final String tenantId;
         private final String role;
+        private final String collegeId;
 
         public VerifiedClaims(String userId, String tenantId, String role) {
+            this(userId, tenantId, role, null);
+        }
+
+        public VerifiedClaims(String userId, String tenantId, String role, String collegeId) {
             this.userId = userId;
             this.tenantId = tenantId;
             this.role = role;
+            this.collegeId = collegeId;
         }
 
         public String getUserId() {
@@ -66,6 +72,10 @@ public final class SupabaseJwtValidator {
 
         public String getRole() {
             return role;
+        }
+
+        public String getCollegeId() {
+            return collegeId;
         }
     }
 
