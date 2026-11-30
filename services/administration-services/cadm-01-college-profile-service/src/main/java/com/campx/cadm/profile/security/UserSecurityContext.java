@@ -17,20 +17,27 @@ public class UserSecurityContext {
 
     private final UUID userId;
     private final UUID tenantId;
+    private final UUID collegeId;
 
     public UserSecurityContext(UUID userId, UUID tenantId) {
-        this.userId = userId;
-        this.tenantId = tenantId;
+        this(userId, tenantId, null);
     }
 
-    public static UserSecurityContext fromPlatformHeaders(String userIdHeader, String tenantIdHeader) {
+    public UserSecurityContext(UUID userId, UUID tenantId, UUID collegeId) {
+        this.userId = userId;
+        this.tenantId = tenantId;
+        this.collegeId = collegeId;
+    }
+
+    public static UserSecurityContext fromPlatformHeaders(String userIdHeader, String tenantIdHeader, String collegeIdHeader) {
         String effectiveUserId = userIdHeader;
         if (effectiveUserId == null || effectiveUserId.trim().isEmpty()) {
             effectiveUserId = DEFAULT_PLATFORM_ADMIN_ID;
         }
         UUID userUuid = UUID.fromString(effectiveUserId.trim());
         UUID tenantUuid = tenantIdHeader == null || tenantIdHeader.trim().isEmpty() ? null : UUID.fromString(tenantIdHeader.trim());
-        return new UserSecurityContext(userUuid, tenantUuid);
+        UUID collegeUuid = collegeIdHeader == null || collegeIdHeader.trim().isEmpty() ? null : UUID.fromString(collegeIdHeader.trim());
+        return new UserSecurityContext(userUuid, tenantUuid, collegeUuid);
     }
 
     public <T> T executeInTransaction(DatabaseConnectionManager db, TransactionCallback<T> callback) {
@@ -57,7 +64,8 @@ public class UserSecurityContext {
         try (Statement role = conn.createStatement()) {
             role.execute("SET LOCAL ROLE authenticated");
         }
-        String claims = "{\"sub\":\"" + userId + "\",\"tenant_id\":\"" + tenantId + "\",\"user_role\":\"college_admin\"}";
+        String claims = "{\"sub\":\"" + userId + "\",\"tenant_id\":\"" + tenantId + "\",\"user_role\":\"college_admin\""
+                + (collegeId == null ? "" : ",\"college_id\":\"" + collegeId + "\"") + "}";
         try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('request.jwt.claims', ?, true)")) {
             ps.setString(1, claims);
             ps.execute();
@@ -66,4 +74,5 @@ public class UserSecurityContext {
 
     public UUID getUserId() { return userId; }
     public UUID getTenantId() { return tenantId; }
+    public UUID getCollegeId() { return collegeId; }
 }

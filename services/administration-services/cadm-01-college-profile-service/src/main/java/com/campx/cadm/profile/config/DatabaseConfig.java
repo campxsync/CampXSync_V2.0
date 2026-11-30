@@ -32,12 +32,12 @@ public class DatabaseConfig {
                 new String[]{"CAMPX_DB_URL", "DATABASE_URL", "DB_URL", "SUPABASE_DB_URL", "SUPABASE_JDBC_URL", "SUPABASE_URL"},
                 "jdbc:postgresql://localhost:5432/postgres")));
         config.setUsername(resolve(props,
-                new String[]{"campx.db.username", "db.username", "database.username"},
-                new String[]{"CAMPX_DB_USERNAME", "DB_USERNAME", "DB_USER", "POSTGRES_USER"},
+                new String[]{"campx.db.username", "db.username", "database.username", "supabase.user", "supabase.db.user"},
+                new String[]{"CAMPX_DB_USERNAME", "DB_USERNAME", "DB_USER", "SUPABASE_DB_USER", "SUPABASE_USER", "POSTGRES_USER"},
                 "postgres"));
         config.setPassword(resolve(props,
-                new String[]{"campx.db.password", "db.password", "database.password"},
-                new String[]{"CAMPX_DB_PASSWORD", "DB_PASSWORD", "POSTGRES_PASSWORD"},
+                new String[]{"campx.db.password", "db.password", "database.password", "supabase.password", "supabase.db.password"},
+                new String[]{"CAMPX_DB_PASSWORD", "DB_PASSWORD", "SUPABASE_PASSWORD", "POSTGRES_PASSWORD"},
                 ""));
         return config;
     }

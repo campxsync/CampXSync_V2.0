@@ -51,7 +51,8 @@ public class Cadm01Controller implements HttpHandler {
         LogContext.put(LogContext.KEY_SERVICE, "CADM-01");
         LogContext.put(LogContext.KEY_TRACE_ID, traceId);
         try {
-            UserSecurityContext ctx = UserSecurityContext.fromPlatformHeaders(auth.getUserId(), auth.getTenantId());
+            UserSecurityContext ctx = UserSecurityContext.fromPlatformHeaders(
+                    auth.getUserId(), auth.getTenantId(), auth.getCollegeId());
             String role = auth.getUserRole() == null ? "COLLEGE_ADMIN" : auth.getUserRole().trim().toUpperCase();
             String selectedCollegeId = queryParam(exchange, "selectedCollegeId");
             String fault = queryParam(exchange, "fault");
