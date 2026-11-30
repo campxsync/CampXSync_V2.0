@@ -2,15 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-11-30 (owner `APPROVED IADM-02-DELEGATION`; docs evidence commit local; Stitch skipped; CADM-01 not started; not pushed)
+**Last current-state refresh:** 2026-11-30 (CADM-01 S2 save pack Demo-verified 15/15; local commits pending owner review; not pushed)
 
 ---
 
 ## What to do next
 
-1. IADM-02 college-setting delegation **APPROVED** — evidence committed locally; push **not** authorized.
-2. Do **not** start CADM-01 until separately authorized (adapter still `UnavailableDelegationLookup`).
-3. Stitch pack for delegation remains **skipped**.
+1. Review CADM-01 S2 close-out (`docs/cadm/cadm-01/CLOSE_OUT_REPORT.md`) and headed evidence (`evidence/DEMO_S2.md` **15/15**).
+2. Reply `APPROVED CADM-01` or `APPROVED CADM-01 COMMIT` / `CHANGES CADM-01: …` — push **not** authorized unless you say so.
+3. Open items: FORCE RLS on `core.colleges` still **false**; IADM effective-config 403 for R04 (compose fallback); US-020 **DEFERRED**; US-019 DEFAULT validators.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 
@@ -18,15 +18,15 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 
 ## 1. Current State in 10 Bullets (context)
 
-1. **Branch:** `feature/java-backend-integration` — IADM-02 delegation addendum built; review proofs **13/13**; await approval; not pushed.
-2. **IADM-02 delegation:** `:8100` `/api/v1/iadm/02`; desks `/platform|institution/configuration/delegations`; US-042 **partially completed** (renew filmed).
-3. **Review evidence:** unit **20/20**; headed **8/8**; locked-key + cross-institute + stub deny in `evidence/REVIEW_PROOF.md`.
-4. **CADM stub:** still `UnavailableDelegationLookup` (deny-by-default) until CADM-01 authorized separately.
-5. **CADM-01:** read pack APPROVED COMMIT `f4b8b86`; S2 HOLD; S06 NO DESIGN FOUND.
-6. **Stitch** for delegation: skipped this session.
+1. **Branch:** `feature/java-backend-integration` — CADM-01 S2 save pack implemented; not pushed.
+2. **CADM-01:** live `HttpIadm02DelegationLookup` + profile save (website/email/phone); S06 Stitch 5 outcomes; headed **15/15** `DEMO_S2.md`.
+3. **IADM-02:** consumer lookup elevates after verified headers (RLS fix so R04 can see grants); US-042 renew still partially completed.
+4. **CSV:** US-018/021–033 Demo-verified; US-019 Screen-ready; US-020 DEFERRED; US-007 API-ready (compose fallback).
+5. **FORCE RLS** on `core.colleges`: still **false** — no DDL applied; app + prior DB proof refuse cross-college writes.
+6. **Stitch S06:** under `docs/design/stitch/cadm-01/s06_*` + `S06_INDEX.md`.
 7. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
-8. **IADM-03** earlier APPROVED COMMIT locally (`086f3c8`); not pushed.
-9. **IADM-07** previously APPROVED COMMIT & pushed (`3e92222` / `788e31c`).
+8. **IADM-02 delegation** owner-approved earlier; CADM bound to real contract this session.
+9. **IADM-03** earlier APPROVED COMMIT locally (`086f3c8`); not pushed.
 10. **D-03** (apply vs record-only) stays with the owner.
 ---
 

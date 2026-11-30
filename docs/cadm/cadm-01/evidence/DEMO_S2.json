@@ -1,0 +1,82 @@
+{
+  "passed": 15,
+  "failed": 0,
+  "results": [
+    {
+      "step": "discover-r04-college",
+      "ok": true,
+      "detail": "a0000000-0000-0000-0000-000000000002"
+    },
+    {
+      "step": "US-032 grant website via IADM-02",
+      "ok": true,
+      "detail": "status=409 id=9c9e4ae7-07da-4eb0-ad92-9c157df42c85"
+    },
+    {
+      "step": "US-018 website editable after grant",
+      "ok": true,
+      "detail": "input visible"
+    },
+    {
+      "step": "US-018/024 successful save + S06 saved",
+      "ok": true,
+      "detail": "https://demo-cadm01-1796047109254.campxsync.edu"
+    },
+    {
+      "step": "US-018/022 email not editable without delegation",
+      "ok": true,
+      "detail": "wrap=true input=false"
+    },
+    {
+      "step": "US-023 stale-version conflict panel",
+      "ok": true,
+      "detail": "S06 conflict"
+    },
+    {
+      "step": "US-029 audit unavailable — no success",
+      "ok": true,
+      "detail": "S06 technical"
+    },
+    {
+      "step": "US-021 revoke via IADM-02",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "step": "US-021 editable cleared after revoke",
+      "ok": true,
+      "detail": "input removed on reload"
+    },
+    {
+      "step": "re-grant website after revoke film",
+      "ok": true,
+      "detail": "status=201"
+    },
+    {
+      "step": "wrong-college / no-access denial",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "US-025 history visible for R04",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "R05 View only / no edit",
+      "ok": true,
+      "detail": "Principal — View only"
+    },
+    {
+      "step": "R31 View only / no edit",
+      "ok": true,
+      "detail": "Registrar — View only"
+    },
+    {
+      "step": "R03 View only / no edit",
+      "ok": true,
+      "detail": "Institution Admin — View only"
+    }
+  ],
+  "collegeId": "a0000000-0000-0000-0000-000000000002"
+}

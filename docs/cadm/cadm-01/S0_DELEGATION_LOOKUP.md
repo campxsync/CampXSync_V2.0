@@ -1,34 +1,29 @@
-# CADM-01-US-006 — Delegation lookup (fail closed) — Partial
+# CADM-01-US-006 — Delegation lookup (fail closed) — Demo-verified
 
 **Story:** Delegation lookup that fails closed — **CADM-01-US-006**  
-**Slice:** S0  
-**Status:** **Partial** — contract pending on IADM-02 (Platform Configuration & Policy)
+**Slice:** S0 → S2  
+**Status:** **Demo-verified** (live IADM-02 adapter)
 
 ## Plain language
 
-Before CADM-01 can allow any edit, it must ask IADM whether that college setting or profile field is delegated to the college. Until that contract exists, every lookup must say “unavailable”, and every setting must show **Unavailable / delegation not confirmed**. No fake “delegated” results.
+Before CADM-01 allows any edit, it asks IADM-02 whether that college may change that one item. Exactly six outcomes are accepted. Anything else (or a transport error) means refuse. Decisions are never cached beyond the current request.
 
 ## What was built
 
 | Piece | Path | Notes |
 |---|---|---|
-| Interface | `…/delegation/DelegationLookup.java` | One method: lookup(tenant, college, itemKey) |
+| Interface | `…/delegation/DelegationLookup.java` | lookup(tenant, college, itemKey) |
 | Outcomes | `DelegationOutcome` | DELEGATED_VALID, NOT_DELEGATED, AMBIGUOUS, EXPIRED, REVOKED, LOOKUP_UNAVAILABLE |
-| Production wiring | `UnavailableDelegationLookup` | Always LOOKUP_UNAVAILABLE; `contractPending=true` |
-| Result labels | `DelegationResult.settingStateLabel()` | Non-valid → Unavailable / delegation not confirmed |
-| Unit tests | `DelegationLookupTest` | All six outcomes + timeout-as-unavailable via test-only stub |
+| Live adapter | `HttpIadm02DelegationLookup` | Gateway-HMAC GET `/api/v1/iadm/02/consumer/delegation-lookup` |
+| Factory | `DelegationLookupFactory` | Default live; `CAMPX_CADM01_FORCE_UNAVAILABLE_LOOKUP=true` forces stub |
+| Fail-closed stub | `UnavailableDelegationLookup` | Kept for tests / forced deny |
+| Unit tests | `DelegationLookupTest`, `HttpIadm02DelegationLookupTest` | Six outcomes + unknown + transport |
 
-## What is explicitly NOT built
+## IADM-02 companion fix
 
-- No adapter to IADM-02 (or any HTTP/SQL delegation catalogue)
-- No reuse of rolled-back Wave A / Wave F `cfg.setting_delegations` design as live code
-- No invented CADM-01 delegation table or route
+Consumer lookup elevates after verified institute+college headers so catalogue and delegation rows are visible under RLS. Without that, College Admin always saw NOT_DELEGATED.
 
 ## Evidence
 
-- Maven unit tests: `DelegationLookupTest` PASS (module suite green 2026-11-29)
-- Effective-config API marks every item `contractPending` / state Unavailable
-
-## Status meaning
-
-**Partial** = component and fail-closed behaviour ready; live IADM contract still missing. Resume adapter work when the owner confirms the IADM-02 college-delegation story set.
+- Maven: CADM-01 suite PASS; `HttpIadm02DelegationLookupTest` PASS
+- Headed: `docs/cadm/cadm-01/evidence/DEMO_S2.md` (editable after grant; blocked after revoke)

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..900;1,300..900&amp;family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"tertiary-container":"#002f2b","on-secondary-fixed":"#001a42","surface-container-highest":"#d3e4fe","secondary":"#0058be","on-error":"#ffffff","on-surface":"#0b1c30","on-primary-fixed":"#111c2d","surface-container-low":"#eff4ff","on-tertiary":"#ffffff","primary-container":"#1e293b","tertiary-fixed-dim":"#80d5cb","outline-variant":"#c5c6cd","surface-variant":"#d3e4fe","secondary-fixed":"#d8e2ff","tertiary-fixed":"#9cf2e8","background":"#f8f9ff","surface":"#f8f9ff","on-surface-variant":"#45474c","surface-container-lowest":"#ffffff","on-tertiary-container":"#469e95","surface-container":"#e5eeff","surface-dim":"#cbdbf5","on-error-container":"#93000a","on-secondary-container":"#fefcff","on-primary-container":"#8590a6","primary-fixed-dim":"#bcc7de","on-secondary":"#ffffff","on-primary-fixed-variant":"#3c475a","outline":"#75777d","surface-bright":"#f8f9ff","secondary-container":"#2170e4","tertiary":"#001816","surface-tint":"#545f73","on-tertiary-fixed":"#00201d","on-tertiary-fixed-variant":"#00504a","secondary-fixed-dim":"#adc6ff","on-primary":"#ffffff","on-secondary-fixed-variant":"#004395","error":"#ba1a1a","inverse-primary":"#bcc7de","primary":"#091426","on-background":"#0b1c30","primary-fixed":"#d8e3fb","inverse-surface":"#213145","error-container":"#ffdad6","surface-container-high":"#dce9ff","inverse-on-surface":"#eaf1ff"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-sm":"0.375rem","space-lg":"1.25rem","space-md":"0.75rem","space-xs":"0.25rem","gutter-compact":"0.5rem","margin":"1.5rem","gutter":"1rem","space-xl":"1.75rem","margin-mobile":"0.75rem"},"fontFamily":{"headline-md":["Hanken Grotesk"],"body-lg":["Hanken Grotesk"],"label-sm":["JetBrains Mono"],"body-sm":["Hanken Grotesk"],"headline-xl":["Hanken Grotesk"],"headline-lg":["Hanken Grotesk"],"headline-sm":["Hanken Grotesk"],"label-md":["JetBrains Mono"],"body-md":["Hanken Grotesk"],"label-lg":["Hanken Grotesk"],"tabular-data":["Hanken Grotesk"]},"fontSize":{"headline-md":["18px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"22px","fontWeight":"400"}],"label-sm":["10px",{"lineHeight":"12px","letterSpacing":"0.03em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"headline-xl":["30px",{"lineHeight":"38px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-sm":["15px",{"lineHeight":"20px","fontWeight":"600"}],"label-md":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"500"}],"body-md":["13px",{"lineHeight":"18px","fontWeight":"400"}],"label-lg":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"600"}],"tabular-data":["13px",{"lineHeight":"18px","fontWeight":"500"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between select-none"><div class="flex flex-col"><div class="h-14 px-gutter flex items-center justify-between bg-primary text-on-primary"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-secondary-fixed text-[20px]">hub</span><span class="font-headline-sm text-headline-sm font-bold tracking-tight uppercase">CampXSync</span></div><span class="bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm px-space-xs py-[2px] rounded uppercase font-semibold">CADM</span></div><div class="p-space-sm bg-surface-container-low"><div class="bg-surface-container-lowest p-space-sm rounded shadow-[0_1px_4px_rgba(0,0,0,0.02)]"><span class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Node Scope</span><span class="block font-body-sm text-body-sm font-semibold text-on-surface truncate">North Valley College</span><span class="block font-label-sm text-label-sm text-outline truncate">ID: US-NV-0042</span></div></div><div class="px-gutter pt-space-md pb-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Console Navigation</span></div><nav class="flex flex-col gap-space-xs px-space-sm" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="college-profile-pipeline" href="#"><span class="material-symbols-outlined text-[18px]">account_tree</span>Profile &amp; Pipeline</a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="delegated-governance" href="#"><span class="material-symbols-outlined text-[18px]">verified_user</span>Delegation Matrix</a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="course-sync-orchestrator" href="#"><span class="material-symbols-outlined text-[18px]">sync_alt</span>Catalog Sync</a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="academic-scheduling-audit" href="#"><span class="material-symbols-outlined text-[18px]">calendar_month</span>Scheduling Rosters</a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="compliance-audit-vault" href="#"><span class="material-symbols-outlined text-[18px]">policy</span>Audit &amp; Compliance</a></nav></div><div class="p-space-sm bg-surface-container-low"><div class="p-space-sm rounded bg-surface-container-lowest flex items-center justify-between mb-space-sm"><div class="flex flex-col"><span class="font-label-sm text-label-sm text-outline uppercase">Security State</span><span class="font-label-sm text-label-sm text-on-surface font-semibold">FERPA ENFORCED</span></div><span class="material-symbols-outlined text-secondary text-[18px]">lock</span></div><div class="flex items-center gap-space-sm px-space-xs"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm text-on-surface-variant font-mono">v4.18.2-cadm</span></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-14 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-space-xs rounded text-on-surface"><span class="material-symbols-outlined text-outline text-[16px]">domain</span><span class="font-body-sm text-body-sm font-semibold">Apex State University System</span><span class="text-outline font-body-sm text-body-sm">/</span><span class="font-body-sm text-body-sm text-secondary font-medium">North Valley College</span><span class="material-symbols-outlined text-outline text-[16px]">expand_more</span></div><div class="flex items-center gap-space-xs bg-primary text-on-primary px-space-xs py-[2px] rounded font-label-sm text-label-sm tracking-wide"><span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed"></span><span>PROD-SYNC-US-EAST</span></div></div><div class="flex-1 max-w-md mx-space-lg"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-space-sm text-outline text-[18px]">search</span><input class="w-full bg-surface-container-low text-on-surface font-body-sm text-body-sm pl-8 pr-12 py-space-xs rounded outline-none focus:bg-surface-container transition-all" placeholder="Search profiles, settings, delegations (⌘K)..." type="text"/><span class="absolute right-space-sm font-label-sm text-label-sm text-outline bg-surface-container-highest px-space-xs py-[1px] rounded">⌘K</span></div></div><div class="flex items-center gap-space-md"><div class="hidden xl:flex flex-col text-right"><span class="font-body-sm text-body-sm font-semibold text-on-surface">Dr. Marcus Vance</span><span class="font-label-sm text-label-sm text-on-surface-variant font-mono">R04 CADM · Dean Acad. Ops</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><div class="pt-14"><div class="bg-surface-container-low px-gutter py-space-xs shadow-[0_1px_4px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant"><span class="hover:text-on-surface cursor-pointer">Institution Admin (IADM)</span><span class="text-outline">&gt;</span><span class="hover:text-on-surface cursor-pointer">College Admin (CADM-01)</span><span class="text-outline">&gt;</span><span class="hover:text-on-surface cursor-pointer">Academic Settings</span><span class="text-outline">&gt;</span><span class="font-semibold text-on-surface font-mono">Profile &amp; Delegated Setting Save Pipeline</span></div></div><main class="w-full bg-surface p-gutter"><div class="flex flex-col w-full">
+<!-- S06 CHANGE RESULT INSET BANNER: BLOCKED BY AUTHORITY -->
+<section class="mb-space-lg w-full">
+<div class="bg-error-container text-on-error-container p-gutter rounded-xl shadow-md relative overflow-hidden">
+<!-- Ambient alert glow backdrop -->
+<div class="absolute -right-16 -top-16 w-80 h-80 rounded-full bg-error/10 blur-3xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col gap-space-md">
+<!-- Banner Header / Badges & Dismiss Actions -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="inline-flex items-center gap-space-xs bg-error text-on-error px-space-sm py-[3px] rounded font-label-sm text-label-sm tracking-wide font-semibold shadow-sm">
+<span class="material-symbols-outlined text-[14px]">gpp_bad</span>
+              MUTATION REJECTED • BLOCKED BY AUTHORITY
+            </span>
+<span class="inline-flex items-center gap-space-xs bg-surface-container-lowest/80 text-on-surface-variant px-space-sm py-[2px] rounded font-label-sm text-label-sm font-mono shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+              TX-SYNC-2026.04.12-R04 • REJECTED AT INGESTION GATE
+            </span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="inline-flex items-center gap-space-xs px-space-md py-[5px] rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors font-label-lg text-label-lg shadow-sm" onclick="window.location.reload()">
+<span class="material-symbols-outlined text-[16px] text-secondary">refresh</span>
+              Reload Authoritative State
+            </button>
+<button class="inline-flex items-center gap-space-xs px-space-sm py-[5px] rounded bg-surface-container-highest/60 hover:bg-surface-container-highest text-on-surface-variant font-label-lg text-label-lg transition-colors" onclick="this.closest('section').style.display='none'">
+<span class="material-symbols-outlined text-[16px]">close</span>
+              Dismiss
+            </button>
+</div>
+</div>
+<!-- Headline & Context Explanation -->
+<div class="flex flex-col gap-space-xs max-w-4xl">
+<h2 class="font-headline-lg text-headline-lg text-error font-bold flex items-center gap-space-xs tracking-tight">
+<span class="material-symbols-outlined text-[24px]">lock_reset</span>
+            Save blocked — this field is not delegated to your college.
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Authority rule enforcement prevented modification of locked institutional property. Configuration mutation was immediately rejected without queuing into the collegiate staging pipeline.
+          </p>
+</div>
+<!-- Parameter Differential & Violation Inspector Card -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-sm p-space-md rounded-lg shadow-sm text-on-surface">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-start">
+<div class="lg:col-span-3 flex flex-col gap-space-xs">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Mutated Parameter Key</span>
+<span class="inline-flex items-center gap-space-xs bg-surface-container-low px-space-sm py-space-xs rounded font-label-md text-label-md font-mono text-primary font-bold">
+<span class="material-symbols-outlined text-[14px] text-error">key_vertical</span>
+                collegiate.profile.website
+              </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-space-xs">Policy Node: <code class="font-mono text-primary font-semibold">IADM-EXCLUSIVE</code></span>
+</div>
+<div class="lg:col-span-4 flex flex-col gap-space-xs">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Prior Value (Authoritative)</span>
+<div class="bg-surface-container-low px-space-sm py-space-xs rounded flex items-center justify-between gap-space-xs">
+<span class="font-label-md text-label-md font-mono text-on-surface select-all truncate">https://sync.apex.edu/colleges/nvc-8492</span>
+<span class="material-symbols-outlined text-secondary text-[16px]">verified</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Origin: Apex Master Directory Services</span>
+</div>
+<div class="lg:col-span-5 flex flex-col gap-space-xs">
+<span class="font-label-sm text-label-sm text-error uppercase tracking-wider font-semibold">Attempted Mutation (Rejected)</span>
+<div class="bg-error-container/60 px-space-sm py-space-xs rounded flex items-center justify-between gap-space-xs">
+<span class="font-label-md text-label-md font-mono text-error line-through select-all truncate">https://demo.campxsync.edu</span>
+<span class="bg-error text-on-error font-label-sm text-label-sm px-space-xs py-[1px] rounded uppercase font-bold tracking-wider">UNCOMMITTED</span>
+</div>
+<span class="font-label-sm text-label-sm text-error font-semibold flex items-center gap-[3px]">
+<span class="material-symbols-outlined text-[13px]">block</span>
+                No audit success claim. Transaction aborted at policy gate #GATE-CADM-DELEGATION-04.
+              </span>
+</div>
+</div>
+</div>
+<!-- Ledger & Audit Trail Metadata Line -->
+<div class="flex flex-wrap items-center justify-between gap-space-md pt-space-xs">
+<div class="flex flex-wrap items-center gap-space-md font-label-sm text-label-sm font-mono text-on-surface-variant">
+<span class="flex items-center gap-space-xs">
+<span class="text-outline uppercase">REJECTION ID:</span>
+<span class="text-on-surface font-semibold">rej-9f12b04-8e31-4c12-a73b-blocked01</span>
+</span>
+<span class="text-outline-variant">|</span>
+<span class="flex items-center gap-space-xs">
+<span class="text-outline uppercase">TIMESTAMP:</span>
+<span class="text-on-surface">2026-04-12 14:52:10 UTC (Just now)</span>
+</span>
+<span class="text-outline-variant">|</span>
+<span class="flex items-center gap-space-xs">
+<span class="text-outline uppercase">ACTOR:</span>
+<span class="text-on-surface">Dr. Marcus Vance (CADM-01 R04 Dean)</span>
+</span>
+<span class="text-outline-variant">|</span>
+<span class="flex items-center gap-space-xs">
+<span class="text-outline uppercase">NODE:</span>
+<span class="text-error font-semibold">#8492-NVC • Rejected Write Attempt</span>
+</span>
+</div>
+<a class="inline-flex items-center gap-space-xs text-secondary hover:text-secondary-container font-label-lg text-label-lg font-bold group" href="#">
+<span>View in S05 Audit Stream</span>
+<span class="material-symbols-outlined text-[16px] group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- WORKSPACE S02: COLLEGE PROFILE & REPLICA AUDIT CARDS -->
+<section class="flex flex-col gap-space-md w-full">
+<!-- Profile Scope Master Control Bar -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-11 h-11 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center shadow-inner flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">school</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-sm flex-wrap">
+<h1 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight truncate">North Valley College of Science &amp; Engineering</h1>
+<span class="font-label-sm text-label-sm bg-surface-container-high text-primary px-space-xs py-[2px] rounded font-mono font-semibold">COL-ID #8492-NVC</span>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-space-xs py-[2px] rounded font-mono">Node #0042</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-space-xs mt-0.5">
+<span>Apex State University System Multi-Campus Federation</span>
+<span>•</span>
+<span class="text-primary font-medium">Undergraduate &amp; Doctoral STEM Operations</span>
+</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-low text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-wide font-bold">REPLICA UNCHANGED (AUTHORITATIVE RECORD RETAINED)</span>
+</div>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined text-[16px]">history</span>
+          Change Log
+        </button>
+</div>
+</div>
+<!-- 4-Card Bento Matrix -->
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-space-md">
+<!-- Card 01: Core Institutional Identity & Codes -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">badge</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Core Institutional Identity &amp; Codes</h3>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-space-xs py-[2px] rounded font-mono">SECT-01</span>
+</div>
+<div class="grid grid-cols-2 gap-space-md">
+<div class="flex flex-col gap-1 p-space-sm rounded bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Legal Entity Designation</span>
+<span class="font-body-md text-body-md font-semibold text-on-surface">North Valley Collegiate Division</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">State Charter: CA-EDU-8492</span>
+</div>
+<div class="flex flex-col gap-1 p-space-sm rounded bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Operational Ingestion Code</span>
+<span class="font-body-md text-body-md font-mono font-bold text-primary">NVC-8492-OPS</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">Routing: GATE-EAST-PRIMARY</span>
+</div>
+<div class="flex flex-col gap-1 p-space-sm rounded bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Topology Grouping</span>
+<span class="font-body-md text-body-md font-semibold text-on-surface">US-EAST-04-FEDERATED</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Active Sub-Cluster: STEM-01</span>
+</div>
+<div class="flex flex-col gap-1 p-space-sm rounded bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Academic Classification</span>
+<span class="font-body-md text-body-md font-semibold text-on-surface">Tier-1 Polytechnic Collegiate</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">CIP Code: 14.0101-POLY</span>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[14px] text-outline">verified</span>
+            Identity verified by Apex System Registrar
+          </span>
+<span class="font-mono">IPEDS: 110482</span>
+</div>
+</div>
+<!-- Card 02: Administrative Authorities & Primary Contacts -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">manage_accounts</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Administrative Authorities &amp; Contacts</h3>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-space-xs py-[2px] rounded font-mono">SECT-02</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<div class="flex items-start gap-space-sm p-space-sm rounded bg-surface-container-low">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-headline-sm flex-shrink-0">
+                MV
+              </div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-bold text-on-surface truncate">Dr. Marcus Vance</span>
+<span class="font-label-sm text-label-sm text-secondary font-mono font-semibold">CADM-01 Primary Operator</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">m.vance@apex.edu</span>
+<span class="font-label-sm text-label-sm text-outline font-mono mt-0.5">+1 (555) 019-4821 • Ext 4</span>
+</div>
+</div>
+<div class="flex items-start gap-space-sm p-space-sm rounded bg-surface-container-low">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-bold text-headline-sm flex-shrink-0">
+                ER
+              </div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-bold text-on-surface truncate">Elena Rostova</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono font-semibold">Collegiate Registrar Ops</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">e.rostova@nvc.apex.edu</span>
+<span class="font-label-sm text-label-sm text-outline font-mono mt-0.5">Direct Pager: #402-NVC-REG</span>
+</div>
+</div>
+<div class="sm:col-span-2 p-space-sm rounded bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-outline text-[18px]">emergency_home</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-on-surface">Emergency Operational Escalation</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">System Control Incident Room 24/7 Hotline</span>
+</div>
+</div>
+<span class="font-label-md text-label-md font-mono text-primary font-bold">1-800-555-APEX-OPS</span>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Authority delegation: Full Tier-2 operational credential</span>
+<span class="font-mono text-secondary font-semibold">FERPA R04 LEVEL OK</span>
+</div>
+</div>
+<!-- Card 03: Accreditation & Delegation Parameters -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">policy</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Accreditation &amp; Delegation Parameters</h3>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-space-xs py-[2px] rounded font-mono">SECT-03</span>
+</div>
+<div class="space-y-space-sm">
+<div class="p-space-sm rounded bg-surface-container-low flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Governing Accreditation Body</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Apex System Board of Regents · WASC Senior College Commission</span>
+</div>
+<span class="bg-surface-container-highest text-primary font-label-sm text-label-sm px-space-xs py-space-xs rounded font-bold font-mono">ACTIVE VALIDATED</span>
+</div>
+<div class="p-space-sm rounded bg-surface-container-low flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Delegation Policy Level</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tier-2 Autonomous Collegiate Administration (CADM-01)</span>
+</div>
+<span class="bg-surface-container text-on-surface font-label-sm text-label-sm px-space-xs py-space-xs rounded font-mono">LEVEL 2 CADM</span>
+</div>
+<div class="p-space-sm rounded bg-surface-container-low flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Course Catalog Auto-Sync Mode</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Autonomous scheduled synchronization with cross-campus resolution</span>
+</div>
+<span class="bg-surface-container-highest text-secondary font-label-sm text-label-sm px-space-xs py-space-xs rounded font-bold font-mono">AUTO-ACTIVE</span>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Authority Matrix Revision: 2026.03-REL</span>
+<span class="font-mono text-outline">HASH: 981c2..884a</span>
+</div>
+</div>
+<!-- Card 04: Branding & Public Display Registry (LOCKED / RETAINED FOCUS) -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden">
+<!-- Focused locked highlight element -->
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">public</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Branding &amp; Public Display Registry</h3>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-space-xs py-[2px] rounded font-mono">SECT-04</span>
+</div>
+<!-- Target Locked Property: collegiate.profile.website -->
+<div class="p-space-sm rounded bg-surface-container-high relative">
+<div class="flex flex-wrap items-center justify-between gap-space-xs mb-1">
+<span class="font-label-sm text-label-sm text-on-surface font-bold uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-error">lock</span>
+                Collegiate Portal Endpoint (Website)
+              </span>
+<span class="bg-error text-on-error font-label-sm text-label-sm px-space-xs py-[2px] rounded uppercase font-bold tracking-wide flex items-center gap-[3px]">
+<span class="material-symbols-outlined text-[13px]">shield</span>
+                AUTHORITY RESTRICTED (IADM CONTROLLED)
+              </span>
+</div>
+<!-- Value Display showing the unchanged authoritative value -->
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-sm flex items-center justify-between gap-space-sm">
+<span class="font-label-md text-label-md font-mono text-on-surface font-bold select-all truncate">
+                https://sync.apex.edu/colleges/nvc-8492
+              </span>
+<span class="bg-surface-container text-on-surface-variant font-label-sm text-label-sm px-space-xs py-[2px] rounded whitespace-nowrap">
+                RETAINED ORIGINAL
+              </span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-space-xs flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[14px] text-outline">info</span>
+              This field is immutable at the CADM-01 scope. Only System Administrators (IADM) may re-point public primary endpoints.
+            </p>
+</div>
+<!-- Secondary Display Settings -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<div class="p-space-sm rounded bg-surface-container-low flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Public Catalog Slug</span>
+<span class="font-label-md text-label-md font-mono text-on-surface font-semibold">/catalog/nvc-polytech</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Scope: Delegated to CADM-01</span>
+</div>
+<div class="p-space-sm rounded bg-surface-container-low flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Theme Palette Sync</span>
+<div class="flex items-center gap-space-sm mt-0.5">
+<span class="w-4 h-4 rounded-full bg-primary shadow-sm" title="#091426"></span>
+<span class="w-4 h-4 rounded-full bg-secondary shadow-sm" title="#0058be"></span>
+<span class="w-4 h-4 rounded-full bg-tertiary-container shadow-sm" title="#002f2b"></span>
+<span class="font-label-sm text-label-sm font-mono text-on-surface-variant">APEX-SLATE-POLY</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Status: Active Theme</span>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Global Institutional Brand Protection Engine</span>
+<span class="font-mono text-error font-semibold">FIELD RE-WRITE BLOCKED</span>
+</div>
+</div>
+</div>
+<!-- Security & Institutional Footnote Bar -->
+<div class="bg-surface-container-lowest px-gutter py-space-sm rounded-lg shadow-sm flex flex-wrap items-center justify-between gap-space-md text-on-surface-variant">
+<div class="flex items-center gap-space-md font-label-sm text-label-sm font-mono">
+<span class="flex items-center gap-space-xs text-primary font-bold">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+          FERPA ENFORCED
+        </span>
+<span class="text-outline-variant">|</span>
+<span>Sub-Ledger #NV-042</span>
+<span class="text-outline-variant">|</span>
+<span class="truncate">SHA-256: d8f391c0b0244791ea061405b82</span>
+</div>
+<div class="flex items-center gap-space-md font-label-sm text-label-sm font-mono">
+<span class="text-error font-bold flex items-center gap-[3px]">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+          POLICY GATE: ENFORCED FAIL-CLOSED
+        </span>
+<span class="text-outline-variant">|</span>
+<span class="text-on-surface font-semibold">CADM-01 S06 BLOCKED RESULT CONSOLE</span>
+</div>
+</div>
+</section>
+</div></main></div></div></body></html>

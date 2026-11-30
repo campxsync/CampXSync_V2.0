@@ -37,6 +37,6 @@
 | S03 | Effective Configuration | `docs/design/stitch/cadm-01/s03_effective_config/` (screen `ad912ce6…`) | **Design found + exported** |
 | S04 | Delegated Settings Editor | `docs/design/stitch/cadm-01/s04_delegated_editor/` (screen `250e9451…`) | **Design found + exported** (live save HOLD) |
 | S05 | Configuration Change History | `docs/design/stitch/cadm-01/s05_history/` (screen `a466d4d6…`) | **Design found + exported** |
-| S06 | Change Result panel | — | **NO DESIGN FOUND** (Stitch `CLARIFICATION_REQUIRED` / timeout; not invented) |
+| S06 | Change Result panel (5 outcomes) | `docs/design/stitch/cadm-01/s06_{saved,blocked,validation,conflict,failure}/` + `S06_INDEX.md` | **Design found + exported** (Stitch MCP/CLI 2026-11-30) |
 
 Side-by-sides: `S01_overview_side_by_side.png`, `S02_profile_side_by_side.png`, `S03_effective_config_side_by_side.png`, `S05_history_side_by_side.png`.

@@ -1,11 +1,26 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-11-30 (owner `APPROVED IADM-02-DELEGATION`; docs evidence commit local; Stitch skipped; CADM-01 not started; do not push)
+**Updated:** 2026-11-30 (CADM-01 S2 save pack Demo-verified 15/15; local commits; do not push)
+
+## Owner decisions – CADM-01 S2 save pack (US-006/007/018–033, 029, 035) (30-11-2026)
+
+**Authorized by:** owner (Continue CADM-01 … Parts 1–3). DEV only; local commits; **not pushed**.
+
+| Item | Status |
+|---|---|
+| S06 Stitch | 5 outcomes under `docs/design/stitch/cadm-01/s06_*` |
+| Live IADM adapter | `HttpIadm02DelegationLookup` (six outcomes; fail closed) |
+| Profile writes | website/email/phone; DEFAULT validators; version + audit fault switch |
+| Headed S2 | **15/15 PASS** — `docs/cadm/cadm-01/evidence/DEMO_S2.md` |
+| US-020 | **DEFERRED** |
+| FORCE RLS `core.colleges` | still **false** (no DDL); cross-college write refused at app + prior DB proof |
+| Close-out | `docs/cadm/cadm-01/CLOSE_OUT_REPORT.md` |
+| Next | Await `APPROVED CADM-01` / `APPROVED CADM-01 COMMIT`; push **not** authorized |
 
 ## Owner decisions – IADM-02 college-setting delegation (US-033–048) (30-11-2026)
 
-**Authorized by:** owner (implement addendum). **Approval:** `APPROVED IADM-02-DELEGATION` (2026-11-30). DEV only; Stitch skipped; CADM-01 not started; **not pushed**.
+**Authorized by:** owner (implement addendum). **Approval:** `APPROVED IADM-02-DELEGATION` (2026-11-30). DEV only; Stitch skipped; **not pushed**.
 
 | Item | Status |
 |---|---|
@@ -13,10 +28,10 @@
 | US-042 renew | **partially completed** (filmed `05a_r01_renew.png` + webm; not Demo-verified) |
 | Identity / cross-institute | REVIEW_PROOF **13/13** — token institute; body/query spoof ignored; R03 grant/revoke/list/effective denied for DEMO |
 | Locked keys at API | 403 `IADM02_DELEGATION_LOCKED` for security/IAM/billing.* probes |
-| CADM stub | `UnavailableDelegationLookup` deny-by-default — unit **2/2** |
+| CADM consumer | Live adapter bound; IADM lookup elevate after verified headers |
 | Unit / headed | IADM-02 **20/20**; headed **8/8** |
 | Close-out | `docs/iadm/iadm-02/DELEGATION_CLOSE_OUT.md` |
-| Next | Await separate CADM-01 authorization; push **not** authorized |
+| Next | CADM-01 S2 close-out under review; push **not** authorized |
 
 ## Owner decisions – CADM-01 R05 Principal demo user (30-11-2026)
 

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..900;1,300..900&amp;family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"tertiary-container":"#002f2b","on-secondary-fixed":"#001a42","surface-container-highest":"#d3e4fe","secondary":"#0058be","on-error":"#ffffff","on-surface":"#0b1c30","on-primary-fixed":"#111c2d","surface-container-low":"#eff4ff","on-tertiary":"#ffffff","primary-container":"#1e293b","tertiary-fixed-dim":"#80d5cb","outline-variant":"#c5c6cd","surface-variant":"#d3e4fe","secondary-fixed":"#d8e2ff","tertiary-fixed":"#9cf2e8","background":"#f8f9ff","surface":"#f8f9ff","on-surface-variant":"#45474c","surface-container-lowest":"#ffffff","on-tertiary-container":"#469e95","surface-container":"#e5eeff","surface-dim":"#cbdbf5","on-error-container":"#93000a","on-secondary-container":"#fefcff","on-primary-container":"#8590a6","primary-fixed-dim":"#bcc7de","on-secondary":"#ffffff","on-primary-fixed-variant":"#3c475a","outline":"#75777d","surface-bright":"#f8f9ff","secondary-container":"#2170e4","tertiary":"#001816","surface-tint":"#545f73","on-tertiary-fixed":"#00201d","on-tertiary-fixed-variant":"#00504a","secondary-fixed-dim":"#adc6ff","on-primary":"#ffffff","on-secondary-fixed-variant":"#004395","error":"#ba1a1a","inverse-primary":"#bcc7de","primary":"#091426","on-background":"#0b1c30","primary-fixed":"#d8e3fb","inverse-surface":"#213145","error-container":"#ffdad6","surface-container-high":"#dce9ff","inverse-on-surface":"#eaf1ff"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-sm":"0.375rem","space-lg":"1.25rem","space-md":"0.75rem","space-xs":"0.25rem","gutter-compact":"0.5rem","margin":"1.5rem","gutter":"1rem","space-xl":"1.75rem","margin-mobile":"0.75rem"},"fontFamily":{"headline-md":["Hanken Grotesk"],"body-lg":["Hanken Grotesk"],"label-sm":["JetBrains Mono"],"body-sm":["Hanken Grotesk"],"headline-xl":["Hanken Grotesk"],"headline-lg":["Hanken Grotesk"],"headline-sm":["Hanken Grotesk"],"label-md":["JetBrains Mono"],"body-md":["Hanken Grotesk"],"label-lg":["Hanken Grotesk"],"tabular-data":["Hanken Grotesk"]},"fontSize":{"headline-md":["18px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"22px","fontWeight":"400"}],"label-sm":["10px",{"lineHeight":"12px","letterSpacing":"0.03em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"headline-xl":["30px",{"lineHeight":"38px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-sm":["15px",{"lineHeight":"20px","fontWeight":"600"}],"label-md":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"500"}],"body-md":["13px",{"lineHeight":"18px","fontWeight":"400"}],"label-lg":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"600"}],"tabular-data":["13px",{"lineHeight":"18px","fontWeight":"500"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between select-none"><div class="flex flex-col"><div class="h-14 px-gutter flex items-center justify-between bg-primary text-on-primary"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-secondary-fixed text-[20px]">hub</span><span class="font-headline-sm text-headline-sm font-bold tracking-tight uppercase">CampXSync</span></div><span class="bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm px-space-xs py-[2px] rounded uppercase font-semibold">CADM</span></div><div class="p-space-sm bg-surface-container-low"><div class="bg-surface-container-lowest p-space-sm rounded shadow-[0_1px_4px_rgba(0,0,0,0.02)]"><span class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Node Scope</span><span class="block font-body-sm text-body-sm font-semibold text-on-surface truncate">North Valley College</span><span class="block font-label-sm text-label-sm text-outline truncate">ID: US-NV-0042</span></div></div><div class="px-gutter pt-space-md pb-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Console Navigation</span></div><nav class="flex flex-col gap-space-xs px-space-sm" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="college-profile-pipeline" href="#"><span class="material-symbols-outlined text-[18px]">account_tree</span>Profile &amp; Pipeline</a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="delegated-governance" href="#"><span class="material-symbols-outlined text-[18px]">verified_user</span>Delegation Matrix</a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="course-sync-orchestrator" href="#"><span class="material-symbols-outlined text-[18px]">sync_alt</span>Catalog Sync</a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="academic-scheduling-audit" href="#"><span class="material-symbols-outlined text-[18px]">calendar_month</span>Scheduling Rosters</a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="compliance-audit-vault" href="#"><span class="material-symbols-outlined text-[18px]">policy</span>Audit &amp; Compliance</a></nav></div><div class="p-space-sm bg-surface-container-low"><div class="p-space-sm rounded bg-surface-container-lowest flex items-center justify-between mb-space-sm"><div class="flex flex-col"><span class="font-label-sm text-label-sm text-outline uppercase">Security State</span><span class="font-label-sm text-label-sm text-on-surface font-semibold">FERPA ENFORCED</span></div><span class="material-symbols-outlined text-secondary text-[18px]">lock</span></div><div class="flex items-center gap-space-sm px-space-xs"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm text-on-surface-variant font-mono">v4.18.2-cadm</span></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-14 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-space-xs rounded text-on-surface"><span class="material-symbols-outlined text-outline text-[16px]">domain</span><span class="font-body-sm text-body-sm font-semibold">Apex State University System</span><span class="text-outline font-body-sm text-body-sm">/</span><span class="font-body-sm text-body-sm text-secondary font-medium">North Valley College</span><span class="material-symbols-outlined text-outline text-[16px]">expand_more</span></div><div class="flex items-center gap-space-xs bg-primary text-on-primary px-space-xs py-[2px] rounded font-label-sm text-label-sm tracking-wide"><span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed"></span><span>PROD-SYNC-US-EAST</span></div></div><div class="flex-1 max-w-md mx-space-lg"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-space-sm text-outline text-[18px]">search</span><input class="w-full bg-surface-container-low text-on-surface font-body-sm text-body-sm pl-8 pr-12 py-space-xs rounded outline-none focus:bg-surface-container transition-all" placeholder="Search profiles, settings, delegations (⌘K)..." type="text"/><span class="absolute right-space-sm font-label-sm text-label-sm text-outline bg-surface-container-highest px-space-xs py-[1px] rounded">⌘K</span></div></div><div class="flex items-center gap-space-md"><div class="hidden xl:flex flex-col text-right"><span class="font-body-sm text-body-sm font-semibold text-on-surface">Dr. Marcus Vance</span><span class="font-label-sm text-label-sm text-on-surface-variant font-mono">R04 CADM · Dean Acad. Ops</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><div class="pt-14"><div class="bg-surface-container-low px-gutter py-space-xs shadow-[0_1px_4px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant"><span class="hover:text-on-surface cursor-pointer">Institution Admin (IADM)</span><span class="text-outline">&gt;</span><span class="hover:text-on-surface cursor-pointer">College Admin (CADM-01)</span><span class="text-outline">&gt;</span><span class="hover:text-on-surface cursor-pointer">Academic Settings</span><span class="text-outline">&gt;</span><span class="font-semibold text-on-surface font-mono">Profile &amp; Delegated Setting Save Pipeline</span></div></div><main class="w-full bg-surface p-gutter"><div class="flex flex-col w-full gap-space-lg pb-16">
+<!-- S06 OUTCOME: CONFLICT / STALE VERSION (HTTP 409) BANNER -->
+<section class="relative overflow-hidden rounded bg-error-container text-on-error-container p-gutter shadow-md">
+<div class="absolute -right-8 -bottom-8 w-44 h-44 rounded-full bg-error/10 pointer-events-none blur-xl"></div>
+<div class="relative flex flex-col gap-space-md">
+<!-- Banner Status Header Bar -->
+<div class="flex flex-wrap items-center justify-between gap-space-md pb-space-xs">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="inline-flex items-center gap-1.5 px-space-xs py-[2px] rounded bg-error text-on-error font-label-sm text-label-sm tracking-wider uppercase font-semibold">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+            Mutation Rejected • Version Conflict (HTTP 409)
+          </span>
+<span class="inline-flex items-center px-space-xs py-[2px] rounded bg-surface-container-lowest text-error font-label-sm text-label-sm font-semibold tracking-wide">
+            STALE REPLICA STATE
+          </span>
+<span class="inline-flex items-center px-space-xs py-[2px] rounded bg-on-error-container/10 text-on-error-container font-label-sm text-label-sm font-semibold">
+            NO GOVERNANCE REVIEW REQUIRED / NO APPROVAL STEP
+          </span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="inline-flex items-center gap-1.5 bg-primary text-on-primary hover:bg-primary/90 px-space-md py-space-xs rounded font-label-lg text-label-lg shadow-sm transition-colors cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[16px] text-tertiary-fixed">refresh</span>
+            Reload Authoritative State
+          </button>
+<button class="inline-flex items-center bg-surface-container-lowest text-on-surface hover:bg-surface-container-low px-space-md py-space-xs rounded font-label-lg text-label-lg transition-colors cursor-pointer" type="button">
+            Dismiss
+          </button>
+</div>
+</div>
+<!-- Core Incident Message & Reason -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="space-y-1">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-error text-[24px]">sync_problem</span>
+<h1 class="font-headline-lg text-headline-lg font-bold tracking-tight text-on-error-container">
+              Save halted — stale version conflict.
+            </h1>
+</div>
+<p class="font-body-md text-body-md text-on-error-container/90 max-w-3xl">
+            The data changed since you loaded it. Reload and try again. No database writes or ledger mutations were dispatched.
+          </p>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-lowest/80 px-space-md py-space-sm rounded self-start md:self-auto shadow-sm">
+<span class="material-symbols-outlined text-tertiary text-[18px]">verified</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Invariant State</span>
+<span class="font-label-sm text-label-sm font-bold text-on-surface font-mono">ZERO-WRITE GUARANTEE • LEDGER INTACT (0 WRITES)</span>
+</div>
+</div>
+</div>
+<!-- Diagnostic & Drift Telemetry Matrix -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-sm bg-surface-container-lowest rounded p-space-md text-on-surface shadow-sm">
+<!-- Client Snapshot -->
+<div class="lg:col-span-4 flex flex-col justify-between p-space-sm bg-surface-container-low rounded">
+<div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wide text-outline font-semibold">Client Snapshot Version</span>
+<span class="px-space-xs py-[1px] rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-mono font-bold">STALE</span>
+</div>
+<div class="font-headline-md text-headline-md font-mono font-bold text-on-surface">v14.0.3</div>
+<div class="mt-space-xs space-y-0.5 font-label-sm text-label-sm font-mono text-on-surface-variant">
+<div>ETag: <span class="text-on-surface select-all">"9f3a-7b2c-20250519"</span></div>
+<div>Snapshot Acquired: <span class="text-on-surface">14:48:02 UTC</span></div>
+<div>Author: <span class="text-on-surface">Dr. Marcus Vance (CADM-01)</span></div>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between text-outline">
+<span class="font-label-sm text-label-sm">Local Buffer Digest</span>
+<span class="font-label-sm text-label-sm font-mono text-outline select-all">d39f...8a10</span>
+</div>
+</div>
+<!-- Remote Authoritative -->
+<div class="lg:col-span-4 flex flex-col justify-between p-space-sm bg-surface-container-low rounded">
+<div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wide text-outline font-semibold">Remote Authoritative Version</span>
+<span class="px-space-xs py-[1px] rounded bg-primary text-tertiary-fixed font-label-sm text-label-sm font-mono font-bold">LATEST DB</span>
+</div>
+<div class="font-headline-md text-headline-md font-mono font-bold text-secondary">v14.0.4</div>
+<div class="mt-space-xs space-y-0.5 font-label-sm text-label-sm font-mono text-on-surface-variant">
+<div>ETag: <span class="text-on-surface select-all">"a41c-8e01-20250524"</span></div>
+<div>Committed: <span class="text-on-surface">14:51:30 UTC</span> (+3m 28s drift)</div>
+<div>Modifier: <span class="text-on-surface font-semibold">Elena Rostova (IADM Registrar)</span></div>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between text-outline">
+<span class="font-label-sm text-label-sm">Authoritative Master Shard</span>
+<span class="font-label-sm text-label-sm font-mono text-on-surface">US-EAST-SHARD-02</span>
+</div>
+</div>
+<!-- Drift Diagnostics -->
+<div class="lg:col-span-4 flex flex-col justify-between p-space-sm bg-surface-container rounded">
+<div>
+<span class="block font-label-sm text-label-sm uppercase tracking-wide text-outline font-semibold mb-space-xs">Drift Cause &amp; Collision Scope</span>
+<div class="font-body-sm text-body-sm font-semibold text-error mb-space-xs">
+              Mid-air collision detected on <code class="font-mono text-label-sm bg-surface-container-lowest px-1 py-0.5 rounded text-on-surface">collegiate.profile.website</code> &amp; operational contacts.
+            </div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              The remote authority updated institution public routing URLs and student liaison contacts concurrently during your active session.
+            </p>
+</div>
+<div class="mt-space-sm pt-space-xs flex flex-col gap-0.5 font-label-sm text-label-sm font-mono text-outline">
+<div class="flex justify-between">
+<span>REJECTION UUID:</span>
+<span class="text-on-surface select-all">ERR-409-B819-74C2-F104</span>
+</div>
+<div class="flex justify-between">
+<span>INCIDENT STAMP:</span>
+<span class="text-on-surface">2025-05-24T14:53:11.802Z</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- COLLEGE HEADER CONTEXT (S02 Profile View) -->
+<section class="bg-surface-container-lowest rounded p-gutter shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="w-12 h-12 rounded bg-primary text-tertiary-fixed flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[26px]">school</span>
+</div>
+<div class="space-y-1">
+<div class="flex flex-wrap items-center gap-space-xs">
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">
+            North Valley College of Science &amp; Engineering
+          </h2>
+<span class="px-space-xs py-[2px] rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm font-mono">
+            COL-ID #8492-NVC
+          </span>
+<span class="px-space-xs py-[2px] rounded bg-primary text-on-primary font-label-sm text-label-sm font-mono">
+            Node #0042
+          </span>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm text-on-surface-variant font-body-sm text-body-sm">
+<span>Apex State University System</span>
+<span class="text-outline">•</span>
+<span>Undergrad &amp; Post-Baccalaureate STEM</span>
+<span class="text-outline">•</span>
+<span class="font-label-sm text-label-sm font-mono text-outline">FERPA LEVEL-4 DELEGATED</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm self-start md:self-auto shrink-0">
+<span class="inline-flex items-center gap-1 px-space-sm py-space-xs rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-bold uppercase tracking-wider">
+<span class="w-2 h-2 rounded-full bg-error animate-ping"></span>
+        Replica Stale (Reload Required)
+      </span>
+<button class="inline-flex items-center gap-1 bg-surface-container-low hover:bg-surface-container text-on-surface px-space-md py-space-xs rounded font-label-lg text-label-lg transition-colors cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[16px] text-outline">history</span>
+        Change Log
+      </button>
+<button class="inline-flex items-center gap-1 bg-surface-container-low hover:bg-surface-container text-on-surface px-space-md py-space-xs rounded font-label-lg text-label-lg transition-colors cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[16px] text-outline">timeline</span>
+        Version Tree
+      </button>
+</div>
+</section>
+<!-- 4 PROFILE CARDS (S02 College Profile State with Conflict Annotations) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Card 01: Core Institutional Identity & Codes -->
+<div class="bg-surface-container-lowest rounded p-gutter shadow-sm flex flex-col justify-between">
+<div class="space-y-space-md">
+<div class="flex items-center justify-between pb-space-xs bg-surface-container-low p-space-sm rounded">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-outline text-[18px]">verified_user</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Card 01: Core Institutional Identity &amp; Codes</span>
+</div>
+<span class="bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-mono px-space-xs py-[2px] rounded">
+            L0-IMMUTABLE / SECT-01
+          </span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+<div class="bg-surface-container-low p-space-sm rounded space-y-0.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Institutional Code (NCES / IPEDS)</span>
+<div class="font-tabular-data text-tabular-data font-bold text-on-surface">IPEDS-194022-NV</div>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded space-y-0.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Federal OPEID</span>
+<div class="font-tabular-data text-tabular-data font-bold text-on-surface">001392-00</div>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded space-y-0.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Primary Academic Division</span>
+<div class="font-body-md text-body-md font-semibold text-on-surface">Faculty of Applied Sciences</div>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded space-y-0.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Jurisdiction Cluster</span>
+<div class="font-body-md text-body-md font-semibold text-on-surface">West-District Quad 3</div>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Security Tier: S-01 Non-Delegated</span>
+<span class="text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Clean Invariant
+        </span>
+</div>
+</div>
+<!-- Card 02: Administrative Authorities & Contacts (WITH CONFLICT INDICATOR) -->
+<div class="bg-surface-container-lowest rounded p-gutter shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="space-y-space-md">
+<div class="flex items-center justify-between bg-error-container p-space-sm rounded text-on-error-container">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-error text-[18px]">error</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-error-container">Card 02: Administrative Authorities</span>
+</div>
+<span class="bg-error text-on-error font-label-sm text-label-sm font-mono px-space-xs py-[2px] rounded uppercase font-bold">
+            CONFLICT DETECTED
+          </span>
+</div>
+<div class="bg-error-container/50 rounded p-space-sm space-y-1">
+<div class="flex items-center justify-between text-error font-label-sm text-label-sm font-bold uppercase">
+<span>Concurrent Collision Warning</span>
+<span class="font-mono">DRIFT: LIAISON_OPS</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">
+            Registrar Elena Rostova modified the Dean of Operations designated proxy 3 minutes ago. Your staging buffer holds uncommitted overrides for this section.
+          </p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+<div class="bg-surface-container-low p-space-sm rounded space-y-0.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Chief Academic Officer</span>
+<div class="font-body-md text-body-md font-semibold text-on-surface">Dr. Evelyn Chen, Ph.D.</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant font-mono">evelyn.chen@apex.edu</div>
+</div>
+<div class="bg-error-container/30 p-space-sm rounded space-y-0.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-error font-bold">Ops Staged Contact</span>
+<span class="text-error font-label-sm text-label-sm font-mono uppercase">Stale</span>
+</div>
+<div class="font-body-md text-body-md font-semibold text-on-surface line-through opacity-70">m.vance-ops@apex.edu</div>
+<div class="font-label-sm text-label-sm text-error font-mono">Remote: e.rostova-reg@apex.edu</div>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-outline">Delegated Scope: CADM-01/ROSTER</span>
+<span class="text-error font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">warning</span> Write Blocked (v14.0.4 Remote)
+        </span>
+</div>
+</div>
+<!-- Card 03: Accreditation & Delegation Parameters -->
+<div class="bg-surface-container-lowest rounded p-gutter shadow-sm flex flex-col justify-between">
+<div class="space-y-space-md">
+<div class="flex items-center justify-between pb-space-xs bg-surface-container-low p-space-sm rounded">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-outline text-[18px]">policy</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Card 03: Accreditation &amp; Delegation Parameters</span>
+</div>
+<span class="bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-mono px-space-xs py-[2px] rounded">
+            SECT-03 / CADM-SYNC
+          </span>
+</div>
+<div class="space-y-space-sm">
+<div class="flex items-center justify-between p-space-sm bg-surface-container-low rounded">
+<div class="space-y-0.5">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Higher Learning Commission (HLC) Accreditation</span>
+<span class="block font-label-sm text-label-sm text-outline">Reaffirmation Cycle: 2028-2029 • Good Standing</span>
+</div>
+<span class="font-label-sm text-label-sm font-mono px-space-xs py-[2px] rounded bg-surface-container-high text-on-surface">VALIDATED</span>
+</div>
+<div class="flex items-center justify-between p-space-sm bg-surface-container-low rounded">
+<div class="space-y-0.5">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Autonomous Course Syllabi Delegation</span>
+<span class="block font-label-sm text-label-sm text-outline">Allow CADM to publish catalog updates without Provost presign</span>
+</div>
+<span class="font-label-sm text-label-sm font-mono px-space-xs py-[2px] rounded bg-tertiary text-on-tertiary">ENABLED</span>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Audit Interval: Realtime Ledger</span>
+<span class="text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Invariant Maintained
+        </span>
+</div>
+</div>
+<!-- Card 04: Branding & Public Display Registry (WITH STALE FIELD BANNER) -->
+<div class="bg-surface-container-lowest rounded p-gutter shadow-sm flex flex-col justify-between">
+<div class="space-y-space-md">
+<div class="flex items-center justify-between bg-error-container p-space-sm rounded text-on-error-container">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-error text-[18px]">web</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-error-container">Card 04: Public Display Registry</span>
+</div>
+<span class="bg-surface-container-lowest text-error font-label-sm text-label-sm font-mono px-space-xs py-[2px] rounded font-bold">
+            Expected v14.0.3 vs Remote v14.0.4
+          </span>
+</div>
+<!-- Highlighted Stale Field Diff Box -->
+<div class="bg-error-container/30 rounded p-space-sm space-y-space-xs">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="font-bold text-error uppercase">Disputed Field: collegiate.profile.website</span>
+<span class="font-mono text-outline">HTTP 409 Key Drift</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-xs text-label-sm font-mono">
+<div class="p-space-xs bg-surface-container-lowest rounded">
+<span class="text-outline block text-[9px] uppercase font-semibold">Your Local Staged Payload</span>
+<span class="text-error line-through">https://science.nv-apex.edu/v2</span>
+</div>
+<div class="p-space-xs bg-surface-container-lowest rounded">
+<span class="text-secondary block text-[9px] uppercase font-semibold">Committed Remote Target (Elena Rostova)</span>
+<span class="text-on-surface font-semibold">https://nvc.science.apexstate.edu</span>
+</div>
+</div>
+</div>
+<div class="space-y-space-xs">
+<div class="bg-surface-container-low p-space-sm rounded flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline font-semibold uppercase">Institutional Slug</span>
+<span class="font-label-sm text-label-sm font-mono text-on-surface font-semibold">/apex-nvc-stem</span>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline font-semibold uppercase">Public Catalog Synced</span>
+<span class="font-label-sm text-label-sm font-mono text-on-surface">ENABLED (PROD-FALL-2025)</span>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-outline">Sync Target: Cloudflare Edge</span>
+<span class="text-error font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">sync_disabled</span> Drift Prevents Commit
+        </span>
+</div>
+</div>
+</div>
+<!-- PERSISTENT RECOVERY & BUFFER DISPATCH BAR -->
+<aside class="sticky bottom-4 z-30 bg-primary text-on-primary rounded p-space-md shadow-xl flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded bg-error flex items-center justify-center shrink-0 text-on-error">
+<span class="material-symbols-outlined text-[22px]">sync_problem</span>
+</div>
+<div class="space-y-0.5">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm font-bold text-tertiary-fixed">Active Form Staging Buffer</span>
+<span class="px-space-xs py-[1px] bg-error-container text-on-error-container font-label-sm text-label-sm font-mono font-bold rounded">
+            INVALIDATED BY REMOTE COMMITS
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-primary-container">
+          Client state invalidated by concurrent modification. Reload authoritative state before attempting new edits.
+        </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0 w-full md:w-auto justify-end">
+<button class="inline-flex items-center gap-1 bg-surface-container-lowest/10 hover:bg-surface-container-lowest/20 text-on-primary px-space-md py-space-xs rounded font-label-lg text-label-lg transition-colors cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[16px]">delete_sweep</span>
+        Discard Staged Buffer
+      </button>
+<button class="inline-flex items-center gap-1.5 bg-secondary-container hover:bg-secondary text-on-secondary px-space-lg py-space-xs rounded font-label-lg text-label-lg shadow-sm transition-colors cursor-pointer font-semibold" type="button">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+        Reload Authoritative State
+      </button>
+</div>
+</aside>
+<!-- SYSTEM SECURITY FOOTER METADATA -->
+<footer class="flex flex-wrap items-center justify-between gap-space-sm px-space-xs pt-space-xs font-label-sm text-label-sm font-mono text-outline">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="font-semibold text-on-surface">FERPA ENFORCED</span>
+<span>•</span>
+<span>Sub-Ledger: <span class="text-on-surface">#NV-042</span></span>
+<span>•</span>
+<span>SHA-256: <span class="text-on-surface select-all">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</span></span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="text-on-surface font-semibold">CADM-01 S06 STALE CONFLICT RESULT PANEL</span>
+<span>•</span>
+<span class="text-on-surface-variant">NO APPROVAL PIPELINE REQUIRED</span>
+</div>
+</footer>
+</div>
+<script>
+  // Simple micro-interaction for reload button action simulation
+  document.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const text = btn.innerText.trim();
+      if (text.includes('Reload')) {
+        btn.classList.add('opacity-75');
+        const icon = btn.querySelector('.material-symbols-outlined');
+        if (icon) icon.classList.add('animate-spin');
+        setTimeout(() => {
+          btn.classList.remove('opacity-75');
+          if (icon) icon.classList.remove('animate-spin');
+        }, 1200);
+      }
+    });
+  });
+</script></main></div></div></body></html>
