@@ -14,6 +14,7 @@ export const REGISTRAR_HOME = '/college/lifecycle';
  * Catalogue / org / admissions-admin / attendance admin remain College Admin only.
  */
 export const REGISTRAR_ALLOWED_COLLEGE_PREFIXES = [
+  '/college/profile',
   '/college/lifecycle',
   '/college/enrollment',
   '/college/account-provisioning',

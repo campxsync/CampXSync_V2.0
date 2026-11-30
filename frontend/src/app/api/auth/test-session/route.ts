@@ -31,6 +31,19 @@ function buildLegacySession(role: string, authUserId?: string, email?: string) {
       },
     };
   }
+  if (role === 'institution_admin') {
+    return {
+      id: authUserId || '7351a4ca-c933-472c-92be-812af62980bc',
+      email: email || 'inistituteadmin.campx@gmail.com',
+      app_metadata: {
+        tenant_id: 'a0000000-0000-0000-0000-000000000001',
+        role: 'INSTITUTION_ADMIN',
+      },
+      user_metadata: {
+        full_name: 'Institution Admin (R03)',
+      },
+    };
+  }
   if (role === 'faculty') {
     return {
       id: authUserId || '11111111-9e05-0000-0000-000000000001',
@@ -122,6 +135,7 @@ export async function POST(req: NextRequest) {
     const { role } = await req.json();
     const persona = (role === 'platform_admin' ||
     role === 'college_admin' ||
+    role === 'institution_admin' ||
     role === 'registrar' ||
     role === 'faculty' ||
     role === 'student'
@@ -134,6 +148,8 @@ export async function POST(req: NextRequest) {
     const redirectTo =
       persona === 'platform_admin'
         ? '/platform'
+        : persona === 'institution_admin'
+          ? '/college/profile'
         : persona === 'faculty'
           ? '/faculty/advisees'
           : persona === 'student'
@@ -177,6 +193,7 @@ export async function GET(req: NextRequest) {
       (role === 'registrar' ? '/college/lifecycle' : '/college/documents');
     const persona = (role === 'platform_admin' ||
     role === 'college_admin' ||
+    role === 'institution_admin' ||
     role === 'registrar' ||
     role === 'faculty' ||
     role === 'student'

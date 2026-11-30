@@ -157,6 +157,7 @@ export async function middleware(request: NextRequest) {
     !isCollegeAdminUser;
 
   const registrarAllowedCollegePrefixes = [
+    '/college/profile',
     '/college/lifecycle',
     '/college/enrollment',
     '/college/account-provisioning',
@@ -306,6 +307,9 @@ export async function middleware(request: NextRequest) {
       const facultyAdmissionsException =
         isFacultyUser && pathname.startsWith('/college/admissions/applications');
       const registrarOk = isRegistrarUser && registrarCanAccessCollegePath(pathname);
+      const institutionProfileOk =
+        isInstitutionAdminUser &&
+        (pathname === '/college/profile' || pathname.startsWith('/college/profile/'));
       // STM-07-US-003 / B3-D5 — R01 platform admin may open staff account-link desk
       const platformAccountDeskOk =
         isPlatformUser &&
@@ -315,6 +319,7 @@ export async function middleware(request: NextRequest) {
         !isCollegeAdminUser &&
         !facultyAdmissionsException &&
         !registrarOk &&
+        !institutionProfileOk &&
         !platformAccountDeskOk
       ) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));

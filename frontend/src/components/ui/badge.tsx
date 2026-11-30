@@ -39,22 +39,22 @@ export function Badge({
 
   // Lifecycle state colors matching Section 5 with WCAG AA compliant contrast (>= 4.5:1)
   const statusStyles: Record<string, string> = {
-    DRAFT: 'bg-[#F0F2F5] text-[#374151] border-cx-line',
-    OPEN: 'bg-[#E8F0FE] text-[#1D4ED8] border-[#B8D3FC]',
-    SUBMITTED: 'bg-[#EAF8F1] text-[#15803D] border-[#B2E6CE]',
-    CLOSED: 'bg-[#EAF8F1] text-[#15803D] border-[#B2E6CE]',
-    CORRECTED: 'bg-[#FEF7EA] text-[#B45309] border-[#FCE2B3]',
-    LOCKED: 'bg-[#E7ECF3] text-cx-ink border-[#BDCDE0]',
-    CANCELLED: 'bg-[#FDECEC] text-[#B91C1C] border-[#F8BDBD]',
-    ONBOARDING: 'bg-[#FEF7EA] text-[#B45309] border-[#FCE2B3]',
-    ACTIVE: 'bg-[#EAF8F1] text-[#15803D] border-[#B2E6CE]',
-    SUSPENDED: 'bg-[#FDECEC] text-[#B91C1C] border-[#F8BDBD]',
-    OFFBOARDED: 'bg-[#F0F2F5] text-[#374151] border-cx-line',
-    INACTIVE: 'bg-[#F0F2F5] text-[#374151] border-cx-line',
-    ARCHIVED: 'bg-[#F0F2F5] text-[#374151] border-cx-line',
-    PENDING: 'bg-[#FEF7EA] text-[#B45309] border-[#FCE2B3]',
-    APPROVED: 'bg-[#EAF8F1] text-[#15803D] border-[#B2E6CE]',
-    REJECTED: 'bg-[#FDECEC] text-[#B91C1C] border-[#F8BDBD]',
+    DRAFT: 'border-cx-line bg-[var(--cx-withheld-bg)] text-[var(--cx-withheld-fg)]',
+    OPEN: 'border-[color:var(--cx-info)]/25 bg-[var(--info-bg)] text-[var(--cx-info)]',
+    SUBMITTED: 'border-[color:var(--cx-success)]/25 bg-[var(--success-bg)] text-[var(--cx-success)]',
+    CLOSED: 'border-[color:var(--cx-success)]/25 bg-[var(--success-bg)] text-[var(--cx-success)]',
+    CORRECTED: 'border-[color:var(--cx-warn)]/25 bg-[var(--warn-bg)] text-[var(--cx-warn)]',
+    LOCKED: 'border-[color:var(--cx-withheld-border)] bg-[var(--cx-withheld-bg)] text-[var(--cx-withheld-fg)]',
+    CANCELLED: 'border-[color:var(--cx-danger)]/25 bg-[var(--danger-bg)] text-[var(--cx-danger)]',
+    ONBOARDING: 'border-[color:var(--cx-warn)]/25 bg-[var(--warn-bg)] text-[var(--cx-warn)]',
+    ACTIVE: 'border-[color:var(--cx-success)]/25 bg-[var(--success-bg)] text-[var(--cx-success)]',
+    SUSPENDED: 'border-[color:var(--cx-danger)]/25 bg-[var(--danger-bg)] text-[var(--cx-danger)]',
+    OFFBOARDED: 'border-cx-line bg-[var(--cx-withheld-bg)] text-[var(--cx-withheld-fg)]',
+    INACTIVE: 'border-cx-line bg-[var(--cx-withheld-bg)] text-[var(--cx-withheld-fg)]',
+    ARCHIVED: 'border-cx-line bg-[var(--cx-withheld-bg)] text-[var(--cx-withheld-fg)]',
+    PENDING: 'border-[color:var(--cx-warn)]/25 bg-[var(--warn-bg)] text-[var(--cx-warn)]',
+    APPROVED: 'border-[color:var(--cx-success)]/25 bg-[var(--success-bg)] text-[var(--cx-success)]',
+    REJECTED: 'border-[color:var(--cx-danger)]/25 bg-[var(--danger-bg)] text-[var(--cx-danger)]',
   };
 
   const roleStyles = {

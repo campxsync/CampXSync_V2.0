@@ -1,6 +1,23 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  Building2,
+  ChevronRight,
+  Clock3,
+  FileClock,
+  GitBranch,
+  Info,
+  Landmark,
+  Lock,
+  Settings2,
+  ShieldAlert,
+  ShieldCheck,
+  SlidersHorizontal,
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
 import { CollegeDeskShell, collegeDeskSectionClass, getCadmDeskMeta } from '../college-desk-chrome';
 
@@ -13,6 +30,23 @@ function stateIcon(state: string): string {
   if (state === 'Inherited from IADM') return '◇';
   if (state === 'Locked by IADM policy') return '■';
   return '○';
+}
+
+function stateTone(state: string): { label: string; status: string; icon: typeof ShieldCheck } {
+  if (state === 'College-managed') return { label: state, status: 'APPROVED', icon: ShieldCheck };
+  if (state === 'Inherited from IADM') return { label: state, status: 'OPEN', icon: GitBranch };
+  if (state === 'Locked by IADM policy') return { label: state, status: 'LOCKED', icon: Lock };
+  return { label: state || 'Unavailable / delegation not confirmed', status: 'PENDING', icon: ShieldAlert };
+}
+
+function surfaceClass(screenState: ScreenState): string {
+  if (screenState === 'failure' || screenState === 'no-access') {
+    return 'border-[color:var(--cx-danger)]/25 bg-[var(--danger-bg)]/70';
+  }
+  if (screenState === 'no-delegation') {
+    return 'border-[color:var(--cx-warn)]/25 bg-[var(--warn-bg)]/70';
+  }
+  return collegeDeskSectionClass;
 }
 
 export default function CollegeProfilePage() {
@@ -73,9 +107,16 @@ export default function CollegeProfilePage() {
         setHistory(null);
       }
       const items = Array.isArray(cb.items) ? (cb.items as Json[]) : [];
-      if (items.length === 0) setScreenState('empty');
-      else if (cb.noDelegatedSettingsAvailable || cb.contractPending) setScreenState('no-delegation');
-      else setScreenState('loaded');
+      // DEV empty fault must still show the empty surface even while the contract is pending.
+      if (faultSwitch === 'empty' || (items.length === 0 && !cb.noDelegatedSettingsAvailable && !cb.contractPending)) {
+        setScreenState('empty');
+      } else if (cb.noDelegatedSettingsAvailable || cb.contractPending) {
+        setScreenState('no-delegation');
+      } else if (items.length === 0) {
+        setScreenState('empty');
+      } else {
+        setScreenState('loaded');
+      }
     } catch (e) {
       setScreenState('failure');
       setError(e instanceof Error ? e.message : 'College Profile could not load. Try again.');
@@ -89,136 +130,303 @@ export default function CollegeProfilePage() {
   const items = Array.isArray(config?.items) ? (config!.items as Json[]) : [];
   const historyItems = Array.isArray(history?.items) ? (history!.items as Json[]) : [];
   const fields = Array.isArray(profile?.fields) ? (profile!.fields as Json[]) : [];
+  const overviewLinks = [
+    { href: '#cadm01-profile', label: 'Profile' },
+    { href: '#cadm01-effective-config', label: 'Effective configuration' },
+    ...(overview?.canViewHistory ? [{ href: '#cadm01-history', label: 'Change history' }] : []),
+  ];
 
   return (
     <CollegeDeskShell className="p-6" data-testid="cadm01-college-desk">
-      <DeskPageHeader title={desk.title} description={desk.description} />
-
-      <div className="mb-4 flex flex-wrap gap-2" data-testid="cadm01-fault-switch">
-        <label className="text-xs text-cx-muted">
-          DEV fault switch{' '}
+      <DeskPageHeader
+        title={desk.title}
+        description={desk.description}
+      />
+      <div className="mb-4 flex flex-wrap items-center gap-2" data-testid="cadm01-fault-switch">
+        <Badge status="PENDING" className="gap-1 normal-case tracking-normal">
+          <Clock3 className="h-3.5 w-3.5" />
+          Contract pending
+        </Badge>
+        <label className="flex items-center gap-2 rounded-xl border border-cx-line/80 bg-white/90 px-3 py-2 text-xs text-cx-muted shadow-sm">
+          <SlidersHorizontal className="h-3.5 w-3.5 text-cx-primary" />
+          DEV fault switch
           <select
-            className="ml-1 border border-cx-line bg-transparent px-2 py-1 text-sm"
+            className="rounded-lg border border-cx-line bg-cx-surface px-2 py-1 text-sm text-cx-ink outline-none"
             value={fault}
             onChange={(e) => setFault(e.target.value)}
             data-testid="cadm01-fault-select"
           >
             <option value="">none</option>
+            <option value="empty">empty state</option>
+            <option value="no-access">no access</option>
             <option value="service">service failure</option>
           </select>
         </label>
       </div>
 
-      {overview?.showCollegeSelector && (
+      {Boolean(overview?.showCollegeSelector) && (
         <section className={`${collegeDeskSectionClass} mb-4 p-4`} data-testid="cadm01-college-selector">
-          <label className="text-xs text-cx-muted">
-            Institute colleges (View only)
-            <select
-              className="mt-1 block w-full max-w-md border border-cx-line bg-transparent px-3 py-2 text-sm"
-              value={selectedCollegeId}
-              onChange={(e) => setSelectedCollegeId(e.target.value)}
-              data-testid="cadm01-college-select"
-            >
-              <option value="">Default college</option>
-              {colleges.map((c) => (
-                <option key={String(c.collegeId)} value={String(c.collegeId)}>
-                  {String(c.collegeName)} ({String(c.collegeCode)})
-                </option>
-              ))}
-            </select>
-          </label>
-          <p className="mt-2 text-sm text-cx-muted">Choosing a college never grants edit.</p>
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-1">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-cx-muted">
+                Institution view only
+              </p>
+              <h2 className="font-display text-lg font-semibold text-cx-ink">College selector limited to your institute</h2>
+              <p className="max-w-2xl text-sm text-cx-muted">
+                Choosing a college updates read-only scope only. It never grants edit authority in CADM-01.
+              </p>
+            </div>
+            <label className="w-full max-w-md text-xs text-cx-muted">
+              Institute colleges (View only)
+              <select
+                className="mt-1 block w-full rounded-xl border border-cx-line bg-cx-surface px-3 py-2.5 text-sm text-cx-ink shadow-sm"
+                value={selectedCollegeId}
+                onChange={(e) => setSelectedCollegeId(e.target.value)}
+                data-testid="cadm01-college-select"
+              >
+                <option value="">Default college</option>
+                {colleges.map((c) => (
+                  <option key={String(c.collegeId)} value={String(c.collegeId)}>
+                    {String(c.collegeName)} ({String(c.collegeCode)})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </section>
       )}
 
       {screenState === 'loading' && (
-        <p className="animate-pulse text-cx-muted" data-testid="cadm01-loading">
-          Loading college profile…
-        </p>
+        <section className={`${collegeDeskSectionClass} overflow-hidden p-5`} data-testid="cadm01-loading">
+          <div className="grid gap-4 lg:grid-cols-[1.4fr_0.9fr]">
+            <div className="space-y-3">
+              <div className="h-4 w-32 animate-pulse rounded bg-cx-line/70" />
+              <div className="h-10 w-72 animate-pulse rounded-xl bg-cx-line/70" />
+              <div className="h-4 w-full max-w-2xl animate-pulse rounded bg-cx-line/60" />
+              <div className="grid gap-3 sm:grid-cols-3">
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <div key={index} className="rounded-2xl border border-cx-line/70 bg-cx-surface p-4 shadow-sm">
+                    <div className="h-3 w-24 animate-pulse rounded bg-cx-line/70" />
+                    <div className="mt-3 h-7 w-32 animate-pulse rounded bg-cx-line/70" />
+                    <div className="mt-2 h-3 w-full animate-pulse rounded bg-cx-line/60" />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/80 p-5 shadow-sm">
+              <div className="h-4 w-28 animate-pulse rounded bg-cx-line/70" />
+              <div className="mt-3 h-20 animate-pulse rounded-2xl bg-cx-line/60" />
+              <div className="mt-3 h-3 w-full animate-pulse rounded bg-cx-line/60" />
+              <div className="mt-2 h-3 w-5/6 animate-pulse rounded bg-cx-line/60" />
+            </div>
+          </div>
+        </section>
       )}
       {screenState === 'failure' && (
-        <p data-testid="cadm01-error" className="text-sm">
-          {error} Next: reload the page or contact your institute administrator.
-        </p>
+        <section className={`${surfaceClass(screenState)} rounded-2xl p-5`} data-testid="cadm01-error">
+          <div className="flex items-start gap-3">
+            <div className="rounded-2xl bg-white/80 p-2 text-cx-danger shadow-sm">
+              <AlertCircle className="h-5 w-5" />
+            </div>
+            <div className="space-y-1">
+              <h2 className="font-display text-lg font-semibold text-cx-ink">Service unavailable</h2>
+              <p className="text-sm text-cx-ink">{error}</p>
+              <p className="text-sm text-cx-muted">
+                Safe next step: reload the page or contact your institute administrator.
+              </p>
+            </div>
+          </div>
+        </section>
       )}
       {screenState === 'no-access' && (
-        <p data-testid="cadm01-no-access" className="text-sm">
-          {error || 'No access to that college.'}
-        </p>
+        <section className={`${surfaceClass(screenState)} rounded-2xl p-5`} data-testid="cadm01-no-access">
+          <div className="flex items-start gap-3">
+            <div className="rounded-2xl bg-white/80 p-2 text-cx-danger shadow-sm">
+              <Lock className="h-5 w-5" />
+            </div>
+            <div className="space-y-1">
+              <h2 className="font-display text-lg font-semibold text-cx-ink">College scope not granted</h2>
+              <p className="text-sm text-cx-ink">{error || 'No access to that college.'}</p>
+              <p className="text-sm text-cx-muted">CADM-01 shows no editable controls when college scope is missing or wrong.</p>
+            </div>
+          </div>
+        </section>
       )}
 
       {overview && screenState !== 'loading' && screenState !== 'failure' && (
-        <section className={`${collegeDeskSectionClass} mb-4 grid gap-3 p-4 md:grid-cols-3`} data-testid="cadm01-overview">
-          <div>
-            <div className="text-xs text-cx-muted">Active college</div>
-            <div className="font-medium" data-testid="cadm01-college-name">
-              {String(overview.collegeName || '—')}
+        <section className={`${collegeDeskSectionClass} mb-4 overflow-hidden p-5`} data-testid="cadm01-overview">
+          <div className="grid gap-5 xl:grid-cols-[1.35fr_0.95fr]">
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge status="OPEN" className="gap-1 normal-case tracking-normal">
+                  <Building2 className="h-3.5 w-3.5" />
+                  Active college context
+                </Badge>
+                <Badge status="LOCKED" className="gap-1 normal-case tracking-normal">
+                  <Lock className="h-3.5 w-3.5" />
+                  Read path only
+                </Badge>
+              </div>
+              <div className="space-y-2">
+                <h2 className="font-display text-3xl font-bold tracking-tight text-cx-ink" data-testid="cadm01-college-name">
+                  {String(overview.collegeName || '—')}
+                </h2>
+                <div className="flex flex-wrap items-center gap-2 text-sm text-cx-muted">
+                  <span className="rounded-full bg-cx-canvas px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-primary">
+                    {String(overview.collegeCode || '—')}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <ChevronRight className="h-4 w-4" />
+                    CADM-01 college profile and configuration
+                  </span>
+                </div>
+              </div>
+              <div className="grid gap-3 md:grid-cols-3">
+                <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4 shadow-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-muted">Active college</p>
+                  <p className="mt-3 font-display text-xl font-semibold text-cx-ink">{String(overview.collegeName || '—')}</p>
+                  <p className="mt-1 text-sm text-cx-muted">{String(overview.collegeCode || '—')}</p>
+                </div>
+                <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4 shadow-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-muted">Role posture</p>
+                  <p className="mt-3 text-lg font-semibold text-cx-ink" data-testid="cadm01-role-posture">
+                    {String(overview.posture || overview.roleLabel || '—')}
+                  </p>
+                  <p className="mt-1 text-sm text-cx-muted">{String(overview.roleLabel || '—')}</p>
+                </div>
+                <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 shadow-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-muted">Delegation</p>
+                  <p className="mt-3 text-lg font-semibold text-cx-ink" data-testid="cadm01-delegation-state">
+                    {String(overview.delegationState || '—')}
+                  </p>
+                  <p className="mt-1 text-sm text-cx-muted">Contract pending, so edits stay blocked until IADM confirms delegation.</p>
+                </div>
+              </div>
+              <nav className="flex flex-wrap gap-2" data-testid="cadm01-overview-links">
+                {overviewLinks.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="inline-flex items-center gap-2 rounded-xl border border-cx-line/80 bg-cx-surface px-3 py-2 text-sm font-medium text-cx-ink shadow-sm transition hover:border-cx-primary/30 hover:text-cx-primary"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
             </div>
-            <div className="text-sm text-cx-muted">{String(overview.collegeCode || '—')}</div>
+
+            <Card className="border-cx-line/80 bg-cx-surface/90 shadow-sm">
+              <CardHeader className="border-b border-cx-line/70">
+                <CardTitle>Authority boundary</CardTitle>
+                <CardDescription>Visible explanation of why edit controls are unavailable today.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="rounded-2xl border border-cx-line/70 bg-cx-canvas p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="rounded-xl bg-[var(--warn-bg)] p-2 text-cx-warn">
+                      <Landmark className="h-5 w-5" />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-sm font-semibold text-cx-ink">IADM contract pending</p>
+                      <p className="text-sm text-cx-muted">
+                        CADM-01 fails closed until the college-delegation contract exists and is verified.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-3 text-sm">
+                  <div className="flex items-start gap-3">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 text-cx-primary" />
+                    <p className="text-cx-muted">Read-only role labels stay explicit, including the Institution Admin view-only posture.</p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Settings2 className="mt-0.5 h-4 w-4 text-cx-primary" />
+                    <p className="text-cx-muted">Effective configuration keeps source, scope, and version visible even when overrides are unavailable.</p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <FileClock className="mt-0.5 h-4 w-4 text-cx-primary" />
+                    <p className="text-cx-muted">History appears only for authorized actors and is read from the shared audit search path.</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
-          <div>
-            <div className="text-xs text-cx-muted">Role posture</div>
-            <div className="font-medium" data-testid="cadm01-role-posture">
-              {String(overview.posture || overview.roleLabel || '—')}
-            </div>
-            <div className="text-sm text-cx-muted">{String(overview.roleLabel || '—')}</div>
-          </div>
-          <div>
-            <div className="text-xs text-cx-muted">Delegation</div>
-            <div className="font-medium" data-testid="cadm01-delegation-state">
-              {String(overview.delegationState || '—')}
-            </div>
-            <div className="text-sm text-cx-muted">
-              Contract pending — edits blocked until IADM confirms delegation.
-            </div>
-          </div>
-          <nav className="md:col-span-3 flex flex-wrap gap-4 text-sm" data-testid="cadm01-overview-links">
-            <a href="#cadm01-profile">Profile</a>
-            <a href="#cadm01-effective-config">Effective configuration</a>
-            {overview.canViewHistory ? <a href="#cadm01-history">Change history</a> : null}
-          </nav>
         </section>
       )}
 
       {profile && screenState !== 'loading' && screenState !== 'failure' && (
-        <section id="cadm01-profile" className={`${collegeDeskSectionClass} mb-4 p-4`} data-testid="cadm01-profile">
-          <h2 className="mb-3 text-lg font-medium">College profile</h2>
-          <dl className="grid gap-3 md:grid-cols-2">
-            <div>
-              <dt className="text-xs text-cx-muted">Display name</dt>
-              <dd data-testid="cadm01-field-displayName">{String(profile.displayName || '—')}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-cx-muted">Legal name</dt>
-              <dd>{String(profile.legalName || '—')}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-cx-muted">Email</dt>
-              <dd>{String(profile.email || '—')}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-cx-muted">Phone</dt>
-              <dd>{String(profile.phone || '—')}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-cx-muted">Website</dt>
-              <dd>{String(profile.website || '—')}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-cx-muted">Affiliating university</dt>
-              <dd>{String(profile.affiliatingUniversity || '—')}</dd>
-            </div>
-          </dl>
-          <ul className="mt-3 space-y-1 text-sm" data-testid="cadm01-field-meta">
-            {fields.map((f) => (
-              <li key={String(f.name)}>
-                {String(f.name)} — {String(f.requiredness)} / {String(f.editability)} ({String(f.state)})
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-sm text-cx-muted" data-testid="cadm01-profile-readonly-reason">
-            {String(profile.editableReason || 'Read only')}
-          </p>
+        <section id="cadm01-profile" className={`${collegeDeskSectionClass} mb-4`} data-testid="cadm01-profile">
+          <Card className="border-0 bg-transparent shadow-none">
+            <CardHeader className="border-b border-cx-line/70">
+              <CardTitle>College profile</CardTitle>
+              <CardDescription>
+                Read-only identity fields that stay within the CADM-01 field boundary while delegation is unresolved.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <dl className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4">
+                  <dt className="text-xs uppercase tracking-[0.14em] text-cx-muted">Display name</dt>
+                  <dd className="mt-2 text-base font-semibold text-cx-ink" data-testid="cadm01-field-displayName">{String(profile.displayName || '—')}</dd>
+                </div>
+                <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4">
+                  <dt className="text-xs uppercase tracking-[0.14em] text-cx-muted">Legal name</dt>
+                  <dd className="mt-2 text-base font-semibold text-cx-ink">{String(profile.legalName || '—')}</dd>
+                </div>
+                <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4">
+                  <dt className="text-xs uppercase tracking-[0.14em] text-cx-muted">Email</dt>
+                  <dd className="mt-2 text-base font-semibold text-cx-ink">{String(profile.email || '—')}</dd>
+                </div>
+                <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4">
+                  <dt className="text-xs uppercase tracking-[0.14em] text-cx-muted">Phone</dt>
+                  <dd className="mt-2 text-base font-semibold text-cx-ink">{String(profile.phone || '—')}</dd>
+                </div>
+                <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4">
+                  <dt className="text-xs uppercase tracking-[0.14em] text-cx-muted">Website</dt>
+                  <dd className="mt-2 text-base font-semibold text-cx-ink">{String(profile.website || '—')}</dd>
+                </div>
+                <div className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 p-4">
+                  <dt className="text-xs uppercase tracking-[0.14em] text-cx-muted">Affiliating university</dt>
+                  <dd className="mt-2 text-base font-semibold text-cx-ink">{String(profile.affiliatingUniversity || '—')}</dd>
+                </div>
+              </dl>
+
+              <div className="overflow-hidden rounded-2xl border border-cx-line/70 bg-cx-surface/90 shadow-sm">
+                <div className="border-b border-cx-line/70 bg-cx-canvas px-4 py-3">
+                  <p className="text-sm font-semibold text-cx-ink">Field posture</p>
+                  <p className="text-xs text-cx-muted">Requiredness, editability and delegation state stay explicit for each profile field.</p>
+                </div>
+                <ul className="divide-y divide-cx-line/70" data-testid="cadm01-field-meta">
+                  {fields.map((f) => {
+                    const tone = stateTone(String(f.state || ''));
+                    const Icon = tone.icon;
+                    return (
+                      <li key={String(f.name)} className="flex flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
+                        <div className="space-y-1">
+                          <p className="font-medium text-cx-ink">{String(f.name)}</p>
+                          <p className="text-sm text-cx-muted">
+                            {String(f.requiredness)} / {String(f.editability)}
+                          </p>
+                        </div>
+                        <Badge status={tone.status} className="w-fit gap-1 normal-case tracking-normal">
+                          <Icon className="h-3.5 w-3.5" />
+                          {tone.label}
+                        </Badge>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              <div className="rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-sm text-cx-muted" data-testid="cadm01-profile-readonly-reason">
+                <div className="flex items-start gap-3">
+                  <Info className="mt-0.5 h-4 w-4 text-cx-warn" />
+                  <p>{String(profile.editableReason || 'Read only')}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </section>
       )}
 
@@ -228,76 +436,128 @@ export default function CollegeProfilePage() {
           className={`${collegeDeskSectionClass} mb-4 p-4`}
           data-testid="cadm01-effective-config"
         >
-          <h2 className="mb-3 text-lg font-medium">Effective configuration</h2>
+          <div className="mb-4 flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h2 className="text-lg font-medium text-cx-ink">Effective configuration</h2>
+              <p className="text-sm text-cx-muted">
+                Source, scope, version, and current setting state stay visible even while save flows remain disabled.
+              </p>
+            </div>
+            <Badge status={screenState === 'no-delegation' ? 'PENDING' : 'OPEN'} className="w-fit gap-1 normal-case tracking-normal">
+              <Settings2 className="h-3.5 w-3.5" />
+              {screenState === 'no-delegation' ? 'No delegated settings available' : 'Read path available'}
+            </Badge>
+          </div>
           {screenState === 'no-delegation' && (
-            <p className="mb-3 text-sm" data-testid="cadm01-no-delegation">
+            <p className="mb-3 rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-sm text-cx-muted" data-testid="cadm01-no-delegation">
               No delegated settings available — IADM college-delegation contract pending. Every setting shows
               Unavailable / delegation not confirmed.
             </p>
           )}
           {screenState === 'empty' && (
-            <p data-testid="cadm01-config-empty">No configuration items returned.</p>
+            <p data-testid="cadm01-config-empty" className="rounded-2xl border border-cx-line/70 bg-cx-canvas px-4 py-3 text-sm text-cx-muted">
+              No configuration items returned.
+            </p>
           )}
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
               <thead className="border-b border-cx-line/80 text-cx-muted">
                 <tr>
-                  <th className="px-3 py-2">Key</th>
-                  <th className="px-3 py-2">Value</th>
-                  <th className="px-3 py-2">Source</th>
-                  <th className="px-3 py-2">Scope</th>
-                  <th className="px-3 py-2">Version</th>
-                  <th className="px-3 py-2">State</th>
+                  <th className="px-3 py-2 text-[11px] uppercase tracking-[0.16em]">Key</th>
+                  <th className="px-3 py-2 text-[11px] uppercase tracking-[0.16em]">Value</th>
+                  <th className="px-3 py-2 text-[11px] uppercase tracking-[0.16em]">Source</th>
+                  <th className="px-3 py-2 text-[11px] uppercase tracking-[0.16em]">Scope</th>
+                  <th className="px-3 py-2 text-[11px] uppercase tracking-[0.16em]">Version</th>
+                  <th className="px-3 py-2 text-[11px] uppercase tracking-[0.16em]">State</th>
                 </tr>
               </thead>
               <tbody>
-                {items.map((item) => (
-                  <tr
-                    key={String(item.key)}
-                    className="cursor-pointer border-b last:border-0"
-                    data-testid={`cadm01-setting-${String(item.key)}`}
-                    onClick={() => setSelectedSetting(item)}
-                  >
-                    <td className="px-3 py-2 font-medium">{String(item.key)}</td>
-                    <td className="px-3 py-2">{String(item.effectiveValue ?? '—')}</td>
-                    <td className="px-3 py-2">{String(item.source || '—')}</td>
-                    <td className="px-3 py-2">{String(item.scope || '—')}</td>
-                    <td className="px-3 py-2">{String(item.version ?? 'not supplied')}</td>
-                    <td className="px-3 py-2">
-                      <span aria-hidden="true">{stateIcon(String(item.state || ''))}</span>{' '}
-                      {String(item.state || '—')}
-                    </td>
-                  </tr>
-                ))}
+                {items.map((item) => {
+                  const tone = stateTone(String(item.state || ''));
+                  const Icon = tone.icon;
+                  return (
+                    <tr
+                      key={String(item.key)}
+                      className="cursor-pointer border-b border-cx-line/70 transition hover:bg-cx-canvas/80 last:border-0"
+                      data-testid={`cadm01-setting-${String(item.key)}`}
+                      onClick={() => setSelectedSetting(item)}
+                    >
+                      <td className="px-3 py-3 font-medium text-cx-ink">{String(item.key)}</td>
+                      <td className="px-3 py-3 text-cx-ink">{String(item.effectiveValue ?? '—')}</td>
+                      <td className="px-3 py-3 text-cx-muted">{String(item.source || '—')}</td>
+                      <td className="px-3 py-3 text-cx-muted">{String(item.scope || '—')}</td>
+                      <td className="px-3 py-3 font-mono text-xs text-cx-muted">{String(item.version ?? 'not supplied')}</td>
+                      <td className="px-3 py-3">
+                        <Badge status={tone.status} className="gap-1 normal-case tracking-normal">
+                          <Icon className="h-3.5 w-3.5" />
+                          <span aria-hidden="true">{stateIcon(String(item.state || ''))}</span>
+                          {tone.label}
+                        </Badge>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
           {selectedSetting && (
-            <aside className="mt-4 border-t border-cx-line/60 pt-3 text-sm" data-testid="cadm01-setting-detail">
-              <h3 className="font-medium">{String(selectedSetting.key)}</h3>
-              <p>{String(selectedSetting.reason || 'Local editing is unavailable.')}</p>
-              <p className="text-cx-muted">
+            <aside className="mt-4 rounded-2xl border border-cx-line/70 bg-cx-canvas/80 p-4 text-sm shadow-sm" data-testid="cadm01-setting-detail">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-medium text-cx-ink">{String(selectedSetting.key)}</h3>
+                <Badge status="LOCKED" className="gap-1 normal-case tracking-normal">
+                  <Lock className="h-3.5 w-3.5" />
+                  No edit or override control
+                </Badge>
+              </div>
+              <p className="mt-3 text-cx-ink">{String(selectedSetting.reason || 'Local editing is unavailable.')}</p>
+              <p className="mt-2 text-cx-muted">
                 Contact your institute administrator — owning IADM process route not yet published for this
                 item.
               </p>
-              <p className="mt-2">No edit or override control is available.</p>
+              <p className="mt-2 text-cx-muted">No edit or override control is available.</p>
             </aside>
           )}
         </section>
       )}
 
-      {overview?.canViewHistory && history && (
+      {Boolean(overview?.canViewHistory) && history && (
         <section id="cadm01-history" className={`${collegeDeskSectionClass} p-4`} data-testid="cadm01-history">
-          <h2 className="mb-3 text-lg font-medium">Change history</h2>
-          <p className="mb-2 text-sm text-cx-muted">{String(history.source || '')}</p>
+          <div className="mb-3 flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h2 className="text-lg font-medium text-cx-ink">Change history</h2>
+              <p className="text-sm text-cx-muted">History remains a read-side search over the shared audit path.</p>
+            </div>
+            <Badge status="OPEN" className="w-fit gap-1 normal-case tracking-normal">
+              <FileClock className="h-3.5 w-3.5" />
+              {String(history.source || '')}
+            </Badge>
+          </div>
           {historyItems.length === 0 ? (
-            <p data-testid="cadm01-history-empty">No CADM-01 audit events yet.</p>
+            <p data-testid="cadm01-history-empty" className="rounded-2xl border border-cx-line/70 bg-cx-canvas px-4 py-3 text-sm text-cx-muted">
+              No CADM-01 audit events yet.
+            </p>
           ) : (
             <ul className="space-y-2 text-sm">
               {historyItems.map((h, idx) => (
-                <li key={String(h.auditReference || idx)} data-testid={`cadm01-history-row-${idx}`}>
-                  {String(h.time || '—')} · {String(h.item || '—')} · {String(h.outcome || '—')} · ref{' '}
-                  {String(h.auditReference || '—')}
+                <li
+                  key={String(h.auditReference || idx)}
+                  data-testid={`cadm01-history-row-${idx}`}
+                  className="rounded-2xl border border-cx-line/70 bg-cx-surface/90 px-4 py-3 shadow-sm"
+                >
+                  <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="space-y-1">
+                      <p className="font-medium text-cx-ink">{String(h.item || '—')}</p>
+                      <p className="text-xs text-cx-muted">{String(h.time || '—')}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge status={String(h.outcome || '').toUpperCase() === 'SUCCESS' ? 'APPROVED' : 'REJECTED'} className="normal-case tracking-normal">
+                        {String(h.outcome || '—')}
+                      </Badge>
+                      <span className="rounded-full bg-cx-canvas px-3 py-1 font-mono text-[11px] text-cx-muted">
+                        ref {String(h.auditReference || '—')}
+                      </span>
+                    </div>
+                  </div>
                 </li>
               ))}
             </ul>
