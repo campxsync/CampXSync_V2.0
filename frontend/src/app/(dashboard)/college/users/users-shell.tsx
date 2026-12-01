@@ -11,7 +11,8 @@ const LINKS: NavLink[] = [
   { href: '/college/users/list', label: 'User list', always: true },
   { href: '/college/users/invite', label: 'Invite', adminOnly: true },
   { href: '/college/users/roles', label: 'Role assignment', always: true },
-  { href: '/college/users/history', label: 'History', always: true },
+  // US-030 — history R04 only until owner opens to other actors
+  { href: '/college/users/history', label: 'History', adminOnly: true },
 ];
 
 export function UsersDeskChrome({

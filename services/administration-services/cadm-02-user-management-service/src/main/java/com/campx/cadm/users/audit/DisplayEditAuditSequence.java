@@ -19,15 +19,17 @@ public final class DisplayEditAuditSequence {
     /** Field names only — never personal values in audit payloads. */
     public static final String FIELD_NAMES = "fullName,username";
 
-    private final AuditPort audit;
     private final IdempotencyStore idempotencyStore;
 
     public DisplayEditAuditSequence() {
-        this(new SharedAuditPort(), new IdempotencyStore());
+        this(new IdempotencyStore());
     }
 
-    public DisplayEditAuditSequence(AuditPort audit, IdempotencyStore idempotencyStore) {
-        this.audit = audit == null ? new SharedAuditPort() : audit;
+    public DisplayEditAuditSequence(AuditPort ignored, IdempotencyStore idempotencyStore) {
+        this(idempotencyStore);
+    }
+
+    public DisplayEditAuditSequence(IdempotencyStore idempotencyStore) {
         this.idempotencyStore = idempotencyStore == null ? new IdempotencyStore() : idempotencyStore;
     }
 
@@ -55,7 +57,7 @@ public final class DisplayEditAuditSequence {
 
         UUID intentId;
         try {
-            intentId = audit.writeIntent(
+            intentId = DurableAuditWriter.writeProfileEditIntent(
                     conn, ctx, tenantId, profileEntityRef, idempotencyRef, FIELD_NAMES);
             if (intentId == null) {
                 out.put("errorCode", "CADM02_AUDIT_UNAVAILABLE");
@@ -86,7 +88,7 @@ public final class DisplayEditAuditSequence {
             out.put("detail", "Profile write failed; stored values were left unchanged.");
             writeOutcome = "FAILED";
             try {
-                UUID outcomeId = audit.writeOutcome(
+                UUID outcomeId = DurableAuditWriter.writeProfileEditOutcome(
                         conn, ctx, tenantId, profileEntityRef, idempotencyRef, FIELD_NAMES, writeOutcome);
                 if (outcomeId != null) {
                     out.put("outcomeAuditId", outcomeId.toString());
@@ -98,7 +100,7 @@ public final class DisplayEditAuditSequence {
         }
 
         try {
-            UUID outcomeId = audit.writeOutcome(
+            UUID outcomeId = DurableAuditWriter.writeProfileEditOutcome(
                     conn, ctx, tenantId, profileEntityRef, idempotencyRef, FIELD_NAMES, writeOutcome);
             if (outcomeId == null) {
                 out.put("errorCode", "CADM02_AUDIT_OUTCOME_UNCONFIRMED");

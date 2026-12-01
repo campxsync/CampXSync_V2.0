@@ -16,10 +16,23 @@ public final class DurableAuditWriter {
 
     public static final String ACTION_INVITE_INTENT = "CADM02_INVITE_INTENT";
     public static final String ACTION_INVITE_OUTCOME = "CADM02_INVITE_OUTCOME";
+    public static final String ACTION_PROFILE_EDIT_INTENT = "CADM02_PROFILE_EDIT_INTENT";
+    public static final String ACTION_PROFILE_EDIT_OUTCOME = "CADM02_PROFILE_EDIT_OUTCOME";
     public static final String ACTION_BLOCKED = "CADM02_ACTION_BLOCKED";
     public static final String ACTION_PROBE = "CADM02_AUDIT_PROBE";
 
     public static final String ENTITY_TYPE = "CADM02_USER_ADMIN";
+
+    /** Shared-audit read for S08 — college scope via detail.collegeId (column often null). */
+    public static final String HISTORY_SELECT_SQL =
+            "SELECT id, event_time, principal_id, action, resource_type, resource_id, status, "
+                    + "correlation_id, detail::text "
+                    + "FROM audit.events "
+                    + "WHERE tenant_id = ? AND action LIKE 'CADM02_%' "
+                    + "AND ("
+                    + "  college_id = ? OR detail->>'collegeId' = ?"
+                    + ") "
+                    + "ORDER BY event_time DESC LIMIT 100";
 
     private static volatile boolean auditDisabledForTests = false;
     private static volatile boolean auditUnavailableFault = false;
@@ -50,19 +63,44 @@ public final class DurableAuditWriter {
     public static UUID writeIntent(Connection conn, UserSecurityContext ctx, UUID tenantId,
                                    String entityId, String idempotencyRef, String fieldNamesCsv)
             throws SQLException {
-        return append(conn, ctx, tenantId, ACTION_INVITE_INTENT, entityId, "intent",
+        return writeIntent(conn, ctx, tenantId, ACTION_INVITE_INTENT, entityId, idempotencyRef, fieldNamesCsv);
+    }
+
+    public static UUID writeIntent(Connection conn, UserSecurityContext ctx, UUID tenantId,
+                                   String action, String entityId, String idempotencyRef, String fieldNamesCsv)
+            throws SQLException {
+        return append(conn, ctx, tenantId, action == null ? ACTION_INVITE_INTENT : action, entityId, "intent",
                 idempotencyRef, fieldNamesCsv, "PENDING");
     }
 
     public static UUID writeOutcome(Connection conn, UserSecurityContext ctx, UUID tenantId,
                                     String entityId, String idempotencyRef, String fieldNamesCsv,
                                     String outcome) throws SQLException {
+        return writeOutcome(conn, ctx, tenantId, ACTION_INVITE_OUTCOME, entityId, idempotencyRef, fieldNamesCsv, outcome);
+    }
+
+    public static UUID writeOutcome(Connection conn, UserSecurityContext ctx, UUID tenantId,
+                                    String action, String entityId, String idempotencyRef, String fieldNamesCsv,
+                                    String outcome) throws SQLException {
         if (outcomeUnconfirmedFault) {
             throw new AuditUnconfirmedException("CADM02_AUDIT_OUTCOME_UNCONFIRMED");
         }
         String statusOutcome = outcome == null ? "UNKNOWN" : outcome;
-        return append(conn, ctx, tenantId, ACTION_INVITE_OUTCOME, entityId, "outcome",
+        return append(conn, ctx, tenantId, action == null ? ACTION_INVITE_OUTCOME : action, entityId, "outcome",
                 idempotencyRef, fieldNamesCsv, statusOutcome);
+    }
+
+    public static UUID writeProfileEditIntent(Connection conn, UserSecurityContext ctx, UUID tenantId,
+                                              String entityId, String idempotencyRef, String fieldNamesCsv)
+            throws SQLException {
+        return writeIntent(conn, ctx, tenantId, ACTION_PROFILE_EDIT_INTENT, entityId, idempotencyRef, fieldNamesCsv);
+    }
+
+    public static UUID writeProfileEditOutcome(Connection conn, UserSecurityContext ctx, UUID tenantId,
+                                               String entityId, String idempotencyRef, String fieldNamesCsv,
+                                               String outcome) throws SQLException {
+        return writeOutcome(conn, ctx, tenantId, ACTION_PROFILE_EDIT_OUTCOME, entityId, idempotencyRef,
+                fieldNamesCsv, outcome);
     }
 
     /** US-018 — write refused; references only (operation name, actor, college). */

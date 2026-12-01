@@ -9,6 +9,8 @@ export const dynamic = 'force-dynamic';
 const CADM02_VIEW_ROLES = new Set(['college_admin', 'registrar']);
 /** Mutations — College Admin only at BFF; Java still enforces iam.has_permission. */
 const CADM02_MANAGE_ROLES = new Set(['college_admin']);
+/** US-030 history — R04 only at BFF until owner opens to other actors. */
+const CADM02_HISTORY_ROLES = new Set(['college_admin']);
 
 /**
  * CADM-02 BFF — college user administration.
@@ -28,6 +30,13 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const view = searchParams.get('view') || 'overview';
   const userId = searchParams.get('userId');
+
+  if (view === 'history' && !CADM02_HISTORY_ROLES.has(role)) {
+    return NextResponse.json(
+      { errorCode: 'FORBIDDEN', detail: 'History is not available for your role.' },
+      { status: 403 }
+    );
+  }
 
   let path: string;
   switch (view) {

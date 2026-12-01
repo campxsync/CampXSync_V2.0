@@ -1,24 +1,15 @@
 # Next Task
 
-**STATUS: CADM-02 S4 (US-020…029) partially completed / US-025 Not applicable. Local commits only; not pushed.**
+**STATUS: CADM-02 through US-030 partially completed (local commits; not pushed). Continue S5 US-031.**
 
-## S4 closed this cycle
+## Closed this cycle
 
 | Story | Status | Evidence |
 |---|---|---|
-| US-020 | partially completed | `US020_INVITE.md` |
-| US-021 | partially completed | `US021_DUPLICATE_EMAIL.md` |
-| US-022 | partially completed | `US022_EDIT_DISPLAY.md` |
-| US-023 | partially completed | `US023_DEACTIVATE.md` |
-| US-024 | partially completed | `US024_REACTIVATE.md` |
-| US-025 | Not applicable | `US025_RESEND_NA.md` |
-| US-026 | partially completed | `US026_GUARD_RAILS.md` |
-| US-027 | partially completed | `US027_RESULT_PANEL.md` |
-| US-028 | partially completed | `US028_PARTIAL_FAILURE.md` |
-| US-029 | partially completed | `US029_VERSION_CONFLICT.md` |
+| US-030 | partially completed | `US030_HISTORY.md` / `us030/DEMO.md` (7/7) |
 
 ## Next authorized story
 
-**CADM-02-US-030** — User administration history (S08).
+**CADM-02-US-031** — Required UI states on every screen.
 
 Constraints unchanged: DEV only; local commits; **do not push**.

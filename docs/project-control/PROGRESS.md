@@ -42,7 +42,8 @@
 | US-027 | **partially completed** — S07 result panel outcomes; headed 4/4 |
 | US-028 | **partially completed** — invite-audit fault switch; headed 3/3 |
 | US-029 | **partially completed** — version conflict UI; headed 4/4 |
-| Next | Start S5 US-030 history; R08 still missing for US-019 |
+| US-030 | **partially completed** — S08 shared-audit history; R31 refused; headed 7/7 |
+| Next | Continue S5 US-031; R08 still missing for US-019 |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 

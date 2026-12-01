@@ -4,6 +4,7 @@ import com.campx.cadm.users.audit.DisplayEditAuditSequence;
 import com.campx.cadm.users.audit.DurableAuditWriter;
 import com.campx.cadm.users.audit.ExternalAuthCallGate;
 import com.campx.cadm.users.audit.InviteAuditSequence;
+import com.campx.cadm.users.audit.SharedAuditHistoryReader;
 import com.campx.cadm.users.audit.SharedAuditPort;
 import com.campx.cadm.users.auth.AdapterBackedAuthGate;
 import com.campx.cadm.users.auth.Cadm02SupabaseAuthAdapter;
@@ -591,11 +592,34 @@ public class Cadm02DomainService {
         return idempotencyRef.trim();
     }
 
+    /**
+     * US-030 S08 — R04 history from shared {@code audit.events} (no CADM-02 history table).
+     * Offline matrix refuse for non-history actors before DB; DB grant remains authoritative.
+     */
     public Map<String, Object> history(CollegeScopeGuard.Scope scope) {
+        if (scope == null || !Cadm02PermissionMatrix.canViewHistory(scope.role)) {
+            throw new Cadm02PermissionDeniedException(Cadm02PermissionMatrix.HISTORY_VIEW);
+        }
+        requireDbPermission(scope, Cadm02PermissionMatrix.HISTORY_VIEW);
+        if (scope.tenantId == null || scope.collegeId == null) {
+            throw new IllegalStateException("College scope required");
+        }
+        UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+        List<Map<String, Object>> items = ctx.executeInTransaction(db,
+                new UserSecurityContext.TransactionCallback<List<Map<String, Object>>>() {
+                    @Override
+                    public List<Map<String, Object>> execute(java.sql.Connection conn) throws java.sql.SQLException {
+                        return SharedAuditHistoryReader.listForCollege(conn, scope.tenantId, scope.collegeId);
+                    }
+                });
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("collegeId", scope.collegeId.toString());
-        out.put("items", Collections.emptyList());
+        out.put("collegeName", null);
+        out.put("items", items);
         out.put("auditStore", "shared-audit-only");
+        out.put("source", "audit.events (shared audit; no CADM-02 history table)");
+        out.put("valuesRevealed", Boolean.FALSE);
+        out.put("viewerPosture", "manage");
         return out;
     }
 
