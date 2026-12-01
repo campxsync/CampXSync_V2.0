@@ -1,7 +1,7 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-01 (CADM-02 US-001 Step 0 delivered; local only; do not push)
+**Updated:** 2026-12-01 (CADM-02 S1 design pack + shell; local only; do not push)
 
 ## Owner decisions – CADM-02 User Management kickoff (01-12-2026)
 
@@ -11,11 +11,15 @@
 |---|---|
 | Branch | `feature/java-backend-integration` (no switch) |
 | US-001 Step 0 | **Report delivered** — `docs/cadm/cadm-02/STEP0_REPORT.md` |
+| US-002 | **Report delivered** — `docs/cadm/cadm-02/evidence/design/STITCH_INVENTORY.md` |
+| US-003 / US-004 | **Design pack delivered** — Stitch project `7813714091171467349`; `docs/design/stitch/cadm-02/` |
+| US-005 | **Design pack delivered** — `US005_GUARDRAIL_CHECK.md` (+ Panel 14 fixes) |
+| US-006 | **partially completed** — `/college/users*` shell + BFF; design-match screenshots deferred |
 | Proposed service | `cadm-02-user-management-service` port **8108** prefix `/api/v1/cadm/02` |
 | Auth gaps | Resend / deactivate / reactivate / session revoke **NOT SUPPORTED** in verified adapters |
 | CADM-03 | **NOT FOUND** — R2 US-040…042 remain Held |
 | Personas | R08 HOD login **missing**; R05 email mismatch risk noted in Step 0 |
-| Next | US-002 Stitch inventory → US-003…006 design pack before frontend |
+| Next | **US-007** CADM-02 Java service behind gateway |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 

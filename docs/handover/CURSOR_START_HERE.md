@@ -2,15 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-01 (CADM-02 US-001 Step 0 delivered; continue S1 Stitch; local commits; not pushed)
+**Last current-state refresh:** 2026-12-01 (CADM-02 S1 design pack + shell done; start S2 US-007; local commits; not pushed)
 
 ---
 
 ## What to do next
 
-1. Continue CADM-02 execution: **US-002** Stitch inventory → **US-003…005** designs → **US-006** shell (design-first; no frontend before Stitch pack).
-2. Step 0 evidence: `docs/cadm/cadm-02/STEP0_REPORT.md` — proposed port **8108**, prefix `/api/v1/cadm/02`.
-3. CADM-01 remains awaiting `APPROVED CADM-01` / COMMIT separately; push **not** authorized unless you say so.
+1. Continue CADM-02: **US-007** own Java service on port **8108**, gateway prefix `/api/v1/cadm/02`.
+2. Design pack: Stitch project `7813714091171467349` under `docs/design/stitch/cadm-02/`.
+3. Shell routes: `/college/users` (+ list/invite/[id]/action/roles/history). Push **not** authorized unless you say so.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 
@@ -18,16 +18,16 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 
 ## 1. Current State in 10 Bullets (context)
 
-1. **Branch:** `feature/java-backend-integration` — CADM-02 kickoff; not pushed.
-2. **CADM-02 US-001:** Step 0 complete — legacy `/college-admin/users` is in-memory; handover = `plat.college_cadm_handovers.status=COMPLETED`.
-3. **CADM-02 Auth:** invite/create supported via existing IADM Auth Admin pattern; resend/deactivate/session revoke **NOT SUPPORTED** in verified adapters.
-4. **CADM-03:** **NOT FOUND** — role assignment Held (US-040…042).
-5. **CADM-01:** S2 save pack + CHANGES evidence still local; headed **15/15** `DEMO_S2.md`.
-6. **FORCE RLS** on `core.colleges`: still **false**.
-7. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
-8. **Personas:** R08 HOD login missing; R05 email mismatch noted in Step 0.
-9. **IADM-03** D-03 apply vs record-only remains owner-open.
-10. **Next story:** CADM-02-US-002 design-system inventory.
+1. **Branch:** `feature/java-backend-integration` — CADM-02 S1 complete locally; not pushed.
+2. **CADM-02 S0–S1:** US-001…005 design pack delivered; US-006 shell **partial** (routes + BFF; screenshots later).
+3. **Stitch:** project `7813714091171467349` — S01–S08 + Panel 8 DERIVED states.
+4. **CADM-02 Auth:** invite/create supported; resend/deactivate/session revoke **NOT SUPPORTED** in verified adapters.
+5. **CADM-03:** **NOT FOUND** — role assignment Held (US-040…042); S06 shows exact unavailable copy.
+6. **CADM-01:** S2 save pack + CHANGES evidence still local; headed **15/15** `DEMO_S2.md`.
+7. **FORCE RLS** on `core.colleges`: still **false**.
+8. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
+9. **Personas:** R08 HOD login missing; R05 email mismatch noted in Step 0.
+10. **Next story:** CADM-02-US-007 Java service behind gateway.
 ---
 
 ## 2. File Map & Project Artifacts

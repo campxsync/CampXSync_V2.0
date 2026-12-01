@@ -22,7 +22,14 @@ export type CadmDeskKey =
   | 'admissions-approvals'
   | 'admissions-intakes'
   | 'admissions-offers'
-  | 'application-detail';
+  | 'application-detail'
+  | 'users'
+  | 'users-list'
+  | 'users-invite'
+  | 'users-detail'
+  | 'users-action'
+  | 'users-roles'
+  | 'users-history';
 
 export interface CadmDeskMeta {
   eyebrow: string;
@@ -149,6 +156,42 @@ export const CADM_DESK_META: Record<CadmDeskKey, CadmDeskMeta> = {
     eyebrow: '',
     title: 'Application',
     description: 'Applicant dossier review, document checklist, departmental scoring, and admission decision actions.',
+  },
+  users: {
+    eyebrow: 'CADM-02',
+    title: 'User Administration',
+    description:
+      'College-scoped staff and faculty account overview. Role assignment is not available yet.',
+  },
+  'users-list': {
+    eyebrow: 'CADM-02',
+    title: 'College User List',
+    description: 'Staff and faculty accounts in your college scope. No pending status is shown.',
+  },
+  'users-invite': {
+    eyebrow: 'CADM-02',
+    title: 'Invite User',
+    description: 'Invite by name, email, and category only. No password field.',
+  },
+  'users-detail': {
+    eyebrow: 'CADM-02',
+    title: 'User Account Details',
+    description: 'Account, directory, and role sections for a single college-scoped user.',
+  },
+  'users-action': {
+    eyebrow: 'CADM-02',
+    title: 'Account Action',
+    description: 'Deactivate or reactivate with real timing (next token refresh).',
+  },
+  'users-roles': {
+    eyebrow: 'CADM-02',
+    title: 'Role Assignment Request',
+    description: 'Release 2 shell. Role assignment is not available yet.',
+  },
+  'users-history': {
+    eyebrow: 'CADM-02',
+    title: 'User Administration History',
+    description: 'R04 only. Audit references and field names — no personal values.',
   },
 };
 
