@@ -5,6 +5,8 @@ import com.campx.cadm.users.audit.ExternalAuthCallGate;
 import com.campx.cadm.users.audit.InviteAuditSequence;
 import com.campx.cadm.users.audit.SharedAuditPort;
 import com.campx.cadm.users.config.DatabaseConnectionManager;
+import com.campx.cadm.users.idempotency.IdempotencyStore;
+import com.campx.cadm.users.idempotency.IdempotentOperations;
 import com.campx.cadm.users.model.UserProfileRecord;
 import com.campx.cadm.users.repository.PostgresUserProfileRepository;
 import com.campx.cadm.users.repository.UserProfileRepository;
@@ -31,22 +33,37 @@ public class Cadm02DomainService {
     private final UserProfileRepository profiles;
     private final InviteAuditSequence inviteSequence;
     private final ExternalAuthCallGate.RecordingStub authStub;
+    private final IdempotencyStore idempotencyStore;
 
     public Cadm02DomainService() {
         this(DatabaseConnectionManager.getInstance(), new PostgresUserProfileRepository(),
-                new ExternalAuthCallGate.RecordingStub());
+                new ExternalAuthCallGate.RecordingStub(), new IdempotencyStore());
     }
 
     public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles) {
-        this(db, profiles, new ExternalAuthCallGate.RecordingStub());
+        this(db, profiles, new ExternalAuthCallGate.RecordingStub(), new IdempotencyStore());
     }
 
     public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles,
                                ExternalAuthCallGate.RecordingStub authStub) {
+        this(db, profiles, authStub, new IdempotencyStore());
+    }
+
+    public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles,
+                               ExternalAuthCallGate.RecordingStub authStub, IdempotencyStore idempotencyStore) {
         this.db = db;
         this.profiles = profiles == null ? new PostgresUserProfileRepository() : profiles;
         this.authStub = authStub == null ? new ExternalAuthCallGate.RecordingStub() : authStub;
-        this.inviteSequence = new InviteAuditSequence(new SharedAuditPort(), this.authStub);
+        this.idempotencyStore = idempotencyStore == null ? new IdempotencyStore() : idempotencyStore;
+        this.inviteSequence = new InviteAuditSequence(new SharedAuditPort(), this.authStub, this.idempotencyStore);
+    }
+
+    public IdempotencyStore getIdempotencyStore() {
+        return idempotencyStore;
+    }
+
+    public ExternalAuthCallGate.RecordingStub getAuthStub() {
+        return authStub;
     }
 
     public Map<String, Object> health() {
@@ -165,16 +182,25 @@ public class Cadm02DomainService {
     }
 
     /**
-     * Display-field update with optimistic version check (US-010 foundation for US-013).
+     * Display-field update with optimistic version check + idempotency (US-013).
      */
     public Map<String, Object> updateDisplayFields(
             CollegeScopeGuard.Scope scope,
             UUID profileId,
             String fullName,
             String username,
-            int expectedVersion) {
+            int expectedVersion,
+            String idempotencyRef) {
+        requireDbPermission(scope, Cadm02PermissionMatrix.USERS_MANAGE);
         if (scope.tenantId == null) {
             throw new IllegalStateException("Tenant required for profile update");
+        }
+        final String idem = requireIdempotencyRef(idempotencyRef);
+        Map<String, Object> prior = idempotencyStore.findCompleted(IdempotentOperations.PROFILE_EDIT, idem);
+        if (prior != null && Boolean.TRUE.equals(prior.get("success"))) {
+            Map<String, Object> resumed = new LinkedHashMap<String, Object>(prior);
+            resumed.put("resumed", Boolean.TRUE);
+            return resumed;
         }
         UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
         UserProfileRecord updated = ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<UserProfileRecord>() {
@@ -192,9 +218,44 @@ public class Cadm02DomainService {
             }
         });
         Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("success", Boolean.TRUE);
+        out.put("resumed", Boolean.FALSE);
+        out.put("idempotencyRef", idem);
         out.put("collegeId", scope.collegeId.toString());
         out.put("item", toMap(updated));
+        idempotencyStore.rememberCompleted(IdempotentOperations.PROFILE_EDIT, idem, out);
         return out;
+    }
+
+    /**
+     * Deactivate / reactivate accept idempotency now; Auth ops remain NOT SUPPORTED (US-014).
+     */
+    public Map<String, Object> unsupportedLifecycleMutation(
+            CollegeScopeGuard.Scope scope, String operation, String idempotencyRef) {
+        requireDbPermission(scope, Cadm02PermissionMatrix.USERS_MANAGE);
+        final String idem = requireIdempotencyRef(idempotencyRef);
+        Map<String, Object> prior = idempotencyStore.findCompleted(operation, idem);
+        if (prior != null) {
+            Map<String, Object> resumed = new LinkedHashMap<String, Object>(prior);
+            resumed.put("resumed", Boolean.TRUE);
+            return resumed;
+        }
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("success", Boolean.FALSE);
+        out.put("resumed", Boolean.FALSE);
+        out.put("idempotencyRef", idem);
+        out.put("errorCode", "CADM02_AUTH_UNSUPPORTED");
+        out.put("detail", "This authentication lifecycle operation is not supported yet.");
+        out.put("operation", operation);
+        idempotencyStore.rememberCompleted(operation, idem, out);
+        return out;
+    }
+
+    private static String requireIdempotencyRef(String idempotencyRef) {
+        if (idempotencyRef == null || idempotencyRef.trim().isEmpty()) {
+            throw new IllegalArgumentException("idempotencyRef required");
+        }
+        return idempotencyRef.trim();
     }
 
     public Map<String, Object> history(CollegeScopeGuard.Scope scope) {

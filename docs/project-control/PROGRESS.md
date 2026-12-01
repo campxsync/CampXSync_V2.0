@@ -25,7 +25,8 @@
 | US-010 | **partially completed** — `iam.user_profiles` reuse; `row_version`; credential-column scan empty; cross-college RLS probe `updated=0`; FORCE shared-table report-only; category OWNER-OPEN |
 | US-011 | **API-ready** — `HandoverGate` on `plat.college_cadm_handovers.status=COMPLETED`; completed/missing SQL proof |
 | US-012 | **API-ready** — durable intent/outcome via `audit.log_event`; tests PASS; Auth stub until US-014 |
-| Next | Continue US-013 idempotency and version checks; R08 HOD persona still missing |
+| US-013 | **API-ready** — idempotency store + version conflict API/tests PASS; **visual demo NOT COMPLETE** (UI shell only) |
+| Next | Continue US-014 Auth adapter; R08 HOD persona still missing |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 

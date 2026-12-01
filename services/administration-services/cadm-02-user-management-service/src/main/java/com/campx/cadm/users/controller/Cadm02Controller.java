@@ -1,5 +1,7 @@
 package com.campx.cadm.users.controller;
 
+import com.campx.cadm.users.exception.ProfileVersionConflictException;
+import com.campx.cadm.users.idempotency.IdempotentOperations;
 import com.campx.cadm.users.security.Cadm02PermissionDeniedException;
 import com.campx.cadm.users.security.Cadm02PermissionMatrix;
 import com.campx.cadm.users.security.CollegeScopeGuard;
@@ -82,15 +84,42 @@ public class Cadm02Controller implements HttpHandler {
             }
             if ("POST".equalsIgnoreCase(method) && path.endsWith("/invite/audit-sequence")) {
                 service.requireDbPermission(scope, Cadm02PermissionMatrix.USERS_MANAGE);
-                String idem = queryParam(exchange, "idempotencyRef");
+                String idem = firstNonBlank(queryParam(exchange, "idempotencyRef"), jsonField(bodyBytes, "idempotencyRef"));
                 String fault = queryParam(exchange, "fault");
                 Map<String, Object> seq = service.runInviteAuditSequence(scope, idem, fault);
                 int status = Boolean.TRUE.equals(seq.get("success")) ? 200 : 409;
+                if (Boolean.TRUE.equals(seq.get("resumed"))) status = 200;
                 if ("CADM02_AUDIT_UNAVAILABLE".equals(seq.get("errorCode"))
                         || "CADM02_AUDIT_OUTCOME_UNCONFIRMED".equals(seq.get("errorCode"))) {
                     status = 503;
                 }
                 sendJson(exchange, status, toJson(seq));
+                return;
+            }
+            if ("PATCH".equalsIgnoreCase(method) && pathContainsUserId(path)) {
+                UUID profileId = extractUserId(path);
+                String idem = firstNonBlank(queryParam(exchange, "idempotencyRef"), jsonField(bodyBytes, "idempotencyRef"));
+                String fullName = jsonField(bodyBytes, "fullName");
+                String username = jsonField(bodyBytes, "username");
+                String versionRaw = firstNonBlank(queryParam(exchange, "expectedVersion"), jsonField(bodyBytes, "expectedVersion"));
+                int expectedVersion = Integer.parseInt(versionRaw);
+                Map<String, Object> updated = service.updateDisplayFields(
+                        scope, profileId, fullName, username, expectedVersion, idem);
+                sendJson(exchange, 200, toJson(updated));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/deactivate")) {
+                String idem = firstNonBlank(queryParam(exchange, "idempotencyRef"), jsonField(bodyBytes, "idempotencyRef"));
+                Map<String, Object> out = service.unsupportedLifecycleMutation(
+                        scope, IdempotentOperations.DEACTIVATE, idem);
+                sendJson(exchange, 501, toJson(out));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/reactivate")) {
+                String idem = firstNonBlank(queryParam(exchange, "idempotencyRef"), jsonField(bodyBytes, "idempotencyRef"));
+                Map<String, Object> out = service.unsupportedLifecycleMutation(
+                        scope, IdempotentOperations.REACTIVATE, idem);
+                sendJson(exchange, 501, toJson(out));
                 return;
             }
             sendSafeError(exchange, 404, "CADM02_NOT_FOUND",
@@ -105,6 +134,18 @@ public class Cadm02Controller implements HttpHandler {
             logger.warn("CADM-02 permission denied path={} key={} trace={}", path, permEx.getPermissionCode(), traceId);
             sendSafeError(exchange, 403, permEx.getErrorCode(),
                     "You do not have permission for this action.", path, "missing " + permEx.getPermissionCode());
+        } catch (ProfileVersionConflictException conflict) {
+            logger.warn("CADM-02 version conflict path={} expected={} current={} trace={}",
+                    path, Integer.valueOf(conflict.getExpectedVersion()), conflict.getCurrentVersion(), traceId);
+            String json = "{\"errorCode\":\"" + conflict.getErrorCode()
+                    + "\",\"detail\":\"That change conflicts with a newer version.\""
+                    + ",\"expectedVersion\":" + conflict.getExpectedVersion()
+                    + ",\"currentVersion\":" + (conflict.getCurrentVersion() == null ? "null" : conflict.getCurrentVersion())
+                    + "}";
+            sendJson(exchange, 409, json);
+        } catch (IllegalArgumentException bad) {
+            sendSafeError(exchange, 400, "CADM02_BAD_REQUEST",
+                    "A required reference or version was missing.", path, bad.getMessage());
         } catch (Exception ex) {
             logger.error("CADM-02 unexpected error path={} trace={}", path, traceId, ex);
             sendSafeError(exchange, 503, "CADM02_SERVICE_UNAVAILABLE",
@@ -113,6 +154,54 @@ public class Cadm02Controller implements HttpHandler {
         } finally {
             LogContext.clear();
         }
+    }
+
+    private static boolean pathContainsUserId(String path) {
+        // /api/v1/cadm/02/users/{uuid}
+        if (path == null) return false;
+        String marker = "/users/";
+        int idx = path.indexOf(marker);
+        if (idx < 0) return false;
+        String rest = path.substring(idx + marker.length());
+        return rest.length() >= 36 && rest.indexOf('/') < 0;
+    }
+
+    private static UUID extractUserId(String path) {
+        String marker = "/users/";
+        int idx = path.indexOf(marker);
+        String id = path.substring(idx + marker.length());
+        return UUID.fromString(id);
+    }
+
+    private static String firstNonBlank(String a, String b) {
+        if (a != null && !a.trim().isEmpty()) return a.trim();
+        if (b != null && !b.trim().isEmpty()) return b.trim();
+        return null;
+    }
+
+    private static String jsonField(byte[] body, String field) {
+        if (body == null || body.length == 0 || field == null) return null;
+        String s = new String(body, StandardCharsets.UTF_8);
+        String needle = "\"" + field + "\"";
+        int i = s.indexOf(needle);
+        if (i < 0) return null;
+        int colon = s.indexOf(':', i + needle.length());
+        if (colon < 0) return null;
+        int start = colon + 1;
+        while (start < s.length() && Character.isWhitespace(s.charAt(start))) start++;
+        if (start >= s.length()) return null;
+        if (s.charAt(start) == '"') {
+            int end = s.indexOf('"', start + 1);
+            if (end < 0) return null;
+            return s.substring(start + 1, end);
+        }
+        int end = start;
+        while (end < s.length()) {
+            char c = s.charAt(end);
+            if (c == ',' || c == '}' || Character.isWhitespace(c)) break;
+            end++;
+        }
+        return s.substring(start, end);
     }
 
     private static String queryParam(HttpExchange exchange, String name) {

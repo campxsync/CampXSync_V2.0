@@ -1,5 +1,7 @@
 package com.campx.cadm.users.audit;
 
+import com.campx.cadm.users.idempotency.IdempotencyStore;
+import com.campx.cadm.users.idempotency.IdempotentOperations;
 import com.campx.cadm.users.security.UserSecurityContext;
 
 import java.sql.Connection;
@@ -12,6 +14,7 @@ import java.util.UUID;
  * verify (caller) → durable audit intent → profile write (service tx) → Auth call →
  * durable audit outcome → success only if outcome confirmed.
  * If intent cannot be confirmed, Auth is never called.
+ * US-013: same idempotencyRef resumes without duplicate Auth/audit when prior success cached.
  */
 public final class InviteAuditSequence {
 
@@ -20,14 +23,24 @@ public final class InviteAuditSequence {
 
     private final AuditPort audit;
     private final ExternalAuthCallGate authGate;
+    private final IdempotencyStore idempotencyStore;
 
     public InviteAuditSequence() {
-        this(new SharedAuditPort(), new ExternalAuthCallGate.RecordingStub());
+        this(new SharedAuditPort(), new ExternalAuthCallGate.RecordingStub(), new IdempotencyStore());
     }
 
     public InviteAuditSequence(AuditPort audit, ExternalAuthCallGate authGate) {
+        this(audit, authGate, new IdempotencyStore());
+    }
+
+    public InviteAuditSequence(AuditPort audit, ExternalAuthCallGate authGate, IdempotencyStore idempotencyStore) {
         this.audit = audit == null ? new SharedAuditPort() : audit;
         this.authGate = authGate == null ? new ExternalAuthCallGate.RecordingStub() : authGate;
+        this.idempotencyStore = idempotencyStore == null ? new IdempotencyStore() : idempotencyStore;
+    }
+
+    public IdempotencyStore getIdempotencyStore() {
+        return idempotencyStore;
     }
 
     public Map<String, Object> run(
@@ -38,9 +51,21 @@ public final class InviteAuditSequence {
             String idempotencyRef,
             ProfileWriteStep profileWrite) {
 
+        Map<String, Object> prior = idempotencyStore.findCompleted(
+                IdempotentOperations.INVITE_CREATE, idempotencyRef);
+        if (prior != null && Boolean.TRUE.equals(prior.get("success"))) {
+            Map<String, Object> resumed = new LinkedHashMap<String, Object>(prior);
+            resumed.put("resumed", Boolean.TRUE);
+            resumed.put("authCalled", Boolean.FALSE);
+            resumed.put("detail", "Idempotent retry resumed prior confirmed invite outcome.");
+            return resumed;
+        }
+
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("success", Boolean.FALSE);
         out.put("authCalled", Boolean.FALSE);
+        out.put("resumed", Boolean.FALSE);
+        out.put("idempotencyRef", idempotencyRef);
 
         UUID intentId;
         try {
@@ -109,6 +134,7 @@ public final class InviteAuditSequence {
 
         out.put("success", Boolean.TRUE);
         out.put("detail", "Invite sequence completed with durable audit confirmation.");
+        idempotencyStore.rememberCompleted(IdempotentOperations.INVITE_CREATE, idempotencyRef, out);
         return out;
     }
 
