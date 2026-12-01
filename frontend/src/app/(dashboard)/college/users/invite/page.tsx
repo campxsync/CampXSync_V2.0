@@ -123,6 +123,9 @@ export default function CollegeUsersInvitePage() {
           message: CADM02_STATE_COPY.revoked,
           field: 'invite',
           code: 'CADM02_AUTHORITY_REVOKED',
+          nextStep: body.nextStep || null,
+          requestReference: body.requestReference || null,
+          action: body.action || 'Invite user',
         });
         await refreshOverview();
         return;
@@ -133,6 +136,9 @@ export default function CollegeUsersInvitePage() {
           message: String(body.detail || 'You do not have permission for this action.'),
           field: 'invite',
           code: body.errorCode || 'FORBIDDEN',
+          nextStep: body.nextStep || null,
+          requestReference: body.requestReference || null,
+          action: body.action || null,
         });
         return;
       }

@@ -22,6 +22,10 @@ export type SaveResult = {
   detail?: string | null;
   saved?: boolean;
   delegationOutcome?: string | null;
+  /** US-033 — server request reference (no secrets). */
+  requestReference?: string | null;
+  nextStep?: string | null;
+  action?: string | null;
 };
 
 const UNKNOWN_MESSAGE = 'The result could not be confirmed';
@@ -159,6 +163,22 @@ export function ChangeResultPanel({
                   Code: <span className="font-mono text-cx-ink">{result.code}</span>
                 </div>
               )}
+              {result.action ? (
+                <div>
+                  Action: <span className="font-mono text-cx-ink">{result.action}</span>
+                </div>
+              ) : null}
+              {result.nextStep ? (
+                <div className="sm:col-span-2" data-testid="cadm02-error-next-step">
+                  Next: <span className="text-cx-ink">{result.nextStep}</span>
+                </div>
+              ) : null}
+              {result.requestReference ? (
+                <div className="sm:col-span-2" data-testid="cadm02-error-request-ref">
+                  Request reference:{' '}
+                  <span className="font-mono text-cx-ink">{result.requestReference}</span>
+                </div>
+              ) : null}
             </dl>
           </div>
         </div>

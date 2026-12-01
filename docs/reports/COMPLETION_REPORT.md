@@ -2472,3 +2472,19 @@ Await `APPROVED US-031` / `APPROVED US-031 COMMIT` before treating as closed; ne
 
 ### Stop
 Await `APPROVED US-032` before treating as closed; next story US-033 when authorized.
+
+---
+
+## Entry — CADM-02-US-033 / US-034 (2026-12-01)
+
+**Mode:** IMPLEMENT (DEV; local commits; no push)
+
+### US-033
+- `Cadm02SafeErrors` client envelope (action, nextStep, requestReference) + log scrubbing.
+- Overview banners show next step / request ref; headed **6/6**.
+
+### US-034
+- S06 + overview exact unavailable copy; `Cadm02NoRoleGrantPathTest` proves no role-write path; headed **5/5**.
+
+### Status
+Both **partially completed** (Stitch side-by-side deferred). S5 closed for implementation.

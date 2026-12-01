@@ -6,6 +6,7 @@ import com.campx.cadm.users.security.Cadm02AuthorityRevokedException;
 import com.campx.cadm.users.security.Cadm02DevFaults;
 import com.campx.cadm.users.security.Cadm02PermissionDeniedException;
 import com.campx.cadm.users.security.Cadm02PermissionMatrix;
+import com.campx.cadm.users.security.Cadm02SafeErrors;
 import com.campx.cadm.users.security.CollegeScopeGuard;
 import com.campx.cadm.users.security.GatewayHmacVerifier;
 import com.campx.cadm.users.security.HandoverGate;
@@ -46,14 +47,14 @@ public class Cadm02Controller implements HttpHandler {
         }
 
         byte[] bodyBytes = readAll(exchange.getRequestBody());
+        String traceId = header(exchange, "X-Trace-Id");
+        if (traceId == null || traceId.trim().isEmpty()) traceId = UUID.randomUUID().toString();
         GatewayHmacVerifier.VerificationResult auth = hmacVerifier.verify(exchange, method, path, bodyBytes);
         if (!auth.isSuccess()) {
             sendSafeError(exchange, auth.getStatus(), auth.getErrorCode(),
-                    "You are not authorized for this action.", path, auth.getMessage());
+                    "You are not authorized for this action.", method, path, "hmac-refused", traceId);
             return;
         }
-        String traceId = header(exchange, "X-Trace-Id");
-        if (traceId == null || traceId.trim().isEmpty()) traceId = UUID.randomUUID().toString();
         LogContext.put(LogContext.KEY_SERVICE, "CADM-02");
         LogContext.put(LogContext.KEY_TRACE_ID, traceId);
         try {
@@ -68,7 +69,8 @@ public class Cadm02Controller implements HttpHandler {
             // US-031 DEV fault switch — hard errors before domain work (no production side effects).
             Cadm02DevFaults.FaultError hard = Cadm02DevFaults.hardError(fault);
             if (hard != null && !Cadm02DevFaults.HANDOVER_ABSENT.equals(Cadm02DevFaults.normalize(fault))) {
-                sendSafeError(exchange, hard.status, hard.errorCode, hard.detail, path, "dev-fault:" + fault);
+                sendSafeError(exchange, hard.status, hard.errorCode, hard.detail, method, path,
+                        "dev-fault:" + fault, traceId);
                 return;
             }
             // US-015: overview remains readable so S01 can show handover prerequisite; mutations stay gated.
@@ -105,7 +107,8 @@ public class Cadm02Controller implements HttpHandler {
                 Map<String, Object> detail = service.getUser(scope, profileId);
                 if (detail.get("item") == null) {
                     sendSafeError(exchange, 404, "CADM02_NOT_FOUND",
-                            "That user account could not be found in this college.", path, "profile missing");
+                            "That user account could not be found in this college.",
+                            method, path, "profile missing", traceId);
                     return;
                 }
                 sendJson(exchange, 200, toJson(detail));
@@ -185,44 +188,53 @@ public class Cadm02Controller implements HttpHandler {
                 return;
             }
             sendSafeError(exchange, 404, "CADM02_NOT_FOUND",
-                    "That page or action could not be found.", path, "route not found");
+                    "That page or action could not be found.", method, path, "route not found", traceId);
         } catch (CollegeScopeGuard.ScopeException scopeEx) {
-            logger.warn("CADM-02 scope refused path={} code={} trace={}", path, scopeEx.getCode(), traceId);
-            sendSafeError(exchange, 403, scopeEx.getCode(), scopeEx.getMessage(), path, scopeEx.getCode());
+            logger.warn("CADM-02 scope refused path={} code={} requestRef={}", path, scopeEx.getCode(), traceId);
+            sendSafeError(exchange, 403, scopeEx.getCode(), scopeEx.getMessage(),
+                    method, path, scopeEx.getCode(), traceId);
         } catch (HandoverGate.HandoverException handEx) {
-            logger.warn("CADM-02 handover gate path={} code={} trace={}", path, handEx.getCode(), traceId);
-            sendSafeError(exchange, 403, handEx.getCode(), handEx.getMessage(), path, handEx.getCode());
+            logger.warn("CADM-02 handover gate path={} code={} requestRef={}", path, handEx.getCode(), traceId);
+            sendSafeError(exchange, 403, handEx.getCode(), handEx.getMessage(),
+                    method, path, handEx.getCode(), traceId);
         } catch (Cadm02AuthorityRevokedException revokedEx) {
             // US-032 — authority withdrawn after screen load; Panel 8 copy, no internals.
-            logger.warn("CADM-02 authority revoked path={} key={} trace={}",
+            logger.warn("CADM-02 authority revoked path={} key={} requestRef={}",
                     path, revokedEx.getPermissionCode(), traceId);
             sendSafeError(exchange, 403, revokedEx.getErrorCode(),
-                    revokedEx.getSafeDetail(), path, "authority-revoked " + revokedEx.getPermissionCode());
+                    revokedEx.getSafeDetail(), method, path,
+                    "authority-revoked " + revokedEx.getPermissionCode(), traceId);
         } catch (Cadm02PermissionDeniedException permEx) {
-            logger.warn("CADM-02 permission denied path={} key={} trace={}", path, permEx.getPermissionCode(), traceId);
+            logger.warn("CADM-02 permission denied path={} key={} requestRef={}",
+                    path, permEx.getPermissionCode(), traceId);
             sendSafeError(exchange, 403, permEx.getErrorCode(),
-                    "You do not have permission for this action.", path, "missing " + permEx.getPermissionCode());
+                    "You do not have permission for this action.", method, path,
+                    "missing " + permEx.getPermissionCode(), traceId);
         } catch (ProfileVersionConflictException conflict) {
-            logger.warn("CADM-02 version conflict path={} expected={} current={} trace={}",
+            logger.warn("CADM-02 version conflict path={} expected={} current={} requestRef={}",
                     path, Integer.valueOf(conflict.getExpectedVersion()), conflict.getCurrentVersion(), traceId);
-            String json = "{\"errorCode\":\"" + conflict.getErrorCode()
-                    + "\",\"detail\":\"That change conflicts with a newer version.\""
-                    + ",\"expectedVersion\":" + conflict.getExpectedVersion()
-                    + ",\"currentVersion\":" + (conflict.getCurrentVersion() == null ? "null" : conflict.getCurrentVersion())
-                    + "}";
-            sendJson(exchange, 409, json);
+            Map<String, Object> body = Cadm02SafeErrors.envelope(
+                    conflict.getErrorCode(),
+                    "That change conflicts with a newer version.",
+                    method,
+                    path,
+                    traceId);
+            body.put("expectedVersion", Integer.valueOf(conflict.getExpectedVersion()));
+            body.put("currentVersion", conflict.getCurrentVersion());
+            sendJson(exchange, 409, toJson(body));
         } catch (IllegalArgumentException bad) {
             String msg = bad.getMessage() == null ? "" : bad.getMessage();
             String detail = msg.contains("fullName") || msg.contains("email") || msg.contains("accountCategory")
                     || msg.contains("idempotencyRef")
                     ? msg
                     : "A required reference or version was missing.";
-            sendSafeError(exchange, 400, "CADM02_BAD_REQUEST", detail, path, msg);
+            sendSafeError(exchange, 400, "CADM02_BAD_REQUEST", detail, method, path,
+                    Cadm02SafeErrors.scrubForLog(msg), traceId);
         } catch (Exception ex) {
-            logger.error("CADM-02 unexpected error path={} trace={}", path, traceId, ex);
+            logger.error("CADM-02 unexpected error path={} requestRef={}", path, traceId, ex);
             sendSafeError(exchange, 503, "CADM02_SERVICE_UNAVAILABLE",
                     "User administration is temporarily unavailable. Try again shortly.",
-                    path, ex.getMessage());
+                    method, path, Cadm02SafeErrors.scrubForLog(ex.getMessage()), traceId);
         } finally {
             LogContext.clear();
         }
@@ -335,10 +347,12 @@ public class Cadm02Controller implements HttpHandler {
     }
 
     private static void sendSafeError(HttpExchange exchange, int status, String code, String detail,
-                                      String path, String serverDetail) throws IOException {
-        logger.warn("CADM-02 refused path={} code={} detail={}", path, code, serverDetail);
-        String json = "{\"errorCode\":\"" + escape(code) + "\",\"detail\":\"" + escape(detail) + "\"}";
-        sendJson(exchange, status, json);
+                                      String method, String path, String serverDetail, String requestRef)
+            throws IOException {
+        String scrubbed = Cadm02SafeErrors.scrubForLog(serverDetail);
+        logger.warn("CADM-02 refused path={} code={} requestRef={} detail={}", path, code, requestRef, scrubbed);
+        Map<String, Object> body = Cadm02SafeErrors.envelope(code, detail, method, path, requestRef);
+        sendJson(exchange, status, toJson(body));
     }
 
     private static void sendJson(HttpExchange exchange, int status, String body) throws IOException {

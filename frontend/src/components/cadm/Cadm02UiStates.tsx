@@ -97,10 +97,16 @@ export function Cadm02StateBanner({
   state,
   message,
   testId,
+  nextStep,
+  requestReference,
+  action,
 }: {
   state: string;
   message: string;
   testId: string;
+  nextStep?: string | null;
+  requestReference?: string | null;
+  action?: string | null;
 }) {
   return (
     <div
@@ -108,7 +114,22 @@ export function Cadm02StateBanner({
       data-cadm02-state={state}
       className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950"
     >
-      {message}
+      <p>{message}</p>
+      {action ? (
+        <p className="mt-1 text-xs text-amber-900/80" data-testid="cadm02-error-action">
+          Action: {action}
+        </p>
+      ) : null}
+      {nextStep ? (
+        <p className="mt-1 text-xs text-amber-900/80" data-testid="cadm02-error-next-step">
+          Next: {nextStep}
+        </p>
+      ) : null}
+      {requestReference ? (
+        <p className="mt-1 font-mono text-xs text-amber-900/70" data-testid="cadm02-error-request-ref">
+          Request reference: {requestReference}
+        </p>
+      ) : null}
     </div>
   );
 }

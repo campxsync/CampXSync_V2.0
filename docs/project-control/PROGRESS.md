@@ -1,7 +1,7 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-01 (CADM-02 through US-032 authority revoked; local only; do not push)
+**Updated:** 2026-12-01 (CADM-02 through US-034 S5 close; local only; do not push)
 
 ## Owner decisions – CADM-02 User Management kickoff (01-12-2026)
 
@@ -45,7 +45,9 @@
 | US-030 | **partially completed** — S08 shared-audit history; R31 refused; headed 7/7 |
 | US-031 | **partially completed** — Panel 8 DEV fault switch; headed 15/15; Stitch side-by-side deferred; R08 limited pending |
 | US-032 | **partially completed** — authority revoked mid-session; headed 7/7; Stitch deferred |
-| Next | Continue S5 US-033; R08 still missing for US-019 |
+| US-033 | **partially completed** — safe errors envelope; headed 6/6; Stitch deferred |
+| US-034 | **partially completed** — S06 unavailable + no role-grant path; headed 5/5; Stitch deferred |
+| Next | Continue S6 US-035; R08 still missing for US-019 |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 

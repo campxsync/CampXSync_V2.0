@@ -30,6 +30,9 @@ type OverviewPayload = {
   unavailableScreens?: string[];
   errorCode?: string;
   detail?: string;
+  nextStep?: string;
+  requestReference?: string;
+  action?: string;
 };
 
 /**
@@ -40,6 +43,11 @@ export default function CollegeUsersOverviewPage() {
   const [state, setState] = useState<'loading' | 'unavailable' | 'forbidden' | 'loaded'>('loading');
   const [data, setData] = useState<OverviewPayload | null>(null);
   const [detail, setDetail] = useState<string>('Loading…');
+  const [errorMeta, setErrorMeta] = useState<{
+    nextStep?: string;
+    requestReference?: string;
+    action?: string;
+  }>({});
 
   useEffect(() => {
     if (fault === 'loading') {
@@ -59,6 +67,11 @@ export default function CollegeUsersOverviewPage() {
           cache: 'no-store',
         });
         const body = (await res.json().catch(() => ({}))) as OverviewPayload;
+        setErrorMeta({
+          nextStep: body.nextStep,
+          requestReference: body.requestReference,
+          action: body.action,
+        });
         if (res.status === 403) {
           setState('forbidden');
           setDetail(String(body.detail || 'You do not have access to this view'));
@@ -75,6 +88,7 @@ export default function CollegeUsersOverviewPage() {
       } catch {
         setState('unavailable');
         setDetail(CADM02_STATE_COPY.network);
+        setErrorMeta({});
       }
     })();
   }, [fault]);
@@ -150,23 +164,35 @@ export default function CollegeUsersOverviewPage() {
           </p>
         )}
         {state === 'unavailable' && (
-          <p
-            data-testid={
+          <Cadm02StateBanner
+            state={
+              fault === 'auth-unavailable'
+                ? 'auth-unavailable'
+                : fault === 'audit-unavailable'
+                  ? 'audit-unavailable'
+                  : 'unavailable'
+            }
+            testId={
               fault === 'auth-unavailable'
                 ? 'cadm02-state-auth-unavailable'
                 : fault === 'audit-unavailable'
                   ? 'cadm02-state-audit-unavailable'
                   : 'cadm02-state-unavailable'
             }
-          >
-            {detail}
-          </p>
+            message={detail}
+            nextStep={errorMeta.nextStep}
+            requestReference={errorMeta.requestReference}
+            action={errorMeta.action}
+          />
         )}
         {state === 'forbidden' && showWrongCollege && (
           <Cadm02StateBanner
             state="wrong-college"
             testId="cadm02-state-wrong-college"
             message={CADM02_STATE_COPY.wrongCollege}
+            nextStep={errorMeta.nextStep}
+            requestReference={errorMeta.requestReference}
+            action={errorMeta.action}
           />
         )}
         {state === 'forbidden' && showRevoked && (
@@ -174,10 +200,20 @@ export default function CollegeUsersOverviewPage() {
             state="revoked"
             testId="cadm02-state-revoked"
             message={CADM02_STATE_COPY.revoked}
+            nextStep={errorMeta.nextStep}
+            requestReference={errorMeta.requestReference}
+            action={errorMeta.action}
           />
         )}
         {state === 'forbidden' && !showWrongCollege && !showRevoked && (
-          <p data-testid="cadm02-state-forbidden">{detail}</p>
+          <Cadm02StateBanner
+            state="forbidden"
+            testId="cadm02-state-forbidden"
+            message={detail}
+            nextStep={errorMeta.nextStep}
+            requestReference={errorMeta.requestReference}
+            action={errorMeta.action}
+          />
         )}
         {state === 'loaded' && data && (
           <>
