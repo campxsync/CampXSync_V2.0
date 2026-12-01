@@ -1,5 +1,6 @@
 package com.campx.cadm.users.controller;
 
+import com.campx.cadm.users.security.CollegeScopeGuard;
 import com.campx.cadm.users.security.GatewayHmacVerifier;
 import com.campx.cadm.users.service.Cadm02DomainService;
 import com.campx.logger.CampXLogger;
@@ -49,20 +50,32 @@ public class Cadm02Controller implements HttpHandler {
         LogContext.put(LogContext.KEY_SERVICE, "CADM-02");
         LogContext.put(LogContext.KEY_TRACE_ID, traceId);
         try {
+            String clientCollege = queryParam(exchange, "collegeId");
+            if (clientCollege == null || clientCollege.trim().isEmpty()) {
+                clientCollege = queryParam(exchange, "selectedCollegeId");
+            }
+            // Handover live check lands in US-011; US-008 treats completed=true for R03 refuse path.
+            boolean handoverCompleted = true;
+            CollegeScopeGuard.Scope scope = service.requireScope(auth, clientCollege, handoverCompleted);
+
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/overview")) {
-                sendJson(exchange, 200, toJson(service.overview()));
+                sendJson(exchange, 200, toJson(service.overview(scope)));
                 return;
             }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/users")) {
-                sendJson(exchange, 200, toJson(service.listUsers()));
+                sendJson(exchange, 200, toJson(service.listUsers(scope)));
                 return;
             }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/history")) {
-                sendJson(exchange, 200, toJson(service.history()));
+                sendJson(exchange, 200, toJson(service.history(scope)));
                 return;
             }
             sendSafeError(exchange, 404, "CADM02_NOT_FOUND",
                     "That page or action could not be found.", path, "route not found");
+        } catch (CollegeScopeGuard.ScopeException scopeEx) {
+            logger.warn("CADM-02 scope refused path={} code={} trace={}", path, scopeEx.getCode(), traceId);
+            int status = "CADM02_SCOPE_VIOLATION".equals(scopeEx.getCode()) ? 403 : 403;
+            sendSafeError(exchange, status, scopeEx.getCode(), scopeEx.getMessage(), path, scopeEx.getCode());
         } catch (Exception ex) {
             logger.error("CADM-02 unexpected error path={} trace={}", path, traceId, ex);
             sendSafeError(exchange, 503, "CADM02_SERVICE_UNAVAILABLE",
@@ -71,6 +84,25 @@ public class Cadm02Controller implements HttpHandler {
         } finally {
             LogContext.clear();
         }
+    }
+
+    private static String queryParam(HttpExchange exchange, String name) {
+        String q = exchange.getRequestURI().getRawQuery();
+        if (q == null || q.isEmpty()) return null;
+        String[] parts = q.split("&");
+        for (String part : parts) {
+            int eq = part.indexOf('=');
+            if (eq <= 0) continue;
+            String key = part.substring(0, eq);
+            if (name.equals(key)) {
+                try {
+                    return java.net.URLDecoder.decode(part.substring(eq + 1), "UTF-8");
+                } catch (Exception e) {
+                    return part.substring(eq + 1);
+                }
+            }
+        }
+        return null;
     }
 
     private static String header(HttpExchange exchange, String name) {

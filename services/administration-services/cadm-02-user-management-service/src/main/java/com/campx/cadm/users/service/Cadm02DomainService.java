@@ -1,12 +1,15 @@
 package com.campx.cadm.users.service;
 
+import com.campx.cadm.users.security.CollegeScopeGuard;
+import com.campx.cadm.users.security.GatewayHmacVerifier;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
  * CADM-02 domain service. US-007 delivers health + gateway ownership;
- * profile persistence and Auth adapter land in US-010…014.
+ * US-008 enforces identity-derived college scope.
  */
 public class Cadm02DomainService {
 
@@ -19,23 +22,41 @@ public class Cadm02DomainService {
         return out;
     }
 
-    public Map<String, Object> overview() {
+    public CollegeScopeGuard.Scope requireScope(
+            GatewayHmacVerifier.VerificationResult auth,
+            String clientClaimedCollegeId,
+            boolean handoverCompleted) {
+        return CollegeScopeGuard.resolve(
+                auth.getUserId(),
+                auth.getTenantId(),
+                auth.getCollegeId(),
+                auth.getUserRole(),
+                clientClaimedCollegeId,
+                handoverCompleted);
+    }
+
+    public Map<String, Object> overview(CollegeScopeGuard.Scope scope) {
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("service", "cadm-02-user-management-service");
+        out.put("collegeId", scope.collegeId.toString());
+        out.put("tenantId", scope.tenantId == null ? null : scope.tenantId.toString());
+        out.put("contextSource", "verified identity and authoritative records");
         out.put("roleAssignmentAvailable", Boolean.FALSE);
         out.put("roleAssignmentMessage", "Role assignment is not available yet.");
         out.put("items", Collections.emptyList());
         return out;
     }
 
-    public Map<String, Object> listUsers() {
+    public Map<String, Object> listUsers(CollegeScopeGuard.Scope scope) {
         Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("collegeId", scope.collegeId.toString());
         out.put("items", Collections.emptyList());
         return out;
     }
 
-    public Map<String, Object> history() {
+    public Map<String, Object> history(CollegeScopeGuard.Scope scope) {
         Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("collegeId", scope.collegeId.toString());
         out.put("items", Collections.emptyList());
         return out;
     }
