@@ -28,8 +28,8 @@ Source file: `docs/user-stories/CampXSync_IADM-02_College_Delegation_Addendum_St
 | IADM-02-US-033 | Step 0 inventory of IADM-02 for college delegation | Implementing agent | **Report delivered** | `docs/iadm/iadm-02/DELEGATION_STEP0.md` |
 | IADM-02-US-034 | Delegation records (one college, one item, no wildcards) | Platform | **API-ready** | Migration `20261130120000_iadm02_college_delegation.sql` + rollback; `US034_RLS_CROSS_INSTITUTE.json`; unit `CollegeDelegationRulesTest` |
 | IADM-02-US-035 | Delegable catalogue | Platform | **API-ready** | OWNER-APPROVED catalogue website/email/phone; lock column `locked_against_college_change`; seeded locks on security/IAM/billing |
-| IADM-02-US-036 | Delegation lookup contract for CADM-01 | Platform | **API-ready** | `GET …/consumer/delegation-lookup`; `DELEGATION_CONTRACT.md` six examples |
-| IADM-02-US-037 | Effective configuration for a college | Platform | **API-ready** | `GET …/consumer/effective-college-config` four states |
+| IADM-02-US-036 | Delegation lookup contract for CADM-01 | Platform | **API-ready** (+ elevate documented) | `GET …/consumer/delegation-lookup`; `DELEGATION_CONTRACT.md`; elevate Java change + policy hash `evidence/ELEVATE_LOOKUP_POLICY_HASH.json` |
+| IADM-02-US-037 | Effective configuration for a college | Platform | **API-ready** | `GET …/consumer/effective-college-config` four states; R04 view via additive `cfg.effective.college.view` (`EFFECTIVE_COLLEGE_VIEW_KEYS_HASH.json`) |
 | IADM-02-US-038 | Apply a delegated change | Platform | **DEFERRED** | No delegable setting in first catalogue; profile writes stay CADM-01 |
 | IADM-02-US-039 | Grant a delegation to a college | R03 Institution Admin; R01 Super Admin | **Demo-verified** | Headed `evidence/delegation/DEMO.md` (7/7); R01 desk + R03 desk |
 | IADM-02-US-040 | Revoke a delegation immediately | R03; R01 | **Demo-verified** | Headed revoke step + API |
@@ -39,7 +39,7 @@ Source file: `docs/user-stories/CampXSync_IADM-02_College_Delegation_Addendum_St
 | IADM-02-US-044 | Audit evidence | Platform | **API-ready** | Durable `audit.log_event` on grant/revoke/renew; lookups not audited |
 | IADM-02-US-045 | Permission keys for delegation | Platform | **API-ready** | `DELEGATION_KEYS_HASH.json` — existing cfg hashes identical |
 | IADM-02-US-046 | DEMO delegations for CADM-01 demo | Implementing agent | **API-ready** | `iadm02_delegation_demo_seed.mjs` / cleanup; `US046_DEMO_SEED.json` |
-| IADM-02-US-047 | Headed demo run for delegation | Implementing agent | **Demo-verified (Partial CADM)** | `evidence/delegation/` **8/8** IADM steps (includes US-042 renew). **CADM editable-after-grant not filmed** — CADM still uses `UnavailableDelegationLookup` until hand-off |
+| IADM-02-US-047 | Headed demo run for delegation | Implementing agent | **Demo-verified (Partial CADM)** | `evidence/delegation/` **8/8** IADM steps (includes US-042 renew). **CADM editable after grant** now demonstrated via live CADM-01 adapter — see `docs/cadm/cadm-01/evidence/DEMO_S2.md` (**15/15**) and `R04_us018_saved.png`. **Renew delegation not filmed** remains open (US-042 partially completed). **Delegation Stitch pack not delivered** remains open. |
 | IADM-02-US-048 | Close-out and hand-off to CADM-01 | Implementing agent | **Report delivered** | This file + `DELEGATION_CONTRACT.md` + `evidence/REVIEW_PROOF.md` |
 
 ---
@@ -53,10 +53,16 @@ Evidence: `docs/iadm/iadm-02/evidence/REVIEW_PROOF.json` (**13/13 PASS**).
 | (1) US-042 renew marked partial + filmed | CSV/`DELEGATION_CLOSE_OUT` = **partially completed**; film `05a_r01_renew.png` |
 | (2) College/institute from verified token, not body | Gateway strips client `X-Tenant-Id`/`X-College-Id`; spoof query/headers → `LOOKUP_UNAVAILABLE` / effective-config 503. Cross-institute: R03 grant/revoke denied; R03 list leakedCount=0; R03 effective-config no DEMO leak |
 | (3) Locked keys refused at API | `security.session_timeout_min`, `iam.delegation.max_validity_days`, `billing.timezone`, `billing.grace.days` → **403** `IADM02_DELEGATION_LOCKED` |
-| (4) CADM stub denies by default | `UnavailableDelegationLookup` + unit `DelegationLookupTest.productionDefaultAlwaysUnavailable` (**2/2**) |
-| (5) Counts | IADM-02 unit **20/20**; headed film **8/8**; review proof **13/13** |
+| (4) CADM stub denies by default | Historical gate at approval time; **superseded** — CADM-01 now uses live `HttpIadm02DelegationLookup` (see CADM `DEMO_S2.md`) |
+| (5) Counts | IADM-02 unit suite green after CHANGES; headed film **8/8**; review proof **13/13** |
 
-Stitch pack: **skipped** (owner). Push: **not performed**.
+### CHANGES CADM-01 follow-up (2026-12-01)
+
+1. **Elevate on lookup (Java only):** `CollegeDelegationService.lookup` always `RESET ROLE` after verified headers. **No RLS policy DDL.** Policy hash before=after `6cf720ce6e5dcfc7dfaf2685243adc14` — `evidence/ELEVATE_LOOKUP_POLICY_HASH.json`. Live R04 proof: `evidence/CADM_CHANGES_PROOF.json`.
+2. **Effective config for R04:** additive `cfg.effective.college.view` (COLLEGE_ADMIN / PRINCIPAL / REGISTRAR). Existing cfg hashes unchanged — `evidence/EFFECTIVE_COLLEGE_VIEW_KEYS_HASH.json`. CADM-01 removed local compose fallback.
+3. **Open (unchanged):** Renew delegation not filmed (US-042 partial); delegation Stitch pack not delivered.
+
+Stitch pack: **not delivered** (open). Push: **not performed** for this CHANGES pack.
 
 ---
 
@@ -113,4 +119,4 @@ Applied on DEV via Supabase migration `iadm02_college_delegation`.
 
 ---
 
-*Owner `APPROVED IADM-02-DELEGATION` (2026-11-30). Docs evidence committed locally; push not authorized. CADM-01 not started; Stitch skipped.*
+*Owner `APPROVED IADM-02-DELEGATION` (2026-11-30). CADM-01 S2 save pack Demo-verified (`docs/cadm/cadm-01/evidence/DEMO_S2.md`). CHANGES CADM-01 (2026-12-01) recorded above. Local commits only for CHANGES; push not authorized unless owner says so. Open: renew film; delegation Stitch pack.*

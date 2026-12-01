@@ -1,0 +1,32 @@
+{
+  "story": "CHANGES CADM-01 item 1 — document elevate on consumer delegation-lookup",
+  "plainMeaning": "Commit 74fd364 changed Java only (RESET ROLE after verified institute+college headers). No PostgreSQL RLS policy or function DDL changed. Before/after policy hashes are identical.",
+  "commit": "74fd364",
+  "exactChange": {
+    "file": "services/administration-services/iadm-02-platform-config-service/src/main/java/com/campx/iadm/config/service/CollegeDelegationService.java",
+    "method": "lookup",
+    "before": "RESET ROLE only when isPlatformAdmin OR hasConsumerRead",
+    "after": "RESET ROLE always after gateway-verified tenantId+collegeId; evaluateLookup still filters WHERE tenant_id=? AND college_id=? AND item_key=?",
+    "postgresPolicyDdl": "NONE"
+  },
+  "policiesOnCfgCollegeDelegations": {
+    "college_delegations_select": "platform admin OR (tenant_id = current_tenant AND has cfg.delegation.view|grant|revoke|consumer.read)",
+    "college_delegations_insert": "present (platform / grant path)",
+    "college_delegations_update": "platform admin OR (own tenant AND grant|revoke)"
+  },
+  "before": {
+    "college_delegations_policy_hash": "6cf720ce6e5dcfc7dfaf2685243adc14"
+  },
+  "after": {
+    "college_delegations_policy_hash": "6cf720ce6e5dcfc7dfaf2685243adc14",
+    "unchanged": true
+  },
+  "whyElevate": "R04 College Admin does not hold cfg.delegation.* so RLS SELECT hides catalogue/grant rows and every lookup falsely returned NOT_DELEGATED. Elevate makes rows visible; college scope remains the verified header filter in evaluateLookup — not client body.",
+  "r04StillNoDelegationControls": true,
+  "unitTests": [
+    "CollegeDelegationRulesTest.r04AndUnrelatedRolesHaveNoDelegationKeys",
+    "CollegeDelegationRulesTest.lookupSqlScopesToVerifiedCollegeOnly",
+    "ConfigPermissionMatrixTest.r04ViewOnlyEffectiveCollegeNoDelegationControls"
+  ],
+  "liveProof": "docs/iadm/iadm-02/evidence/CADM_CHANGES_PROOF.json"
+}

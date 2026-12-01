@@ -1,0 +1,55 @@
+{
+  "plainMeaning": "Prove elevate did not change RLS policies; R04 lookup is college-scoped; R04 cannot control delegations; effective-config works via cfg.effective.college.view.",
+  "generatedAt": "2026-12-01T09:31:14.807Z",
+  "demoCollegeId": "51c51e38-fcbc-4447-ac14-0d83cebed08a",
+  "results": [
+    {
+      "name": "r04_lookup_own_college",
+      "ok": true,
+      "detail": "status=200 outcome=DELEGATED_VALID college=a0000000-0000-0000-0000-000000000002"
+    },
+    {
+      "name": "r04_lookup_forged_college_refused_or_ignored",
+      "ok": true,
+      "detail": "status=200 returnedCollege=a0000000-0000-0000-0000-000000000002 outcome=DELEGATED_VALID"
+    },
+    {
+      "name": "r04_list_delegations_denied",
+      "ok": true,
+      "detail": "status=403 code=IADM02_FORBIDDEN"
+    },
+    {
+      "name": "r04_grant_denied",
+      "ok": true,
+      "detail": "status=403 code=IADM02_DELEGATION_ROLE_DENIED"
+    },
+    {
+      "name": "r04_revoke_denied",
+      "ok": true,
+      "detail": "status=403 code=IADM02_DELEGATION_ROLE_DENIED"
+    },
+    {
+      "name": "r04_effective_config_allowed",
+      "ok": true,
+      "detail": "status=200 settings=12"
+    },
+    {
+      "name": "r05_effective_config_allowed",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "r05_grant_still_denied",
+      "ok": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "r04_still_no_delegation_controls",
+      "ok": true,
+      "detail": "list+grant 403"
+    }
+  ],
+  "passCount": 9,
+  "total": 9,
+  "allPass": true
+}

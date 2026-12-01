@@ -365,8 +365,11 @@ public class CollegeDelegationService {
                     "Verified institute and college identity are required.");
         }
         return ctx.executeInTransaction(db, conn -> {
-            if (isPlatformAdmin(conn, ctx) || hasConsumerRead(conn, ctx) || hasDelegationView(conn, ctx)) {
-                // ok
+            if (isPlatformAdmin(conn, ctx)
+                    || hasConsumerRead(conn, ctx)
+                    || hasDelegationView(conn, ctx)
+                    || hasEffectiveCollegeView(conn, ctx)) {
+                // ok — R04/R05/R31 hold cfg.effective.college.view (view-only; no grant/revoke)
             } else {
                 throw new InstituteAdminException(403, "IADM02_FORBIDDEN",
                         "You are not authorized to read college effective configuration.");
@@ -827,6 +830,15 @@ public class CollegeDelegationService {
     private boolean hasConsumerRead(Connection conn, UserSecurityContext ctx) {
         try {
             ctx.checkPermission(conn, "cfg.consumer.read");
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean hasEffectiveCollegeView(Connection conn, UserSecurityContext ctx) {
+        try {
+            ctx.checkPermission(conn, "cfg.effective.college.view");
             return true;
         } catch (Exception e) {
             return false;

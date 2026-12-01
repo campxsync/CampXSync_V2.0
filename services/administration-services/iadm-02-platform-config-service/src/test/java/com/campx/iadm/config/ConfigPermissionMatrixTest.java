@@ -66,11 +66,20 @@ public class ConfigPermissionMatrixTest {
     }
 
     @Test
-    public void r04DeniedAllNewKeys() {
+    public void r04ViewOnlyEffectiveCollegeNoDelegationControls() {
+        assertTrue(ConfigPermissionMatrix.allows("R04", "cfg.effective.college.view"));
+        assertTrue(ConfigPermissionMatrix.allows("COLLEGE_ADMIN", "cfg.effective.college.view"));
         for (String key : ConfigPermissionMatrix.NEW_KEYS) {
+            if ("cfg.effective.college.view".equals(key)) {
+                continue;
+            }
             assertFalse(key, ConfigPermissionMatrix.allows("R04", key));
             assertFalse(key, ConfigPermissionMatrix.allows("COLLEGE_ADMIN", key));
         }
+        assertFalse(ConfigPermissionMatrix.allows("R04", "cfg.delegation.view"));
+        assertFalse(ConfigPermissionMatrix.allows("R04", "cfg.delegation.grant"));
+        assertFalse(ConfigPermissionMatrix.allows("R04", "cfg.delegation.revoke"));
+        assertFalse(ConfigPermissionMatrix.allows("R04", "cfg.delegation.catalogue"));
     }
 
     @Test
@@ -102,6 +111,7 @@ public class ConfigPermissionMatrixTest {
                 {"cfg.delegation.grant", "1", "0", "1", "0", "0"},
                 {"cfg.delegation.revoke", "1", "0", "1", "0", "0"},
                 {"cfg.delegation.catalogue", "1", "0", "0", "0", "0"},
+                {"cfg.effective.college.view", "1", "0", "0", "1", "0"},
         };
         for (String[] row : expected) {
             String key = row[0];

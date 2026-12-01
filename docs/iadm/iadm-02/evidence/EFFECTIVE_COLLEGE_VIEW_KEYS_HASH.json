@@ -1,0 +1,26 @@
+{
+  "story": "CHANGES CADM-01 item 2 / IADM-02-US-037 consumer path for R04 view-only",
+  "plainMeaning": "Additive permission cfg.effective.college.view (no wildcard). Existing cfg.* permission and grant digests excluding the new key are unchanged. R04/R05/R31 get view-only effective college config; they still cannot grant/revoke/list delegations.",
+  "devProject": "azulbaxszsqxymqmlwfe",
+  "migration": "20261201140000_iadm02_effective_college_view.sql",
+  "newKey": "cfg.effective.college.view",
+  "holders": {
+    "cfg.effective.college.view": "COLLEGE_ADMIN (R04), PRINCIPAL (R05), REGISTRAR (R31) — 127 tenant role rows each; R01 via platform admin path"
+  },
+  "before": {
+    "existingCfgPermHash": "2f72e2481016c0920faec1ecf3ce5919",
+    "existingCfgGrantHash": "11c1589650f3349ed175df57e16c5a06",
+    "college_delegations_policy_hash": "6cf720ce6e5dcfc7dfaf2685243adc14"
+  },
+  "after": {
+    "existingCfgPermHash": "2f72e2481016c0920faec1ecf3ce5919",
+    "existingCfgGrantHash": "11c1589650f3349ed175df57e16c5a06",
+    "existingUnchanged": true,
+    "cfgPermHashAllIncludingNew": "3ea9bb6d094bdb0cbf9610bc400c250b",
+    "cfgGrantHashAllIncludingNew": "43d93198e7da4313eaca78828ea7ec30",
+    "college_delegations_policy_hash": "6cf720ce6e5dcfc7dfaf2685243adc14",
+    "policiesUnchanged": true
+  },
+  "wildcards": false,
+  "choice": "R04 view-only effective-values posture (RBAC Matrix v3.0) — smaller than inventing a new CADM service identity; matches cfg.* pattern"
+}

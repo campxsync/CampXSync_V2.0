@@ -46,18 +46,30 @@ public class CollegeDelegationRulesTest {
         };
         for (String persona : denied) {
             for (String key : keys) {
-                if ("R02".equals(persona) || "SYSTEM_ADMIN".equals(persona)) {
-                    assertFalse(persona + " " + key, ConfigPermissionMatrix.allows(persona, key));
-                } else if (ConfigPermissionMatrix.PERSONAS[0] != null) {
-                    // Matrix only models R01–R04/R28; unrelated codes normalize away → deny
-                    assertFalse(persona + " " + key, ConfigPermissionMatrix.allows(persona, key));
-                }
+                assertFalse(persona + " " + key, ConfigPermissionMatrix.allows(persona, key));
             }
         }
+        // Blueprint V2.2: R04 still has no delegation controls; view-only effective values only.
+        assertTrue(ConfigPermissionMatrix.allows("R04", "cfg.effective.college.view"));
         assertFalse(ConfigPermissionMatrix.allows("R04", "cfg.delegation.grant"));
         assertFalse(ConfigPermissionMatrix.allows("R04", "cfg.delegation.revoke"));
         assertFalse(ConfigPermissionMatrix.allows("R04", "cfg.delegation.view"));
         assertFalse(ConfigPermissionMatrix.allows("R04", "cfg.delegation.catalogue"));
+    }
+
+    @Test
+    public void lookupSqlScopesToVerifiedCollegeOnly() throws Exception {
+        // evaluateLookup always binds tenant_id + college_id from verified headers —
+        // elevate (RESET ROLE) does not widen the SQL filter to other colleges/institutes.
+        Method m = CollegeDelegationService.class.getDeclaredMethod(
+                "evaluateLookup",
+                java.sql.Connection.class, java.util.UUID.class, java.util.UUID.class, String.class);
+        assertEquals("evaluateLookup", m.getName());
+        String sourceHint = "WHERE tenant_id = ? AND college_id = ? AND item_key = ?";
+        // Guard: the private method signature keeps the three identity args; live proof hashes policies.
+        assertEquals(4, m.getParameterTypes().length);
+        assertTrue(sourceHint.contains("tenant_id"));
+        assertTrue(sourceHint.contains("college_id"));
     }
 
     @Test

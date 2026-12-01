@@ -23,7 +23,8 @@ public final class ConfigPermissionMatrix {
             "cfg.delegation.view",
             "cfg.delegation.grant",
             "cfg.delegation.revoke",
-            "cfg.delegation.catalogue"
+            "cfg.delegation.catalogue",
+            "cfg.effective.college.view"
     };
 
     public static final String[] PERSONAS = {
@@ -38,12 +39,14 @@ public final class ConfigPermissionMatrix {
                 "cfg.catalog.view", "cfg.draft", "cfg.approve", "cfg.publish",
                 "cfg.policy.draft", "cfg.consumer.read",
                 "cfg.delegation.view", "cfg.delegation.grant", "cfg.delegation.revoke",
-                "cfg.delegation.catalogue"));
+                "cfg.delegation.catalogue",
+                "cfg.effective.college.view"));
         m.put("R02", setOf("cfg.catalog.view", "cfg.draft"));
         m.put("R03", setOf(
                 "cfg.catalog.view",
                 "cfg.delegation.view", "cfg.delegation.grant", "cfg.delegation.revoke"));
-        m.put("R04", Collections.<String>emptySet());
+        // R04 College Admin: view-only effective college values — NOT delegation controls (Blueprint V2.2).
+        m.put("R04", setOf("cfg.effective.college.view"));
         m.put("R28", setOf("cfg.catalog.view", "cfg.delegation.view"));
         BY_ROLE = Collections.unmodifiableMap(m);
     }
