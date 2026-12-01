@@ -16,20 +16,19 @@ No keys for R03 or R28. Matrix letters A/AS are not keys. No wildcards.
 
 | Layer | Status |
 |---|---|
-| Java `Cadm02PermissionMatrix` + unit tests | **PASS** (`Cadm02PermissionMatrixTest`) |
-| Controller checks view/history by key | Wired |
-| SQL migration file | Prepared: `database/migrations/20261201163000_cadm02_foundation_keys.sql` |
-| DEV apply + before/after hash of existing keys | **BLOCKED — awaiting owner DDL approval** |
+| Java vocabulary `Cadm02PermissionMatrix` | Offline expected holders only |
+| Runtime auth | **`iam.has_permission` via `UserSecurityContext`** (not role-name matrix) |
+| Controller | `requireDbPermission` for view/history |
+| SQL migration | Corrected exact-code materialize + sibling exact rollback — **HOLD, not applied** |
+| Pre-apply persona DB probes | Documented in `US009_RUNTIME_AUTH_AND_MIGRATION.md` |
+| DEV apply + after-hash | **BLOCKED — awaiting owner DDL approval** |
 
-## Hash proof (run after owner approves apply)
+## Before-state hashes (2026-12-01)
 
-```sql
-SELECT md5(string_agg(code, ',' ORDER BY code))
-FROM iam.permissions WHERE deleted_at IS NULL AND code NOT LIKE 'cadm02.%';
+| Set | Count | md5 |
+|---|---:|---|
+| permissions_active_non_cadm02 | 685 | `a610253a767dc7400f27be9fbe231b75` |
+| role_template_permissions_active_non_cadm02 | 2260 | `ba0fe4b0b8094b31be4a3ab7cada7135` |
+| role_permissions_joined_non_cadm02_perm | 286894 | `9416522375e9f733a7f637e39215d9a5` |
 
-SELECT md5(string_agg(role_code || ':' || permission_code, ',' ORDER BY 1))
-FROM iam.role_template_permissions
-WHERE deleted_at IS NULL AND permission_code NOT LIKE 'cadm02.%';
-```
-
-Before and after hashes of **non-cadm02** rows must be identical.
+Full after-apply verification SQL: `US009_RUNTIME_AUTH_AND_MIGRATION.md`.

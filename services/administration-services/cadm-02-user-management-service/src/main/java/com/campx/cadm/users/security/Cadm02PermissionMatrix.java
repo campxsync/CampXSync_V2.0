@@ -9,7 +9,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * CADM-02-US-009 additive permission vocabulary (cadm02.*).
+ * Offline vocabulary / expected holders for {@code cadm02.*} keys (US-009).
+ * Runtime authorization must use {@code iam.has_permission} (DB grants), not this map.
  * Matrix letters A/AS are not keys. R03 and R28 receive no CADM-02 keys.
  */
 public final class Cadm02PermissionMatrix {

@@ -4,6 +4,7 @@ import com.campx.cadm.users.config.DatabaseConnectionManager;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.UUID;
@@ -69,6 +70,25 @@ public class UserSecurityContext {
         try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('request.jwt.claims', ?, true)")) {
             ps.setString(1, claims);
             ps.execute();
+        }
+    }
+
+    /**
+     * Authoritative runtime check — {@code iam.has_permission} → {@code iam.grant_scopes}
+     * → {@code iam.role_assignments} + {@code iam.role_permissions}. Never trust role-name matrices.
+     */
+    public boolean hasPermission(Connection conn, String permissionCode) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT iam.has_permission(?)")) {
+            ps.setString(1, permissionCode);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getBoolean(1);
+            }
+        }
+    }
+
+    public void requirePermission(Connection conn, String permissionCode) throws SQLException {
+        if (!hasPermission(conn, permissionCode)) {
+            throw new Cadm02PermissionDeniedException(permissionCode);
         }
     }
 

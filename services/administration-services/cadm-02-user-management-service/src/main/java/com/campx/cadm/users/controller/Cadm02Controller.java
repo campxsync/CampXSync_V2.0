@@ -1,5 +1,6 @@
 package com.campx.cadm.users.controller;
 
+import com.campx.cadm.users.security.Cadm02PermissionDeniedException;
 import com.campx.cadm.users.security.Cadm02PermissionMatrix;
 import com.campx.cadm.users.security.CollegeScopeGuard;
 import com.campx.cadm.users.security.GatewayHmacVerifier;
@@ -63,32 +64,19 @@ public class Cadm02Controller implements HttpHandler {
                         HandoverGate.ERROR_CODE,
                         "College user administration is available only after the first College Admin handover is completed.");
             }
-            String role = scope.role;
 
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/overview")) {
-                if (!Cadm02PermissionMatrix.canView(role)) {
-                    sendSafeError(exchange, 403, "CADM02_FORBIDDEN",
-                            "You do not have permission for this view.", path, "missing " + Cadm02PermissionMatrix.USERS_VIEW);
-                    return;
-                }
+                service.requireDbPermission(scope, Cadm02PermissionMatrix.USERS_VIEW);
                 sendJson(exchange, 200, toJson(service.overview(scope)));
                 return;
             }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/users")) {
-                if (!Cadm02PermissionMatrix.canView(role)) {
-                    sendSafeError(exchange, 403, "CADM02_FORBIDDEN",
-                            "You do not have permission for this view.", path, "missing " + Cadm02PermissionMatrix.USERS_VIEW);
-                    return;
-                }
+                service.requireDbPermission(scope, Cadm02PermissionMatrix.USERS_VIEW);
                 sendJson(exchange, 200, toJson(service.listUsers(scope)));
                 return;
             }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/history")) {
-                if (!Cadm02PermissionMatrix.canViewHistory(role)) {
-                    sendSafeError(exchange, 403, "CADM02_FORBIDDEN",
-                            "You do not have permission for history.", path, "missing " + Cadm02PermissionMatrix.HISTORY_VIEW);
-                    return;
-                }
+                service.requireDbPermission(scope, Cadm02PermissionMatrix.HISTORY_VIEW);
                 sendJson(exchange, 200, toJson(service.history(scope)));
                 return;
             }
@@ -100,6 +88,10 @@ public class Cadm02Controller implements HttpHandler {
         } catch (HandoverGate.HandoverException handEx) {
             logger.warn("CADM-02 handover gate path={} code={} trace={}", path, handEx.getCode(), traceId);
             sendSafeError(exchange, 403, handEx.getCode(), handEx.getMessage(), path, handEx.getCode());
+        } catch (Cadm02PermissionDeniedException permEx) {
+            logger.warn("CADM-02 permission denied path={} key={} trace={}", path, permEx.getPermissionCode(), traceId);
+            sendSafeError(exchange, 403, permEx.getErrorCode(),
+                    "You do not have permission for this action.", path, "missing " + permEx.getPermissionCode());
         } catch (Exception ex) {
             logger.error("CADM-02 unexpected error path={} trace={}", path, traceId, ex);
             sendSafeError(exchange, 503, "CADM02_SERVICE_UNAVAILABLE",

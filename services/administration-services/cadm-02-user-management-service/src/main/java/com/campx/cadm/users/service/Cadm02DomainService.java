@@ -4,6 +4,7 @@ import com.campx.cadm.users.config.DatabaseConnectionManager;
 import com.campx.cadm.users.model.UserProfileRecord;
 import com.campx.cadm.users.repository.PostgresUserProfileRepository;
 import com.campx.cadm.users.repository.UserProfileRepository;
+import com.campx.cadm.users.security.Cadm02PermissionDeniedException;
 import com.campx.cadm.users.security.CollegeScopeGuard;
 import com.campx.cadm.users.security.GatewayHmacVerifier;
 import com.campx.cadm.users.security.HandoverGate;
@@ -88,6 +89,23 @@ public class Cadm02DomainService {
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    /**
+     * Runtime authorization via {@code iam.has_permission} (DB grants). Role-name matrix is not authority.
+     */
+    public void requireDbPermission(CollegeScopeGuard.Scope scope, String permissionCode) {
+        if (scope.tenantId == null || scope.userId == null) {
+            throw new Cadm02PermissionDeniedException(permissionCode);
+        }
+        UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+        ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<Void>() {
+            @Override
+            public Void execute(java.sql.Connection conn) throws java.sql.SQLException {
+                ctx.requirePermission(conn, permissionCode);
+                return null;
+            }
+        });
     }
 
     public Map<String, Object> overview(CollegeScopeGuard.Scope scope) {
