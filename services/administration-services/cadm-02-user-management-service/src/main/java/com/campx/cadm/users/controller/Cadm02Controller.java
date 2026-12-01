@@ -139,16 +139,30 @@ public class Cadm02Controller implements HttpHandler {
             }
             if ("POST".equalsIgnoreCase(method) && path.endsWith("/deactivate")) {
                 String idem = firstNonBlank(queryParam(exchange, "idempotencyRef"), jsonField(bodyBytes, "idempotencyRef"));
-                Map<String, Object> out = service.unsupportedLifecycleMutation(
-                        scope, IdempotentOperations.DEACTIVATE, idem);
-                sendJson(exchange, 501, toJson(out));
+                String targetRaw = firstNonBlank(queryParam(exchange, "userId"), jsonField(bodyBytes, "userId"));
+                if (targetRaw == null && pathContainsUserId(path)) {
+                    targetRaw = extractUserId(path).toString();
+                }
+                UUID targetId = UUID.fromString(targetRaw);
+                Map<String, Object> out = service.lifecycleMutation(
+                        scope, targetId, IdempotentOperations.DEACTIVATE, idem);
+                int status = Boolean.TRUE.equals(out.get("blocked")) ? 403
+                        : Boolean.TRUE.equals(out.get("unsupported")) ? 501 : inviteStatus(out);
+                sendJson(exchange, status, toJson(out));
                 return;
             }
             if ("POST".equalsIgnoreCase(method) && path.endsWith("/reactivate")) {
                 String idem = firstNonBlank(queryParam(exchange, "idempotencyRef"), jsonField(bodyBytes, "idempotencyRef"));
-                Map<String, Object> out = service.unsupportedLifecycleMutation(
-                        scope, IdempotentOperations.REACTIVATE, idem);
-                sendJson(exchange, 501, toJson(out));
+                String targetRaw = firstNonBlank(queryParam(exchange, "userId"), jsonField(bodyBytes, "userId"));
+                if (targetRaw == null && pathContainsUserId(path)) {
+                    targetRaw = extractUserId(path).toString();
+                }
+                UUID targetId = UUID.fromString(targetRaw);
+                Map<String, Object> out = service.lifecycleMutation(
+                        scope, targetId, IdempotentOperations.REACTIVATE, idem);
+                int status = Boolean.TRUE.equals(out.get("blocked")) ? 403
+                        : Boolean.TRUE.equals(out.get("unsupported")) ? 501 : inviteStatus(out);
+                sendJson(exchange, status, toJson(out));
                 return;
             }
             sendSafeError(exchange, 404, "CADM02_NOT_FOUND",
@@ -204,19 +218,30 @@ public class Cadm02Controller implements HttpHandler {
     }
 
     private static boolean pathContainsUserId(String path) {
-        // /api/v1/cadm/02/users/{uuid}
+        // /api/v1/cadm/02/users/{uuid} or .../users/{uuid}/deactivate
         if (path == null) return false;
         String marker = "/users/";
         int idx = path.indexOf(marker);
         if (idx < 0) return false;
         String rest = path.substring(idx + marker.length());
-        return rest.length() >= 36 && rest.indexOf('/') < 0;
+        if (rest.length() < 36) return false;
+        String idPart = rest.length() == 36 ? rest : rest.substring(0, 36);
+        if (idPart.length() < 36) return false;
+        try {
+            UUID.fromString(idPart);
+            return true;
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
     }
 
     private static UUID extractUserId(String path) {
         String marker = "/users/";
         int idx = path.indexOf(marker);
-        String id = path.substring(idx + marker.length());
+        String rest = path.substring(idx + marker.length());
+        String id = rest.length() >= 36 ? rest.substring(0, 36) : rest;
+        int slash = id.indexOf('/');
+        if (slash >= 0) id = id.substring(0, slash);
         return UUID.fromString(id);
     }
 

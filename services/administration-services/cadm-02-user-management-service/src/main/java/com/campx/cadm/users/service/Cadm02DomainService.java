@@ -13,6 +13,7 @@ import com.campx.cadm.users.idempotency.IdempotentOperations;
 import com.campx.cadm.users.model.UserProfileRecord;
 import com.campx.cadm.users.repository.PostgresUserProfileRepository;
 import com.campx.cadm.users.repository.UserProfileRepository;
+import com.campx.cadm.users.security.AccountActionGuardrails;
 import com.campx.cadm.users.security.Cadm02ContactMask;
 import com.campx.cadm.users.security.Cadm02PermissionDeniedException;
 import com.campx.cadm.users.security.Cadm02PermissionMatrix;
@@ -496,11 +497,21 @@ public class Cadm02DomainService {
     }
 
     /**
-     * Deactivate / reactivate / resend — honest unsupported via Auth adapter (US-014).
+     * Deactivate (US-023) / reactivate (US-024) / resend — US-026 rails then honest Auth contract (US-014).
+     * Never claims immediate session kill; session revocation remains NOT_SUPPORTED.
      */
-    public Map<String, Object> unsupportedLifecycleMutation(
-            CollegeScopeGuard.Scope scope, String operation, String idempotencyRef) {
+    public Map<String, Object> lifecycleMutation(
+            CollegeScopeGuard.Scope scope,
+            UUID targetUserId,
+            String operation,
+            String idempotencyRef) {
         requireManagePermission(scope, operation);
+        if (scope.tenantId == null || scope.collegeId == null) {
+            throw new IllegalStateException("College scope required");
+        }
+        if (targetUserId == null) {
+            throw new IllegalArgumentException("targetUserId is required");
+        }
         final String idem = requireIdempotencyRef(idempotencyRef);
         Map<String, Object> prior = idempotencyStore.findCompleted(operation, idem);
         if (prior != null) {
@@ -508,14 +519,44 @@ public class Cadm02DomainService {
             resumed.put("resumed", Boolean.TRUE);
             return resumed;
         }
+
+        UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+        AccountActionGuardrails.Refusal refusal = ctx.executeInTransaction(db,
+                new UserSecurityContext.TransactionCallback<AccountActionGuardrails.Refusal>() {
+                    @Override
+                    public AccountActionGuardrails.Refusal execute(java.sql.Connection conn)
+                            throws java.sql.SQLException {
+                        UserProfileRecord target = profiles.findById(
+                                conn, scope.tenantId, scope.collegeId, targetUserId);
+                        List<String> roles = AccountActionGuardrails.loadRoleCodes(conn, targetUserId);
+                        int admins = AccountActionGuardrails.countActiveCollegeAdmins(
+                                conn, scope.tenantId, scope.collegeId);
+                        return AccountActionGuardrails.evaluate(scope, target, roles, admins);
+                    }
+                });
+        if (refusal != null) {
+            Map<String, Object> blocked = new LinkedHashMap<String, Object>();
+            blocked.put("success", Boolean.FALSE);
+            blocked.put("blocked", Boolean.TRUE);
+            blocked.put("errorCode", refusal.errorCode);
+            blocked.put("detail", refusal.detail);
+            blocked.put("idempotencyRef", idem);
+            blocked.put("operation", operation);
+            blocked.put("sessionRevocation", "NOT_SUPPORTED");
+            blocked.put("timingNote", "No sign-in change was applied.");
+            recordActionBlocked(scope, operation + "." + refusal.errorCode);
+            return blocked;
+        }
+
         Cadm02SupabaseAuthAdapter.AuthResult auth;
         if (IdempotentOperations.DEACTIVATE.equals(operation)) {
-            auth = authAdapter.deactivate(null, idem);
+            auth = authAdapter.deactivate(targetUserId.toString(), idem);
         } else if (IdempotentOperations.REACTIVATE.equals(operation)) {
-            auth = authAdapter.reactivate(null, idem);
+            auth = authAdapter.reactivate(targetUserId.toString(), idem);
         } else {
             auth = authAdapter.resendInvitation(null, idem);
         }
+
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("success", Boolean.FALSE);
         out.put("resumed", Boolean.FALSE);
@@ -524,8 +565,23 @@ public class Cadm02DomainService {
         out.put("detail", auth.detail);
         out.put("operation", operation);
         out.put("unsupported", Boolean.valueOf(auth.unsupported));
+        out.put("targetUserId", targetUserId.toString());
+        out.put("sessionRevocation", "NOT_SUPPORTED");
+        out.put("authCapability", String.valueOf(authAdapter.capabilities().get(
+                IdempotentOperations.DEACTIVATE.equals(operation) ? "deactivate"
+                        : IdempotentOperations.REACTIVATE.equals(operation) ? "reactivate"
+                        : "resendInvitation")));
+        out.put("timingNote",
+                "Verified Auth adapter does not support this operation; no immediate or deferred sign-in change was applied.");
+        out.put("auditReference", idem);
         idempotencyStore.rememberCompleted(operation, idem, out);
         return out;
+    }
+
+    /** Legacy path without target — still requires targetUserId via {@link #lifecycleMutation}. */
+    public Map<String, Object> unsupportedLifecycleMutation(
+            CollegeScopeGuard.Scope scope, String operation, String idempotencyRef) {
+        throw new IllegalArgumentException("targetUserId is required");
     }
 
     private static String requireIdempotencyRef(String idempotencyRef) {

@@ -46,6 +46,9 @@ export async function GET(req: NextRequest) {
     case 'history':
       path = '/api/v1/cadm/02/history';
       break;
+    case 'auth-capabilities':
+      path = '/api/v1/cadm/02/auth/capabilities';
+      break;
     default:
       return NextResponse.json({ errorCode: 'BAD_REQUEST', detail: 'Unknown view' }, { status: 400 });
   }
