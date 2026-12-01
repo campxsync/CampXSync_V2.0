@@ -9,6 +9,8 @@ import { collegeDeskSectionClass } from '../../college-desk-chrome';
 type DetailPayload = {
   collegeName?: string | null;
   collegeId?: string;
+  viewerPosture?: string;
+  viewerReadOnly?: boolean;
   account?: Record<string, unknown>;
   directory?: Record<string, unknown>;
   roles?: {
@@ -63,25 +65,30 @@ export default function CollegeUserDetailPage() {
 
   const roles = body?.roles?.assignedRoleCodes || [];
   const noAccess = body?.roles?.hasApplicationAccess === false;
+  const readOnly = body?.viewerReadOnly === true;
 
   return (
     <UsersDeskChrome
       deskKey="users-detail"
       collegeName={body?.collegeName}
       collegeId={body?.collegeId}
+      viewerPosture={body?.viewerPosture}
       administrationAvailable
-      showAdminLinks
+      showAdminLinks={!readOnly}
+      readOnly={readOnly}
     >
       <section data-testid="cadm02-user-detail" className={`${collegeDeskSectionClass} space-y-4 p-4`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-slate-600">Account id: {userId || '—'}</p>
-          <Link
-            href={`/college/users/${encodeURIComponent(userId)}/action`}
-            className="inline-block text-sm text-[#1F6FEB] underline"
-            data-testid="cadm02-open-action"
-          >
-            Account action
-          </Link>
+          {!readOnly ? (
+            <Link
+              href={`/college/users/${encodeURIComponent(userId)}/action`}
+              className="inline-block text-sm text-[#1F6FEB] underline"
+              data-testid="cadm02-open-action"
+            >
+              Account action
+            </Link>
+          ) : null}
         </div>
 
         {loading && <p data-testid="cadm02-state-loading">Loading…</p>}

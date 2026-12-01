@@ -7,10 +7,12 @@ export const dynamic = 'force-dynamic';
 
 /** Roles allowed to call CADM-02 read BFF (Java / iam.has_permission remain authoritative). */
 const CADM02_VIEW_ROLES = new Set(['college_admin', 'registrar']);
+/** Mutations — College Admin only at BFF; Java still enforces iam.has_permission. */
+const CADM02_MANAGE_ROLES = new Set(['college_admin']);
 
 /**
  * CADM-02 BFF — college user administration.
- * Proxies to gateway prefix /api/v1/cadm/02. No mock rows. R03 has no access.
+ * Proxies to gateway prefix /api/v1/cadm/02. No mock rows. R03/R28 have no access.
  */
 export async function GET(req: NextRequest) {
   const supabase = await createClient();
@@ -56,6 +58,60 @@ export async function GET(req: NextRequest) {
       body = JSON.parse(text);
     } catch {
       /* keep text */
+    }
+    return NextResponse.json(
+      typeof body === 'object' && body !== null
+        ? body
+        : { errorCode: 'UNAVAILABLE', detail: 'User administration service is not ready yet' },
+      { status: res.status }
+    );
+  } catch (err) {
+    if (err instanceof GatewayAuthError) {
+      return NextResponse.json({ errorCode: err.code, detail: err.message }, { status: err.status });
+    }
+    return NextResponse.json(
+      { errorCode: 'UNAVAILABLE', detail: 'User administration service is not ready yet' },
+      { status: 503 }
+    );
+  }
+}
+
+/** US-018 — BFF write gate; R31/R03/R28 never mutate. Java remains authoritative. */
+export async function POST(req: NextRequest) {
+  const supabase = await createClient();
+  const resolution = await resolveUserRole(supabase);
+  const role = resolution.success ? resolution.session.role : null;
+  if (!resolution.success || !role || !CADM02_MANAGE_ROLES.has(role)) {
+    return NextResponse.json(
+      {
+        errorCode: 'FORBIDDEN',
+        detail: 'You do not have permission for this action.',
+        blocked: true,
+      },
+      { status: 403 }
+    );
+  }
+
+  const { searchParams } = new URL(req.url);
+  const action = searchParams.get('action') || 'invite-audit';
+  let path = '/api/v1/cadm/02/invite/audit-sequence';
+  if (action === 'deactivate') path = '/api/v1/cadm/02/deactivate';
+  if (action === 'reactivate') path = '/api/v1/cadm/02/reactivate';
+
+  try {
+    const bodyText = await req.text();
+    const res = await fetchFromGateway(path, {
+      method: 'POST',
+      requireAuth: true,
+      body: bodyText || undefined,
+      headers: bodyText ? { 'Content-Type': 'application/json' } : undefined,
+    });
+    const text = await res.text();
+    let body: unknown = text;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      /* keep */
     }
     return NextResponse.json(
       typeof body === 'object' && body !== null

@@ -30,7 +30,8 @@
 | US-015 | **partially completed** — S01 overview + headed 8/8 (R04/R31/R03); R05/R08 NOT VERIFIED; Stitch side-by-side deferred |
 | US-016 | **partially completed** — S02 staff/faculty list + headed 5/5 (R04/R31); R05 NOT VERIFIED; Stitch side-by-side deferred |
 | US-017 | **partially completed** — S03 account/directory/roles detail + headed 4/4 R04; R05 NOT VERIFIED; Stitch side-by-side deferred |
-| Next | Continue S3 US-018; R08 HOD persona still missing |
+| US-018 | **partially completed** — read-only UI + write 403/blocked; headed 6/6 (R31/R03/R28); R05/R08 NOT VERIFIED |
+| Next | Continue S3 US-019; R08 HOD persona still missing |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 

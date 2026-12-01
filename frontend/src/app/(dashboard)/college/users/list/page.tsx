@@ -90,6 +90,7 @@ export default function CollegeUsersListPage() {
       viewerPosture={payload?.viewerPosture}
       administrationAvailable={!handoverBlocked}
       showAdminLinks={!payload?.viewerReadOnly && !handoverBlocked}
+      readOnly={payload?.viewerReadOnly === true}
     >
       <section data-testid="cadm02-user-list" className={`${collegeDeskSectionClass} space-y-3 p-4`}>
         {loading && <p data-testid="cadm02-state-loading">Loading…</p>}

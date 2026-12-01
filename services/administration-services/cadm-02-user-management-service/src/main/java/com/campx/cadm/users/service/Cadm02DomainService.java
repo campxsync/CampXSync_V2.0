@@ -158,6 +158,60 @@ public class Cadm02DomainService {
         });
     }
 
+    /**
+     * US-018 manage writes: read-only roles refused immediately; College Admin still checked via DB grants.
+     * Every refuse records {@code CADM02_ACTION_BLOCKED} (best effort).
+     */
+    public void requireManagePermission(CollegeScopeGuard.Scope scope, String operationRef) {
+        if (scope == null) {
+            throw new Cadm02PermissionDeniedException(Cadm02PermissionMatrix.USERS_MANAGE);
+        }
+        // Fail closed for non-manage actors (R05/R31/R08/R28/unknown) before irreversible work.
+        if (!Cadm02PermissionMatrix.canManage(scope.role)) {
+            recordActionBlocked(scope, operationRef);
+            throw new Cadm02PermissionDeniedException(Cadm02PermissionMatrix.USERS_MANAGE);
+        }
+        try {
+            requireDbPermission(scope, Cadm02PermissionMatrix.USERS_MANAGE);
+        } catch (Cadm02PermissionDeniedException denied) {
+            recordActionBlocked(scope, operationRef);
+            throw denied;
+        }
+    }
+
+    /** Last blocked operation ref (unit-test probe; never a secret). */
+    private volatile String lastBlockedOperationRef;
+
+    public String getLastBlockedOperationRef() {
+        return lastBlockedOperationRef;
+    }
+
+    public void recordActionBlocked(CollegeScopeGuard.Scope scope, String operationRef) {
+        final String op = operationRef == null || operationRef.trim().isEmpty() ? "manage" : operationRef.trim();
+        lastBlockedOperationRef = op;
+        if (scope == null || scope.tenantId == null || scope.userId == null || db == null) {
+            return;
+        }
+        try {
+            UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+            ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<Void>() {
+                @Override
+                public Void execute(java.sql.Connection conn) throws java.sql.SQLException {
+                    DurableAuditWriter.writeBlocked(
+                            conn,
+                            ctx,
+                            scope.tenantId,
+                            scope.collegeId == null ? scope.userId.toString() : scope.collegeId.toString(),
+                            op,
+                            "operationRef,actorId,collegeId");
+                    return null;
+                }
+            });
+        } catch (RuntimeException ignored) {
+            // Best effort — refusal still stands.
+        }
+    }
+
     public Map<String, Object> overview(CollegeScopeGuard.Scope scope) {
         return overview(scope, true);
     }
@@ -266,6 +320,8 @@ public class Cadm02DomainService {
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("collegeId", scope.collegeId.toString());
         out.put("collegeName", loadCollegeName(scope));
+        out.put("viewerPosture", postureLabel(scope.role));
+        out.put("viewerReadOnly", Boolean.valueOf(Cadm02PermissionMatrix.isReadOnlyActor(scope.role)));
         out.put("profileStore", "iam.user_profiles");
         out.put("secretsPolicy", "never-return-password-token-or-invite-secret");
         if (bundle.row == null) {
@@ -343,7 +399,7 @@ public class Cadm02DomainService {
             String username,
             int expectedVersion,
             String idempotencyRef) {
-        requireDbPermission(scope, Cadm02PermissionMatrix.USERS_MANAGE);
+        requireManagePermission(scope, "profile.edit");
         if (scope.tenantId == null) {
             throw new IllegalStateException("Tenant required for profile update");
         }
@@ -384,7 +440,7 @@ public class Cadm02DomainService {
      */
     public Map<String, Object> unsupportedLifecycleMutation(
             CollegeScopeGuard.Scope scope, String operation, String idempotencyRef) {
-        requireDbPermission(scope, Cadm02PermissionMatrix.USERS_MANAGE);
+        requireManagePermission(scope, operation);
         final String idem = requireIdempotencyRef(idempotencyRef);
         Map<String, Object> prior = idempotencyStore.findCompleted(operation, idem);
         if (prior != null) {
@@ -437,7 +493,7 @@ public class Cadm02DomainService {
 
     public Map<String, Object> runInviteAuditSequence(
             CollegeScopeGuard.Scope scope, String idempotencyRef, String fault, String email, String displayName) {
-        requireDbPermission(scope, Cadm02PermissionMatrix.USERS_MANAGE);
+        requireManagePermission(scope, "invite.audit-sequence");
         if (scope.tenantId == null) {
             throw new IllegalStateException("Tenant required");
         }

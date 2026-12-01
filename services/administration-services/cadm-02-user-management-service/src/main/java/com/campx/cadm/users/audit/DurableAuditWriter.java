@@ -65,6 +65,14 @@ public final class DurableAuditWriter {
                 idempotencyRef, fieldNamesCsv, statusOutcome);
     }
 
+    /** US-018 — write refused; references only (operation name, actor, college). */
+    public static UUID writeBlocked(Connection conn, UserSecurityContext ctx, UUID tenantId,
+                                    String entityId, String operationRef, String fieldNamesCsv)
+            throws SQLException {
+        return append(conn, ctx, tenantId, ACTION_BLOCKED, entityId, "blocked",
+                operationRef, fieldNamesCsv, "DENIED");
+    }
+
     public static UUID append(Connection conn, UserSecurityContext ctx, UUID tenantId,
                               String action, String entityId, String phase,
                               String idempotencyRef, String fieldNamesCsv, String outcome)

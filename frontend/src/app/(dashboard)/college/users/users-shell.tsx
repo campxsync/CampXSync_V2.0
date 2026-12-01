@@ -23,6 +23,7 @@ export function UsersDeskChrome({
   viewerPosture,
   administrationAvailable,
   showAdminLinks = true,
+  readOnly = false,
 }: {
   deskKey: CadmDeskKey;
   children: React.ReactNode;
@@ -32,11 +33,13 @@ export function UsersDeskChrome({
   viewerPosture?: string;
   administrationAvailable?: boolean;
   showAdminLinks?: boolean;
+  readOnly?: boolean;
 }) {
   const desk = getCadmDeskMeta(deskKey);
+  const allowAdmin = showAdminLinks && !readOnly && administrationAvailable !== false;
   const visibleLinks = LINKS.filter((l) => {
     if (l.always) return true;
-    if (l.adminOnly) return showAdminLinks && administrationAvailable !== false;
+    if (l.adminOnly) return allowAdmin;
     return true;
   });
 
@@ -62,6 +65,14 @@ export function UsersDeskChrome({
           {collegeId ? ` · ${collegeId}` : ''} — never from the browser alone.
         </p>
       </div>
+      {readOnly ? (
+        <div
+          data-testid="cadm02-readonly-banner"
+          className={`${collegeDeskSectionClass} border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800`}
+        >
+          View only — create, edit, deactivate and role assignment controls are not available for your role.
+        </div>
+      ) : null}
       <nav data-testid="cadm02-users-nav" className="flex flex-wrap gap-2 text-sm">
         {visibleLinks.map((l) => (
           <Link

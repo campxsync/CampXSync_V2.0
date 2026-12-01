@@ -70,6 +70,7 @@ export default function CollegeUsersOverviewPage() {
       viewerPosture={data?.viewerPosture}
       administrationAvailable={adminAvailable}
       showAdminLinks={adminAvailable && !readOnly}
+      readOnly={readOnly}
       banner={
         <>
           <div
