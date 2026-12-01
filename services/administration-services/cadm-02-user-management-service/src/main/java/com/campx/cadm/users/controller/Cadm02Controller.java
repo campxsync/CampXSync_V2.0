@@ -79,6 +79,20 @@ public class Cadm02Controller implements HttpHandler {
                 sendJson(exchange, 200, toJson(service.listUsers(scope)));
                 return;
             }
+            if ("GET".equalsIgnoreCase(method) && pathContainsUserId(path)
+                    && !path.endsWith("/deactivate") && !path.endsWith("/reactivate")
+                    && !path.endsWith("/action")) {
+                service.requireDbPermission(scope, Cadm02PermissionMatrix.USERS_VIEW);
+                UUID profileId = extractUserId(path);
+                Map<String, Object> detail = service.getUser(scope, profileId);
+                if (detail.get("item") == null) {
+                    sendSafeError(exchange, 404, "CADM02_NOT_FOUND",
+                            "That user account could not be found in this college.", path, "profile missing");
+                    return;
+                }
+                sendJson(exchange, 200, toJson(detail));
+                return;
+            }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/history")) {
                 service.requireDbPermission(scope, Cadm02PermissionMatrix.HISTORY_VIEW);
                 sendJson(exchange, 200, toJson(service.history(scope)));

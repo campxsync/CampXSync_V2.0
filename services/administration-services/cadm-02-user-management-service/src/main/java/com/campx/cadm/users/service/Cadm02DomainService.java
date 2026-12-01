@@ -255,17 +255,82 @@ public class Cadm02DomainService {
             throw new IllegalStateException("Tenant required for profile read");
         }
         UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
-        UserProfileRecord row = ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<UserProfileRecord>() {
+        final DetailBundle bundle = ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<DetailBundle>() {
             @Override
-            public UserProfileRecord execute(java.sql.Connection conn) throws java.sql.SQLException {
-                return profiles.findById(conn, scope.tenantId, scope.collegeId, profileId);
+            public DetailBundle execute(java.sql.Connection conn) throws java.sql.SQLException {
+                UserProfileRecord row = profiles.findById(conn, scope.tenantId, scope.collegeId, profileId);
+                List<String> roles = row == null ? Collections.<String>emptyList() : loadRoleCodes(conn, profileId);
+                return new DetailBundle(row, roles);
             }
         });
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("collegeId", scope.collegeId.toString());
+        out.put("collegeName", loadCollegeName(scope));
         out.put("profileStore", "iam.user_profiles");
-        out.put("item", row == null ? null : toMap(row));
+        out.put("secretsPolicy", "never-return-password-token-or-invite-secret");
+        if (bundle.row == null) {
+            out.put("item", null);
+            return out;
+        }
+        Map<String, Object> item = toMap(bundle.row);
+        // Distinct sections for S03 (US-017) — no secrets.
+        Map<String, Object> account = new LinkedHashMap<String, Object>();
+        account.put("id", item.get("id"));
+        account.put("email", item.get("email"));
+        account.put("username", item.get("username"));
+        account.put("status", item.get("status"));
+        account.put("rowVersion", item.get("rowVersion"));
+        Map<String, Object> directory = new LinkedHashMap<String, Object>();
+        directory.put("fullName", item.get("fullName"));
+        directory.put("departmentId", item.get("departmentId"));
+        directory.put("personId", item.get("personId"));
+        directory.put("accountCategory", item.get("accountCategory"));
+        directory.put("accountCategoryStatus", item.get("accountCategoryStatus"));
+        Map<String, Object> roleInfo = new LinkedHashMap<String, Object>();
+        roleInfo.put("assignedRoleCodes", bundle.roleCodes);
+        boolean hasAppRole = !bundle.roleCodes.isEmpty();
+        roleInfo.put("hasApplicationAccess", Boolean.valueOf(hasAppRole));
+        if (!hasAppRole) {
+            roleInfo.put("accessMessage", "No application access until a role is assigned.");
+        }
+        roleInfo.put("roleAssignmentAvailable", Boolean.FALSE);
+        out.put("account", account);
+        out.put("directory", directory);
+        out.put("roles", roleInfo);
+        out.put("item", item);
         return out;
+    }
+
+    private static List<String> loadRoleCodes(java.sql.Connection conn, UUID userId) throws java.sql.SQLException {
+        List<String> codes = new ArrayList<String>();
+        try (java.sql.PreparedStatement ps = conn.prepareStatement(
+                "SELECT DISTINCT upper(coalesce(r.code, r.name)) AS role_code "
+                        + "FROM iam.role_assignments ra "
+                        + "INNER JOIN iam.roles r ON r.id = ra.role_id "
+                        + "WHERE ra.user_id = ? AND ra.deleted_at IS NULL "
+                        + "AND (ra.valid_to IS NULL OR ra.valid_to > now()) "
+                        + "ORDER BY 1")) {
+            ps.setObject(1, userId);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String code = rs.getString(1);
+                    if (code != null && !code.trim().isEmpty()) {
+                        codes.add(code.trim());
+                    }
+                }
+            }
+        }
+        return codes;
+    }
+
+    private static final class DetailBundle {
+        final UserProfileRecord row;
+        final List<String> roleCodes;
+
+        DetailBundle(UserProfileRecord row, List<String> roleCodes) {
+            this.row = row;
+            this.roleCodes = roleCodes == null ? Collections.<String>emptyList() : roleCodes;
+        }
     }
 
     /**
