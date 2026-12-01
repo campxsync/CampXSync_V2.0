@@ -186,14 +186,15 @@ public class Cadm01DomainService {
         assertNoServiceFault(fault);
         assertNoAccessFault(fault);
         requireView(role, Cadm01PermissionMatrix.CONFIG_VIEW);
-        final DelegationLookup lookup = lookupFor(ctx, role);
         return ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<Map<String, Object>>() {
             @Override
             public Map<String, Object> execute(Connection conn) throws SQLException {
                 Scope scope = resolveScope(conn, ctx, role, selectedCollegeId);
                 List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
                 boolean iadmAvailable = false;
-                String composeReason = null;
+                String iadmReason = null;
+                // Precedence / Locked / Inherited / College-managed come only from IADM-02
+                // (consumer/effective-college-config). CADM does not compose fallback states.
                 if (!isFault(fault, "empty")) {
                     Map<String, Object> iadm = effectiveConfigClient.readEffectiveConfig(
                             scope.tenantId, scope.collegeId, ctx.getUserId(), role);
@@ -208,9 +209,7 @@ public class Cadm01DomainService {
                             }
                         }
                     } else {
-                        composeReason = String.valueOf(iadm.get("reason"));
-                        // Fallback: compose Locked / Inherited / Unavailable from definitions + per-key lookup
-                        items = composeFromDefinitions(conn, scope, lookup);
+                        iadmReason = String.valueOf(iadm.get("reason"));
                     }
                 }
                 boolean anyCollegeManaged = false;
@@ -224,12 +223,14 @@ public class Cadm01DomainService {
                 out.put("collegeId", scope.collegeId.toString());
                 out.put("items", items);
                 out.put("readOnly", Boolean.TRUE);
-                out.put("noDelegatedSettingsAvailable", Boolean.valueOf(!anyCollegeManaged));
+                out.put("noDelegatedSettingsAvailable", Boolean.valueOf(iadmAvailable && !anyCollegeManaged));
                 out.put("contractPending", Boolean.FALSE);
                 out.put("iadmEffectiveConfigAvailable", Boolean.valueOf(iadmAvailable));
-                if (composeReason != null) {
-                    out.put("iadmEffectiveConfigNote", composeReason
-                            + " — composed Locked/Inherited from definitions + live lookup.");
+                if (!iadmAvailable) {
+                    out.put("iadmEffectiveConfigNote", iadmReason == null
+                            ? "IADM-02 effective configuration unavailable — no local compose."
+                            : iadmReason + " — no local compose; refuse to invent precedence.");
+                    out.put("serviceFailure", Boolean.TRUE);
                 }
                 out.put("states", new String[]{
                         "College-managed", "Inherited from IADM",
@@ -257,60 +258,6 @@ public class Cadm01DomainService {
         row.put("reason", state);
         row.put("contractPending", Boolean.FALSE);
         return row;
-    }
-
-    private List<Map<String, Object>> composeFromDefinitions(Connection conn, Scope scope,
-                                                             DelegationLookup lookup) throws SQLException {
-        return runPrivilegedRead(conn, new SqlWork<List<Map<String, Object>>>() {
-            @Override
-            public List<Map<String, Object>> execute(Connection privilegedConn) throws SQLException {
-                List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
-                try (PreparedStatement defs = privilegedConn.prepareStatement(
-                        "SELECT setting_key, data_type, default_value, allowed_scopes, row_version, "
-                                + "locked_against_college_change "
-                                + "FROM cfg.setting_definitions WHERE deleted_at IS NULL ORDER BY setting_key")) {
-                    try (ResultSet rs = defs.executeQuery()) {
-                        while (rs.next()) {
-                            String key = rs.getString("setting_key");
-                            boolean locked = false;
-                            try {
-                                locked = rs.getBoolean("locked_against_college_change");
-                            } catch (SQLException ignore) {
-                                locked = false;
-                            }
-                            DelegationResult d = lookup.lookup(scope.tenantId, scope.collegeId, key);
-                            Map<String, Object> row = new LinkedHashMap<String, Object>();
-                            row.put("key", key);
-                            row.put("owner", "IADM platform default");
-                            row.put("dataType", rs.getString("data_type"));
-                            row.put("effectiveValue", rs.getObject("default_value"));
-                            row.put("source", "IADM platform default");
-                            row.put("scope", rs.getObject("allowed_scopes") == null
-                                    ? "not supplied" : String.valueOf(rs.getObject("allowed_scopes")));
-                            row.put("version", rs.getObject("row_version"));
-                            String state;
-                            if (locked) {
-                                state = "Locked by IADM policy";
-                            } else if (d.permitsEdit()) {
-                                state = "College-managed";
-                            } else if (d.getOutcome() == DelegationOutcome.LOOKUP_UNAVAILABLE
-                                    || d.getOutcome() == DelegationOutcome.AMBIGUOUS) {
-                                state = "Unavailable / delegation not confirmed";
-                            } else {
-                                state = "Inherited from IADM";
-                            }
-                            row.put("state", state);
-                            row.put("delegationOutcome", d.getOutcome().name());
-                            row.put("editable", Boolean.FALSE);
-                            row.put("reason", d.getReason());
-                            row.put("contractPending", Boolean.FALSE);
-                            rows.add(row);
-                        }
-                    }
-                }
-                return rows;
-            }
-        });
     }
 
     public Map<String, Object> listColleges(final UserSecurityContext ctx, final String role, final String fault) {

@@ -10,7 +10,7 @@
     {
       "step": "US-032 grant website via IADM-02",
       "ok": true,
-      "detail": "status=409 id=9c9e4ae7-07da-4eb0-ad92-9c157df42c85"
+      "detail": "status=409 id=15f2c14e-a56f-4836-9f40-3c65800cb8cc"
     },
     {
       "step": "US-018 website editable after grant",
@@ -20,7 +20,7 @@
     {
       "step": "US-018/024 successful save + S06 saved",
       "ok": true,
-      "detail": "https://demo-cadm01-1796047109254.campxsync.edu"
+      "detail": "https://demo-cadm01-1796117600340.campxsync.edu"
     },
     {
       "step": "US-018/022 email not editable without delegation",
@@ -55,7 +55,7 @@
     {
       "step": "wrong-college / no-access denial",
       "ok": true,
-      "detail": ""
+      "detail": "panel visible"
     },
     {
       "step": "US-025 history visible for R04",

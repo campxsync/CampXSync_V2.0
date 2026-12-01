@@ -2,15 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-11-30 (CADM-01 S2 save pack Demo-verified 15/15; local commits pending owner review; not pushed)
+**Last current-state refresh:** 2026-12-01 (CHANGES CADM-01: elevate proof, effective.view key, compose removed, FORCE RLS report; local commits; not pushed)
 
 ---
 
 ## What to do next
 
-1. Review CADM-01 S2 close-out (`docs/cadm/cadm-01/CLOSE_OUT_REPORT.md`) and headed evidence (`evidence/DEMO_S2.md` **15/15**).
-2. Reply `APPROVED CADM-01` or `APPROVED CADM-01 COMMIT` / `CHANGES CADM-01: …` — push **not** authorized unless you say so.
-3. Open items: FORCE RLS on `core.colleges` still **false**; IADM effective-config 403 for R04 (compose fallback); US-020 **DEFERRED**; US-019 DEFAULT validators.
+1. Review CHANGES CADM-01 evidence: `docs/iadm/iadm-02/evidence/CADM_CHANGES_PROOF.json` (9/9), `DEMO_S2.md` re-run **15/15**, `FORCE_RLS_CORE_COLLEGES_REPORT.md`.
+2. Reply `APPROVED CADM-01` / `APPROVED CADM-01 COMMIT` / further `CHANGES` — push **not** authorized unless you say so.
+3. Open: US-007 **Partial**; FORCE RLS still false; US-020 DEFERRED; IADM renew film + Stitch pack open.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 

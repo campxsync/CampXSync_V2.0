@@ -239,12 +239,17 @@ try {
     push('US-021 revoke before save', false, 'no grantId');
   }
 
-  // Wrong college denial
+  // Wrong college denial (DEV fault switch)
   await page.selectOption('[data-testid="cadm01-fault-select"]', 'no-access');
-  await page.waitForTimeout(2000);
-  const noAccess = (await page.locator('[data-testid="cadm01-no-access"]').count()) > 0;
+  let noAccess = false;
+  try {
+    await page.waitForSelector('[data-testid="cadm01-no-access"]', { timeout: 15000 });
+    noAccess = true;
+  } catch {
+    noAccess = (await page.locator('[data-testid="cadm01-no-access"]').count()) > 0;
+  }
   await shot(page, 'R04_us033_wrong_college.png');
-  push('wrong-college / no-access denial', noAccess, '');
+  push('wrong-college / no-access denial', noAccess, noAccess ? 'panel visible' : 'panel missing');
   await page.selectOption('[data-testid="cadm01-fault-select"]', '');
   await page.waitForTimeout(1500);
 

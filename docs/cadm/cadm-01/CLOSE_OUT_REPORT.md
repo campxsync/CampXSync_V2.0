@@ -47,7 +47,7 @@ IADM-02 close-out marks **US-036 (delegation lookup contract)** as **API-ready**
 | US-004 | Least-privilege / RLS | Platform | API-ready | `S0_RLS_PROOF.md`; FORCE RLS still **false** (open DDL) |
 | US-005 | Permission keys | Platform | API-ready | `S0_KEYS_AND_HASH.md` |
 | US-006 | Delegation lookup fails closed | Platform | Demo-verified | Live `HttpIadm02DelegationLookup`; unit `HttpIadm02DelegationLookupTest` + headed save pack |
-| US-007 | Effective-configuration lookup | Platform | API-ready | Live client + compose fallback when effective-config returns 403 for R04 |
+| US-007 | Effective-configuration lookup | Platform | **Partial** | Local compose removed; R04 uses IADM `cfg.effective.college.view`; re-verify headed S03 after CHANGES — see `EFFECTIVE_COLLEGE_VIEW_KEYS_HASH.json` |
 | US-008 | Shared audit evidence | Platform | Demo-verified | `audit.log_event` on save/block; headed history |
 | US-009 | Version check on every save | Platform | Demo-verified | Unit + headed US-023 conflict |
 | US-010 | Active college context | R04/R05/R31/R03 | Demo-verified | Prior read pack + S2 |
@@ -107,9 +107,11 @@ CADM did **not** change `core.colleges` row-level security.
 Legacy college-admin reusable validators for website/email/phone: **NOT FOUND**.  
 **DEFAULT** minimal checks in `ProfileFieldValidation` (http(s) URL; email local@domain; phone 7–20 digits).
 
-## Effective config (US-007)
+## Effective config (US-007) — CHANGES 2026-12-01
 
-`GET …/consumer/effective-college-config` returns **403** for R04 (needs platform/consumer/delegation-view). CADM composes Locked / Inherited / Unavailable from definitions + live per-key lookup. Open option: widen IADM consumer read for college-scoped CADM callers.
+**Former fallback (removed):** when IADM returned unavailable/403, CADM `composeFromDefinitions` read `cfg.setting_definitions` (elevated) and called per-key `delegation-lookup` to invent Locked / Inherited / College-managed / Unavailable — CADM computed precedence itself.
+
+**Replacement:** additive IADM key `cfg.effective.college.view` for COLLEGE_ADMIN / PRINCIPAL / REGISTRAR (`EFFECTIVE_COLLEGE_VIEW_KEYS_HASH.json`). CADM maps IADM rows only; if IADM unavailable → `serviceFailure`, **no local compose**. Status kept **Partial** until headed S03 evidence reconfirmed.
 
 ## Tests
 
@@ -120,11 +122,12 @@ Legacy college-admin reusable validators for website/email/phone: **NOT FOUND**.
 
 ## Open items
 
-1. **FORCE RLS** on `core.colleges` — still false; owner DDL decision pending.
-2. **IADM effective-college-config** 403 for R04 — compose fallback in place; optional IADM widen.
+1. **FORCE RLS** on `core.colleges` — still false; read-only impact report: `FORCE_RLS_CORE_COLLEGES_REPORT.md` (recommendation: do not FORCE yet).
+2. **CADM-01-US-007** remains **Partial** — compose removed + `cfg.effective.college.view` live; elevate headed S03 design-match optional follow-up.
 3. **CADM-01-US-020** remains **DEFERRED** (no setting in first catalogue).
 4. US-019 validation rules remain **DEFAULT** until owner approves a stricter catalogue.
-5. Push not authorized.
+5. IADM-02: renew film + delegation Stitch pack still open.
+6. Push not authorized for this CHANGES pack.
 
 ## Commits (local only — nothing pushed)
 

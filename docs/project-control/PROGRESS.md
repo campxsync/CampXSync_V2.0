@@ -1,7 +1,19 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-11-30 (CADM-01 S2 save pack Demo-verified 15/15; local commits; do not push)
+**Updated:** 2026-12-01 (CHANGES CADM-01 applied locally; do not push)
+
+## Owner decisions – CHANGES CADM-01 (01-12-2026)
+
+**Authorized by:** owner `CHANGES CADM-01`. DEV only; local commits; **not pushed**.
+
+| Item | Result |
+|---|---|
+| 1 Elevate / policy | Java-only `RESET ROLE`; policy hash unchanged `6cf720ce…`; live proof 9/9 |
+| 2 Effective config | Additive `cfg.effective.college.view`; CADM compose fallback **removed**; US-007 **Partial** |
+| 3 FORCE RLS | Report only — `FORCE_RLS_CORE_COLLEGES_REPORT.md`; recommend do not FORCE yet |
+| 4 IADM close-out | CADM editable-after-grant linked to `DEMO_S2.md`; renew film + Stitch remain open |
+| Headed re-run | `DEMO_S2.md` **15/15 PASS** |
 
 ## Owner decisions – CADM-01 S2 save pack (US-006/007/018–033, 029, 035) (30-11-2026)
 
