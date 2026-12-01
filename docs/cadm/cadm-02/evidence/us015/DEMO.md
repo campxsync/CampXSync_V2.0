@@ -1,7 +1,7 @@
 # CADM-02-US-015 headed demo
 
-**Date:** 2026-12-01T11:40:36.573Z
-**Result:** PASS (8 pass / 0 fail)
+**Date:** 2026-12-01T13:21:14.711Z
+**Result:** PASS (7 pass / 0 fail)
 
 | Step | Result | Detail |
 |---|---|---|
@@ -17,12 +17,11 @@ Manage
 COLLEGE_ADMIN |
 | R04 handover state visible | PASS | HANDOVER
 
-Not completed
+Completed
 
-Administration actions stay hidden until handover is co |
+User administration is available for Release 1 screens. |
 | R04 role-assignment unavailable banner | PASS |  |
-| R04 handover-absent banner when incomplete | PASS |  |
-| R04 invite nav hidden when handover incomplete | PASS |  |
+| R04 invite nav when handover complete | PASS |  |
 | R31 CADM-02 route reachable or honest deny | PASS | url=http://localhost:3000/college/users overview=1 forbidden=0 unavailable=0 |
 | R03 has no CADM-02 administration surface | PASS | http://localhost:3000/access-denied?reason=forbidden |
 

@@ -10,6 +10,7 @@ export type UserRole =
   | 'auditor'
   | 'institution_admin'
   | 'college_admin'
+  | 'principal'
   | 'registrar'
   | 'faculty'
   | 'student';
@@ -296,6 +297,10 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         } else if (rawRole === 'INSTITUTION_ADMIN' || rawRole === 'R03') {
           effectiveRole = 'institution_admin';
           iamRoleCode = 'INSTITUTION_ADMIN';
+        } else if (rawRole === 'PRINCIPAL' || rawRole === 'R05') {
+          // CADM-02 R05 — distinct view-only bucket; never fold into college_admin manage.
+          effectiveRole = 'principal';
+          iamRoleCode = 'PRINCIPAL';
         } else if (rawRole.includes('ADMIN') && rawRole !== 'SUPER_ADMIN') {
           effectiveRole = 'college_admin';
         } else if (rawRole.includes('FACULTY') || rawRole === 'HOD' || rawRole === 'DEAN' || rawRole === 'TEACHER') {
@@ -427,9 +432,13 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         resolvedRole = 'institution_admin';
         matchedIamRoleCode = 'INSTITUTION_ADMIN';
         break;
+      } else if (code === 'PRINCIPAL' || code === 'R05') {
+        // CADM-02 R05 — view posture only; do not inherit College Admin manage UI.
+        resolvedRole = 'principal';
+        matchedIamRoleCode = 'PRINCIPAL';
+        break;
       } else if (
         code === 'COLLEGE_ADMIN' ||
-        code === 'PRINCIPAL' ||
         code === 'ACADEMIC_ADMIN'
       ) {
         resolvedRole = 'college_admin';

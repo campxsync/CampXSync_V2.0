@@ -30,7 +30,10 @@ export type Cadm02DevFault =
   | 'auth-unavailable'
   | 'audit-unavailable'
   | 'network'
-  | 'action-in-progress';
+  | 'action-in-progress'
+  | 'auth-ok-profile-fail'
+  | 'profile-ok-auth-fail'
+  | 'profile-fail';
 
 const FAULT_OPTIONS: { value: Cadm02DevFault; label: string }[] = [
   { value: '', label: 'Default (live)' },
@@ -44,6 +47,9 @@ const FAULT_OPTIONS: { value: Cadm02DevFault; label: string }[] = [
   { value: 'audit-unavailable', label: 'Audit unavailable' },
   { value: 'network', label: 'Network / service failure' },
   { value: 'action-in-progress', label: 'Action in progress (client)' },
+  { value: 'auth-ok-profile-fail', label: 'US-028 Auth OK / profile fail' },
+  { value: 'profile-ok-auth-fail', label: 'US-028 Profile OK / Auth fail' },
+  { value: 'profile-fail', label: 'US-028 Profile fail (Auth not called)' },
 ];
 
 export function useCadm02DevFault(): [Cadm02DevFault, (f: Cadm02DevFault) => void] {

@@ -6,7 +6,7 @@ import { fetchFromGateway, GatewayAuthError } from '@/lib/api/gateway-client';
 export const dynamic = 'force-dynamic';
 
 /** Roles allowed to call CADM-02 read BFF (Java / iam.has_permission remain authoritative). */
-const CADM02_VIEW_ROLES = new Set(['college_admin', 'registrar']);
+const CADM02_VIEW_ROLES = new Set(['college_admin', 'principal', 'registrar']);
 /** Mutations — College Admin only at BFF; Java still enforces iam.has_permission. */
 const CADM02_MANAGE_ROLES = new Set(['college_admin']);
 /** US-030 history — R04 only at BFF until owner opens to other actors. */
@@ -121,11 +121,13 @@ export async function POST(req: NextRequest) {
   if (action === 'invite-audit') path = '/api/v1/cadm/02/invite/audit-sequence';
   if (action === 'deactivate') path = '/api/v1/cadm/02/deactivate';
   if (action === 'reactivate') path = '/api/v1/cadm/02/reactivate';
-  // DEV fault switch — US-028 invite-audit + US-032 authority revoked mid-session.
+  // DEV fault switch — US-028 invite/lifecycle partials + US-032 authority revoked mid-session.
   const fault = searchParams.get('fault');
   if (
     fault &&
     ((action === 'invite-audit' && /^(intent-unavailable|outcome-unconfirmed)$/i.test(fault)) ||
+      ((action === 'deactivate' || action === 'reactivate') &&
+        /^(auth-ok-profile-fail|profile-ok-auth-fail|profile-fail|revoked)$/i.test(fault)) ||
       /^(revoked)$/i.test(fault))
   ) {
     path += (path.includes('?') ? '&' : '?') + `fault=${encodeURIComponent(fault)}`;

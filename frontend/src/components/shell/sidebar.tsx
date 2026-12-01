@@ -36,6 +36,8 @@ function roleLabel(role: UserRole): string {
       return 'Institution Admin';
     case 'college_admin':
       return 'College Admin';
+    case 'principal':
+      return 'Principal';
     case 'registrar':
       return 'Registrar';
     case 'faculty':

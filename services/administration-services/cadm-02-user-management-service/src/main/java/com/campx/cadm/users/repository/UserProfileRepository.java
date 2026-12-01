@@ -48,4 +48,16 @@ public interface UserProfileRepository {
             String username,
             int expectedVersion,
             UUID updatedBy) throws SQLException;
+
+    /**
+     * Updates account status only (US-023 / US-024). Tenant + college scoped; no credentials.
+     * Status values: {@code ACTIVE} or {@code INACTIVE}.
+     */
+    UserProfileRecord updateAccountStatus(
+            Connection conn,
+            UUID tenantId,
+            UUID collegeId,
+            UUID profileId,
+            String status,
+            UUID updatedBy) throws SQLException;
 }

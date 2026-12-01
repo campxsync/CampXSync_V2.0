@@ -1,22 +1,28 @@
 ﻿# Next Task
 
-**STATUS: CADM-02 Release 1 implementation cycle closed locally (partials + Held R2). Awaiting owner review.**
+**STATUS: CADM-02 Closure Wave A delivered locally. Awaiting owner review.**
 
-## Closed this cycle (S5-S6 + Held)
+## Wave A outcome (2026-12-01)
 
-| Story | Status | Evidence |
-|---|---|---|
-| US-033 | partially completed | `US033_SAFE_ERRORS.md` |
-| US-034 | partially completed | `US034_ROLE_ASSIGNMENT_UNAVAILABLE.md` |
-| US-035 | partially completed | `US035_PERSONA_SECURITY.md` |
-| US-036 | partially completed | `US036_SYNTHETIC_DATA.md` |
-| US-037 | partially completed | `US037_HEADED_CHECKLIST.md` |
-| US-038 | Report delivered | `US038_LEGACY_RECONCILIATION.md` |
-| US-039 | Report delivered | `CLOSE_OUT_REPORT.md` |
-| US-040-042 | HOLD (Release 2) | `US040_042_HELD.md` |
+| Metric | Value |
+|---|---|
+| COMPLETE | **25** (was 14) |
+| PARTIAL | **14** (was 25) |
+| HELD | **3** (US-040–042) |
+| Report | `docs/cadm/cadm-02/CADM-02_CLOSURE_WAVE_A_REPORT.md` |
+| Commits | **None** this wave |
+| Push | **NOT authorized** |
+
+## Highlights
+
+- R05 Principal distinct view-only bucket + headed **6/6**
+- Stitch S01–S08 runtime comparison index **8/8**
+- Auth deactivate/reactivate via `ban_duration` (capture DEV); session revoke still NOT_SUPPORTED
+- US-028 Auth/profile partial faults filmed
+- Academic Modules / R08 / live US-032 revoke **stopped** for owner decisions
 
 ## Next
 
-Owner review / approval of CADM-02 close-out; Stitch side-by-sides; R08/R05 seeds; push **not** authorized unless you say so.
+Owner review of Wave A report; Wave B = R08 seed (after D-02), optional live Auth ban film, US-032 revoke runbook, US-026 remaining rails.
 
-Constraints unchanged: DEV only; local commits; **do not push**.
+Constraints unchanged: DEV only; local commits only when you say `APPROVED … COMMIT`; **do not push**.

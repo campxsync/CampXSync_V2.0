@@ -1,25 +1,39 @@
 # CADM-02-US-023 headed demo
 
-**Date:** 2026-12-01T12:12:38.535Z
-**Result:** PASS (4/4)
+**Date:** 2026-12-01T13:20:31.380Z
+**Result:** PASS (5/5)
 
 | Step | Result | Detail |
 |---|---|---|
-| R04 timing states NOT_SUPPORTED honestly | PASS | Verified Auth capability: deactivate = NOT_SUPPORTED.
+| R04 capability reports deactivate SUPPORTED | PASS | Verified Auth capability: deactivate = SUPPORTED.
 
 Session revocation = NOT_SUPPORTED. Token refresh delay = NOT_VERIFIED.
 
-This screen never claims an imme |
+This screen never claims an immediate sign-out. Ban bloc |
+| R04 session revocation remains NOT_SUPPORTED | PASS | Verified Auth capability: deactivate = SUPPORTED.
+
+Session revocation = NOT_SUPPORTED. Token refresh delay = NOT_VERIFIED.
+
+This screen never claims an immediate sign-out. Ban bloc |
 | R04 never claims immediate | PASS |  |
-| R04 deactivate does not show success | PASS | S06 CHANGE RESULT · NO APPROVAL STEP
+| R04 deactivate confirms success | PASS | S07 CHANGE RESULT · NO APPROVAL STEP
 
-Technical failure
+Confirmed success
 
-Verified Auth adapter does not support this operation; no immediate or deferred sign-in change was appl |
-| R04 result explains unsupported or no change | PASS | S06 CHANGE RESULT · NO APPROVAL STEP
+Account deactivated. Sign-in is blocked after the next token refresh.
 
-Technical failure
+Field: deactivate
+New value: —
+History reference: 88 |
+| R04 timing copy avoids Immediate | PASS | S07 CHANGE RESULT · NO APPROVAL STEP
 
-Verified Auth adapter does not support this operation; no immediate or deferred sign-in change was appl |
+Confirmed success
+
+Account deactivated. Sign-in is blocked after the next token refresh.
+
+Field: deactivate
+New value: —
+History reference: 88 |
 
 - Target: `2e897b80-b275-48c6-9061-0ba86ea7d154`
+- Auth: Admin `ban_duration` (DEV capture unless `CAMPX_CADM02_AUTH_LIVE=true`)

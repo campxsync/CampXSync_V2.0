@@ -113,6 +113,14 @@ public class IdempotencyAndVersionTest {
                 return new UserProfileRecord(profileId, tenantId, collegeId, null, null,
                         "x@test.local", fullName, username, "ACTIVE", next);
             }
+
+            @Override
+            public UserProfileRecord updateAccountStatus(
+                    Connection conn, UUID tenantId, UUID collegeId, UUID profileId,
+                    String status, UUID updatedBy) {
+                return new UserProfileRecord(profileId, tenantId, collegeId, null, null,
+                        "x@test.local", "A", "u", status, version.get());
+            }
         };
 
         final CountDownLatch start = new CountDownLatch(1);

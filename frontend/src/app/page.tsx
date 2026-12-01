@@ -29,6 +29,8 @@ export default async function HomePage() {
       redirect('/institution');
     case 'college_admin':
       redirect('/college');
+    case 'principal':
+      redirect('/college/profile');
     case 'registrar':
       redirect('/college/lifecycle');
     case 'faculty':

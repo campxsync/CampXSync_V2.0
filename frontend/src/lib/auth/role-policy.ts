@@ -69,6 +69,8 @@ export function gatewayActorRoleHint(uiRole: UserRole | string | null | undefine
       return 'INSTITUTION_ADMIN';
     case 'registrar':
       return 'REGISTRAR';
+    case 'principal':
+      return 'PRINCIPAL';
     case 'faculty':
       return 'FACULTY';
     case 'student':
@@ -91,6 +93,8 @@ export function defaultDashboardForRole(role: UserRole): string {
       return '/institution';
     case 'college_admin':
       return '/college';
+    case 'principal':
+      return '/college/profile';
     case 'registrar':
       return REGISTRAR_HOME;
     case 'faculty':
@@ -144,6 +148,15 @@ export function isReturnToAuthorizedForRole(role: UserRole, returnTo: string): b
   }
   if (role === 'institution_admin' && returnTo.startsWith('/institution')) return true;
   if (role === 'college_admin' && returnTo.startsWith('/college')) return true;
+  if (
+    role === 'principal' &&
+    (returnTo === '/college/profile' ||
+      returnTo.startsWith('/college/profile/') ||
+      returnTo === '/college/users' ||
+      returnTo.startsWith('/college/users/'))
+  ) {
+    return true;
+  }
   if (role === 'registrar' && canRegistrarAccessCollegePath(returnTo)) return true;
   if (
     role === 'faculty' &&

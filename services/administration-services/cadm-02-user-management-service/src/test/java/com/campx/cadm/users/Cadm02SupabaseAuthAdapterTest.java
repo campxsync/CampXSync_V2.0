@@ -14,11 +14,12 @@ public class Cadm02SupabaseAuthAdapterTest {
         Map<String, Object> caps = adapter.capabilities();
         Assert.assertEquals("SUPPORTED", caps.get("invitation"));
         Assert.assertEquals("NOT_SUPPORTED", caps.get("resendInvitation"));
-        Assert.assertEquals("NOT_SUPPORTED", caps.get("deactivate"));
-        Assert.assertEquals("NOT_SUPPORTED", caps.get("reactivate"));
+        Assert.assertEquals("SUPPORTED", caps.get("deactivate"));
+        Assert.assertEquals("SUPPORTED", caps.get("reactivate"));
         Assert.assertEquals("NOT_SUPPORTED", caps.get("sessionRevocation"));
         Assert.assertEquals("CAPTURED", caps.get("devDeliveryMode"));
         Assert.assertEquals("server-env-only", caps.get("credentialLocation"));
+        Assert.assertEquals("ban_duration", caps.get("deactivateMechanism"));
     }
 
     @Test
@@ -38,10 +39,22 @@ public class Cadm02SupabaseAuthAdapterTest {
     public void unsupportedOpsReturnExplicitUnsupported() {
         Cadm02SupabaseAuthAdapter adapter = new Cadm02SupabaseAuthAdapter("", "", false);
         Assert.assertTrue(adapter.resendInvitation("a@b.c", "i1").unsupported);
-        Assert.assertTrue(adapter.deactivate("u1", "i2").unsupported);
-        Assert.assertTrue(adapter.reactivate("u1", "i3").unsupported);
         Assert.assertTrue(adapter.revokeSessions("u1", "i4").unsupported);
-        Assert.assertEquals("CADM02_AUTH_UNSUPPORTED", adapter.deactivate("u1", "i5").code);
+        Assert.assertEquals("CADM02_AUTH_UNSUPPORTED", adapter.resendInvitation("a@b.c", "i5").code);
+    }
+
+    @Test
+    public void captureModeDeactivateAndReactivateDoNotRequireLiveCall() {
+        Cadm02SupabaseAuthAdapter adapter = new Cadm02SupabaseAuthAdapter(
+                "https://example.supabase.co", "sr-secret-should-never-leak", false);
+        Cadm02SupabaseAuthAdapter.AuthResult ban = adapter.deactivate("u1", "idem-ban");
+        Assert.assertTrue(ban.success);
+        Assert.assertFalse(ban.unsupported);
+        Assert.assertEquals("CADM02_AUTH_DEACTIVATE_CAPTURED", ban.code);
+        Assert.assertEquals("NOT_SUPPORTED", ban.data.get("sessionRevocation"));
+        Cadm02SupabaseAuthAdapter.AuthResult unban = adapter.reactivate("u1", "idem-unban");
+        Assert.assertTrue(unban.success);
+        Assert.assertEquals("CADM02_AUTH_REACTIVATE_CAPTURED", unban.code);
     }
 
     @Test

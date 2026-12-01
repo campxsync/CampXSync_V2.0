@@ -1,7 +1,22 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-01 (CADM-02 S0–S6 local close-out; R2 Held; not pushed)
+**Updated:** 2026-12-01 (CADM-02 Closure Wave A; 25 COMPLETE / 14 PARTIAL / 3 HELD; not pushed)
+
+## Owner decisions – CADM-02 Closure Wave A (01-12-2026)
+
+**Authorized by:** owner implementation prompt (Closure Wave A). DEV only; **no commit**; **not pushed**.
+
+| Item | Result |
+|---|---|
+| Report | `docs/cadm/cadm-02/CADM-02_CLOSURE_WAVE_A_REPORT.md` |
+| Counts | **25 COMPLETE / 14 PARTIAL / 3 HELD** (baseline 14/25/3 preserved in gap analysis) |
+| R05 | Distinct `principal` bucket; headed 6/6 |
+| Stitch S01–S08 | Runtime comparison index 8/8 |
+| Auth lifecycle | `ban_duration` deactivate/reactivate; session revoke NOT_SUPPORTED |
+| R08 / Academic Modules | **NOT FOUND** / not seeded |
+| US-032 live revoke | **STOPPED** — owner decision |
+| Next | Owner review; Wave B |
 
 ## Owner decisions – CADM-02 User Management kickoff (01-12-2026)
 

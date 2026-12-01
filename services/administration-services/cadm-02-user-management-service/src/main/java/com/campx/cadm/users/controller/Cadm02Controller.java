@@ -167,7 +167,7 @@ public class Cadm02Controller implements HttpHandler {
                 }
                 UUID targetId = UUID.fromString(targetRaw);
                 Map<String, Object> out = service.lifecycleMutation(
-                        scope, targetId, IdempotentOperations.DEACTIVATE, idem);
+                        scope, targetId, IdempotentOperations.DEACTIVATE, idem, fault);
                 int status = Boolean.TRUE.equals(out.get("blocked")) ? 403
                         : Boolean.TRUE.equals(out.get("unsupported")) ? 501 : inviteStatus(out);
                 sendJson(exchange, status, toJson(out));
@@ -181,7 +181,7 @@ public class Cadm02Controller implements HttpHandler {
                 }
                 UUID targetId = UUID.fromString(targetRaw);
                 Map<String, Object> out = service.lifecycleMutation(
-                        scope, targetId, IdempotentOperations.REACTIVATE, idem);
+                        scope, targetId, IdempotentOperations.REACTIVATE, idem, fault);
                 int status = Boolean.TRUE.equals(out.get("blocked")) ? 403
                         : Boolean.TRUE.equals(out.get("unsupported")) ? 501 : inviteStatus(out);
                 sendJson(exchange, status, toJson(out));

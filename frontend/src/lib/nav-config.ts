@@ -91,6 +91,11 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'Document Verification', href: '/college/documents', icon: FileText },
     { title: 'Guardians', href: '/college/guardians', icon: Users },
   ],
+  /** R05 Principal — CADM-01 profile view + CADM-02 User Administration view (no manage). */
+  principal: [
+    { title: 'College Profile', href: '/college/profile', icon: Building2 },
+    { title: 'User Administration', href: '/college/users', icon: Users },
+  ],
   faculty: [
     { title: 'Today', href: '/faculty', icon: Clock },
     { title: 'Take Attendance', href: '/faculty/attendance', icon: ClipboardCheck },

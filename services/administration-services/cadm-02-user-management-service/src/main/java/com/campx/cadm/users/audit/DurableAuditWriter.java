@@ -18,6 +18,8 @@ public final class DurableAuditWriter {
     public static final String ACTION_INVITE_OUTCOME = "CADM02_INVITE_OUTCOME";
     public static final String ACTION_PROFILE_EDIT_INTENT = "CADM02_PROFILE_EDIT_INTENT";
     public static final String ACTION_PROFILE_EDIT_OUTCOME = "CADM02_PROFILE_EDIT_OUTCOME";
+    public static final String ACTION_LIFECYCLE_INTENT = "CADM02_LIFECYCLE_INTENT";
+    public static final String ACTION_LIFECYCLE_OUTCOME = "CADM02_LIFECYCLE_OUTCOME";
     public static final String ACTION_BLOCKED = "CADM02_ACTION_BLOCKED";
     public static final String ACTION_PROBE = "CADM02_AUDIT_PROBE";
 

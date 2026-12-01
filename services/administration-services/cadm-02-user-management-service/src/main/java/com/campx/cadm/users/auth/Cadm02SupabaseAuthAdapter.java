@@ -16,10 +16,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * CADM-02-US-014 Supabase Auth Admin adapter (server-side only).
- * Invite supported (Step 0). Resend / deactivate / reactivate / session revoke → unsupported.
+ * CADM-02-US-014 / US-023 / US-024 Supabase Auth Admin adapter (server-side only).
+ * Invite / create / find / deactivate (ban) / reactivate (unban) via Admin API.
+ * Session revocation remains NOT_SUPPORTED (Admin signOut requires caller JWT; no approved sessions purge).
  * Credentials from {@code CAMPX_SUPABASE_URL} + {@code CAMPX_SUPABASE_SERVICE_ROLE_KEY} — never logged.
- * DEV default: capture mode (no live invite) unless {@code CAMPX_CADM02_AUTH_LIVE=true}.
+ * DEV default: capture mode (no live Auth HTTP) unless {@code CAMPX_CADM02_AUTH_LIVE=true}.
  */
 public class Cadm02SupabaseAuthAdapter {
 
@@ -55,14 +56,19 @@ public class Cadm02SupabaseAuthAdapter {
         out.put("createUser", "SUPPORTED");
         out.put("findByEmail", "SUPPORTED");
         out.put("resendInvitation", "NOT_SUPPORTED");
-        out.put("deactivate", "NOT_SUPPORTED");
-        out.put("reactivate", "NOT_SUPPORTED");
+        // Platform Admin updateUserById ban_duration / none — verified against Supabase Auth Admin docs.
+        out.put("deactivate", "SUPPORTED");
+        out.put("reactivate", "SUPPORTED");
+        // Admin signOut needs a user JWT; no approved auth.sessions purge contract in CADM-02.
         out.put("sessionRevocation", "NOT_SUPPORTED");
         out.put("tokenRefreshMaxDelay", "NOT_VERIFIED");
         out.put("liveInviteEnabled", Boolean.valueOf(liveInviteEnabled));
         out.put("devDeliveryMode", liveInviteEnabled ? "LIVE_RISK" : "CAPTURED");
         out.put("configured", Boolean.valueOf(isConfigured()));
         out.put("credentialLocation", "server-env-only");
+        out.put("deactivateMechanism", "ban_duration");
+        out.put("reactivateMechanism", "ban_duration=none");
+        out.put("timingNote", "Ban blocks new sign-in and refresh; existing access tokens remain until expiry. Never Immediate.");
         return out;
     }
 
@@ -155,16 +161,76 @@ public class Cadm02SupabaseAuthAdapter {
         return unsupported("resendInvitation", idempotencyRef);
     }
 
+    /**
+     * Deactivate via Auth Admin ban ({@code ban_duration=876000h}).
+     * Does not revoke existing access tokens immediately (sessionRevocation NOT_SUPPORTED).
+     */
     public AuthResult deactivate(String userId, String idempotencyRef) {
-        return unsupported("deactivate", idempotencyRef);
+        return banOrUnban(userId, idempotencyRef, true);
     }
 
+    /** Reactivate via Auth Admin unban ({@code ban_duration=none}). */
     public AuthResult reactivate(String userId, String idempotencyRef) {
-        return unsupported("reactivate", idempotencyRef);
+        return banOrUnban(userId, idempotencyRef, false);
     }
 
     public AuthResult revokeSessions(String userId, String idempotencyRef) {
         return unsupported("sessionRevocation", idempotencyRef);
+    }
+
+    private AuthResult banOrUnban(String userId, String idempotencyRef, boolean ban) {
+        if (userId == null || userId.trim().isEmpty()) {
+            return AuthResult.fail("CADM02_AUTH_VALIDATION", "userId is required");
+        }
+        String uid = userId.trim();
+        String op = ban ? "deactivate" : "reactivate";
+        if (!liveInviteEnabled) {
+            logger.info("CADM-02 Auth {} captured (DEV) idem={} configured={}",
+                    op, safeIdem(idempotencyRef), Boolean.valueOf(isConfigured()));
+            Map<String, Object> data = new LinkedHashMap<String, Object>();
+            data.put("operation", op);
+            data.put("idempotencyRef", idempotencyRef);
+            data.put("userId", uid);
+            data.put("banDuration", ban ? "876000h" : "none");
+            data.put("sessionRevocation", "NOT_SUPPORTED");
+            data.put("timingNote", "Captured Auth lifecycle; no live ban applied. Never Immediate.");
+            data.put("path", "CAPTURED");
+            return AuthResult.ok(ban ? "CADM02_AUTH_DEACTIVATE_CAPTURED" : "CADM02_AUTH_REACTIVATE_CAPTURED",
+                    ban ? "Deactivate captured; no live ban applied."
+                            : "Reactivate captured; no live unban applied.",
+                    data);
+        }
+        if (!isConfigured()) {
+            return AuthResult.fail("CADM02_AUTH_ADMIN_UNAVAILABLE",
+                    "Supabase Auth admin credential is not configured on the service.");
+        }
+        try {
+            String body = ban
+                    ? "{\"ban_duration\":\"876000h\"}"
+                    : "{\"ban_duration\":\"none\"}";
+            HttpResult result = exchange("PUT", baseUrl + "/auth/v1/admin/users/" + uid, body);
+            if (result.status >= 200 && result.status < 300) {
+                Map<String, Object> data = new LinkedHashMap<String, Object>();
+                data.put("operation", op);
+                data.put("idempotencyRef", idempotencyRef);
+                data.put("userId", uid);
+                data.put("banDuration", ban ? "876000h" : "none");
+                data.put("sessionRevocation", "NOT_SUPPORTED");
+                data.put("timingNote",
+                        "Ban blocks new sign-in and token refresh; existing access tokens remain until expiry. Never Immediate.");
+                data.put("path", "LIVE");
+                return AuthResult.ok(ban ? "CADM02_AUTH_DEACTIVATED" : "CADM02_AUTH_REACTIVATED",
+                        ban ? "Auth user banned via Admin API." : "Auth user unbanned via Admin API.",
+                        data);
+            }
+            logger.warn("CADM-02 Auth {} failed status={} idem={}", op, Integer.valueOf(result.status), safeIdem(idempotencyRef));
+            return AuthResult.fail(ban ? "CADM02_AUTH_DEACTIVATE_FAILED" : "CADM02_AUTH_REACTIVATE_FAILED",
+                    "Authentication lifecycle could not be completed. Retry with the same reference.");
+        } catch (RuntimeException ex) {
+            logger.warn("CADM-02 Auth {} failed code-path idem={}", op, safeIdem(idempotencyRef));
+            return AuthResult.fail(ban ? "CADM02_AUTH_DEACTIVATE_FAILED" : "CADM02_AUTH_REACTIVATE_FAILED",
+                    "Authentication lifecycle could not be completed. Retry with the same reference.");
+        }
     }
 
     private AuthResult unsupported(String op, String idempotencyRef) {

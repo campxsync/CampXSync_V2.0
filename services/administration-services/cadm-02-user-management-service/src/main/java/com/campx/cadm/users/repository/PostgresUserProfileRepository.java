@@ -69,6 +69,12 @@ public class PostgresUserProfileRepository implements UserProfileRepository {
                     + "AND row_version = ? "
                     + "RETURNING " + SAFE_SELECT_COLUMNS;
 
+    public static final String UPDATE_STATUS_SQL =
+            "UPDATE iam.user_profiles SET status = ?, "
+                    + "updated_at = now(), updated_by = ?, row_version = row_version + 1 "
+                    + "WHERE id = ? AND tenant_id = ? AND college_id = ? AND deleted_at IS NULL "
+                    + "RETURNING " + SAFE_SELECT_COLUMNS;
+
     @Override
     public List<UserProfileRecord> listByCollege(Connection conn, UUID tenantId, UUID collegeId) throws SQLException {
         List<UserProfileRecord> out = new ArrayList<UserProfileRecord>();
@@ -185,6 +191,33 @@ public class PostgresUserProfileRepository implements UserProfileRepository {
                 if (!rs.next()) {
                     Integer current = readCurrentVersion(conn, tenantId, collegeId, profileId);
                     throw new ProfileVersionConflictException(expectedVersion, current);
+                }
+                return mapRow(rs);
+            }
+        }
+    }
+
+    @Override
+    public UserProfileRecord updateAccountStatus(
+            Connection conn,
+            UUID tenantId,
+            UUID collegeId,
+            UUID profileId,
+            String status,
+            UUID updatedBy) throws SQLException {
+        String normalized = status == null ? "" : status.trim().toUpperCase();
+        if (!"ACTIVE".equals(normalized) && !"INACTIVE".equals(normalized)) {
+            throw new SQLException("unsupported account status");
+        }
+        try (PreparedStatement ps = conn.prepareStatement(UPDATE_STATUS_SQL)) {
+            ps.setString(1, normalized);
+            ps.setObject(2, updatedBy);
+            ps.setObject(3, profileId);
+            ps.setObject(4, tenantId);
+            ps.setObject(5, collegeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new SQLException("account status update matched no row");
                 }
                 return mapRow(rs);
             }

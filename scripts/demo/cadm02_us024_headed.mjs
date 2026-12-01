@@ -1,5 +1,5 @@
 /**
- * CADM-02-US-024 headed demo — reactivate (same rails / Auth NOT_SUPPORTED).
+ * CADM-02-US-024 headed demo — reactivate via Auth Admin ban_duration=none (capture mode DEV).
  */
 import fs from 'fs';
 import path from 'path';
@@ -49,11 +49,10 @@ async function run() {
     await page.waitForSelector('[data-testid="cadm02-action-result"]', { timeout: 45000 });
     const text = await page.locator('[data-testid="cadm02-action-result"]').innerText();
     const saved = await page.locator('[data-testid="cadm01-s06-saved"]').count();
-    push('R04 reactivate does not fake success', saved === 0, text.slice(0, 160));
-    push('R04 reactivate explains unsupported Auth',
-      /not supported|no sign-in change|adapter/i.test(text), text.slice(0, 160));
-    push('R04 result panel present', await page.locator('[data-testid="cadm02-action-result"]').count() === 1);
-    await shot(page, '01_r04_reactivate_unsupported');
+    push('R04 reactivate confirms success', saved === 1 || /reactivated|sign-in is allowed/i.test(text), text.slice(0, 180));
+    push('R04 result panel present', (await page.locator('[data-testid="cadm02-action-result"]').count()) === 1);
+    push('R04 copy avoids Immediate claim', !/immediate sign-out|signed out immediately/i.test(text), text.slice(0, 160));
+    await shot(page, '01_r04_reactivate_supported');
   } catch (err) {
     push('demo-exception', false, String(err && err.message ? err.message : err));
     await shot(page, 'zz_failure').catch(() => {});
@@ -79,16 +78,15 @@ async function run() {
     '# CADM-02-US-024 — Reactivate an account (S05)',
     '',
     `**Date:** ${new Date().toISOString().slice(0, 10)}`,
-    `**Done level:** partially completed (headed ${fail === 0 ? 'PASS' : 'FAIL'}; Auth NOT_SUPPORTED; Stitch deferred)`,
-    '',
-    '## Delivery',
+    `**Done level:** ${fail === 0 ? 'partially completed (Auth unban implemented + headed PASS; live Auth opt-in; session revoke NOT_SUPPORTED; Stitch in Wave A index)' : 'partially completed (headed FAIL)'}`,
     '',
     '| Clause | Status |',
     '|---|---|',
-    '| Restores sign-in only when Auth supports | Honest NOT_SUPPORTED — roles unchanged |',
-    '| Same guard rails / audit / result panel | Yes — shared lifecycleMutation |',
+    '| Auth reactivate via ban_duration=none | SUPPORTED (capture DEV / live opt-in) |',
+    '| Session revocation | NOT_SUPPORTED |',
+    '| Shared rails / audit / panel | Yes |',
     '',
-    `- Headed: \`docs/cadm/cadm-02/evidence/us024/DEMO.md\``,
+    `- Headed: docs/cadm/cadm-02/evidence/us024/DEMO.md`,
     '',
   ].join('\n'));
   console.log(`\nSummary: ${pass} pass / ${fail} fail`);

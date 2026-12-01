@@ -86,11 +86,15 @@ export default function CollegeUserActionPage() {
         ? crypto.randomUUID()
         : `${action}-${Date.now()}`;
     try {
+      const lifecycleFault =
+        fault === 'revoked' ||
+        fault === 'auth-ok-profile-fail' ||
+        fault === 'profile-ok-auth-fail' ||
+        fault === 'profile-fail'
+          ? fault
+          : '';
       const res = await fetch(
-        withCadm02Fault(
-          `/api/college/users?action=${action}`,
-          fault === 'revoked' ? 'revoked' : ''
-        ),
+        withCadm02Fault(`/api/college/users?action=${action}`, lifecycleFault),
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -224,8 +228,8 @@ export default function CollegeUserActionPage() {
                 <span className="font-mono">{caps.tokenRefreshMaxDelay || 'NOT_VERIFIED'}</span>.
               </p>
               <p data-testid="cadm02-no-immediate-claim">
-                This screen never claims an immediate sign-out. No sign-in change is applied while the
-                adapter reports NOT_SUPPORTED.
+                This screen never claims an immediate sign-out. Ban blocks new sign-in and refresh;
+                existing access tokens remain until expiry. Session revocation remains NOT_SUPPORTED.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

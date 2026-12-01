@@ -502,7 +502,8 @@ public class Cadm02DomainService {
     }
 
     /**
-     * Deactivate (US-023) / reactivate (US-024) / resend — US-026 rails then honest Auth contract (US-014).
+     * Deactivate (US-023) / reactivate (US-024) / resend — US-026 rails then Auth Admin ban/unban.
+     * Sequence DEFAULT: intent → profile status → Auth → outcome (not atomic across Auth + profile).
      * Never claims immediate session kill; session revocation remains NOT_SUPPORTED.
      */
     public Map<String, Object> lifecycleMutation(
@@ -510,6 +511,15 @@ public class Cadm02DomainService {
             UUID targetUserId,
             String operation,
             String idempotencyRef) {
+        return lifecycleMutation(scope, targetUserId, operation, idempotencyRef, null);
+    }
+
+    public Map<String, Object> lifecycleMutation(
+            CollegeScopeGuard.Scope scope,
+            UUID targetUserId,
+            String operation,
+            String idempotencyRef,
+            String fault) {
         requireManagePermission(scope, operation);
         if (scope.tenantId == null || scope.collegeId == null) {
             throw new IllegalStateException("College scope required");
@@ -524,6 +534,28 @@ public class Cadm02DomainService {
             resumed.put("resumed", Boolean.TRUE);
             return resumed;
         }
+
+        if (!IdempotentOperations.DEACTIVATE.equals(operation)
+                && !IdempotentOperations.REACTIVATE.equals(operation)) {
+            Cadm02SupabaseAuthAdapter.AuthResult resend = authAdapter.resendInvitation(null, idem);
+            Map<String, Object> unsupported = new LinkedHashMap<String, Object>();
+            unsupported.put("success", Boolean.FALSE);
+            unsupported.put("resumed", Boolean.FALSE);
+            unsupported.put("idempotencyRef", idem);
+            unsupported.put("errorCode", resend.code);
+            unsupported.put("detail", resend.detail);
+            unsupported.put("operation", operation);
+            unsupported.put("unsupported", Boolean.TRUE);
+            unsupported.put("sessionRevocation", "NOT_SUPPORTED");
+            unsupported.put("authCapability", "NOT_SUPPORTED");
+            unsupported.put("timingNote", "Resend invitation remains NOT_SUPPORTED.");
+            idempotencyStore.rememberCompleted(operation, idem, unsupported);
+            return unsupported;
+        }
+
+        final boolean deactivate = IdempotentOperations.DEACTIVATE.equals(operation);
+        final String desiredStatus = deactivate ? "INACTIVE" : "ACTIVE";
+        final String faultNorm = fault == null ? "" : fault.trim().toLowerCase();
 
         UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
         AccountActionGuardrails.Refusal refusal = ctx.executeInTransaction(db,
@@ -553,34 +585,185 @@ public class Cadm02DomainService {
             return blocked;
         }
 
-        Cadm02SupabaseAuthAdapter.AuthResult auth;
-        if (IdempotentOperations.DEACTIVATE.equals(operation)) {
-            auth = authAdapter.deactivate(targetUserId.toString(), idem);
-        } else if (IdempotentOperations.REACTIVATE.equals(operation)) {
-            auth = authAdapter.reactivate(targetUserId.toString(), idem);
-        } else {
-            auth = authAdapter.resendInvitation(null, idem);
-        }
+        final UserProfileRecord[] profileHolder = new UserProfileRecord[1];
+        final Cadm02SupabaseAuthAdapter.AuthResult[] authHolder = new Cadm02SupabaseAuthAdapter.AuthResult[1];
+        final Map<String, Object> seq = ctx.executeInTransaction(db,
+                new UserSecurityContext.TransactionCallback<Map<String, Object>>() {
+                    @Override
+                    public Map<String, Object> execute(java.sql.Connection conn) throws java.sql.SQLException {
+                        Map<String, Object> out = new LinkedHashMap<String, Object>();
+                        out.put("success", Boolean.FALSE);
+                        out.put("resumed", Boolean.FALSE);
+                        out.put("idempotencyRef", idem);
+                        out.put("operation", operation);
+                        out.put("targetUserId", targetUserId.toString());
+                        out.put("sessionRevocation", "NOT_SUPPORTED");
+                        out.put("authCapability", "SUPPORTED");
+                        out.put("timingNote",
+                                "Ban blocks new sign-in and refresh; existing access tokens remain until expiry. Never Immediate.");
 
-        Map<String, Object> out = new LinkedHashMap<String, Object>();
-        out.put("success", Boolean.FALSE);
-        out.put("resumed", Boolean.FALSE);
-        out.put("idempotencyRef", idem);
-        out.put("errorCode", auth.code);
-        out.put("detail", auth.detail);
-        out.put("operation", operation);
-        out.put("unsupported", Boolean.valueOf(auth.unsupported));
-        out.put("targetUserId", targetUserId.toString());
-        out.put("sessionRevocation", "NOT_SUPPORTED");
-        out.put("authCapability", String.valueOf(authAdapter.capabilities().get(
-                IdempotentOperations.DEACTIVATE.equals(operation) ? "deactivate"
-                        : IdempotentOperations.REACTIVATE.equals(operation) ? "reactivate"
-                        : "resendInvitation")));
-        out.put("timingNote",
-                "Verified Auth adapter does not support this operation; no immediate or deferred sign-in change was applied.");
-        out.put("auditReference", idem);
-        idempotencyStore.rememberCompleted(operation, idem, out);
-        return out;
+                        UUID intentId;
+                        try {
+                            intentId = DurableAuditWriter.writeIntent(
+                                    conn, ctx, scope.tenantId,
+                                    DurableAuditWriter.ACTION_LIFECYCLE_INTENT,
+                                    targetUserId.toString(), idem, "status");
+                            if (intentId == null) {
+                                out.put("errorCode", "CADM02_AUDIT_UNAVAILABLE");
+                                out.put("detail", "Audit intent could not be confirmed; no Auth or profile change was made.");
+                                return out;
+                            }
+                        } catch (DurableAuditWriter.AuditUnavailableException ex) {
+                            out.put("errorCode", "CADM02_AUDIT_UNAVAILABLE");
+                            out.put("detail", "Audit intent could not be confirmed; no Auth or profile change was made.");
+                            return out;
+                        }
+                        out.put("intentAuditId", intentId.toString());
+
+                        // US-028 fault: Auth succeeds, then profile fails (Auth-first partial path).
+                        if ("auth-ok-profile-fail".equals(faultNorm)) {
+                            authHolder[0] = deactivate
+                                    ? authAdapter.deactivate(targetUserId.toString(), idem)
+                                    : authAdapter.reactivate(targetUserId.toString(), idem);
+                            out.put("authCalled", Boolean.TRUE);
+                            out.put("authCode", authHolder[0].code);
+                            out.put("profileWritten", Boolean.FALSE);
+                            out.put("partialFailure", "AUTH_OK_PROFILE_FAIL");
+                            out.put("errorCode", "CADM02_PROFILE_WRITE_FAILED");
+                            out.put("detail",
+                                    "Authentication completed but the profile status could not be updated. Reconciliation may be required.");
+                            out.put("reconciliationRequired", Boolean.TRUE);
+                            try {
+                                UUID outcomeId = DurableAuditWriter.writeOutcome(
+                                        conn, ctx, scope.tenantId,
+                                        DurableAuditWriter.ACTION_LIFECYCLE_OUTCOME,
+                                        targetUserId.toString(), idem, "status", "PARTIAL");
+                                if (outcomeId != null) {
+                                    out.put("outcomeAuditId", outcomeId.toString());
+                                }
+                            } catch (Exception ignored) {
+                                /* keep primary partial failure */
+                            }
+                            return out;
+                        }
+
+                        // Default: profile status then Auth (invite-sequence order).
+                        try {
+                            if ("profile-fail".equals(faultNorm)) {
+                                throw new IllegalStateException("forced profile failure");
+                            }
+                            profileHolder[0] = profiles.updateAccountStatus(
+                                    conn, scope.tenantId, scope.collegeId, targetUserId,
+                                    desiredStatus, scope.userId);
+                            out.put("profileWritten", Boolean.TRUE);
+                            out.put("profileStatus", desiredStatus);
+                        } catch (Exception ex) {
+                            out.put("profileWritten", Boolean.FALSE);
+                            out.put("errorCode", "CADM02_PROFILE_WRITE_FAILED");
+                            out.put("detail", "Profile status could not be updated; Auth was not called.");
+                            out.put("authCalled", Boolean.FALSE);
+                            try {
+                                UUID outcomeId = DurableAuditWriter.writeOutcome(
+                                        conn, ctx, scope.tenantId,
+                                        DurableAuditWriter.ACTION_LIFECYCLE_OUTCOME,
+                                        targetUserId.toString(), idem, "status", "FAILED");
+                                if (outcomeId != null) {
+                                    out.put("outcomeAuditId", outcomeId.toString());
+                                }
+                            } catch (Exception ignored) {
+                                /* keep write failure */
+                            }
+                            return out;
+                        }
+
+                        if ("profile-ok-auth-fail".equals(faultNorm)) {
+                            out.put("authCalled", Boolean.TRUE);
+                            out.put("partialFailure", "PROFILE_OK_AUTH_FAIL");
+                            out.put("errorCode", "CADM02_AUTH_LIFECYCLE_FAILED");
+                            out.put("detail",
+                                    "Profile status was updated but authentication lifecycle failed. Reconciliation may be required.");
+                            out.put("reconciliationRequired", Boolean.TRUE);
+                            out.put("authCode", "CADM02_AUTH_DEACTIVATE_FAILED");
+                            try {
+                                UUID outcomeId = DurableAuditWriter.writeOutcome(
+                                        conn, ctx, scope.tenantId,
+                                        DurableAuditWriter.ACTION_LIFECYCLE_OUTCOME,
+                                        targetUserId.toString(), idem, "status", "PARTIAL");
+                                if (outcomeId != null) {
+                                    out.put("outcomeAuditId", outcomeId.toString());
+                                }
+                            } catch (Exception ignored) {
+                                /* keep primary */
+                            }
+                            return out;
+                        }
+
+                        authHolder[0] = deactivate
+                                ? authAdapter.deactivate(targetUserId.toString(), idem)
+                                : authAdapter.reactivate(targetUserId.toString(), idem);
+                        out.put("authCalled", Boolean.TRUE);
+                        out.put("authCode", authHolder[0].code);
+                        out.put("unsupported", Boolean.valueOf(authHolder[0].unsupported));
+
+                        if (!authHolder[0].success) {
+                            out.put("partialFailure", "PROFILE_OK_AUTH_FAIL");
+                            out.put("errorCode", authHolder[0].code);
+                            out.put("detail",
+                                    "Profile status was updated but authentication lifecycle failed. Reconciliation may be required.");
+                            out.put("reconciliationRequired", Boolean.TRUE);
+                            try {
+                                UUID outcomeId = DurableAuditWriter.writeOutcome(
+                                        conn, ctx, scope.tenantId,
+                                        DurableAuditWriter.ACTION_LIFECYCLE_OUTCOME,
+                                        targetUserId.toString(), idem, "status", "PARTIAL");
+                                if (outcomeId != null) {
+                                    out.put("outcomeAuditId", outcomeId.toString());
+                                }
+                            } catch (Exception ignored) {
+                                /* keep auth failure */
+                            }
+                            return out;
+                        }
+
+                        try {
+                            UUID outcomeId = DurableAuditWriter.writeOutcome(
+                                    conn, ctx, scope.tenantId,
+                                    DurableAuditWriter.ACTION_LIFECYCLE_OUTCOME,
+                                    targetUserId.toString(), idem, "status", "SUCCESS");
+                            if (outcomeId == null) {
+                                out.put("errorCode", "CADM02_AUDIT_OUTCOME_UNCONFIRMED");
+                                out.put("detail", "The result could not be confirmed");
+                                out.put("reconciliationRequired", Boolean.TRUE);
+                                return out;
+                            }
+                            out.put("outcomeAuditId", outcomeId.toString());
+                        } catch (DurableAuditWriter.AuditUnavailableException ex) {
+                            out.put("errorCode", "CADM02_AUDIT_UNAVAILABLE");
+                            out.put("detail", "The result could not be confirmed");
+                            out.put("reconciliationRequired", Boolean.TRUE);
+                            return out;
+                        } catch (DurableAuditWriter.AuditUnconfirmedException ex) {
+                            out.put("errorCode", "CADM02_AUDIT_OUTCOME_UNCONFIRMED");
+                            out.put("detail", "The result could not be confirmed");
+                            out.put("reconciliationRequired", Boolean.TRUE);
+                            return out;
+                        }
+
+                        out.put("success", Boolean.TRUE);
+                        out.put("errorCode", authHolder[0].code);
+                        out.put("detail", deactivate
+                                ? "Account deactivated. Sign-in is blocked after the next token refresh."
+                                : "Account reactivated. Sign-in is allowed after the next successful authentication.");
+                        if (profileHolder[0] != null) {
+                            out.put("item", toMap(profileHolder[0]));
+                        }
+                        out.put("auditReference", out.get("outcomeAuditId"));
+                        return out;
+                    }
+                });
+
+        idempotencyStore.rememberCompleted(operation, idem, seq);
+        return seq;
     }
 
     /** Legacy path without target — still requires targetUserId via {@link #lifecycleMutation}. */

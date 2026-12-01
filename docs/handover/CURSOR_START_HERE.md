@@ -2,14 +2,14 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-01 (CADM-02 S0–S6 local close-out; R2 Held; not pushed)
+**Last current-state refresh:** 2026-12-01 (CADM-02 Closure Wave A; counts 25/14/3; not pushed)
 
 ---
 
 ## What to do next
 
-1. Owner review of `docs/cadm/cadm-02/CLOSE_OUT_REPORT.md` (US-039).
-2. Carry-over: Stitch side-by-sides; R08 HOD seed; R05 Principal UI verification.
+1. Owner review of `docs/cadm/cadm-02/CADM-02_CLOSURE_WAVE_A_REPORT.md`.
+2. Wave B: R08 seed after D-02; optional live Auth ban; US-032 live revoke runbook.
 3. US-040…042 remain **Held** until CADM-03 exists. Push **not** authorized unless you say so.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
@@ -18,16 +18,16 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 
 ## 1. Current State in 10 Bullets (context)
 
-1. **Branch:** `feature/java-backend-integration` — CADM-02 S1 complete locally; not pushed.
-2. **CADM-02 S0–S1:** US-001…005 design pack delivered; US-006 shell **partial** (routes + BFF; screenshots later).
-3. **Stitch:** project `7813714091171467349` — S01–S08 + Panel 8 DERIVED states.
-4. **CADM-02 Auth:** invite/create supported; resend/deactivate/session revoke **NOT SUPPORTED** in verified adapters.
-5. **CADM-03:** **NOT FOUND** — role assignment Held (US-040…042); S06 shows exact unavailable copy.
-6. **CADM-01:** S2 save pack + CHANGES evidence still local; headed **15/15** `DEMO_S2.md`.
+1. **Branch:** `feature/java-backend-integration` — Closure Wave A local; **not pushed**; HEAD `e802623` + uncommitted Wave A work.
+2. **CADM-02 counts:** **25 COMPLETE / 14 PARTIAL / 3 HELD** after Wave A (baseline was 14/25/3).
+3. **R05:** distinct `principal` UI bucket; headed **6/6** `evidence/wave_a/r05`.
+4. **Auth:** invite/create + deactivate/reactivate (`ban_duration`) supported; resend + session revoke **NOT_SUPPORTED**.
+5. **CADM-03:** **NOT FOUND** — US-040…042 Held.
+6. **Stitch runtime index:** `evidence/wave_a/stitch/STITCH_RUNTIME_COMPARISON_INDEX.md` (8/8).
 7. **FORCE RLS** on `core.colleges`: still **false**.
 8. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
-9. **Personas:** R08 HOD login missing; R05 email mismatch noted in Step 0.
-10. **Next:** Owner CADM-02 close-out review; R2 Held; R08/R05/Stitch carry-over.
+9. **Personas:** R08 still missing (Academic Modules contract NOT FOUND); R05 verified for CADM-02 view.
+10. **Next:** Owner Wave A review; Wave B R08/live Auth/US-032.
 ---
 
 ## 2. File Map & Project Artifacts

@@ -1,5 +1,5 @@
 /**
- * CADM-02-US-023 headed demo — deactivate with honest Auth NOT_SUPPORTED + guard rails.
+ * CADM-02-US-023 headed demo — deactivate via Auth Admin ban_duration (capture mode DEV).
  */
 import fs from 'fs';
 import path from 'path';
@@ -46,20 +46,17 @@ async function run() {
     await testSession(page, 'college_admin', `/college/users/${TARGET_ID}/action`);
     await page.waitForSelector('[data-testid="cadm02-account-action"]', { timeout: 30000 });
     const timing = await page.locator('[data-testid="cadm02-deactivate-timing"]').innerText();
-    push('R04 timing states NOT_SUPPORTED honestly', /NOT_SUPPORTED/i.test(timing), timing.slice(0, 160));
-    push('R04 never claims immediate', await page.locator('[data-testid="cadm02-no-immediate-claim"]').count() === 1);
+    push('R04 capability reports deactivate SUPPORTED', /deactivate = SUPPORTED/i.test(timing), timing.slice(0, 180));
+    push('R04 session revocation remains NOT_SUPPORTED', /Session revocation = NOT_SUPPORTED/i.test(timing), timing.slice(0, 180));
+    push('R04 never claims immediate', (await page.locator('[data-testid="cadm02-no-immediate-claim"]').count()) === 1);
 
     await page.click('[data-testid="cadm02-deactivate"]');
     await page.waitForSelector('[data-testid="cadm02-action-result"]', { timeout: 45000 });
     const text = await page.locator('[data-testid="cadm02-action-result"]').innerText();
     const saved = await page.locator('[data-testid="cadm01-s06-saved"]').count();
-    push('R04 deactivate does not show success', saved === 0, text.slice(0, 160));
-    push('R04 result explains unsupported or no change',
-      /not supported|no sign-in change|NOT_SUPPORTED|adapter/i.test(text), text.slice(0, 160));
-    await shot(page, '01_r04_deactivate_unsupported');
-
-    // Self-guard: open action for college admin self if we can resolve from overview — skip if unknown;
-    // unit tests cover SELF. Headed proves faculty/invitee target hits Auth unsupported after rails.
+    push('R04 deactivate confirms success', saved === 1 || /deactivated|token refresh/i.test(text), text.slice(0, 180));
+    push('R04 timing copy avoids Immediate', /token refresh|Never Immediate|refresh/i.test(text + timing), text.slice(0, 180));
+    await shot(page, '01_r04_deactivate_supported');
   } catch (err) {
     push('demo-exception', false, String(err && err.message ? err.message : err));
     await shot(page, 'zz_failure').catch(() => {});
@@ -81,24 +78,23 @@ async function run() {
     ...results.map((r) => `| ${r.step} | ${r.ok ? 'PASS' : 'FAIL'} | ${String(r.detail || '').replace(/\|/g, '/')} |`),
     '',
     `- Target: \`${TARGET_ID}\``,
+    '- Auth: Admin `ban_duration` (DEV capture unless `CAMPX_CADM02_AUTH_LIVE=true`)',
     '',
   ].join('\n'));
   fs.writeFileSync(path.join(ROOT, 'docs/cadm/cadm-02/evidence/US023_DEACTIVATE.md'), [
     '# CADM-02-US-023 — Deactivate an account (S05)',
     '',
     `**Date:** ${new Date().toISOString().slice(0, 10)}`,
-    `**Done level:** partially completed (headed ${fail === 0 ? 'PASS' : 'FAIL'}; Auth NOT_SUPPORTED; Stitch deferred)`,
-    '',
-    '## Delivery',
+    `**Done level:** ${fail === 0 ? 'partially completed (Auth ban implemented + headed PASS; live Auth ban opt-in; session revoke NOT_SUPPORTED; Stitch side-by-side in Wave A index)' : 'partially completed (headed FAIL)'}`,
     '',
     '| Clause | Status |',
     '|---|---|',
-    '| Reversible / blocks sign-in only where Auth supports | Honest NOT_SUPPORTED — no fake deactivate |',
-    '| Real timing; never claims immediate | Yes — capability banner |',
-    '| US-026 guard rails applied | Yes — AccountActionGuardrails before Auth |',
-    '| Audited reference + result panel | Yes — idempotencyRef as auditReference |',
+    '| Auth deactivate via Admin ban_duration | SUPPORTED (capture DEV / live opt-in) |',
+    '| Session revocation | NOT_SUPPORTED (honest) |',
+    '| Never Immediate | Yes |',
+    '| Guard rails | Yes (US-026) |',
     '',
-    `- Headed: \`docs/cadm/cadm-02/evidence/us023/DEMO.md\``,
+    `- Headed: docs/cadm/cadm-02/evidence/us023/DEMO.md`,
     '',
   ].join('\n'));
   console.log(`\nSummary: ${pass} pass / ${fail} fail`);

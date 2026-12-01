@@ -176,6 +176,12 @@ export async function middleware(request: NextRequest) {
     if (path === '/college' || path === '/college/') return false;
     return registrarAllowedCollegePrefixes.some((p) => path === p || path.startsWith(`${p}/`));
   };
+  // CADM-02 R05 — Principal view desks only (profile + user administration). No manage elevation.
+  const principalAllowedCollegePrefixes = ['/college/profile', '/college/users'];
+  const principalCanAccessCollegePath = (path: string) => {
+    if (path === '/college' || path === '/college/') return false;
+    return principalAllowedCollegePrefixes.some((p) => path === p || path.startsWith(`${p}/`));
+  };
 
   // Enforce inactive membership guard
   const isInactive = user.membership_status === 'INACTIVE' || user.status === 'INACTIVE' || user.app_metadata?.membership_status === 'INACTIVE';
@@ -320,10 +326,8 @@ export async function middleware(request: NextRequest) {
       const institutionProfileOk =
         isInstitutionAdminUser &&
         (pathname === '/college/profile' || pathname.startsWith('/college/profile/'));
-      // CADM-01 R05 — Principal may open College Profile desk (view-only); other college desks stay closed.
-      const principalProfileOk =
-        isPrincipalUser &&
-        (pathname === '/college/profile' || pathname.startsWith('/college/profile/'));
+      // CADM-01/CADM-02 R05 — Principal may open College Profile + User Administration (view-only).
+      const principalOk = isPrincipalUser && principalCanAccessCollegePath(pathname);
       // STM-07-US-003 / B3-D5 — R01 platform admin may open staff account-link desk
       const platformAccountDeskOk =
         isPlatformUser &&
@@ -334,7 +338,7 @@ export async function middleware(request: NextRequest) {
         !facultyAdmissionsException &&
         !registrarOk &&
         !institutionProfileOk &&
-        !principalProfileOk &&
+        !principalOk &&
         !platformAccountDeskOk
       ) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
