@@ -44,6 +44,17 @@ public class PostgresUserProfileRepository implements UserProfileRepository {
             "SELECT " + SAFE_SELECT_COLUMNS + " FROM iam.user_profiles "
                     + "WHERE id = ? AND tenant_id = ? AND college_id = ? AND deleted_at IS NULL";
 
+    public static final String FIND_BY_EMAIL_SQL =
+            "SELECT " + SAFE_SELECT_COLUMNS + " FROM iam.user_profiles "
+                    + "WHERE tenant_id = ? AND college_id = ? AND lower(email) = lower(?) AND deleted_at IS NULL "
+                    + "LIMIT 1";
+
+    public static final String INSERT_INVITE_SQL =
+            "INSERT INTO iam.user_profiles "
+                    + "(id, tenant_id, college_id, email, full_name, username, status, preferences, created_by, updated_by) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, 'ACTIVE', CAST(? AS jsonb), ?, ?) "
+                    + "RETURNING " + SAFE_SELECT_COLUMNS;
+
     public static final String UPDATE_DISPLAY_SQL =
             "UPDATE iam.user_profiles SET full_name = ?, username = ?, "
                     + "updated_at = now(), updated_by = ?, row_version = row_version + 1 "
@@ -80,6 +91,59 @@ public class PostgresUserProfileRepository implements UserProfileRepository {
                 return mapRow(rs);
             }
         }
+    }
+
+    @Override
+    public UserProfileRecord findByEmail(Connection conn, UUID tenantId, UUID collegeId, String email)
+            throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(FIND_BY_EMAIL_SQL)) {
+            ps.setObject(1, tenantId);
+            ps.setObject(2, collegeId);
+            ps.setString(3, email);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                return mapRow(rs);
+            }
+        }
+    }
+
+    @Override
+    public UserProfileRecord insertInviteProfile(
+            Connection conn,
+            UUID tenantId,
+            UUID collegeId,
+            UUID profileId,
+            String email,
+            String fullName,
+            String intendedCategory,
+            UUID createdBy) throws SQLException {
+        String category = intendedCategory == null ? "" : intendedCategory.trim().toLowerCase();
+        String prefs = "{\"cadm02IntendedCategory\":\"" + escapeJson(category) + "\",\"cadm02Invite\":true}";
+        String username = email == null ? null : email.trim().toLowerCase();
+        try (PreparedStatement ps = conn.prepareStatement(INSERT_INVITE_SQL)) {
+            ps.setObject(1, profileId);
+            ps.setObject(2, tenantId);
+            ps.setObject(3, collegeId);
+            ps.setString(4, email.trim().toLowerCase());
+            ps.setString(5, fullName.trim());
+            ps.setString(6, username);
+            ps.setString(7, prefs);
+            ps.setObject(8, createdBy);
+            ps.setObject(9, createdBy);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new SQLException("invite insert returned no row");
+                }
+                return mapRow(rs);
+            }
+        }
+    }
+
+    private static String escapeJson(String s) {
+        if (s == null) return "";
+        return s.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     @Override

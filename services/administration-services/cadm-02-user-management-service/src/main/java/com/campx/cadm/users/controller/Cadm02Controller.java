@@ -105,19 +105,24 @@ public class Cadm02Controller implements HttpHandler {
                 return;
             }
             if ("POST".equalsIgnoreCase(method) && path.endsWith("/invite/audit-sequence")) {
-                service.requireDbPermission(scope, Cadm02PermissionMatrix.USERS_MANAGE);
                 String idem = firstNonBlank(queryParam(exchange, "idempotencyRef"), jsonField(bodyBytes, "idempotencyRef"));
                 String fault = queryParam(exchange, "fault");
                 String email = firstNonBlank(queryParam(exchange, "email"), jsonField(bodyBytes, "email"));
                 String displayName = firstNonBlank(queryParam(exchange, "fullName"), jsonField(bodyBytes, "fullName"));
                 Map<String, Object> seq = service.runInviteAuditSequence(scope, idem, fault, email, displayName);
-                int status = Boolean.TRUE.equals(seq.get("success")) ? 200 : 409;
-                if (Boolean.TRUE.equals(seq.get("resumed"))) status = 200;
-                if ("CADM02_AUDIT_UNAVAILABLE".equals(seq.get("errorCode"))
-                        || "CADM02_AUDIT_OUTCOME_UNCONFIRMED".equals(seq.get("errorCode"))) {
-                    status = 503;
+                sendJson(exchange, inviteStatus(seq), toJson(seq));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && (path.endsWith("/invite") || path.endsWith("/users/invite"))) {
+                String idem = firstNonBlank(queryParam(exchange, "idempotencyRef"), jsonField(bodyBytes, "idempotencyRef"));
+                String email = firstNonBlank(queryParam(exchange, "email"), jsonField(bodyBytes, "email"));
+                String fullName = firstNonBlank(queryParam(exchange, "fullName"), jsonField(bodyBytes, "fullName"));
+                String category = firstNonBlank(queryParam(exchange, "accountCategory"), jsonField(bodyBytes, "accountCategory"));
+                if (category == null) {
+                    category = firstNonBlank(queryParam(exchange, "category"), jsonField(bodyBytes, "category"));
                 }
-                sendJson(exchange, status, toJson(seq));
+                Map<String, Object> invited = service.inviteUser(scope, fullName, email, category, idem);
+                sendJson(exchange, inviteStatus(invited), toJson(invited));
                 return;
             }
             if ("PATCH".equalsIgnoreCase(method) && pathContainsUserId(path)) {
@@ -168,8 +173,12 @@ public class Cadm02Controller implements HttpHandler {
                     + "}";
             sendJson(exchange, 409, json);
         } catch (IllegalArgumentException bad) {
-            sendSafeError(exchange, 400, "CADM02_BAD_REQUEST",
-                    "A required reference or version was missing.", path, bad.getMessage());
+            String msg = bad.getMessage() == null ? "" : bad.getMessage();
+            String detail = msg.contains("fullName") || msg.contains("email") || msg.contains("accountCategory")
+                    || msg.contains("idempotencyRef")
+                    ? msg
+                    : "A required reference or version was missing.";
+            sendSafeError(exchange, 400, "CADM02_BAD_REQUEST", detail, path, msg);
         } catch (Exception ex) {
             logger.error("CADM-02 unexpected error path={} trace={}", path, traceId, ex);
             sendSafeError(exchange, 503, "CADM02_SERVICE_UNAVAILABLE",
@@ -178,6 +187,20 @@ public class Cadm02Controller implements HttpHandler {
         } finally {
             LogContext.clear();
         }
+    }
+
+    private static int inviteStatus(Map<String, Object> seq) {
+        if (seq == null) return 503;
+        if (Boolean.TRUE.equals(seq.get("success")) || Boolean.TRUE.equals(seq.get("resumed"))) return 200;
+        String code = seq.get("errorCode") == null ? "" : String.valueOf(seq.get("errorCode"));
+        if ("CADM02_AUDIT_UNAVAILABLE".equals(code) || "CADM02_AUDIT_OUTCOME_UNCONFIRMED".equals(code)) {
+            return 503;
+        }
+        if ("CADM02_EMAIL_EXISTS".equals(code) || "CADM02_PROFILE_WRITE_FAILED".equals(code)
+                || "CADM02_AUTH_FAILED".equals(code)) {
+            return 409;
+        }
+        return 409;
     }
 
     private static boolean pathContainsUserId(String path) {

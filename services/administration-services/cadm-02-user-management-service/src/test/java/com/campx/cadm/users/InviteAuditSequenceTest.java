@@ -138,7 +138,7 @@ public class InviteAuditSequenceTest {
 
     @Test
     public void auditConstantsAvoidPersonalValuesAndUseCadm02ActionNames() {
-        Assert.assertEquals("fullName,email,username,status", InviteAuditSequence.FIELD_NAMES);
+        Assert.assertEquals("fullName,email,accountCategory,status", InviteAuditSequence.FIELD_NAMES);
         Assert.assertFalse(InviteAuditSequence.FIELD_NAMES.contains("@"));
         Assert.assertEquals("CADM02_INVITE_INTENT", DurableAuditWriter.ACTION_INVITE_INTENT);
         Assert.assertEquals("CADM02_INVITE_OUTCOME", DurableAuditWriter.ACTION_INVITE_OUTCOME);

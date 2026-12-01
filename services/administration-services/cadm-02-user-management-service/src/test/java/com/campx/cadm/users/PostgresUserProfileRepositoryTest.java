@@ -36,6 +36,9 @@ public class PostgresUserProfileRepositoryTest {
         assertTrue(PostgresUserProfileRepository.LIST_BY_COLLEGE_SQL.contains("iam.user_profiles"));
         assertTrue(PostgresUserProfileRepository.FIND_BY_ID_SQL.contains("iam.user_profiles"));
         assertTrue(PostgresUserProfileRepository.UPDATE_DISPLAY_SQL.contains("iam.user_profiles"));
+        assertTrue(PostgresUserProfileRepository.INSERT_INVITE_SQL.contains("iam.user_profiles"));
+        assertTrue(PostgresUserProfileRepository.FIND_BY_EMAIL_SQL.contains("college_id = ?"));
         assertFalse(PostgresUserProfileRepository.LIST_BY_COLLEGE_SQL.contains("cadm02."));
+        assertFalse(PostgresUserProfileRepository.INSERT_INVITE_SQL.toLowerCase().contains("password"));
     }
 }

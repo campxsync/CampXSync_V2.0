@@ -93,8 +93,9 @@ export async function POST(req: NextRequest) {
   }
 
   const { searchParams } = new URL(req.url);
-  const action = searchParams.get('action') || 'invite-audit';
-  let path = '/api/v1/cadm/02/invite/audit-sequence';
+  const action = searchParams.get('action') || 'invite';
+  let path = '/api/v1/cadm/02/invite';
+  if (action === 'invite-audit') path = '/api/v1/cadm/02/invite/audit-sequence';
   if (action === 'deactivate') path = '/api/v1/cadm/02/deactivate';
   if (action === 'reactivate') path = '/api/v1/cadm/02/reactivate';
 

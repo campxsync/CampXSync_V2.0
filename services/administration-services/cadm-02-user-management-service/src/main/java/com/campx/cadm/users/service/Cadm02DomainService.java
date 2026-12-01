@@ -544,7 +544,7 @@ public class Cadm02DomainService {
                             new InviteAuditSequence.ProfileWriteStep() {
                                 @Override
                                 public void execute(java.sql.Connection c) {
-                                    // Profile persistence for invite lands with US-020; Auth is US-014.
+                                    // Probe path — real profile write is inviteUser (US-020).
                                 }
                             });
                 }
@@ -552,6 +552,96 @@ public class Cadm02DomainService {
         } finally {
             DurableAuditWriter.resetFaults();
         }
+    }
+
+    /**
+     * US-020 invite/create: validate → US-012 sequence with profile insert → Auth → confirmed outcome.
+     * No password. No role assignment (no application access until CADM-03).
+     */
+    public Map<String, Object> inviteUser(
+            CollegeScopeGuard.Scope scope,
+            String fullName,
+            String email,
+            String accountCategory,
+            String idempotencyRef) {
+        final String name = fullName == null ? "" : fullName.trim();
+        final String mail = email == null ? "" : email.trim().toLowerCase();
+        final String category = accountCategory == null ? "" : accountCategory.trim().toLowerCase();
+        if (name.isEmpty()) {
+            throw new IllegalArgumentException("fullName is required");
+        }
+        if (mail.isEmpty() || mail.indexOf('@') < 1) {
+            throw new IllegalArgumentException("email is required");
+        }
+        if (!"staff".equals(category) && !"faculty".equals(category)) {
+            throw new IllegalArgumentException("accountCategory must be staff or faculty");
+        }
+        final String idem = requireIdempotencyRef(idempotencyRef);
+        requireManagePermission(scope, "invite.create");
+        if (scope.tenantId == null) {
+            throw new IllegalStateException("Tenant required");
+        }
+
+        Map<String, Object> prior = idempotencyStore.findCompleted(IdempotentOperations.INVITE_CREATE, idem);
+        if (prior != null && Boolean.TRUE.equals(prior.get("success"))) {
+            Map<String, Object> resumed = new LinkedHashMap<String, Object>(prior);
+            resumed.put("resumed", Boolean.TRUE);
+            return resumed;
+        }
+
+        UserSecurityContext pre = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+        UserProfileRecord existing = pre.executeInTransaction(db, new UserSecurityContext.TransactionCallback<UserProfileRecord>() {
+            @Override
+            public UserProfileRecord execute(java.sql.Connection conn) throws java.sql.SQLException {
+                return profiles.findByEmail(conn, scope.tenantId, scope.collegeId, mail);
+            }
+        });
+        if (existing != null) {
+            Map<String, Object> dup = new LinkedHashMap<String, Object>();
+            dup.put("success", Boolean.FALSE);
+            dup.put("errorCode", "CADM02_EMAIL_EXISTS");
+            dup.put("detail", "An account with that email already exists in this college.");
+            dup.put("idempotencyRef", idem);
+            return dup;
+        }
+
+        final UUID profileId = UUID.randomUUID();
+        if (authGate instanceof AdapterBackedAuthGate) {
+            ((AdapterBackedAuthGate) authGate).setPendingInvite(mail, name);
+        }
+
+        UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+        Map<String, Object> seq = ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> execute(java.sql.Connection conn) {
+                return inviteSequence.run(conn, ctx, scope.tenantId, profileId.toString(), idem,
+                        new InviteAuditSequence.ProfileWriteStep() {
+                            @Override
+                            public void execute(java.sql.Connection c) throws Exception {
+                                profiles.insertInviteProfile(
+                                        c,
+                                        scope.tenantId,
+                                        scope.collegeId,
+                                        profileId,
+                                        mail,
+                                        name,
+                                        category,
+                                        scope.userId);
+                            }
+                        });
+            }
+        });
+
+        seq.put("profileId", profileId.toString());
+        seq.put("accountCategory", category);
+        seq.put("accountCategoryStatus", "OWNER-OPEN");
+        seq.put("hasApplicationAccess", Boolean.FALSE);
+        seq.put("accessMessage", "No application access until a role is assigned.");
+        seq.put("collegeId", scope.collegeId.toString());
+        if (Boolean.TRUE.equals(seq.get("success"))) {
+            seq.put("detail", "Invitation completed; durable audit outcome confirmed.");
+        }
+        return seq;
     }
 
     private List<Map<String, Object>> listUserMaps(CollegeScopeGuard.Scope scope) {

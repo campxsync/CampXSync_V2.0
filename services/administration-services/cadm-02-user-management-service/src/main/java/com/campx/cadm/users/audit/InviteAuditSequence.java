@@ -19,7 +19,7 @@ import java.util.UUID;
 public final class InviteAuditSequence {
 
     /** Field names only — never personal values in audit payloads. */
-    public static final String FIELD_NAMES = "fullName,email,username,status";
+    public static final String FIELD_NAMES = "fullName,email,accountCategory,status";
 
     private final AuditPort audit;
     private final ExternalAuthCallGate authGate;

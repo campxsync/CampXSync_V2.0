@@ -13,6 +13,22 @@ public interface UserProfileRepository {
 
     UserProfileRecord findById(Connection conn, UUID tenantId, UUID collegeId, UUID profileId) throws SQLException;
 
+    UserProfileRecord findByEmail(Connection conn, UUID tenantId, UUID collegeId, String email) throws SQLException;
+
+    /**
+     * Inserts a college-scoped invite profile (no roles, no credentials).
+     * Intended category is stored only in {@code preferences} (OWNER-OPEN column).
+     */
+    UserProfileRecord insertInviteProfile(
+            Connection conn,
+            UUID tenantId,
+            UUID collegeId,
+            UUID profileId,
+            String email,
+            String fullName,
+            String intendedCategory,
+            UUID createdBy) throws SQLException;
+
     /**
      * Updates permitted display fields with optimistic {@code row_version} check.
      * Always scoped by tenant + college; never writes credential fields.

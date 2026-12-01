@@ -85,6 +85,19 @@ public class IdempotencyAndVersionTest {
             }
 
             @Override
+            public UserProfileRecord findByEmail(Connection conn, UUID tenantId, UUID collegeId, String email) {
+                return null;
+            }
+
+            @Override
+            public UserProfileRecord insertInviteProfile(
+                    Connection conn, UUID tenantId, UUID collegeId, UUID profileId,
+                    String email, String fullName, String intendedCategory, UUID createdBy) {
+                return new UserProfileRecord(profileId, tenantId, collegeId, null, null,
+                        email, fullName, email, "ACTIVE", 1);
+            }
+
+            @Override
             public synchronized UserProfileRecord updateDisplayFields(
                     Connection conn, UUID tenantId, UUID collegeId, UUID profileId,
                     String fullName, String username, int expectedVersion, UUID updatedBy) throws SQLException {
