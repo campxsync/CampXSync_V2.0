@@ -4,6 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { UsersDeskChrome } from '../users-shell';
 import { collegeDeskSectionClass } from '../../college-desk-chrome';
+import {
+  CADM02_STATE_COPY,
+  Cadm02FaultSwitch,
+  Cadm02StateBanner,
+  useCadm02DevFault,
+  withCadm02Fault,
+} from '@/components/cadm/Cadm02UiStates';
 
 type UserRow = {
   id?: string;
@@ -37,6 +44,7 @@ type ListPayload = {
  * Staff/faculty DEFAULT via service filter; client search only on returned fields.
  */
 export default function CollegeUsersListPage() {
+  const [fault, setFault] = useCadm02DevFault();
   const [error, setError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,13 +53,21 @@ export default function CollegeUsersListPage() {
   const [statusFilter, setStatusFilter] = useState('ALL');
 
   useEffect(() => {
+    if (fault === 'loading' || fault === 'action-in-progress') {
+      setLoading(true);
+      setError(null);
+      setPayload(null);
+      return;
+    }
     void (async () => {
       setLoading(true);
       try {
-        const res = await fetch('/api/college/users?view=list', { cache: 'no-store' });
+        const res = await fetch(withCadm02Fault('/api/college/users?view=list', fault), {
+          cache: 'no-store',
+        });
         const body = (await res.json().catch(() => ({}))) as ListPayload;
         if (!res.ok) {
-          setError(String(body.detail || 'User administration service is not ready yet'));
+          setError(String(body.detail || CADM02_STATE_COPY.network));
           setErrorCode(String(body.errorCode || ''));
           setPayload(body);
           return;
@@ -60,14 +76,14 @@ export default function CollegeUsersListPage() {
         setError(null);
         setErrorCode(null);
       } catch {
-        setError('User administration service is not ready yet');
+        setError(CADM02_STATE_COPY.network);
         setErrorCode('UNAVAILABLE');
         setPayload(null);
       } finally {
         setLoading(false);
       }
     })();
-  }, []);
+  }, [fault]);
 
   const items = Array.isArray(payload?.items) ? payload!.items! : [];
   const filtered = useMemo(() => {
@@ -84,7 +100,18 @@ export default function CollegeUsersListPage() {
     });
   }, [items, query, statusFilter]);
 
-  const handoverBlocked = errorCode === 'CADM02_HANDOVER_REQUIRED' || /handover/i.test(error || '');
+  const handoverBlocked =
+    errorCode === 'CADM02_HANDOVER_REQUIRED' ||
+    /handover/i.test(error || '') ||
+    fault === 'handover-absent';
+  const wrongCollege =
+    errorCode === 'CADM02_SCOPE_VIOLATION' ||
+    /outside your college scope/i.test(error || '') ||
+    fault === 'wrong-college';
+  const revoked =
+    errorCode === 'CADM02_AUTHORITY_REVOKED' ||
+    /authority for this action was withdrawn/i.test(error || '') ||
+    fault === 'revoked';
 
   return (
     <UsersDeskChrome
@@ -95,19 +122,66 @@ export default function CollegeUsersListPage() {
       administrationAvailable={!handoverBlocked}
       showAdminLinks={!payload?.viewerReadOnly && !handoverBlocked}
       readOnly={payload?.viewerReadOnly === true}
+      banner={<Cadm02FaultSwitch fault={fault} onChange={setFault} />}
     >
       <section data-testid="cadm02-user-list" className={`${collegeDeskSectionClass} space-y-3 p-4`}>
-        {loading && <p data-testid="cadm02-state-loading">Loading…</p>}
+        {loading && (
+          <p data-testid="cadm02-state-loading">
+            {fault === 'action-in-progress'
+              ? CADM02_STATE_COPY.actionInProgress
+              : CADM02_STATE_COPY.loading}
+          </p>
+        )}
 
         {!loading && handoverBlocked && (
           <p data-testid="cadm02-user-list-handover-blocked" className="text-sm text-amber-950">
+            {error || CADM02_STATE_COPY.handoverAbsent}
+          </p>
+        )}
+
+        {!loading && wrongCollege && (
+          <Cadm02StateBanner
+            state="wrong-college"
+            testId="cadm02-state-wrong-college"
+            message={CADM02_STATE_COPY.wrongCollege}
+          />
+        )}
+        {!loading && revoked && (
+          <Cadm02StateBanner
+            state="revoked"
+            testId="cadm02-state-revoked"
+            message={CADM02_STATE_COPY.revoked}
+          />
+        )}
+
+        {!loading && error && !handoverBlocked && !wrongCollege && !revoked && (
+          <p
+            data-testid={
+              fault === 'auth-unavailable'
+                ? 'cadm02-state-auth-unavailable'
+                : fault === 'audit-unavailable'
+                  ? 'cadm02-state-audit-unavailable'
+                  : 'cadm02-state-unavailable'
+            }
+          >
             {error}
           </p>
         )}
 
-        {!loading && error && !handoverBlocked && (
-          <p data-testid="cadm02-state-unavailable">{error}</p>
-        )}
+        {payload?.viewerReadOnly ? (
+          <Cadm02StateBanner
+            state="read-only"
+            testId="cadm02-state-readonly"
+            message={CADM02_STATE_COPY.readOnly}
+          />
+        ) : null}
+        {payload?.viewerLimitedScope ? (
+          <Cadm02StateBanner
+            state="limited"
+            testId="cadm02-state-limited"
+            message={CADM02_STATE_COPY.limited}
+          />
+        ) : null}
 
         {!loading && !error && (
           <>
@@ -145,11 +219,21 @@ export default function CollegeUsersListPage() {
             </p>
 
             {items.length === 0 && (
-              <p data-testid="cadm02-user-list-empty" className="text-sm text-slate-700">
-                {payload?.emptyReason === 'NO_AUTHORISED_DEPARTMENT_SCOPE'
-                  ? payload.emptyDetail ||
-                    'No authorised department scope is available for this limited view.'
-                  : 'No authorised staff or faculty accounts are in scope yet.'}
+              <p
+                data-testid={
+                  payload?.emptyReason === 'NO_AUTHORISED_CATEGORIES' ||
+                  payload?.emptyReason === 'NO_AUTHORISED_DEPARTMENT_SCOPE'
+                    ? 'cadm02-user-list-no-categories'
+                    : 'cadm02-user-list-empty'
+                }
+                className="text-sm text-slate-700"
+              >
+                {payload?.emptyReason === 'NO_AUTHORISED_CATEGORIES'
+                  ? payload.emptyDetail || CADM02_STATE_COPY.noCategories
+                  : payload?.emptyReason === 'NO_AUTHORISED_DEPARTMENT_SCOPE'
+                    ? payload.emptyDetail ||
+                      'No authorised department scope is available for this limited view.'
+                    : payload?.emptyDetail || CADM02_STATE_COPY.validEmpty}
               </p>
             )}
             {payload?.viewerLimitedScope ? (
@@ -160,7 +244,7 @@ export default function CollegeUsersListPage() {
 
             {items.length > 0 && filtered.length === 0 && (
               <p data-testid="cadm02-user-list-no-match" className="text-sm text-slate-700">
-                No matching results for the current search or filter.
+                {CADM02_STATE_COPY.noSearchResults}
               </p>
             )}
 

@@ -2,6 +2,7 @@ package com.campx.cadm.users.controller;
 
 import com.campx.cadm.users.exception.ProfileVersionConflictException;
 import com.campx.cadm.users.idempotency.IdempotentOperations;
+import com.campx.cadm.users.security.Cadm02DevFaults;
 import com.campx.cadm.users.security.Cadm02PermissionDeniedException;
 import com.campx.cadm.users.security.Cadm02PermissionMatrix;
 import com.campx.cadm.users.security.CollegeScopeGuard;
@@ -62,21 +63,37 @@ public class Cadm02Controller implements HttpHandler {
             boolean handoverCompleted = service.isHandoverCompleted(auth);
             CollegeScopeGuard.Scope scope = service.requireScope(auth, clientCollege, handoverCompleted);
             boolean overviewGet = "GET".equalsIgnoreCase(method) && path.endsWith("/overview");
+            String fault = queryParam(exchange, "fault");
+            // US-031 DEV fault switch — hard errors before domain work (no production side effects).
+            Cadm02DevFaults.FaultError hard = Cadm02DevFaults.hardError(fault);
+            if (hard != null && !Cadm02DevFaults.HANDOVER_ABSENT.equals(Cadm02DevFaults.normalize(fault))) {
+                sendSafeError(exchange, hard.status, hard.errorCode, hard.detail, path, "dev-fault:" + fault);
+                return;
+            }
             // US-015: overview remains readable so S01 can show handover prerequisite; mutations stay gated.
-            if (!handoverCompleted && !overviewGet) {
+            boolean forceHandoverAbsent = Cadm02DevFaults.HANDOVER_ABSENT.equals(Cadm02DevFaults.normalize(fault));
+            if ((!handoverCompleted || forceHandoverAbsent) && !overviewGet) {
                 throw new HandoverGate.HandoverException(
                         HandoverGate.ERROR_CODE,
-                        "College user administration is available only after the first College Admin handover is completed.");
+                        Cadm02DevFaults.COPY_HANDOVER);
             }
 
             if (overviewGet) {
                 service.requireDbPermission(scope, Cadm02PermissionMatrix.USERS_VIEW);
-                sendJson(exchange, 200, toJson(service.overview(scope, handoverCompleted)));
+                boolean effectiveHandover = handoverCompleted && !forceHandoverAbsent;
+                Map<String, Object> overview = service.overview(scope, effectiveHandover);
+                if (forceHandoverAbsent) {
+                    overview.put("demoFault", Cadm02DevFaults.HANDOVER_ABSENT);
+                    overview.put("handoverMessage", Cadm02DevFaults.COPY_HANDOVER);
+                }
+                sendJson(exchange, 200, toJson(overview));
                 return;
             }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/users")) {
                 service.requireDbPermission(scope, Cadm02PermissionMatrix.USERS_VIEW);
-                sendJson(exchange, 200, toJson(service.listUsers(scope)));
+                Map<String, Object> list = service.listUsers(scope);
+                Map<String, Object> soft = Cadm02DevFaults.softListPayload(fault, list);
+                sendJson(exchange, 200, toJson(soft != null ? soft : list));
                 return;
             }
             if ("GET".equalsIgnoreCase(method) && pathContainsUserId(path)
@@ -95,7 +112,9 @@ public class Cadm02Controller implements HttpHandler {
             }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/history")) {
                 service.requireDbPermission(scope, Cadm02PermissionMatrix.HISTORY_VIEW);
-                sendJson(exchange, 200, toJson(service.history(scope)));
+                Map<String, Object> hist = service.history(scope);
+                Map<String, Object> softHist = Cadm02DevFaults.softHistoryPayload(fault, hist);
+                sendJson(exchange, 200, toJson(softHist != null ? softHist : hist));
                 return;
             }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/auth/capabilities")) {
@@ -106,7 +125,6 @@ public class Cadm02Controller implements HttpHandler {
             }
             if ("POST".equalsIgnoreCase(method) && path.endsWith("/invite/audit-sequence")) {
                 String idem = firstNonBlank(queryParam(exchange, "idempotencyRef"), jsonField(bodyBytes, "idempotencyRef"));
-                String fault = queryParam(exchange, "fault");
                 String email = firstNonBlank(queryParam(exchange, "email"), jsonField(bodyBytes, "email"));
                 String displayName = firstNonBlank(queryParam(exchange, "fullName"), jsonField(bodyBytes, "fullName"));
                 Map<String, Object> seq = service.runInviteAuditSequence(scope, idem, fault, email, displayName);

@@ -1,0 +1,121 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+
+/** Panel 8 / US-031 exact and required copy. */
+export const CADM02_STATE_COPY = {
+  loading: 'Loading…',
+  actionInProgress: 'Working…',
+  readOnly: 'Actions unavailable in read-only mode',
+  limited: 'You can only manage users in your authorised categories',
+  handoverAbsent: 'College handover is not complete for this institution',
+  wrongCollege: 'This account is outside your college scope',
+  revoked: 'Your authority for this action was withdrawn',
+  authUnavailable: 'Sign-in services are temporarily unavailable. Try again shortly.',
+  auditUnavailable: 'Audit services are temporarily unavailable. Try again shortly.',
+  network: 'User administration is temporarily unavailable. Try again shortly.',
+  noCategories: 'No authorised categories are available for this view.',
+  validEmpty: 'No authorised staff or faculty accounts are in scope yet.',
+  noSearchResults: 'No matching results for the current search or filter.',
+} as const;
+
+export type Cadm02DevFault =
+  | ''
+  | 'loading'
+  | 'empty'
+  | 'no-categories'
+  | 'handover-absent'
+  | 'wrong-college'
+  | 'revoked'
+  | 'auth-unavailable'
+  | 'audit-unavailable'
+  | 'network'
+  | 'action-in-progress';
+
+const FAULT_OPTIONS: { value: Cadm02DevFault; label: string }[] = [
+  { value: '', label: 'Default (live)' },
+  { value: 'loading', label: 'Loading (client)' },
+  { value: 'empty', label: 'Valid empty' },
+  { value: 'no-categories', label: 'No authorised categories' },
+  { value: 'handover-absent', label: 'Handover absent' },
+  { value: 'wrong-college', label: 'Wrong college' },
+  { value: 'revoked', label: 'Revoked authority' },
+  { value: 'auth-unavailable', label: 'Auth unavailable' },
+  { value: 'audit-unavailable', label: 'Audit unavailable' },
+  { value: 'network', label: 'Network / service failure' },
+  { value: 'action-in-progress', label: 'Action in progress (client)' },
+];
+
+export function useCadm02DevFault(): [Cadm02DevFault, (f: Cadm02DevFault) => void] {
+  const initial = useMemo(() => {
+    if (typeof window === 'undefined') return '' as Cadm02DevFault;
+    const v = new URLSearchParams(window.location.search).get('fault') || '';
+    return (FAULT_OPTIONS.some((o) => o.value === v) ? v : '') as Cadm02DevFault;
+  }, []);
+  const [fault, setFault] = useState<Cadm02DevFault>(initial);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (fault) url.searchParams.set('fault', fault);
+    else url.searchParams.delete('fault');
+    window.history.replaceState({}, '', url.toString());
+  }, [fault]);
+  return [fault, setFault];
+}
+
+/** DEV-only fault switch (US-031). */
+export function Cadm02FaultSwitch({
+  fault,
+  onChange,
+}: {
+  fault: Cadm02DevFault;
+  onChange: (f: Cadm02DevFault) => void;
+}) {
+  return (
+    <div
+      data-testid="cadm02-fault-switch"
+      className="mb-3 flex flex-wrap items-center gap-2 rounded border border-dashed border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950"
+    >
+      <span className="font-medium">DEV fault switch</span>
+      <select
+        data-testid="cadm02-fault-select"
+        value={fault}
+        onChange={(e) => onChange(e.target.value as Cadm02DevFault)}
+        className="rounded border border-amber-200 bg-white px-2 py-1"
+      >
+        {FAULT_OPTIONS.map((o) => (
+          <option key={o.value || 'default'} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+export function Cadm02StateBanner({
+  state,
+  message,
+  testId,
+}: {
+  state: string;
+  message: string;
+  testId: string;
+}) {
+  return (
+    <div
+      data-testid={testId}
+      data-cadm02-state={state}
+      className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+    >
+      {message}
+    </div>
+  );
+}
+
+/** Append fault to a college users API URL when it must reach the gateway. */
+export function withCadm02Fault(url: string, fault: Cadm02DevFault): string {
+  if (!fault || fault === 'loading' || fault === 'action-in-progress') return url;
+  const join = url.includes('?') ? '&' : '?';
+  return `${url}${join}fault=${encodeURIComponent(fault)}`;
+}

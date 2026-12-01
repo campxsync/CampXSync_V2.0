@@ -69,9 +69,10 @@ export function UsersDeskChrome({
       {readOnly ? (
         <div
           data-testid="cadm02-readonly-banner"
+          data-cadm02-state="read-only"
           className={`${collegeDeskSectionClass} border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800`}
         >
-          View only — create, edit, deactivate and role assignment controls are not available for your role.
+          Actions unavailable in read-only mode
         </div>
       ) : null}
       <nav data-testid="cadm02-users-nav" className="flex flex-wrap gap-2 text-sm">

@@ -4,6 +4,11 @@ import { useEffect, useState } from 'react';
 import { UsersDeskChrome } from '../users-shell';
 import { collegeDeskSectionClass } from '../../college-desk-chrome';
 import { ChangeResultPanel, type SaveResult } from '@/components/cadm/ChangeResultPanel';
+import {
+  CADM02_STATE_COPY,
+  Cadm02FaultSwitch,
+  useCadm02DevFault,
+} from '@/components/cadm/Cadm02UiStates';
 
 function validateInvite(fullName: string, email: string, category: string): string | null {
   if (!fullName.trim()) return 'Enter a full name.';
@@ -22,6 +27,7 @@ function validateInvite(fullName: string, email: string, category: string): stri
  * No password. Success only after durable audit outcome confirms.
  */
 export default function CollegeUsersInvitePage() {
+  const [fault, setFault] = useCadm02DevFault();
   const [readOnly, setReadOnly] = useState(false);
   const [collegeName, setCollegeName] = useState<string | null>(null);
   const [posture, setPosture] = useState<string | undefined>();
@@ -31,6 +37,7 @@ export default function CollegeUsersInvitePage() {
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SaveResult | null>(null);
+  const actionBusy = submitting || fault === 'action-in-progress';
 
   useEffect(() => {
     void (async () => {
@@ -163,7 +170,14 @@ export default function CollegeUsersInvitePage() {
       viewerPosture={posture}
       readOnly={readOnly}
       showAdminLinks={!readOnly}
+      banner={<Cadm02FaultSwitch fault={fault} onChange={setFault} />}
     >
+      {actionBusy ? (
+        <p data-testid="cadm02-state-action-in-progress" className="mb-2 text-sm text-slate-700">
+          {CADM02_STATE_COPY.actionInProgress}
+        </p>
+      ) : null}
+
       {result ? (
         <div data-testid="cadm02-invite-result">
           <ChangeResultPanel result={result} onDismiss={() => setResult(null)} />
@@ -232,10 +246,10 @@ export default function CollegeUsersInvitePage() {
           <button
             type="submit"
             data-testid="cadm02-invite-submit"
-            disabled={submitting}
+            disabled={actionBusy}
             className="rounded bg-[#1F6FEB] px-3 py-2 text-sm text-white disabled:opacity-60"
           >
-            {submitting ? 'Submitting…' : 'Send invite'}
+            {actionBusy ? CADM02_STATE_COPY.actionInProgress : 'Send invite'}
           </button>
         </form>
       )}

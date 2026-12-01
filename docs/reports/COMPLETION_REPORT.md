@@ -2427,3 +2427,26 @@ IADM-03 `mvn test` PASS; `Iadm03GatewayRouteTest` PASS; live health 200.
 
 ### Stop
 Await `APPROVED S0` / `APPROVED S0 COMMIT` before S1. Re-run 56-cell matrix before S1 demo.
+
+---
+
+## Entry — CADM-02-US-031 Panel 8 UI states (2026-12-01)
+
+**Task ID:** CADM-02-US-031  
+**Mode:** IMPLEMENT (DEV; local commit; no push)  
+**Branch:** `feature/java-backend-integration`
+
+### Scope completed
+- `Cadm02DevFaults` + controller `fault=` hard/soft paths (handover, wrong college, revoked, auth/audit/network, empty, no-categories).
+- Shared `Cadm02UiStates` fault switch on overview/list/history/invite; BFF forwards safe fault tokens.
+- Panel 8 exact copy for read-only banner; validation + Working… on invite.
+- Unit `Cadm02DevFaultsTest` PASS; `tsc --noEmit` 0; headed `cadm02_us031_headed.mjs` **15/15 PASS**.
+
+### Evidence
+`docs/cadm/cadm-02/evidence/US031_UI_STATES.md`, `docs/cadm/cadm-02/evidence/us031/DEMO.md`.
+
+### Status
+**partially completed** — Stitch side-by-side deferred; R08 limited actor seed still pending.
+
+### Stop
+Await `APPROVED US-031` / `APPROVED US-031 COMMIT` before treating as closed; next story US-032 when authorized.

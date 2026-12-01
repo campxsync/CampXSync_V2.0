@@ -1,15 +1,15 @@
 # Next Task
 
-**STATUS: CADM-02 through US-030 partially completed (local commits; not pushed). Continue S5 US-031.**
+**STATUS: CADM-02 through US-031 partially completed (local commits; not pushed). Continue S5 US-032.**
 
 ## Closed this cycle
 
 | Story | Status | Evidence |
 |---|---|---|
-| US-030 | partially completed | `US030_HISTORY.md` / `us030/DEMO.md` (7/7) |
+| US-031 | partially completed | `US031_UI_STATES.md` / `us031/DEMO.md` (15/15) |
 
 ## Next authorized story
 
-**CADM-02-US-031** — Required UI states on every screen.
+**CADM-02-US-032** — (next S5 story per CADM-02 backlog).
 
 Constraints unchanged: DEV only; local commits; **do not push**.

@@ -3,6 +3,13 @@
 import { useEffect, useState } from 'react';
 import { UsersDeskChrome } from '../users-shell';
 import { collegeDeskSectionClass } from '../../college-desk-chrome';
+import {
+  CADM02_STATE_COPY,
+  Cadm02FaultSwitch,
+  Cadm02StateBanner,
+  useCadm02DevFault,
+  withCadm02Fault,
+} from '@/components/cadm/Cadm02UiStates';
 
 type HistoryItem = {
   auditReference?: string | null;
@@ -24,6 +31,7 @@ type HistoryPayload = {
   valuesRevealed?: boolean;
   detail?: string;
   errorCode?: string;
+  emptyDetail?: string;
 };
 
 function outcomeClass(outcome?: string | null) {
@@ -35,6 +43,7 @@ function outcomeClass(outcome?: string | null) {
 }
 
 export default function CollegeUsersHistoryPage() {
+  const [fault, setFault] = useCadm02DevFault();
   const [error, setError] = useState<string | null>(null);
   const [forbidden, setForbidden] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -44,10 +53,20 @@ export default function CollegeUsersHistoryPage() {
   const [posture, setPosture] = useState<string | undefined>();
 
   useEffect(() => {
+    if (fault === 'loading' || fault === 'action-in-progress') {
+      setLoading(true);
+      setError(null);
+      setForbidden(false);
+      setBody(null);
+      return;
+    }
     void (async () => {
       setLoading(true);
       try {
-        const overviewRes = await fetch('/api/college/users?view=overview', { cache: 'no-store' });
+        const overviewRes = await fetch(
+          withCadm02Fault('/api/college/users?view=overview', fault),
+          { cache: 'no-store' }
+        );
         const overview = await overviewRes.json().catch(() => ({}));
         if (overviewRes.ok) {
           setReadOnly(overview.viewerReadOnly === true);
@@ -55,17 +74,19 @@ export default function CollegeUsersHistoryPage() {
           setPosture(overview.viewerPosture);
         }
 
-        const res = await fetch('/api/college/users?view=history', { cache: 'no-store' });
+        const res = await fetch(withCadm02Fault('/api/college/users?view=history', fault), {
+          cache: 'no-store',
+        });
         const json = (await res.json().catch(() => ({}))) as HistoryPayload;
         if (res.status === 403) {
           setForbidden(true);
           setError(String(json.detail || 'You do not have access to this view'));
-          setBody(null);
+          setBody(json);
           return;
         }
         if (!res.ok) {
           setForbidden(false);
-          setError(String(json.detail || 'User administration service is not ready yet'));
+          setError(String(json.detail || CADM02_STATE_COPY.network));
           setBody(null);
           return;
         }
@@ -73,15 +94,23 @@ export default function CollegeUsersHistoryPage() {
         setForbidden(false);
         setError(null);
       } catch {
-        setError('User administration service is not ready yet');
+        setError(CADM02_STATE_COPY.network);
         setBody(null);
       } finally {
         setLoading(false);
       }
     })();
-  }, []);
+  }, [fault]);
 
   const items = Array.isArray(body?.items) ? body!.items! : [];
+  const wrongCollege =
+    /outside your college scope/i.test(error || '') ||
+    body?.errorCode === 'CADM02_SCOPE_VIOLATION' ||
+    fault === 'wrong-college';
+  const revoked =
+    /authority for this action was withdrawn/i.test(error || '') ||
+    body?.errorCode === 'CADM02_AUTHORITY_REVOKED' ||
+    fault === 'revoked';
 
   return (
     <UsersDeskChrome
@@ -91,6 +120,7 @@ export default function CollegeUsersHistoryPage() {
       viewerPosture={posture || body?.viewerPosture}
       showAdminLinks={!readOnly}
       readOnly={readOnly}
+      banner={<Cadm02FaultSwitch fault={fault} onChange={setFault} />}
     >
       <section data-testid="cadm02-history" className={`${collegeDeskSectionClass} space-y-3 p-4`}>
         <p className="text-xs text-slate-500" data-testid="cadm02-history-refs-only">
@@ -98,17 +128,49 @@ export default function CollegeUsersHistoryPage() {
           {body?.source ? ` · ${body.source}` : ''}.
         </p>
 
-        {loading && <p data-testid="cadm02-state-loading">Loading…</p>}
-        {!loading && forbidden && (
+        {loading && (
+          <p data-testid="cadm02-state-loading">
+            {fault === 'action-in-progress'
+              ? CADM02_STATE_COPY.actionInProgress
+              : CADM02_STATE_COPY.loading}
+          </p>
+        )}
+        {!loading && forbidden && wrongCollege && (
+          <Cadm02StateBanner
+            state="wrong-college"
+            testId="cadm02-state-wrong-college"
+            message={CADM02_STATE_COPY.wrongCollege}
+          />
+        )}
+        {!loading && forbidden && revoked && (
+          <Cadm02StateBanner
+            state="revoked"
+            testId="cadm02-state-revoked"
+            message={CADM02_STATE_COPY.revoked}
+          />
+        )}
+        {!loading && forbidden && !wrongCollege && !revoked && (
           <p data-testid="cadm02-history-forbidden" className="text-sm text-amber-950">
             {error || 'History is not available for your role.'}
           </p>
         )}
         {!loading && !forbidden && error && (
-          <p data-testid="cadm02-state-unavailable">{error}</p>
+          <p
+            data-testid={
+              fault === 'auth-unavailable'
+                ? 'cadm02-state-auth-unavailable'
+                : fault === 'audit-unavailable'
+                  ? 'cadm02-state-audit-unavailable'
+                  : 'cadm02-state-unavailable'
+            }
+          >
+            {error}
+          </p>
         )}
         {!loading && !forbidden && !error && items.length === 0 && (
-          <p data-testid="cadm02-history-empty">No history rows in scope yet.</p>
+          <p data-testid="cadm02-history-empty">
+            {body?.emptyDetail || 'No history rows in scope yet.'}
+          </p>
         )}
         {!loading && !forbidden && !error && items.length > 0 && (
           <div className="overflow-x-auto" data-testid="cadm02-history-table">

@@ -62,6 +62,17 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ errorCode: 'BAD_REQUEST', detail: 'Unknown view' }, { status: 400 });
   }
 
+  // US-031 DEV fault switch — forward only known safe fault tokens.
+  const fault = searchParams.get('fault');
+  if (
+    fault &&
+    /^(empty|no-categories|handover-absent|wrong-college|revoked|auth-unavailable|audit-unavailable|network|service)$/i.test(
+      fault
+    )
+  ) {
+    path += (path.includes('?') ? '&' : '?') + `fault=${encodeURIComponent(fault)}`;
+  }
+
   try {
     const res = await fetchFromGateway(path, { method: 'GET', requireAuth: true });
     const text = await res.text();

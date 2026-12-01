@@ -4,6 +4,13 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { UsersDeskChrome } from './users-shell';
 import { collegeDeskSectionClass } from '../college-desk-chrome';
+import {
+  CADM02_STATE_COPY,
+  Cadm02FaultSwitch,
+  Cadm02StateBanner,
+  useCadm02DevFault,
+  withCadm02Fault,
+} from '@/components/cadm/Cadm02UiStates';
 
 type OverviewPayload = {
   collegeId?: string;
@@ -15,6 +22,7 @@ type OverviewPayload = {
   handoverCompleted?: boolean;
   administrationAvailable?: boolean;
   administrationPrerequisite?: string;
+  handoverMessage?: string;
   roleAssignmentAvailable?: boolean;
   roleAssignmentMessage?: string;
   itemCount?: number;
@@ -25,18 +33,31 @@ type OverviewPayload = {
 };
 
 /**
- * CADM-02 S01 — User Administration Overview (US-015).
- * College context + posture + handover; no fake admin actions.
+ * CADM-02 S01 — User Administration Overview (US-015 / US-031 states).
  */
 export default function CollegeUsersOverviewPage() {
+  const [fault, setFault] = useCadm02DevFault();
   const [state, setState] = useState<'loading' | 'unavailable' | 'forbidden' | 'loaded'>('loading');
   const [data, setData] = useState<OverviewPayload | null>(null);
   const [detail, setDetail] = useState<string>('Loading…');
 
   useEffect(() => {
+    if (fault === 'loading') {
+      setState('loading');
+      setDetail(CADM02_STATE_COPY.loading);
+      return;
+    }
+    if (fault === 'action-in-progress') {
+      setState('loading');
+      setDetail(CADM02_STATE_COPY.actionInProgress);
+      return;
+    }
     void (async () => {
+      setState('loading');
       try {
-        const res = await fetch('/api/college/users?view=overview', { cache: 'no-store' });
+        const res = await fetch(withCadm02Fault('/api/college/users?view=overview', fault), {
+          cache: 'no-store',
+        });
         const body = (await res.json().catch(() => ({}))) as OverviewPayload;
         if (res.status === 403) {
           setState('forbidden');
@@ -46,21 +67,34 @@ export default function CollegeUsersOverviewPage() {
         }
         if (!res.ok) {
           setState('unavailable');
-          setDetail(String(body.detail || 'User administration service is not ready yet'));
+          setDetail(String(body.detail || CADM02_STATE_COPY.network));
           return;
         }
         setData(body);
         setState('loaded');
       } catch {
         setState('unavailable');
-        setDetail('User administration service is not ready yet');
+        setDetail(CADM02_STATE_COPY.network);
       }
     })();
-  }, []);
+  }, [fault]);
 
   const handoverOk = data?.handoverCompleted === true;
   const adminAvailable = data?.administrationAvailable === true;
   const readOnly = data?.viewerReadOnly === true;
+  const limited = data?.viewerLimitedScope === true;
+
+  const forbiddenCode = String((data as OverviewPayload | null)?.errorCode || '');
+  const showWrongCollege =
+    state === 'forbidden' &&
+    (/outside your college scope/i.test(detail) ||
+      forbiddenCode === 'CADM02_SCOPE_VIOLATION' ||
+      fault === 'wrong-college');
+  const showRevoked =
+    state === 'forbidden' &&
+    (/authority for this action was withdrawn/i.test(detail) ||
+      forbiddenCode === 'CADM02_AUTHORITY_REVOKED' ||
+      fault === 'revoked');
 
   return (
     <UsersDeskChrome
@@ -73,6 +107,7 @@ export default function CollegeUsersOverviewPage() {
       readOnly={readOnly}
       banner={
         <>
+          <Cadm02FaultSwitch fault={fault} onChange={setFault} />
           <div
             data-testid="cadm02-role-assignment-unavailable"
             className={`${collegeDeskSectionClass} border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950`}
@@ -84,19 +119,64 @@ export default function CollegeUsersOverviewPage() {
               data-testid="cadm02-handover-absent"
               className={`${collegeDeskSectionClass} border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950`}
             >
-              {data?.administrationPrerequisite ||
-                'College handover is not complete for this institution'}
+              {data?.handoverMessage ||
+                data?.administrationPrerequisite ||
+                CADM02_STATE_COPY.handoverAbsent}
             </div>
           )}
+          {readOnly ? (
+            <Cadm02StateBanner
+              state="read-only"
+              testId="cadm02-state-readonly"
+              message={CADM02_STATE_COPY.readOnly}
+            />
+          ) : null}
+          {limited ? (
+            <Cadm02StateBanner
+              state="limited"
+              testId="cadm02-state-limited"
+              message={CADM02_STATE_COPY.limited}
+            />
+          ) : null}
         </>
       }
     >
       <section data-testid="cadm02-overview" className={`${collegeDeskSectionClass} space-y-4 p-4`}>
-        {state === 'loading' && <p data-testid="cadm02-state-loading">Loading…</p>}
-        {state === 'unavailable' && (
-          <p data-testid="cadm02-state-unavailable">{detail}</p>
+        {state === 'loading' && (
+          <p data-testid="cadm02-state-loading">
+            {fault === 'action-in-progress'
+              ? CADM02_STATE_COPY.actionInProgress
+              : CADM02_STATE_COPY.loading}
+          </p>
         )}
-        {state === 'forbidden' && (
+        {state === 'unavailable' && (
+          <p
+            data-testid={
+              fault === 'auth-unavailable'
+                ? 'cadm02-state-auth-unavailable'
+                : fault === 'audit-unavailable'
+                  ? 'cadm02-state-audit-unavailable'
+                  : 'cadm02-state-unavailable'
+            }
+          >
+            {detail}
+          </p>
+        )}
+        {state === 'forbidden' && showWrongCollege && (
+          <Cadm02StateBanner
+            state="wrong-college"
+            testId="cadm02-state-wrong-college"
+            message={CADM02_STATE_COPY.wrongCollege}
+          />
+        )}
+        {state === 'forbidden' && showRevoked && (
+          <Cadm02StateBanner
+            state="revoked"
+            testId="cadm02-state-revoked"
+            message={CADM02_STATE_COPY.revoked}
+          />
+        )}
+        {state === 'forbidden' && !showWrongCollege && !showRevoked && (
           <p data-testid="cadm02-state-forbidden">{detail}</p>
         )}
         {state === 'loaded' && data && (
