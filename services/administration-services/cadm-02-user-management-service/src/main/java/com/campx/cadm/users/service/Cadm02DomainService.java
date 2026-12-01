@@ -236,8 +236,17 @@ public class Cadm02DomainService {
     public Map<String, Object> listUsers(CollegeScopeGuard.Scope scope) {
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("collegeId", scope.collegeId.toString());
+        out.put("collegeName", loadCollegeName(scope));
         out.put("profileStore", "iam.user_profiles");
-        out.put("items", listUserMaps(scope));
+        out.put("viewerPosture", postureLabel(scope.role));
+        out.put("viewerReadOnly", Boolean.valueOf(Cadm02PermissionMatrix.isReadOnlyActor(scope.role)));
+        out.put("accountCategoryStatus", "OWNER-OPEN");
+        out.put("includedScope", "staff_faculty_default");
+        out.put("excludedRoles", Arrays.asList("STUDENT", "PARENT", "GUARDIAN"));
+        out.put("filterableFields", Arrays.asList("fullName", "email", "status", "username"));
+        List<Map<String, Object>> items = listUserMaps(scope);
+        out.put("itemCount", Integer.valueOf(items.size()));
+        out.put("items", items);
         return out;
     }
 

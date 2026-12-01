@@ -20,10 +20,25 @@ public class PostgresUserProfileRepository implements UserProfileRepository {
     public static final String SAFE_SELECT_COLUMNS =
             "id, tenant_id, college_id, department_id, person_id, email, full_name, username, status, row_version";
 
+    /**
+     * Staff/faculty DEFAULT list (US-016): college-scoped profiles excluding active
+     * STUDENT / PARENT / GUARDIAN role assignments. Account-category column remains OWNER-OPEN.
+     */
     public static final String LIST_BY_COLLEGE_SQL =
-            "SELECT " + SAFE_SELECT_COLUMNS + " FROM iam.user_profiles "
-                    + "WHERE tenant_id = ? AND college_id = ? AND deleted_at IS NULL "
-                    + "ORDER BY full_name ASC, email ASC";
+            "SELECT up.id, up.tenant_id, up.college_id, up.department_id, up.person_id, "
+                    + "up.email, up.full_name, up.username, up.status, up.row_version "
+                    + "FROM iam.user_profiles up "
+                    + "WHERE up.tenant_id = ? AND up.college_id = ? AND up.deleted_at IS NULL "
+                    + "AND NOT EXISTS ("
+                    + "  SELECT 1 FROM iam.role_assignments ra "
+                    + "  INNER JOIN iam.roles r ON r.id = ra.role_id "
+                    + "  WHERE ra.user_id = up.id AND ra.deleted_at IS NULL "
+                    + "    AND (ra.valid_to IS NULL OR ra.valid_to > now()) "
+                    + "    AND upper(coalesce(r.code, r.name)) IN ("
+                    + "      'STUDENT','R25','PARENT','GUARDIAN','R26','R27'"
+                    + "    )"
+                    + ") "
+                    + "ORDER BY up.full_name ASC, up.email ASC";
 
     public static final String FIND_BY_ID_SQL =
             "SELECT " + SAFE_SELECT_COLUMNS + " FROM iam.user_profiles "
