@@ -2488,3 +2488,18 @@ Await `APPROVED US-032` before treating as closed; next story US-033 when author
 
 ### Status
 Both **partially completed** (Stitch side-by-side deferred). S5 closed for implementation.
+
+---
+
+## Entry — CADM-02 S6 close-out US-035…042 (2026-12-01)
+
+**Mode:** IMPLEMENT / REPORT (DEV; local commits; no push)
+
+- US-035 persona matrix + headed 9/9 (R05/R08 NOT VERIFIED).
+- US-036 synthetic/cleanup dry-run.
+- US-037 headed checklist index.
+- US-038 legacy reconciliation proposal.
+- US-039 `CLOSE_OUT_REPORT.md`.
+- US-040…042 Held (CADM-03 missing).
+
+Carry-over listed in close-out report. **Do not push.**

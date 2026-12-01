@@ -1,7 +1,7 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-01 (CADM-02 through US-034 S5 close; local only; do not push)
+**Updated:** 2026-12-01 (CADM-02 S0–S6 local close-out; R2 Held; not pushed)
 
 ## Owner decisions – CADM-02 User Management kickoff (01-12-2026)
 
@@ -47,7 +47,13 @@
 | US-032 | **partially completed** — authority revoked mid-session; headed 7/7; Stitch deferred |
 | US-033 | **partially completed** — safe errors envelope; headed 6/6; Stitch deferred |
 | US-034 | **partially completed** — S06 unavailable + no role-grant path; headed 5/5; Stitch deferred |
-| Next | Continue S6 US-035; R08 still missing for US-019 |
+| US-035 | **partially completed** — persona matrix + headed 9/9; R05/R08 NOT VERIFIED |
+| US-036 | **partially completed** — DEMO domain reuse + dry-run cleanup script |
+| US-037 | **partially completed** — headed checklist maps prior demos; mega-film deferred |
+| US-038 | **Report delivered** — legacy reconciliation proposal only |
+| US-039 | **Report delivered** — `docs/cadm/cadm-02/CLOSE_OUT_REPORT.md` |
+| US-040…042 | **Held (Release 2)** — CADM-03 NOT FOUND |
+| Next | Owner review of CADM-02 close-out; R08/R05/Stitch carry-over; do not push |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 
