@@ -1,10 +1,15 @@
 package com.campx.cadm.users.service;
 
+import com.campx.cadm.users.audit.DurableAuditWriter;
+import com.campx.cadm.users.audit.ExternalAuthCallGate;
+import com.campx.cadm.users.audit.InviteAuditSequence;
+import com.campx.cadm.users.audit.SharedAuditPort;
 import com.campx.cadm.users.config.DatabaseConnectionManager;
 import com.campx.cadm.users.model.UserProfileRecord;
 import com.campx.cadm.users.repository.PostgresUserProfileRepository;
 import com.campx.cadm.users.repository.UserProfileRepository;
 import com.campx.cadm.users.security.Cadm02PermissionDeniedException;
+import com.campx.cadm.users.security.Cadm02PermissionMatrix;
 import com.campx.cadm.users.security.CollegeScopeGuard;
 import com.campx.cadm.users.security.GatewayHmacVerifier;
 import com.campx.cadm.users.security.HandoverGate;
@@ -24,14 +29,24 @@ public class Cadm02DomainService {
 
     private final DatabaseConnectionManager db;
     private final UserProfileRepository profiles;
+    private final InviteAuditSequence inviteSequence;
+    private final ExternalAuthCallGate.RecordingStub authStub;
 
     public Cadm02DomainService() {
-        this(DatabaseConnectionManager.getInstance(), new PostgresUserProfileRepository());
+        this(DatabaseConnectionManager.getInstance(), new PostgresUserProfileRepository(),
+                new ExternalAuthCallGate.RecordingStub());
     }
 
     public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles) {
+        this(db, profiles, new ExternalAuthCallGate.RecordingStub());
+    }
+
+    public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles,
+                               ExternalAuthCallGate.RecordingStub authStub) {
         this.db = db;
         this.profiles = profiles == null ? new PostgresUserProfileRepository() : profiles;
+        this.authStub = authStub == null ? new ExternalAuthCallGate.RecordingStub() : authStub;
+        this.inviteSequence = new InviteAuditSequence(new SharedAuditPort(), this.authStub);
     }
 
     public Map<String, Object> health() {
@@ -188,6 +203,43 @@ public class Cadm02DomainService {
         out.put("items", Collections.emptyList());
         out.put("auditStore", "shared-audit-only");
         return out;
+    }
+
+    /**
+     * US-012 invite/create audit sequence probe (Auth gate is stub until US-014).
+     * Fault: {@code intent-unavailable} | {@code outcome-unconfirmed}.
+     */
+    public Map<String, Object> runInviteAuditSequence(CollegeScopeGuard.Scope scope, String idempotencyRef, String fault) {
+        requireDbPermission(scope, Cadm02PermissionMatrix.USERS_MANAGE);
+        if (scope.tenantId == null) {
+            throw new IllegalStateException("Tenant required");
+        }
+        final String idem = (idempotencyRef == null || idempotencyRef.trim().isEmpty())
+                ? UUID.randomUUID().toString() : idempotencyRef.trim();
+        final String entityRef = UUID.randomUUID().toString();
+        DurableAuditWriter.resetFaults();
+        if ("intent-unavailable".equalsIgnoreCase(fault)) {
+            DurableAuditWriter.setAuditUnavailableFault(true);
+        } else if ("outcome-unconfirmed".equalsIgnoreCase(fault)) {
+            DurableAuditWriter.setOutcomeUnconfirmedFault(true);
+        }
+        try {
+            UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+            return ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<Map<String, Object>>() {
+                @Override
+                public Map<String, Object> execute(java.sql.Connection conn) {
+                    return inviteSequence.run(conn, ctx, scope.tenantId, entityRef, idem,
+                            new InviteAuditSequence.ProfileWriteStep() {
+                                @Override
+                                public void execute(java.sql.Connection c) {
+                                    // Profile persistence for invite lands with US-020/US-014; sequence only.
+                                }
+                            });
+                }
+            });
+        } finally {
+            DurableAuditWriter.resetFaults();
+        }
     }
 
     private List<Map<String, Object>> listUserMaps(CollegeScopeGuard.Scope scope) {

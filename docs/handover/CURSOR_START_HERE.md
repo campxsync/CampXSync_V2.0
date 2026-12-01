@@ -2,13 +2,13 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-01 (CADM-02 US-009 DEV DDL applied; US-010/011 done; local commits; not pushed)
+**Last current-state refresh:** 2026-12-01 (CADM-02 through US-012; US-009 DDL applied; local commits; not pushed)
 
 ---
 
 ## What to do next
 
-1. Continue CADM-02 **US-012** durable audit (then US-013…014).
+1. Continue CADM-02 **US-013** idempotency/version (then US-014 Auth adapter).
 2. R08 HOD assignment still missing — US-009 R08 probe **NOT VERIFIED**.
 3. Shell `/college/users*`; service `:8108`. Push **not** authorized unless you say so.
 
@@ -27,7 +27,7 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 7. **FORCE RLS** on `core.colleges`: still **false**.
 8. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
 9. **Personas:** R08 HOD login missing; R05 email mismatch noted in Step 0.
-10. **Next:** US-012 durable audit intent/outcome; cadm02 keys live on DEV (R08 NOT VERIFIED).
+10. **Next:** US-013 idempotency/version; cadm02 keys live on DEV (R08 NOT VERIFIED).
 ---
 
 ## 2. File Map & Project Artifacts

@@ -80,6 +80,19 @@ public class Cadm02Controller implements HttpHandler {
                 sendJson(exchange, 200, toJson(service.history(scope)));
                 return;
             }
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/invite/audit-sequence")) {
+                service.requireDbPermission(scope, Cadm02PermissionMatrix.USERS_MANAGE);
+                String idem = queryParam(exchange, "idempotencyRef");
+                String fault = queryParam(exchange, "fault");
+                Map<String, Object> seq = service.runInviteAuditSequence(scope, idem, fault);
+                int status = Boolean.TRUE.equals(seq.get("success")) ? 200 : 409;
+                if ("CADM02_AUDIT_UNAVAILABLE".equals(seq.get("errorCode"))
+                        || "CADM02_AUDIT_OUTCOME_UNCONFIRMED".equals(seq.get("errorCode"))) {
+                    status = 503;
+                }
+                sendJson(exchange, status, toJson(seq));
+                return;
+            }
             sendSafeError(exchange, 404, "CADM02_NOT_FOUND",
                     "That page or action could not be found.", path, "route not found");
         } catch (CollegeScopeGuard.ScopeException scopeEx) {
