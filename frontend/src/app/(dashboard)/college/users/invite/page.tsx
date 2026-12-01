@@ -125,6 +125,19 @@ export default function CollegeUsersInvitePage() {
         });
         return;
       }
+      if (
+        body.errorCode === 'CADM02_AUDIT_OUTCOME_UNCONFIRMED' ||
+        String(body.detail || '').includes('could not be confirmed')
+      ) {
+        setResult({
+          outcome: 'unknown',
+          message: 'The result could not be confirmed',
+          field: 'invite',
+          code: body.errorCode || null,
+          auditReference: body.intentAuditId || null,
+        });
+        return;
+      }
       setResult({
         outcome: 'technical',
         message: String(body.detail || 'The result could not be confirmed'),

@@ -1,8 +1,14 @@
 'use client';
 
-import { AlertCircle, CheckCircle2, RefreshCw, ShieldAlert, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, HelpCircle, RefreshCw, ShieldAlert, X } from 'lucide-react';
 
-export type SaveOutcome = 'saved' | 'blocked' | 'validation' | 'conflict' | 'technical';
+export type SaveOutcome =
+  | 'saved'
+  | 'blocked'
+  | 'validation'
+  | 'conflict'
+  | 'technical'
+  | 'unknown';
 
 export type SaveResult = {
   outcome?: SaveOutcome | string;
@@ -18,12 +24,14 @@ export type SaveResult = {
   delegationOutcome?: string | null;
 };
 
+const UNKNOWN_MESSAGE = 'The result could not be confirmed';
+
 const TONE: Record<
   SaveOutcome,
   { title: string; border: string; bg: string; icon: typeof CheckCircle2; testId: string }
 > = {
   saved: {
-    title: 'Saved',
+    title: 'Confirmed success',
     border: 'border-emerald-300',
     bg: 'bg-emerald-50',
     icon: CheckCircle2,
@@ -57,6 +65,13 @@ const TONE: Record<
     icon: AlertCircle,
     testId: 'cadm01-s06-technical',
   },
+  unknown: {
+    title: 'Outcome unknown',
+    border: 'border-slate-400',
+    bg: 'bg-slate-50',
+    icon: HelpCircle,
+    testId: 'cadm01-s06-unknown',
+  },
 };
 
 function normalize(outcome?: string | null): SaveOutcome {
@@ -65,23 +80,30 @@ function normalize(outcome?: string | null): SaveOutcome {
   if (o === 'blocked') return 'blocked';
   if (o === 'validation') return 'validation';
   if (o === 'conflict') return 'conflict';
+  if (o === 'unknown' || o === 'unconfirmed' || o === 'outcome_unknown') return 'unknown';
   return 'technical';
 }
 
-/** S06 Change Result panel — Stitch-matched post-save banner; no review/approval step. */
+/** S07 Change Result panel — no pre-save review/approval step (US-027). */
 export function ChangeResultPanel({
   result,
   onDismiss,
   onReload,
+  onRetry,
 }: {
   result: SaveResult;
   onDismiss: () => void;
   onReload?: () => void;
+  onRetry?: () => void;
 }) {
   const key = normalize(result.outcome);
   const tone = TONE[key];
   const Icon = tone.icon;
-  const message = result.message || result.detail || 'Save outcome recorded.';
+  const rawMessage = result.message || result.detail || '';
+  const message =
+    key === 'unknown'
+      ? UNKNOWN_MESSAGE
+      : rawMessage || (key === 'technical' ? UNKNOWN_MESSAGE : 'Save outcome recorded.');
 
   return (
     <section
@@ -95,10 +117,12 @@ export function ChangeResultPanel({
           <Icon className="mt-0.5 h-5 w-5 shrink-0 text-cx-ink" />
           <div className="min-w-0 space-y-1">
             <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-cx-muted">
-              S06 Change Result · no approval step
+              S07 Change Result · no approval step
             </p>
             <h3 className="font-display text-base font-semibold text-cx-ink">{tone.title}</h3>
-            <p className="text-sm text-cx-ink">{message}</p>
+            <p className="text-sm text-cx-ink" data-testid="cadm01-s06-message">
+              {message}
+            </p>
             <dl className="mt-2 grid gap-1 text-xs text-cx-muted sm:grid-cols-2">
               <div>
                 Field: <span className="font-mono text-cx-ink">{result.field || '—'}</span>
@@ -139,7 +163,7 @@ export function ChangeResultPanel({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {(key === 'conflict' || key === 'technical') && onReload && (
+          {(key === 'conflict' || key === 'technical' || key === 'unknown') && onReload && (
             <button
               type="button"
               className="rounded border border-cx-line bg-white px-3 py-1.5 text-xs font-medium text-cx-ink"
@@ -147,6 +171,16 @@ export function ChangeResultPanel({
               data-testid="cadm01-s06-reload"
             >
               Reload
+            </button>
+          )}
+          {key === 'unknown' && onRetry && (
+            <button
+              type="button"
+              className="rounded border border-cx-line bg-white px-3 py-1.5 text-xs font-medium text-cx-ink"
+              onClick={onRetry}
+              data-testid="cadm01-s06-retry"
+            >
+              Retry
             </button>
           )}
           <button

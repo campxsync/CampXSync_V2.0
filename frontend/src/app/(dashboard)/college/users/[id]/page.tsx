@@ -191,6 +191,20 @@ export default function CollegeUserDetailPage() {
         });
         return;
       }
+      if (
+        json.errorCode === 'CADM02_AUDIT_OUTCOME_UNCONFIRMED' ||
+        String(json.detail || '').includes('could not be confirmed')
+      ) {
+        setResult({
+          outcome: 'unknown',
+          message: 'The result could not be confirmed',
+          field: 'fullName',
+          code: json.errorCode || null,
+          auditReference: json.intentAuditId || null,
+          previousValue: baselineName,
+        });
+        return;
+      }
       setResult({
         outcome: 'technical',
         message: String(json.detail || 'The result could not be confirmed'),

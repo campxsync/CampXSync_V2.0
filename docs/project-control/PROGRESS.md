@@ -39,7 +39,10 @@
 | US-024 | **partially completed** — reactivate same rails / Auth NOT_SUPPORTED; headed 3/3 |
 | US-025 | **Not applicable** — Auth resend NOT_SUPPORTED; no UI control; headed 2/2 |
 | US-026 | **partially completed** — AccountActionGuardrails + headed self-block; Stitch deferred |
-| Next | Continue S4 US-027; R08 HOD persona still missing for US-019 close-out |
+| US-027 | **partially completed** — S07 result panel outcomes; headed 4/4 |
+| US-028 | **partially completed** — invite-audit fault switch; headed 3/3 |
+| US-029 | **partially completed** — version conflict UI; headed 4/4 |
+| Next | Start S5 US-030 history; R08 still missing for US-019 |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 

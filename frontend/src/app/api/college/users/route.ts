@@ -101,6 +101,11 @@ export async function POST(req: NextRequest) {
   if (action === 'invite-audit') path = '/api/v1/cadm/02/invite/audit-sequence';
   if (action === 'deactivate') path = '/api/v1/cadm/02/deactivate';
   if (action === 'reactivate') path = '/api/v1/cadm/02/reactivate';
+  // DEV fault switch for US-028 — forward only known invite-audit faults.
+  const fault = searchParams.get('fault');
+  if (action === 'invite-audit' && fault && /^(intent-unavailable|outcome-unconfirmed)$/i.test(fault)) {
+    path += `?fault=${encodeURIComponent(fault)}`;
+  }
 
   try {
     const bodyText = await req.text();
