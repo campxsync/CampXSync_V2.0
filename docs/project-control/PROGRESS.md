@@ -19,7 +19,8 @@
 | Auth gaps | Resend / deactivate / reactivate / session revoke **NOT SUPPORTED** in verified adapters |
 | CADM-03 | **NOT FOUND** — R2 US-040…042 remain Held |
 | Personas | R08 HOD login **missing**; R05 email mismatch risk noted in Step 0 |
-| Next | **US-007** CADM-02 Java service behind gateway |
+| US-007 | **API-ready** — service `:8108` `/api/v1/cadm/02`; HMAC refuse test PASS |
+| Next | **US-008** college scope from verified identity only |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 

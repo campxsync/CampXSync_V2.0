@@ -2,15 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-01 (CADM-02 S1 design pack + shell done; start S2 US-007; local commits; not pushed)
+**Last current-state refresh:** 2026-12-01 (CADM-02 S1 done; US-007 service on 8108; next US-008; local commits; not pushed)
 
 ---
 
 ## What to do next
 
-1. Continue CADM-02: **US-007** own Java service on port **8108**, gateway prefix `/api/v1/cadm/02`.
-2. Design pack: Stitch project `7813714091171467349` under `docs/design/stitch/cadm-02/`.
-3. Shell routes: `/college/users` (+ list/invite/[id]/action/roles/history). Push **not** authorized unless you say so.
+1. Continue CADM-02: **US-008** identity-derived college scope (then US-009…014).
+2. CADM-02 service live at `:8108` `/api/v1/cadm/02` (US-007). Design pack: Stitch `7813714091171467349`.
+3. Shell: `/college/users*`. Push **not** authorized unless you say so.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 
@@ -27,7 +27,7 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 7. **FORCE RLS** on `core.colleges`: still **false**.
 8. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
 9. **Personas:** R08 HOD login missing; R05 email mismatch noted in Step 0.
-10. **Next story:** CADM-02-US-007 Java service behind gateway.
+10. **Next story:** CADM-02-US-008 college scope from verified identity.
 ---
 
 ## 2. File Map & Project Artifacts

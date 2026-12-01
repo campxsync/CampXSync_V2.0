@@ -562,6 +562,37 @@ switch ($Service.ToLower()) {
         }
     }
 
+    { $_ -in @("cadm-02", "cadm-02-user-management-service", "cadm02") } {
+        Write-Host "1. Building cadm-02-user-management-service..." -ForegroundColor Cyan
+        $cadmDir = "$baseDir\services\administration-services\cadm-02-user-management-service"
+        Push-Location $cadmDir
+        & mvn -q -DskipTests compile dependency:build-classpath "-Dmdep.outputFile=classpath.txt"
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "cadm-02 compilation failed! Aborting restart." -ForegroundColor Red
+            Pop-Location
+            exit 1
+        }
+        Pop-Location
+        Write-Host "2. Stopping port 8108 listener..." -ForegroundColor Cyan
+        Stop-PortListener 8108
+        Write-Host "3. Launching cadm-02..." -ForegroundColor Cyan
+        $cadmCp = (Get-Content "$cadmDir\classpath.txt" -Raw).Trim()
+        $cadmProc = Start-Process -FilePath "java" -ArgumentList @(
+            "-Xms32m",
+            "-Xmx96m",
+            "-Dcampx.persistence.mode=postgres",
+            "-Dcampx.internal.auth.enabled=true",
+            "-cp",
+            "target\classes;$cadmCp",
+            "com.campx.cadm.users.Cadm02Application",
+            "8108"
+        ) -WorkingDirectory $cadmDir -RedirectStandardOutput "$baseDir\docs\latency-audit\logs\cadm-02.log" -RedirectStandardError "$baseDir\docs\latency-audit\logs\cadm-02.err" -WindowStyle Minimized -PassThru
+        Write-Host "Started cadm-02 PID $($cadmProc.Id)" -ForegroundColor DarkGray
+        if (-not (Wait-HealthCheck "http://127.0.0.1:8108/api/v1/cadm/02/health" 25)) {
+            Write-Host "cadm-02 health check timed out — aborting." -ForegroundColor Red
+            exit 1
+        }
+    }
     { $_ -in @("cadm-01", "cadm-01-college-profile-service", "cadm01") } {
         Write-Host "1. Building cadm-01-college-profile-service..." -ForegroundColor Cyan
         $cadmDir = "$baseDir\services\administration-services\cadm-01-college-profile-service"
@@ -597,7 +628,7 @@ switch ($Service.ToLower()) {
     }
 
     default {
-        Write-Host "Unknown service: $Service. Supported: document-service, api-gateway, lifecycle-service, frontend, attendance-service, subject-management-service, analytics-service, iadm-01, iadm-02, iadm-03, iadm-04, iadm-05, iadm-06, iadm-07, iadm-08, cadm-01" -ForegroundColor Red
+        Write-Host "Unknown service: $Service. Supported: document-service, api-gateway, lifecycle-service, frontend, attendance-service, subject-management-service, analytics-service, iadm-01, iadm-02, iadm-03, iadm-04, iadm-05, iadm-06, iadm-07, iadm-08, cadm-01, cadm-02" -ForegroundColor Red
         exit 1
     }
 }
