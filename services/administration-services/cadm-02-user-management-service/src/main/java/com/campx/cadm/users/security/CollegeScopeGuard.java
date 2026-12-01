@@ -12,11 +12,13 @@ public final class CollegeScopeGuard {
     }
 
     public static final class Scope {
+        public final UUID userId;
         public final UUID tenantId;
         public final UUID collegeId;
         public final String role;
 
-        public Scope(UUID tenantId, UUID collegeId, String role) {
+        public Scope(UUID userId, UUID tenantId, UUID collegeId, String role) {
+            this.userId = userId;
             this.tenantId = tenantId;
             this.collegeId = collegeId;
             this.role = role;
@@ -43,6 +45,12 @@ public final class CollegeScopeGuard {
         if (verifiedUserId == null || verifiedUserId.trim().isEmpty()) {
             throw new ScopeException("CADM02_SCOPE_DENIED", "Verified identity is required.");
         }
+        UUID userId;
+        try {
+            userId = UUID.fromString(verifiedUserId.trim());
+        } catch (IllegalArgumentException e) {
+            throw new ScopeException("CADM02_SCOPE_DENIED", "Verified user id is invalid.");
+        }
         if (isInstitutionAdmin(verifiedRole) && handoverCompleted) {
             throw new ScopeException("CADM02_R03_REFUSED",
                     "Institution Admin cannot use college user administration after handover.");
@@ -66,7 +74,7 @@ public final class CollegeScopeGuard {
                         "Client college claim does not match verified identity scope.");
             }
         }
-        return new Scope(tenant, college, verifiedRole == null ? "" : verifiedRole.trim());
+        return new Scope(userId, tenant, college, verifiedRole == null ? "" : verifiedRole.trim());
     }
 
     private static UUID parseUuid(String raw, String label) {

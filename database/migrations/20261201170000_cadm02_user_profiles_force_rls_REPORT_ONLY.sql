@@ -1,0 +1,23 @@
+-- CADM-02-US-010 — REPORT ONLY / DO NOT APPLY without explicit owner DDL approval.
+-- Target: DEV azulbaxszsqxymqmlwfe
+--
+-- Proven facts (2026-12-01):
+--   iam.user_profiles: relrowsecurity = true, relforcerowsecurity = false
+--   Existing RLS policies use adm08.view.all / adm08.write / adm08.manage (not cadm02.*)
+--   No new CADM-02 table created (reuse first).
+--
+-- Story wording: FORCE RLS on any *new* object. Shared existing table FORCE change
+-- is a cross-module risk (same pattern as CADM-01 FORCE_RLS_CORE_COLLEGES_REPORT).
+--
+-- If owner later approves FORCE on this shared table:
+-- BEGIN;
+--   ALTER TABLE iam.user_profiles FORCE ROW LEVEL SECURITY;
+-- COMMIT;
+--
+-- Rollback (owner-approved only):
+-- BEGIN;
+--   ALTER TABLE iam.user_profiles NO FORCE ROW LEVEL SECURITY;
+-- COMMIT;
+--
+-- Account category (staff|faculty): Blueprint Panel 11 OWNER-OPEN — no additive column
+-- invented in this story.

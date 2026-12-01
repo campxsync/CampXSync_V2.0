@@ -1,0 +1,128 @@
+package com.campx.cadm.users.repository;
+
+import com.campx.cadm.users.exception.ProfileVersionConflictException;
+import com.campx.cadm.users.model.UserProfileRecord;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Reuses {@code iam.user_profiles} — no parallel profile table, no credential columns.
+ */
+public class PostgresUserProfileRepository implements UserProfileRepository {
+
+    /** Safe projection only — never password/token/secret/invite columns (none exist on this table). */
+    public static final String SAFE_SELECT_COLUMNS =
+            "id, tenant_id, college_id, department_id, person_id, email, full_name, username, status, row_version";
+
+    public static final String LIST_BY_COLLEGE_SQL =
+            "SELECT " + SAFE_SELECT_COLUMNS + " FROM iam.user_profiles "
+                    + "WHERE tenant_id = ? AND college_id = ? AND deleted_at IS NULL "
+                    + "ORDER BY full_name ASC, email ASC";
+
+    public static final String FIND_BY_ID_SQL =
+            "SELECT " + SAFE_SELECT_COLUMNS + " FROM iam.user_profiles "
+                    + "WHERE id = ? AND tenant_id = ? AND college_id = ? AND deleted_at IS NULL";
+
+    public static final String UPDATE_DISPLAY_SQL =
+            "UPDATE iam.user_profiles SET full_name = ?, username = ?, "
+                    + "updated_at = now(), updated_by = ?, row_version = row_version + 1 "
+                    + "WHERE id = ? AND tenant_id = ? AND college_id = ? AND deleted_at IS NULL "
+                    + "AND row_version = ? "
+                    + "RETURNING " + SAFE_SELECT_COLUMNS;
+
+    @Override
+    public List<UserProfileRecord> listByCollege(Connection conn, UUID tenantId, UUID collegeId) throws SQLException {
+        List<UserProfileRecord> out = new ArrayList<UserProfileRecord>();
+        try (PreparedStatement ps = conn.prepareStatement(LIST_BY_COLLEGE_SQL)) {
+            ps.setObject(1, tenantId);
+            ps.setObject(2, collegeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(mapRow(rs));
+                }
+            }
+        }
+        return out;
+    }
+
+    @Override
+    public UserProfileRecord findById(Connection conn, UUID tenantId, UUID collegeId, UUID profileId)
+            throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(FIND_BY_ID_SQL)) {
+            ps.setObject(1, profileId);
+            ps.setObject(2, tenantId);
+            ps.setObject(3, collegeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                return mapRow(rs);
+            }
+        }
+    }
+
+    @Override
+    public UserProfileRecord updateDisplayFields(
+            Connection conn,
+            UUID tenantId,
+            UUID collegeId,
+            UUID profileId,
+            String fullName,
+            String username,
+            int expectedVersion,
+            UUID updatedBy) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(UPDATE_DISPLAY_SQL)) {
+            ps.setString(1, fullName);
+            ps.setString(2, username);
+            ps.setObject(3, updatedBy);
+            ps.setObject(4, profileId);
+            ps.setObject(5, tenantId);
+            ps.setObject(6, collegeId);
+            ps.setInt(7, expectedVersion);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    Integer current = readCurrentVersion(conn, tenantId, collegeId, profileId);
+                    throw new ProfileVersionConflictException(expectedVersion, current);
+                }
+                return mapRow(rs);
+            }
+        }
+    }
+
+    private static Integer readCurrentVersion(Connection conn, UUID tenantId, UUID collegeId, UUID profileId)
+            throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT row_version FROM iam.user_profiles "
+                        + "WHERE id = ? AND tenant_id = ? AND college_id = ? AND deleted_at IS NULL")) {
+            ps.setObject(1, profileId);
+            ps.setObject(2, tenantId);
+            ps.setObject(3, collegeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                return Integer.valueOf(rs.getInt(1));
+            }
+        }
+    }
+
+    private static UserProfileRecord mapRow(ResultSet rs) throws SQLException {
+        return new UserProfileRecord(
+                (UUID) rs.getObject("id"),
+                (UUID) rs.getObject("tenant_id"),
+                (UUID) rs.getObject("college_id"),
+                (UUID) rs.getObject("department_id"),
+                (UUID) rs.getObject("person_id"),
+                rs.getString("email"),
+                rs.getString("full_name"),
+                rs.getString("username"),
+                rs.getString("status"),
+                rs.getInt("row_version"));
+    }
+}

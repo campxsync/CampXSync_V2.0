@@ -153,20 +153,36 @@ public class Cadm02Controller implements HttpHandler {
     }
 
     private static String toJson(Map<String, Object> map) {
-        StringBuilder sb = new StringBuilder("{");
-        boolean first = true;
-        for (Map.Entry<String, Object> e : map.entrySet()) {
-            if (!first) sb.append(',');
-            first = false;
-            sb.append('"').append(escape(e.getKey())).append("\":");
-            Object v = e.getValue();
-            if (v == null) sb.append("null");
-            else if (v instanceof Number || v instanceof Boolean) sb.append(v.toString());
-            else if (v instanceof java.util.List) sb.append("[]");
-            else sb.append('"').append(escape(String.valueOf(v))).append('"');
+        return writeValue(map);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static String writeValue(Object v) {
+        if (v == null) return "null";
+        if (v instanceof Number || v instanceof Boolean) return v.toString();
+        if (v instanceof Map) {
+            StringBuilder sb = new StringBuilder("{");
+            boolean first = true;
+            for (Map.Entry<String, Object> e : ((Map<String, Object>) v).entrySet()) {
+                if (!first) sb.append(',');
+                first = false;
+                sb.append('"').append(escape(e.getKey())).append("\":").append(writeValue(e.getValue()));
+            }
+            sb.append('}');
+            return sb.toString();
         }
-        sb.append('}');
-        return sb.toString();
+        if (v instanceof java.util.List) {
+            StringBuilder sb = new StringBuilder("[");
+            boolean first = true;
+            for (Object item : (java.util.List<?>) v) {
+                if (!first) sb.append(',');
+                first = false;
+                sb.append(writeValue(item));
+            }
+            sb.append(']');
+            return sb.toString();
+        }
+        return "\"" + escape(String.valueOf(v)) + "\"";
     }
 
     private static String escape(String s) {

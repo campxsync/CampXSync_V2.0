@@ -18,6 +18,7 @@ public class CollegeScopeGuardTest {
                 USER, TENANT, COLLEGE, "R04", null, true);
         Assert.assertEquals(UUID.fromString(COLLEGE), scope.collegeId);
         Assert.assertEquals(UUID.fromString(TENANT), scope.tenantId);
+        Assert.assertEquals(UUID.fromString(USER), scope.userId);
     }
 
     @Test

@@ -1,17 +1,36 @@
 package com.campx.cadm.users.service;
 
+import com.campx.cadm.users.config.DatabaseConnectionManager;
+import com.campx.cadm.users.model.UserProfileRecord;
+import com.campx.cadm.users.repository.PostgresUserProfileRepository;
+import com.campx.cadm.users.repository.UserProfileRepository;
 import com.campx.cadm.users.security.CollegeScopeGuard;
 import com.campx.cadm.users.security.GatewayHmacVerifier;
+import com.campx.cadm.users.security.UserSecurityContext;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
- * CADM-02 domain service. US-007 delivers health + gateway ownership;
- * US-008 enforces identity-derived college scope.
+ * CADM-02 domain service. US-007 health; US-008 scope; US-010 profile reuse.
  */
 public class Cadm02DomainService {
+
+    private final DatabaseConnectionManager db;
+    private final UserProfileRepository profiles;
+
+    public Cadm02DomainService() {
+        this(DatabaseConnectionManager.getInstance(), new PostgresUserProfileRepository());
+    }
+
+    public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles) {
+        this.db = db;
+        this.profiles = profiles == null ? new PostgresUserProfileRepository() : profiles;
+    }
 
     public Map<String, Object> health() {
         Map<String, Object> out = new LinkedHashMap<String, Object>();
@@ -19,6 +38,7 @@ public class Cadm02DomainService {
         out.put("service", "cadm-02-user-management-service");
         out.put("port", Integer.valueOf(8108));
         out.put("prefix", "/api/v1/cadm/02");
+        out.put("profileStore", "iam.user_profiles");
         return out;
     }
 
@@ -43,14 +63,69 @@ public class Cadm02DomainService {
         out.put("contextSource", "verified identity and authoritative records");
         out.put("roleAssignmentAvailable", Boolean.FALSE);
         out.put("roleAssignmentMessage", "Role assignment is not available yet.");
-        out.put("items", Collections.emptyList());
+        out.put("profileStore", "iam.user_profiles");
+        List<Map<String, Object>> items = listUserMaps(scope);
+        out.put("itemCount", Integer.valueOf(items.size()));
+        out.put("items", items);
         return out;
     }
 
     public Map<String, Object> listUsers(CollegeScopeGuard.Scope scope) {
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("collegeId", scope.collegeId.toString());
-        out.put("items", Collections.emptyList());
+        out.put("profileStore", "iam.user_profiles");
+        out.put("items", listUserMaps(scope));
+        return out;
+    }
+
+    public Map<String, Object> getUser(CollegeScopeGuard.Scope scope, UUID profileId) {
+        if (scope.tenantId == null) {
+            throw new IllegalStateException("Tenant required for profile read");
+        }
+        UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+        UserProfileRecord row = ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<UserProfileRecord>() {
+            @Override
+            public UserProfileRecord execute(java.sql.Connection conn) throws java.sql.SQLException {
+                return profiles.findById(conn, scope.tenantId, scope.collegeId, profileId);
+            }
+        });
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("collegeId", scope.collegeId.toString());
+        out.put("profileStore", "iam.user_profiles");
+        out.put("item", row == null ? null : toMap(row));
+        return out;
+    }
+
+    /**
+     * Display-field update with optimistic version check (US-010 foundation for US-013).
+     */
+    public Map<String, Object> updateDisplayFields(
+            CollegeScopeGuard.Scope scope,
+            UUID profileId,
+            String fullName,
+            String username,
+            int expectedVersion) {
+        if (scope.tenantId == null) {
+            throw new IllegalStateException("Tenant required for profile update");
+        }
+        UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+        UserProfileRecord updated = ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<UserProfileRecord>() {
+            @Override
+            public UserProfileRecord execute(java.sql.Connection conn) throws java.sql.SQLException {
+                return profiles.updateDisplayFields(
+                        conn,
+                        scope.tenantId,
+                        scope.collegeId,
+                        profileId,
+                        fullName,
+                        username,
+                        expectedVersion,
+                        scope.userId);
+            }
+        });
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("collegeId", scope.collegeId.toString());
+        out.put("item", toMap(updated));
         return out;
     }
 
@@ -58,6 +133,43 @@ public class Cadm02DomainService {
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("collegeId", scope.collegeId.toString());
         out.put("items", Collections.emptyList());
+        out.put("auditStore", "shared-audit-only");
         return out;
+    }
+
+    private List<Map<String, Object>> listUserMaps(CollegeScopeGuard.Scope scope) {
+        if (scope.tenantId == null) {
+            return Collections.emptyList();
+        }
+        UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+        List<UserProfileRecord> rows = ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<List<UserProfileRecord>>() {
+            @Override
+            public List<UserProfileRecord> execute(java.sql.Connection conn) throws java.sql.SQLException {
+                return profiles.listByCollege(conn, scope.tenantId, scope.collegeId);
+            }
+        });
+        List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
+        for (UserProfileRecord row : rows) {
+            items.add(toMap(row));
+        }
+        return items;
+    }
+
+    private static Map<String, Object> toMap(UserProfileRecord row) {
+        Map<String, Object> m = new LinkedHashMap<String, Object>();
+        m.put("id", row.id.toString());
+        m.put("tenantId", row.tenantId == null ? null : row.tenantId.toString());
+        m.put("collegeId", row.collegeId == null ? null : row.collegeId.toString());
+        m.put("departmentId", row.departmentId == null ? null : row.departmentId.toString());
+        m.put("personId", row.personId == null ? null : row.personId.toString());
+        m.put("email", row.email);
+        m.put("fullName", row.fullName);
+        m.put("username", row.username);
+        m.put("status", row.status);
+        m.put("rowVersion", Integer.valueOf(row.rowVersion));
+        // Account category OWNER-OPEN (Blueprint Panel 11) — not invented here.
+        m.put("accountCategory", null);
+        m.put("accountCategoryStatus", "OWNER-OPEN");
+        return m;
     }
 }

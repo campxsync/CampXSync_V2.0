@@ -22,7 +22,8 @@
 | US-007 | **API-ready** — service `:8108` `/api/v1/cadm/02`; HMAC refuse test PASS |
 | US-008 | **API-ready** — `CollegeScopeGuard`; forged college + R03 refused |
 | US-009 | **partially completed** — Java keys + tests; SQL `20261201163000_cadm02_foundation_keys.sql` **awaiting DDL approve** |
-| Next | Owner: approve DEV apply of cadm02 keys **or** continue US-010 with Java keys only |
+| US-010 | **partially completed** — `iam.user_profiles` reuse; `row_version`; credential-column scan empty; cross-college RLS probe `updated=0`; FORCE shared-table report-only; category OWNER-OPEN |
+| Next | Continue US-011 handover gate (DDL approve for cadm02 keys still open) |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 

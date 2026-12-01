@@ -2,14 +2,14 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-01 (CADM-02 through US-009 Partial; DDL approve pending; local commits; not pushed)
+**Last current-state refresh:** 2026-12-01 (CADM-02 through US-010 Partial; DDL approve pending; local commits; not pushed)
 
 ---
 
 ## What to do next
 
-1. **DDL gate:** approve apply of `database/migrations/20261201163000_cadm02_foundation_keys.sql` on DEV (or continue US-010 with Java keys only).
-2. Then CADM-02 **US-010** profile storage / RLS / version (or US-011 handover gate).
+1. **DDL gate (optional):** approve `20261201163000_cadm02_foundation_keys.sql`; FORCE on `iam.user_profiles` remains report-only.
+2. Continue CADM-02 **US-011** handover gate (then US-012…014).
 3. Shell `/college/users*`; service `:8108`. Push **not** authorized unless you say so.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
@@ -27,7 +27,7 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 7. **FORCE RLS** on `core.colleges`: still **false**.
 8. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
 9. **Personas:** R08 HOD login missing; R05 email mismatch noted in Step 0.
-10. **Next:** owner DDL approve for cadm02 keys, then US-010 (or continue US-010 Java-first).
+10. **Next:** US-011 handover gate; cadm02 keys DDL still awaiting owner approve.
 ---
 
 ## 2. File Map & Project Artifacts
