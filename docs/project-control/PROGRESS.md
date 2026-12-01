@@ -21,7 +21,8 @@
 | Personas | R08 HOD login **missing**; R05 email mismatch risk noted in Step 0 |
 | US-007 | **API-ready** — service `:8108` `/api/v1/cadm/02`; HMAC refuse test PASS |
 | US-008 | **API-ready** — `CollegeScopeGuard`; forged college + R03 refused |
-| Next | **US-009** additive CADM-02 permission keys |
+| US-009 | **partially completed** — Java keys + tests; SQL `20261201163000_cadm02_foundation_keys.sql` **awaiting DDL approve** |
+| Next | Owner: approve DEV apply of cadm02 keys **or** continue US-010 with Java keys only |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 

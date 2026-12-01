@@ -1,5 +1,6 @@
 package com.campx.cadm.users.controller;
 
+import com.campx.cadm.users.security.Cadm02PermissionMatrix;
 import com.campx.cadm.users.security.CollegeScopeGuard;
 import com.campx.cadm.users.security.GatewayHmacVerifier;
 import com.campx.cadm.users.service.Cadm02DomainService;
@@ -57,16 +58,32 @@ public class Cadm02Controller implements HttpHandler {
             // Handover live check lands in US-011; US-008 treats completed=true for R03 refuse path.
             boolean handoverCompleted = true;
             CollegeScopeGuard.Scope scope = service.requireScope(auth, clientCollege, handoverCompleted);
+            String role = scope.role;
 
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/overview")) {
+                if (!Cadm02PermissionMatrix.canView(role)) {
+                    sendSafeError(exchange, 403, "CADM02_FORBIDDEN",
+                            "You do not have permission for this view.", path, "missing " + Cadm02PermissionMatrix.USERS_VIEW);
+                    return;
+                }
                 sendJson(exchange, 200, toJson(service.overview(scope)));
                 return;
             }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/users")) {
+                if (!Cadm02PermissionMatrix.canView(role)) {
+                    sendSafeError(exchange, 403, "CADM02_FORBIDDEN",
+                            "You do not have permission for this view.", path, "missing " + Cadm02PermissionMatrix.USERS_VIEW);
+                    return;
+                }
                 sendJson(exchange, 200, toJson(service.listUsers(scope)));
                 return;
             }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/history")) {
+                if (!Cadm02PermissionMatrix.canViewHistory(role)) {
+                    sendSafeError(exchange, 403, "CADM02_FORBIDDEN",
+                            "You do not have permission for history.", path, "missing " + Cadm02PermissionMatrix.HISTORY_VIEW);
+                    return;
+                }
                 sendJson(exchange, 200, toJson(service.history(scope)));
                 return;
             }
