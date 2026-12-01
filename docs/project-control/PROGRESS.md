@@ -36,7 +36,8 @@
 | US-021 | **partially completed** — neutral duplicate-email refusal; headed 6/6; Stitch side-by-side deferred |
 | US-022 | **partially completed** — display edit + audit sequence; headed 6/6; Stitch side-by-side deferred |
 | US-023 | **partially completed** — deactivate honest NOT_SUPPORTED + guardrails; headed 4/4 |
-| Next | Continue S4 US-024; R08 HOD persona still missing for US-019 close-out |
+| US-024 | **partially completed** — reactivate same rails / Auth NOT_SUPPORTED; headed 3/3 |
+| Next | Continue S4 US-025; R08 HOD persona still missing for US-019 close-out |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 
