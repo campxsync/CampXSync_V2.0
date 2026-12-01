@@ -134,7 +134,7 @@ public class Cadm02Controller implements HttpHandler {
                 int expectedVersion = Integer.parseInt(versionRaw);
                 Map<String, Object> updated = service.updateDisplayFields(
                         scope, profileId, fullName, username, expectedVersion, idem);
-                sendJson(exchange, 200, toJson(updated));
+                sendJson(exchange, inviteStatus(updated), toJson(updated));
                 return;
             }
             if ("POST".equalsIgnoreCase(method) && path.endsWith("/deactivate")) {

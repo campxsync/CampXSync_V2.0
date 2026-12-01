@@ -1,5 +1,6 @@
 package com.campx.cadm.users.service;
 
+import com.campx.cadm.users.audit.DisplayEditAuditSequence;
 import com.campx.cadm.users.audit.DurableAuditWriter;
 import com.campx.cadm.users.audit.ExternalAuthCallGate;
 import com.campx.cadm.users.audit.InviteAuditSequence;
@@ -41,6 +42,7 @@ public class Cadm02DomainService {
     private final DatabaseConnectionManager db;
     private final UserProfileRepository profiles;
     private final InviteAuditSequence inviteSequence;
+    private final DisplayEditAuditSequence displayEditSequence;
     private final ExternalAuthCallGate authGate;
     private final Cadm02SupabaseAuthAdapter authAdapter;
     private final AdapterBackedAuthGate adapterGate;
@@ -64,6 +66,7 @@ public class Cadm02DomainService {
         this.authGate = this.adapterGate;
         this.idempotencyStore = idempotencyStore == null ? new IdempotencyStore() : idempotencyStore;
         this.inviteSequence = new InviteAuditSequence(new SharedAuditPort(), this.authGate, this.idempotencyStore);
+        this.displayEditSequence = new DisplayEditAuditSequence(new SharedAuditPort(), this.idempotencyStore);
     }
 
     /** Test constructor with injectable Auth gate (RecordingStub). */
@@ -76,6 +79,7 @@ public class Cadm02DomainService {
         this.authGate = authGate == null ? this.adapterGate : authGate;
         this.idempotencyStore = idempotencyStore == null ? new IdempotencyStore() : idempotencyStore;
         this.inviteSequence = new InviteAuditSequence(new SharedAuditPort(), this.authGate, this.idempotencyStore);
+        this.displayEditSequence = new DisplayEditAuditSequence(new SharedAuditPort(), this.idempotencyStore);
     }
 
     public IdempotencyStore getIdempotencyStore() {
@@ -421,7 +425,9 @@ public class Cadm02DomainService {
     }
 
     /**
-     * Display-field update with optimistic version check + idempotency (US-013).
+     * Display-field update: Step 0 permitted fields only (fullName, username),
+     * optimistic version check + durable audit sequence (US-013 / US-022).
+     * Email / account category / status are not mutated here.
      */
     public Map<String, Object> updateDisplayFields(
             CollegeScopeGuard.Scope scope,
@@ -430,9 +436,20 @@ public class Cadm02DomainService {
             String username,
             int expectedVersion,
             String idempotencyRef) {
+        final String name = fullName == null ? "" : fullName.trim();
+        final String user = username == null ? null : username.trim();
+        if (name.isEmpty()) {
+            throw new IllegalArgumentException("fullName is required");
+        }
+        if (user != null && user.isEmpty()) {
+            throw new IllegalArgumentException("username cannot be blank when provided");
+        }
         requireManagePermission(scope, "profile.edit");
         if (scope.tenantId == null) {
             throw new IllegalStateException("Tenant required for profile update");
+        }
+        if (profileId == null) {
+            throw new IllegalArgumentException("profileId is required");
         }
         final String idem = requireIdempotencyRef(idempotencyRef);
         Map<String, Object> prior = idempotencyStore.findCompleted(IdempotentOperations.PROFILE_EDIT, idem);
@@ -441,29 +458,41 @@ public class Cadm02DomainService {
             resumed.put("resumed", Boolean.TRUE);
             return resumed;
         }
+
+        final UserProfileRecord[] holder = new UserProfileRecord[1];
         UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
-        UserProfileRecord updated = ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<UserProfileRecord>() {
+        Map<String, Object> seq = ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<Map<String, Object>>() {
             @Override
-            public UserProfileRecord execute(java.sql.Connection conn) throws java.sql.SQLException {
-                return profiles.updateDisplayFields(
+            public Map<String, Object> execute(java.sql.Connection conn) {
+                return displayEditSequence.run(
                         conn,
+                        ctx,
                         scope.tenantId,
-                        scope.collegeId,
-                        profileId,
-                        fullName,
-                        username,
-                        expectedVersion,
-                        scope.userId);
+                        profileId.toString(),
+                        idem,
+                        new DisplayEditAuditSequence.WriteStep() {
+                            @Override
+                            public void execute(java.sql.Connection c) throws Exception {
+                                holder[0] = profiles.updateDisplayFields(
+                                        c,
+                                        scope.tenantId,
+                                        scope.collegeId,
+                                        profileId,
+                                        name,
+                                        user,
+                                        expectedVersion,
+                                        scope.userId);
+                            }
+                        });
             }
         });
-        Map<String, Object> out = new LinkedHashMap<String, Object>();
-        out.put("success", Boolean.TRUE);
-        out.put("resumed", Boolean.FALSE);
-        out.put("idempotencyRef", idem);
-        out.put("collegeId", scope.collegeId.toString());
-        out.put("item", toMap(updated));
-        idempotencyStore.rememberCompleted(IdempotentOperations.PROFILE_EDIT, idem, out);
-        return out;
+
+        if (Boolean.TRUE.equals(seq.get("success")) && holder[0] != null) {
+            seq.put("item", toMap(holder[0]));
+            seq.put("collegeId", scope.collegeId.toString());
+            seq.put("permittedFields", Arrays.asList("fullName", "username"));
+        }
+        return seq;
     }
 
     /**

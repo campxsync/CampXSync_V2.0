@@ -130,3 +130,57 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+/** US-022 — patch permitted display fields (fullName, username) via gateway. */
+export async function PATCH(req: NextRequest) {
+  const supabase = await createClient();
+  const resolution = await resolveUserRole(supabase);
+  const role = resolution.success ? resolution.session.role : null;
+  if (!resolution.success || !role || !CADM02_MANAGE_ROLES.has(role)) {
+    return NextResponse.json(
+      {
+        errorCode: 'FORBIDDEN',
+        detail: 'You do not have permission for this action.',
+        blocked: true,
+      },
+      { status: 403 }
+    );
+  }
+
+  const { searchParams } = new URL(req.url);
+  const userId = searchParams.get('userId');
+  if (!userId) {
+    return NextResponse.json({ errorCode: 'BAD_REQUEST', detail: 'userId required' }, { status: 400 });
+  }
+
+  try {
+    const bodyText = await req.text();
+    const res = await fetchFromGateway(`/api/v1/cadm/02/users/${encodeURIComponent(userId)}`, {
+      method: 'PATCH',
+      requireAuth: true,
+      body: bodyText || undefined,
+      headers: bodyText ? { 'Content-Type': 'application/json' } : undefined,
+    });
+    const text = await res.text();
+    let body: unknown = text;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      /* keep */
+    }
+    return NextResponse.json(
+      typeof body === 'object' && body !== null
+        ? body
+        : { errorCode: 'UNAVAILABLE', detail: 'User administration service is not ready yet' },
+      { status: res.status }
+    );
+  } catch (err) {
+    if (err instanceof GatewayAuthError) {
+      return NextResponse.json({ errorCode: err.code, detail: err.message }, { status: err.status });
+    }
+    return NextResponse.json(
+      { errorCode: 'UNAVAILABLE', detail: 'User administration service is not ready yet' },
+      { status: 503 }
+    );
+  }
+}

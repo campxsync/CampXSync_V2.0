@@ -34,7 +34,8 @@
 | US-019 | **partially completed** — HOD dept filter + contact mask; Academic Modules NOT FOUND; R08 headed NOT VERIFIED |
 | US-020 | **partially completed** — S04 invite (US-012 order, capture Auth); headed 5/5; Stitch side-by-side deferred |
 | US-021 | **partially completed** — neutral duplicate-email refusal; headed 6/6; Stitch side-by-side deferred |
-| Next | Continue S4 US-022; R08 HOD persona still missing for US-019 close-out |
+| US-022 | **partially completed** — display edit + audit sequence; headed 6/6; Stitch side-by-side deferred |
+| Next | Continue S4 US-023; R08 HOD persona still missing for US-019 close-out |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 
