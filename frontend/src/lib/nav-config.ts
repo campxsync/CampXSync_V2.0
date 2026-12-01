@@ -82,10 +82,11 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'Attendance', href: '/college/attendance', icon: ClipboardCheck },
     { title: 'Audit Log', href: '/college/audit', icon: History },
   ],
-  /** R31 Registrar — STM operational desks only; no Academic/College Admin inheritance (D10/D12d). */
+  /** R31 Registrar — STM operational desks + CADM-02 view-only User Administration (D10/D12d). */
   registrar: [
     { title: 'Lifecycle Desk', href: '/college/lifecycle', icon: GraduationCap },
     { title: 'Course Registration Desk', href: '/college/enrollment', icon: BookOpen },
+    { title: 'User Administration', href: '/college/users', icon: Users },
     { title: 'Account Provisioning', href: '/college/account-provisioning', icon: Link2 },
     { title: 'Document Verification', href: '/college/documents', icon: FileText },
     { title: 'Guardians', href: '/college/guardians', icon: Users },

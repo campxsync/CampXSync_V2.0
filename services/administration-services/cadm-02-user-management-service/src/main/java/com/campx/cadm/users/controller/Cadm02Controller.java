@@ -61,15 +61,17 @@ public class Cadm02Controller implements HttpHandler {
             }
             boolean handoverCompleted = service.isHandoverCompleted(auth);
             CollegeScopeGuard.Scope scope = service.requireScope(auth, clientCollege, handoverCompleted);
-            if (!handoverCompleted) {
+            boolean overviewGet = "GET".equalsIgnoreCase(method) && path.endsWith("/overview");
+            // US-015: overview remains readable so S01 can show handover prerequisite; mutations stay gated.
+            if (!handoverCompleted && !overviewGet) {
                 throw new HandoverGate.HandoverException(
                         HandoverGate.ERROR_CODE,
                         "College user administration is available only after the first College Admin handover is completed.");
             }
 
-            if ("GET".equalsIgnoreCase(method) && path.endsWith("/overview")) {
+            if (overviewGet) {
                 service.requireDbPermission(scope, Cadm02PermissionMatrix.USERS_VIEW);
-                sendJson(exchange, 200, toJson(service.overview(scope)));
+                sendJson(exchange, 200, toJson(service.overview(scope, handoverCompleted)));
                 return;
             }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/users")) {

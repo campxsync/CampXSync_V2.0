@@ -39,10 +39,16 @@ public class CollegeScopeGuardTest {
     }
 
     @Test
-    public void r03AfterHandoverIsRefused() {
+    public void r03IsAlwaysRefusedForCadm02() {
         try {
             CollegeScopeGuard.resolve(USER, TENANT, COLLEGE, "R03", null, true);
-            Assert.fail("expected R03 refuse");
+            Assert.fail("expected R03 refuse after handover");
+        } catch (CollegeScopeGuard.ScopeException ex) {
+            Assert.assertEquals("CADM02_R03_REFUSED", ex.getCode());
+        }
+        try {
+            CollegeScopeGuard.resolve(USER, TENANT, COLLEGE, "INSTITUTION_ADMIN", null, false);
+            Assert.fail("expected R03 refuse before handover");
         } catch (CollegeScopeGuard.ScopeException ex) {
             Assert.assertEquals("CADM02_R03_REFUSED", ex.getCode());
         }

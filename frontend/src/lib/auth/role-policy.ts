@@ -15,6 +15,7 @@ export const REGISTRAR_HOME = '/college/lifecycle';
  */
 export const REGISTRAR_ALLOWED_COLLEGE_PREFIXES = [
   '/college/profile',
+  '/college/users',
   '/college/lifecycle',
   '/college/enrollment',
   '/college/account-provisioning',

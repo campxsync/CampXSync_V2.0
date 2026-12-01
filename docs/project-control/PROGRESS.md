@@ -27,7 +27,8 @@
 | US-012 | **API-ready** — durable intent/outcome via `audit.log_event`; tests PASS; Auth via AdapterBackedAuthGate (US-014) |
 | US-013 | **API-ready** — idempotency store + version conflict API/tests PASS; **visual demo NOT COMPLETE** (UI shell only) |
 | US-014 | **API-ready** — `Cadm02SupabaseAuthAdapter`; capture-by-default; honest capabilities; unsupported lifecycle ops; credential log-scan PASS |
-| Next | Start S3 US-015 (read-only screens); R08 HOD persona still missing |
+| US-015 | **partially completed** — S01 overview + headed 8/8 (R04/R31/R03); R05/R08 NOT VERIFIED; Stitch side-by-side deferred |
+| Next | Continue S3 US-016; R08 HOD persona still missing |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 

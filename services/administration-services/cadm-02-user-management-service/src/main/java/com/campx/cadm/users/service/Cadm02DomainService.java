@@ -20,6 +20,7 @@ import com.campx.cadm.users.security.HandoverGate;
 import com.campx.cadm.users.security.UserSecurityContext;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -158,18 +159,78 @@ public class Cadm02DomainService {
     }
 
     public Map<String, Object> overview(CollegeScopeGuard.Scope scope) {
+        return overview(scope, true);
+    }
+
+    /** S01 overview — college context, viewer posture, handover state (US-015). */
+    public Map<String, Object> overview(CollegeScopeGuard.Scope scope, boolean handoverCompleted) {
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("service", "cadm-02-user-management-service");
         out.put("collegeId", scope.collegeId.toString());
         out.put("tenantId", scope.tenantId == null ? null : scope.tenantId.toString());
+        out.put("collegeName", loadCollegeName(scope));
+        out.put("viewerRole", scope.role);
+        out.put("viewerPosture", postureLabel(scope.role));
+        out.put("viewerReadOnly", Boolean.valueOf(Cadm02PermissionMatrix.isReadOnlyActor(scope.role)));
+        out.put("viewerLimitedScope", Boolean.valueOf(Cadm02PermissionMatrix.isLimitedViewActor(scope.role)));
+        out.put("handoverCompleted", Boolean.valueOf(handoverCompleted));
+        out.put("administrationAvailable", Boolean.valueOf(handoverCompleted));
+        if (!handoverCompleted) {
+            out.put("administrationPrerequisite",
+                    "College user administration is available only after the first College Admin handover is completed.");
+        }
         out.put("contextSource", "verified identity and authoritative records");
         out.put("roleAssignmentAvailable", Boolean.FALSE);
         out.put("roleAssignmentMessage", "Role assignment is not available yet.");
+        out.put("release1Screens", Arrays.asList(
+                "overview", "userList", "accountDetails", "invite", "accountAction", "history"));
+        out.put("unavailableScreens", Collections.singletonList("roleAssignment"));
         out.put("profileStore", "iam.user_profiles");
-        List<Map<String, Object>> items = listUserMaps(scope);
-        out.put("itemCount", Integer.valueOf(items.size()));
-        out.put("items", items);
+        if (handoverCompleted) {
+            List<Map<String, Object>> items = listUserMaps(scope);
+            out.put("itemCount", Integer.valueOf(items.size()));
+            out.put("items", items);
+        } else {
+            out.put("itemCount", Integer.valueOf(0));
+            out.put("items", Collections.emptyList());
+        }
         return out;
+    }
+
+    private String loadCollegeName(CollegeScopeGuard.Scope scope) {
+        if (scope.tenantId == null || scope.collegeId == null) {
+            return null;
+        }
+        UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+        return ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<String>() {
+            @Override
+            public String execute(java.sql.Connection conn) throws java.sql.SQLException {
+                try (java.sql.PreparedStatement ps = conn.prepareStatement(
+                        "SELECT name FROM core.colleges WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL")) {
+                    ps.setObject(1, scope.collegeId);
+                    ps.setObject(2, scope.tenantId);
+                    try (java.sql.ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            return rs.getString(1);
+                        }
+                    }
+                }
+                return null;
+            }
+        });
+    }
+
+    private static String postureLabel(String role) {
+        if (Cadm02PermissionMatrix.canManage(role)) {
+            return "Manage";
+        }
+        if (Cadm02PermissionMatrix.isLimitedViewActor(role)) {
+            return "Limited view";
+        }
+        if (Cadm02PermissionMatrix.canView(role)) {
+            return "View only";
+        }
+        return "No access";
     }
 
     public Map<String, Object> listUsers(CollegeScopeGuard.Scope scope) {

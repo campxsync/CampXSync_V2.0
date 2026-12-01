@@ -164,6 +164,7 @@ export async function middleware(request: NextRequest) {
 
   const registrarAllowedCollegePrefixes = [
     '/college/profile',
+    '/college/users',
     '/college/lifecycle',
     '/college/enrollment',
     '/college/account-provisioning',

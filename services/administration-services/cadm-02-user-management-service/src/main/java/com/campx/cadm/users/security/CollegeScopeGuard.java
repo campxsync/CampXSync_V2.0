@@ -51,9 +51,10 @@ public final class CollegeScopeGuard {
         } catch (IllegalArgumentException e) {
             throw new ScopeException("CADM02_SCOPE_DENIED", "Verified user id is invalid.");
         }
-        if (isInstitutionAdmin(verifiedRole) && handoverCompleted) {
+        // US-015 / Step 0: R03 has no CADM-02 desk access (matrix "— after handover"; UI: no link).
+        if (isInstitutionAdmin(verifiedRole)) {
             throw new ScopeException("CADM02_R03_REFUSED",
-                    "Institution Admin cannot use college user administration after handover.");
+                    "Institution Admin cannot use college user administration.");
         }
         UUID tenant = parseUuid(verifiedTenantId, "tenant");
         UUID college = parseUuid(verifiedCollegeId, "college");

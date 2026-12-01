@@ -2,13 +2,13 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-01 (CADM-02 through US-014 API-ready; S2 Auth complete; local commits; not pushed)
+**Last current-state refresh:** 2026-12-01 (CADM-02 through US-015 S01 partial; local commits; not pushed)
 
 ---
 
 ## What to do next
 
-1. Continue CADM-02 **S3 US-015** (read-only screens / actor access).
+1. Continue CADM-02 **S3 US-016** (user list / read-only screens).
 2. US-013 visual idempotency/version demo awaits S3/S4 UI mutations.
 3. R08 HOD assignment still missing — US-009 R08 probe **NOT VERIFIED**. Push **not** authorized unless you say so.
 
@@ -27,7 +27,7 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 7. **FORCE RLS** on `core.colleges`: still **false**.
 8. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
 9. **Personas:** R08 HOD login missing; R05 email mismatch noted in Step 0.
-10. **Next:** S3 US-015; S2 US-007…014 API-ready; cadm02 keys live on DEV (R08 NOT VERIFIED).
+10. **Next:** S3 US-016; US-015 S01 headed PASS (R05/R08 open); cadm02 keys live on DEV (R08 NOT VERIFIED).
 ---
 
 ## 2. File Map & Project Artifacts

@@ -5,14 +5,18 @@ import { fetchFromGateway, GatewayAuthError } from '@/lib/api/gateway-client';
 
 export const dynamic = 'force-dynamic';
 
+/** Roles allowed to call CADM-02 read BFF (Java / iam.has_permission remain authoritative). */
+const CADM02_VIEW_ROLES = new Set(['college_admin', 'registrar']);
+
 /**
- * CADM-02 BFF shell — college user administration.
- * Proxies to gateway prefix /api/v1/cadm/02 (service lands in S2). No mock rows.
+ * CADM-02 BFF — college user administration.
+ * Proxies to gateway prefix /api/v1/cadm/02. No mock rows. R03 has no access.
  */
 export async function GET(req: NextRequest) {
   const supabase = await createClient();
   const resolution = await resolveUserRole(supabase);
-  if (!resolution.success || resolution.session.role !== 'college_admin') {
+  const role = resolution.success ? resolution.session.role : null;
+  if (!resolution.success || !role || !CADM02_VIEW_ROLES.has(role)) {
     return NextResponse.json(
       { errorCode: 'FORBIDDEN', detail: 'You do not have access to this view' },
       { status: 403 }

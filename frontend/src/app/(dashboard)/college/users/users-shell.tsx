@@ -4,38 +4,70 @@ import Link from 'next/link';
 import { CollegeDeskShell, collegeDeskSectionClass, getCadmDeskMeta, type CadmDeskKey } from '../college-desk-chrome';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
 
-const LINKS: { href: string; label: string }[] = [
-  { href: '/college/users', label: 'Overview' },
-  { href: '/college/users/list', label: 'User list' },
-  { href: '/college/users/invite', label: 'Invite' },
-  { href: '/college/users/roles', label: 'Role assignment' },
-  { href: '/college/users/history', label: 'History' },
+type NavLink = { href: string; label: string; adminOnly?: boolean; always?: boolean };
+
+const LINKS: NavLink[] = [
+  { href: '/college/users', label: 'Overview', always: true },
+  { href: '/college/users/list', label: 'User list', always: true },
+  { href: '/college/users/invite', label: 'Invite', adminOnly: true },
+  { href: '/college/users/roles', label: 'Role assignment', always: true },
+  { href: '/college/users/history', label: 'History', always: true },
 ];
 
 export function UsersDeskChrome({
   deskKey,
   children,
   banner,
+  collegeName,
+  collegeId,
+  viewerPosture,
+  administrationAvailable,
+  showAdminLinks = true,
 }: {
   deskKey: CadmDeskKey;
   children: React.ReactNode;
   banner?: React.ReactNode;
+  collegeName?: string | null;
+  collegeId?: string;
+  viewerPosture?: string;
+  administrationAvailable?: boolean;
+  showAdminLinks?: boolean;
 }) {
   const desk = getCadmDeskMeta(deskKey);
+  const visibleLinks = LINKS.filter((l) => {
+    if (l.always) return true;
+    if (l.adminOnly) return showAdminLinks && administrationAvailable !== false;
+    return true;
+  });
+
   return (
     <CollegeDeskShell data-testid="cadm02-users-desk" className="p-6">
       <DeskPageHeader title={desk.title} description={desk.description} />
       <div
         data-testid="cadm02-college-context"
-        className={`${collegeDeskSectionClass} px-4 py-2 text-sm text-slate-600`}
+        className={`${collegeDeskSectionClass} space-y-1 px-4 py-3 text-sm text-slate-600`}
       >
-        Active college context is taken from verified identity (never from the browser).
+        <p>
+          <span className="font-medium text-slate-800">
+            {collegeName || 'Active college context'}
+          </span>
+          {viewerPosture ? (
+            <span data-testid="cadm02-viewer-posture" className="ml-2 text-xs uppercase tracking-wide text-slate-500">
+              {viewerPosture}
+            </span>
+          ) : null}
+        </p>
+        <p className="text-xs text-slate-500">
+          Context comes from verified identity
+          {collegeId ? ` · ${collegeId}` : ''} — never from the browser alone.
+        </p>
       </div>
       <nav data-testid="cadm02-users-nav" className="flex flex-wrap gap-2 text-sm">
-        {LINKS.map((l) => (
+        {visibleLinks.map((l) => (
           <Link
             key={l.href}
             href={l.href}
+            data-testid={`cadm02-nav-${l.label.toLowerCase().replace(/\s+/g, '-')}`}
             className="rounded border border-slate-200 bg-white px-3 py-1.5 hover:border-[#1F6FEB]/40"
           >
             {l.label}
