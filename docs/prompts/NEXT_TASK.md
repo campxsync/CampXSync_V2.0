@@ -1,9 +1,9 @@
 # Next Task
 
-**STATUS: CADM-02 through US-024 partially completed (local commits; not pushed). Continue S4 US-025.**
+**STATUS: CADM-02 through US-026 (US-025 Not applicable). Continue S4 US-027.**
 
 ## Next authorized story
 
-**CADM-02-US-025** — Resend invitation (mark Not applicable if Auth contract does not support resend).
+**CADM-02-US-027** — Action result panel (S07).
 
 Constraints unchanged: DEV only; local commits; **do not push**.

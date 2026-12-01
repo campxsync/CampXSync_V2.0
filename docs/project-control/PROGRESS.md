@@ -37,7 +37,9 @@
 | US-022 | **partially completed** — display edit + audit sequence; headed 6/6; Stitch side-by-side deferred |
 | US-023 | **partially completed** — deactivate honest NOT_SUPPORTED + guardrails; headed 4/4 |
 | US-024 | **partially completed** — reactivate same rails / Auth NOT_SUPPORTED; headed 3/3 |
-| Next | Continue S4 US-025; R08 HOD persona still missing for US-019 close-out |
+| US-025 | **Not applicable** — Auth resend NOT_SUPPORTED; no UI control; headed 2/2 |
+| US-026 | **partially completed** — AccountActionGuardrails + headed self-block; Stitch deferred |
+| Next | Continue S4 US-027; R08 HOD persona still missing for US-019 close-out |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 
