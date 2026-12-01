@@ -171,7 +171,9 @@ public class Cadm02DomainService {
     }
 
     /**
-     * US-018 manage writes: read-only roles refused immediately; College Admin still checked via DB grants.
+     * US-018 / US-032 manage writes: re-check manage key on every mutation.
+     * Read-only roles refused immediately; manage actors missing the live grant are
+     * {@link com.campx.cadm.users.security.Cadm02AuthorityRevokedException} (authority withdrawn).
      * Every refuse records {@code CADM02_ACTION_BLOCKED} (best effort).
      */
     public void requireManagePermission(CollegeScopeGuard.Scope scope, String operationRef) {
@@ -184,10 +186,12 @@ public class Cadm02DomainService {
             throw new Cadm02PermissionDeniedException(Cadm02PermissionMatrix.USERS_MANAGE);
         }
         try {
+            // US-032 — identity/scope already revalidated at controller; re-check live DB grant here.
             requireDbPermission(scope, Cadm02PermissionMatrix.USERS_MANAGE);
         } catch (Cadm02PermissionDeniedException denied) {
             recordActionBlocked(scope, operationRef);
-            throw denied;
+            throw new com.campx.cadm.users.security.Cadm02AuthorityRevokedException(
+                    Cadm02PermissionMatrix.USERS_MANAGE);
         }
     }
 

@@ -7,7 +7,10 @@ import { ChangeResultPanel, type SaveResult } from '@/components/cadm/ChangeResu
 import {
   CADM02_STATE_COPY,
   Cadm02FaultSwitch,
+  Cadm02StateBanner,
+  isCadm02AuthorityRevoked,
   useCadm02DevFault,
+  withCadm02Fault,
 } from '@/components/cadm/Cadm02UiStates';
 
 function validateInvite(fullName: string, email: string, category: string): string | null {
@@ -37,22 +40,25 @@ export default function CollegeUsersInvitePage() {
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SaveResult | null>(null);
-  const actionBusy = submitting || fault === 'action-in-progress';
+  const [authorityRevoked, setAuthorityRevoked] = useState(false);
+  const actionBusy = submitting || fault === 'action-in-progress' || authorityRevoked;
+
+  async function refreshOverview() {
+    try {
+      const res = await fetch('/api/college/users?view=overview', { cache: 'no-store' });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setReadOnly(body.viewerReadOnly === true);
+        setCollegeName(body.collegeName || null);
+        setPosture(body.viewerPosture);
+      }
+    } catch {
+      /* keep defaults */
+    }
+  }
 
   useEffect(() => {
-    void (async () => {
-      try {
-        const res = await fetch('/api/college/users?view=overview', { cache: 'no-store' });
-        const body = await res.json().catch(() => ({}));
-        if (res.ok) {
-          setReadOnly(body.viewerReadOnly === true);
-          setCollegeName(body.collegeName || null);
-          setPosture(body.viewerPosture);
-        }
-      } catch {
-        /* keep defaults */
-      }
-    })();
+    void refreshOverview();
   }, []);
 
   async function onSubmit(e: React.FormEvent) {
@@ -75,16 +81,19 @@ export default function CollegeUsersInvitePage() {
         ? crypto.randomUUID()
         : `invite-${Date.now()}`;
     try {
-      const res = await fetch('/api/college/users?action=invite', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName: fullName.trim(),
-          email: email.trim(),
-          accountCategory: category,
-          idempotencyRef,
-        }),
-      });
+      const res = await fetch(
+        withCadm02Fault('/api/college/users?action=invite', fault === 'revoked' ? 'revoked' : ''),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: fullName.trim(),
+            email: email.trim(),
+            accountCategory: category,
+            idempotencyRef,
+          }),
+        }
+      );
       const body = await res.json().catch(() => ({}));
       if (res.ok && body.success === true) {
         setResult({
@@ -105,6 +114,17 @@ export default function CollegeUsersInvitePage() {
           field: 'invite',
           code: body.errorCode || null,
         });
+        return;
+      }
+      if (isCadm02AuthorityRevoked(body) || (res.status === 403 && fault === 'revoked')) {
+        setAuthorityRevoked(true);
+        setResult({
+          outcome: 'blocked',
+          message: CADM02_STATE_COPY.revoked,
+          field: 'invite',
+          code: 'CADM02_AUTHORITY_REVOKED',
+        });
+        await refreshOverview();
         return;
       }
       if (res.status === 403 || body.blocked) {
@@ -168,11 +188,18 @@ export default function CollegeUsersInvitePage() {
       deskKey="users-invite"
       collegeName={collegeName}
       viewerPosture={posture}
-      readOnly={readOnly}
-      showAdminLinks={!readOnly}
       banner={<Cadm02FaultSwitch fault={fault} onChange={setFault} />}
+      readOnly={readOnly || authorityRevoked}
+      showAdminLinks={!readOnly && !authorityRevoked}
     >
-      {actionBusy ? (
+      {authorityRevoked ? (
+        <Cadm02StateBanner
+          state="revoked"
+          testId="cadm02-state-revoked"
+          message={CADM02_STATE_COPY.revoked}
+        />
+      ) : null}
+      {submitting || fault === 'action-in-progress' ? (
         <p data-testid="cadm02-state-action-in-progress" className="mb-2 text-sm text-slate-700">
           {CADM02_STATE_COPY.actionInProgress}
         </p>
@@ -180,17 +207,27 @@ export default function CollegeUsersInvitePage() {
 
       {result ? (
         <div data-testid="cadm02-invite-result">
-          <ChangeResultPanel result={result} onDismiss={() => setResult(null)} />
+          <ChangeResultPanel
+            result={result}
+            onDismiss={() => setResult(null)}
+            onReload={() => void refreshOverview()}
+          />
         </div>
       ) : null}
 
-      {readOnly ? (
+      {readOnly || authorityRevoked ? (
         <section
           data-testid="cadm02-invite-readonly"
           className={`${collegeDeskSectionClass} space-y-2 p-4 text-sm text-slate-700`}
         >
-          <p>Invite is not available for your role.</p>
-          <p className="text-xs text-slate-500">View-only access — no create or edit controls.</p>
+          <p>
+            {authorityRevoked
+              ? CADM02_STATE_COPY.revoked
+              : 'Invite is not available for your role.'}
+          </p>
+          {!authorityRevoked ? (
+            <p className="text-xs text-slate-500">View-only access — no create or edit controls.</p>
+          ) : null}
         </section>
       ) : (
         <form

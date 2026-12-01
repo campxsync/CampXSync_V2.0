@@ -6,6 +6,14 @@ import Link from 'next/link';
 import { UsersDeskChrome } from '../users-shell';
 import { collegeDeskSectionClass } from '../../college-desk-chrome';
 import { ChangeResultPanel, type SaveResult } from '@/components/cadm/ChangeResultPanel';
+import {
+  CADM02_STATE_COPY,
+  Cadm02FaultSwitch,
+  Cadm02StateBanner,
+  isCadm02AuthorityRevoked,
+  useCadm02DevFault,
+  withCadm02Fault,
+} from '@/components/cadm/Cadm02UiStates';
 
 type DetailPayload = {
   collegeName?: string | null;
@@ -35,6 +43,7 @@ function field(label: string, value: unknown) {
 export default function CollegeUserDetailPage() {
   const params = useParams();
   const userId = String(params?.id || '');
+  const [fault, setFault] = useCadm02DevFault();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [body, setBody] = useState<DetailPayload | null>(null);
@@ -46,6 +55,7 @@ export default function CollegeUserDetailPage() {
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SaveResult | null>(null);
+  const [authorityRevoked, setAuthorityRevoked] = useState(false);
 
   async function loadDetail() {
     if (!userId) return;
@@ -97,7 +107,7 @@ export default function CollegeUserDetailPage() {
 
   const roles = body?.roles?.assignedRoleCodes || [];
   const noAccess = body?.roles?.hasApplicationAccess === false;
-  const readOnly = body?.viewerReadOnly === true;
+  const readOnly = body?.viewerReadOnly === true || authorityRevoked;
 
   function confirmLeave(): boolean {
     if (!dirty) return true;
@@ -131,16 +141,22 @@ export default function CollegeUserDetailPage() {
         ? crypto.randomUUID()
         : `edit-${Date.now()}`;
     try {
-      const res = await fetch(`/api/college/users?userId=${encodeURIComponent(userId)}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName: fullName.trim(),
-          username: username.trim() || null,
-          expectedVersion: rowVersion,
-          idempotencyRef,
-        }),
-      });
+      const res = await fetch(
+        withCadm02Fault(
+          `/api/college/users?userId=${encodeURIComponent(userId)}`,
+          fault === 'revoked' ? 'revoked' : ''
+        ),
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: fullName.trim(),
+            username: username.trim() || null,
+            expectedVersion: rowVersion,
+            idempotencyRef,
+          }),
+        }
+      );
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.success === true) {
         const item = json.item || {};
@@ -179,6 +195,18 @@ export default function CollegeUserDetailPage() {
           currentVersion: json.currentVersion ?? null,
           previousValue: baselineName,
         });
+        return;
+      }
+      if (isCadm02AuthorityRevoked(json) || (res.status === 403 && fault === 'revoked')) {
+        setAuthorityRevoked(true);
+        setResult({
+          outcome: 'blocked',
+          message: CADM02_STATE_COPY.revoked,
+          field: 'fullName',
+          code: 'CADM02_AUTHORITY_REVOKED',
+          previousValue: baselineName,
+        });
+        await loadDetail();
         return;
       }
       if (res.status === 403 || json.blocked) {
@@ -234,8 +262,16 @@ export default function CollegeUserDetailPage() {
       administrationAvailable
       showAdminLinks={!readOnly}
       readOnly={readOnly}
+      banner={<Cadm02FaultSwitch fault={fault} onChange={setFault} />}
     >
       <section data-testid="cadm02-user-detail" className={`${collegeDeskSectionClass} space-y-4 p-4`}>
+        {authorityRevoked ? (
+          <Cadm02StateBanner
+            state="revoked"
+            testId="cadm02-state-revoked"
+            message={CADM02_STATE_COPY.revoked}
+          />
+        ) : null}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-slate-600">Account id: {userId || '—'}</p>
           <div className="flex flex-wrap gap-3">

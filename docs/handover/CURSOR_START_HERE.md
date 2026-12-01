@@ -2,13 +2,13 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-01 (CADM-02 through US-031 Panel 8 states partial; local commits; not pushed)
+**Last current-state refresh:** 2026-12-01 (CADM-02 through US-032 authority revoked partial; local commits; not pushed)
 
 ---
 
 ## What to do next
 
-1. Continue CADM-02 **S5 US-032** (security states / next S5 story per backlog).
+1. Continue CADM-02 **S5 US-033** (safe error messages).
 2. Stitch side-by-sides still deferred across S3/S4/S5 screens.
 3. R08 HOD assignment still missing — US-009/US-019/US-031 limited actor **NOT VERIFIED**. Push **not** authorized unless you say so.
 
@@ -27,7 +27,7 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 7. **FORCE RLS** on `core.colleges`: still **false**.
 8. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
 9. **Personas:** R08 HOD login missing; R05 email mismatch noted in Step 0.
-10. **Next:** S5 US-032; US-031 Panel 8 headed 15/15 PASS; R08 still open.
+10. **Next:** S5 US-033; US-032 authority-revoked headed 7/7 PASS; R08 still open.
 ---
 
 ## 2. File Map & Project Artifacts

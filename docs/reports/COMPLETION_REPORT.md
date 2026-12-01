@@ -2450,3 +2450,25 @@ Await `APPROVED S0` / `APPROVED S0 COMMIT` before S1. Re-run 56-cell matrix befo
 
 ### Stop
 Await `APPROVED US-031` / `APPROVED US-031 COMMIT` before treating as closed; next story US-032 when authorized.
+
+---
+
+## Entry — CADM-02-US-032 authority revoked mid-session (2026-12-01)
+
+**Task ID:** CADM-02-US-032  
+**Mode:** IMPLEMENT (DEV; local commit; no push)  
+**Branch:** `feature/java-backend-integration`
+
+### Scope completed
+- `Cadm02AuthorityRevokedException` when manage actor loses live `cadm02.users.manage` grant at mutation time.
+- DEV `fault=revoked` forwarded on POST/PATCH; Panel 8 copy; invite/edit/action refresh + hide controls.
+- Unit `Cadm02AuthorityRevokedTest` PASS; `tsc --noEmit` 0; headed `cadm02_us032_headed.mjs` **7/7 PASS**.
+
+### Evidence
+`docs/cadm/cadm-02/evidence/US032_AUTHORITY_REVOKED.md`, `docs/cadm/cadm-02/evidence/us032/DEMO.md`.
+
+### Status
+**partially completed** — Stitch side-by-side deferred.
+
+### Stop
+Await `APPROVED US-032` before treating as closed; next story US-033 when authorized.

@@ -6,6 +6,14 @@ import Link from 'next/link';
 import { UsersDeskChrome } from '../../users-shell';
 import { collegeDeskSectionClass } from '../../../college-desk-chrome';
 import { ChangeResultPanel, type SaveResult } from '@/components/cadm/ChangeResultPanel';
+import {
+  CADM02_STATE_COPY,
+  Cadm02FaultSwitch,
+  Cadm02StateBanner,
+  isCadm02AuthorityRevoked,
+  useCadm02DevFault,
+  withCadm02Fault,
+} from '@/components/cadm/Cadm02UiStates';
 
 type Caps = {
   deactivate?: string;
@@ -17,24 +25,30 @@ type Caps = {
 export default function CollegeUserActionPage() {
   const params = useParams();
   const userId = String(params?.id || '');
+  const [fault, setFault] = useCadm02DevFault();
   const [readOnly, setReadOnly] = useState(false);
   const [collegeName, setCollegeName] = useState<string | null>(null);
   const [caps, setCaps] = useState<Caps>({});
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SaveResult | null>(null);
+  const [authorityRevoked, setAuthorityRevoked] = useState(false);
+
+  async function refreshOverview() {
+    try {
+      const res = await fetch('/api/college/users?view=overview', { cache: 'no-store' });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setReadOnly(body.viewerReadOnly === true);
+        setCollegeName(body.collegeName || null);
+      }
+    } catch {
+      /* keep default */
+    }
+  }
 
   useEffect(() => {
     void (async () => {
-      try {
-        const res = await fetch('/api/college/users?view=overview', { cache: 'no-store' });
-        const body = await res.json().catch(() => ({}));
-        if (res.ok) {
-          setReadOnly(body.viewerReadOnly === true);
-          setCollegeName(body.collegeName || null);
-        }
-      } catch {
-        /* keep default */
-      }
+      await refreshOverview();
       try {
         const capRes = await fetch('/api/college/users?view=auth-capabilities', { cache: 'no-store' });
         if (capRes.ok) {
@@ -72,12 +86,30 @@ export default function CollegeUserActionPage() {
         ? crypto.randomUUID()
         : `${action}-${Date.now()}`;
     try {
-      const res = await fetch(`/api/college/users?action=${action}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, idempotencyRef }),
-      });
+      const res = await fetch(
+        withCadm02Fault(
+          `/api/college/users?action=${action}`,
+          fault === 'revoked' ? 'revoked' : ''
+        ),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, idempotencyRef }),
+        }
+      );
       const body = await res.json().catch(() => ({}));
+      if (isCadm02AuthorityRevoked(body) || (res.status === 403 && fault === 'revoked')) {
+        setAuthorityRevoked(true);
+        setResult({
+          outcome: 'blocked',
+          message: CADM02_STATE_COPY.revoked,
+          field: action,
+          code: 'CADM02_AUTHORITY_REVOKED',
+          auditReference: body.auditReference || body.idempotencyRef || null,
+        });
+        await refreshOverview();
+        return;
+      }
       if (res.status === 403 || body.blocked) {
         setResult({
           outcome: 'blocked',
@@ -132,12 +164,15 @@ export default function CollegeUserActionPage() {
   const deactivateCap = caps.deactivate || 'NOT_SUPPORTED';
   const sessionCap = caps.sessionRevocation || 'NOT_SUPPORTED';
 
+  const locked = readOnly || authorityRevoked;
+
   return (
     <UsersDeskChrome
       deskKey="users-action"
       collegeName={collegeName}
-      readOnly={readOnly}
-      showAdminLinks={!readOnly}
+      readOnly={locked}
+      showAdminLinks={!locked}
+      banner={<Cadm02FaultSwitch fault={fault} onChange={setFault} />}
     >
       <section data-testid="cadm02-account-action" className={`${collegeDeskSectionClass} space-y-3 p-4`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -151,15 +186,29 @@ export default function CollegeUserActionPage() {
           </Link>
         </div>
 
+        {authorityRevoked ? (
+          <Cadm02StateBanner
+            state="revoked"
+            testId="cadm02-state-revoked"
+            message={CADM02_STATE_COPY.revoked}
+          />
+        ) : null}
+
         {result ? (
           <div data-testid="cadm02-action-result">
-            <ChangeResultPanel result={result} onDismiss={() => setResult(null)} />
+            <ChangeResultPanel
+              result={result}
+              onDismiss={() => setResult(null)}
+              onReload={() => void refreshOverview()}
+            />
           </div>
         ) : null}
 
-        {readOnly ? (
+        {locked ? (
           <p data-testid="cadm02-action-readonly" className="text-sm text-slate-700">
-            Deactivate and reactivate are not available for your role.
+            {authorityRevoked
+              ? CADM02_STATE_COPY.revoked
+              : 'Deactivate and reactivate are not available for your role.'}
           </p>
         ) : (
           <>

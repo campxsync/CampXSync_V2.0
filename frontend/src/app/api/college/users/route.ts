@@ -121,10 +121,14 @@ export async function POST(req: NextRequest) {
   if (action === 'invite-audit') path = '/api/v1/cadm/02/invite/audit-sequence';
   if (action === 'deactivate') path = '/api/v1/cadm/02/deactivate';
   if (action === 'reactivate') path = '/api/v1/cadm/02/reactivate';
-  // DEV fault switch for US-028 — forward only known invite-audit faults.
+  // DEV fault switch — US-028 invite-audit + US-032 authority revoked mid-session.
   const fault = searchParams.get('fault');
-  if (action === 'invite-audit' && fault && /^(intent-unavailable|outcome-unconfirmed)$/i.test(fault)) {
-    path += `?fault=${encodeURIComponent(fault)}`;
+  if (
+    fault &&
+    ((action === 'invite-audit' && /^(intent-unavailable|outcome-unconfirmed)$/i.test(fault)) ||
+      /^(revoked)$/i.test(fault))
+  ) {
+    path += (path.includes('?') ? '&' : '?') + `fault=${encodeURIComponent(fault)}`;
   }
 
   try {
@@ -181,9 +185,15 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ errorCode: 'BAD_REQUEST', detail: 'userId required' }, { status: 400 });
   }
 
+  let path = `/api/v1/cadm/02/users/${encodeURIComponent(userId)}`;
+  const fault = searchParams.get('fault');
+  if (fault && /^revoked$/i.test(fault)) {
+    path += `?fault=${encodeURIComponent(fault)}`;
+  }
+
   try {
     const bodyText = await req.text();
-    const res = await fetchFromGateway(`/api/v1/cadm/02/users/${encodeURIComponent(userId)}`, {
+    const res = await fetchFromGateway(path, {
       method: 'PATCH',
       requireAuth: true,
       body: bodyText || undefined,

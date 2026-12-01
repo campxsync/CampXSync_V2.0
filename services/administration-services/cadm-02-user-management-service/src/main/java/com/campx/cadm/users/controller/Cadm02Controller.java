@@ -2,6 +2,7 @@ package com.campx.cadm.users.controller;
 
 import com.campx.cadm.users.exception.ProfileVersionConflictException;
 import com.campx.cadm.users.idempotency.IdempotentOperations;
+import com.campx.cadm.users.security.Cadm02AuthorityRevokedException;
 import com.campx.cadm.users.security.Cadm02DevFaults;
 import com.campx.cadm.users.security.Cadm02PermissionDeniedException;
 import com.campx.cadm.users.security.Cadm02PermissionMatrix;
@@ -191,6 +192,12 @@ public class Cadm02Controller implements HttpHandler {
         } catch (HandoverGate.HandoverException handEx) {
             logger.warn("CADM-02 handover gate path={} code={} trace={}", path, handEx.getCode(), traceId);
             sendSafeError(exchange, 403, handEx.getCode(), handEx.getMessage(), path, handEx.getCode());
+        } catch (Cadm02AuthorityRevokedException revokedEx) {
+            // US-032 — authority withdrawn after screen load; Panel 8 copy, no internals.
+            logger.warn("CADM-02 authority revoked path={} key={} trace={}",
+                    path, revokedEx.getPermissionCode(), traceId);
+            sendSafeError(exchange, 403, revokedEx.getErrorCode(),
+                    revokedEx.getSafeDetail(), path, "authority-revoked " + revokedEx.getPermissionCode());
         } catch (Cadm02PermissionDeniedException permEx) {
             logger.warn("CADM-02 permission denied path={} key={} trace={}", path, permEx.getPermissionCode(), traceId);
             sendSafeError(exchange, 403, permEx.getErrorCode(),

@@ -163,7 +163,8 @@ export function ChangeResultPanel({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {(key === 'conflict' || key === 'technical' || key === 'unknown') && onReload && (
+          {(key === 'conflict' || key === 'technical' || key === 'unknown' || key === 'blocked') &&
+            onReload && (
             <button
               type="button"
               className="rounded border border-cx-line bg-white px-3 py-1.5 text-xs font-medium text-cx-ink"

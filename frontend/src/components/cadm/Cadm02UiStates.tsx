@@ -119,3 +119,17 @@ export function withCadm02Fault(url: string, fault: Cadm02DevFault): string {
   const join = url.includes('?') ? '&' : '?';
   return `${url}${join}fault=${encodeURIComponent(fault)}`;
 }
+
+/** US-032 — mutation blocked because authority was withdrawn after screen load. */
+export function isCadm02AuthorityRevoked(body: {
+  errorCode?: string | null;
+  detail?: string | null;
+  code?: string | null;
+} | null | undefined): boolean {
+  const code = String(body?.errorCode || body?.code || '');
+  const detail = String(body?.detail || '');
+  return (
+    code === 'CADM02_AUTHORITY_REVOKED' ||
+    /authority for this action was withdrawn/i.test(detail)
+  );
+}
