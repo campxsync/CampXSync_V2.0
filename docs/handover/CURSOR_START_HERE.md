@@ -2,15 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-01 (CHANGES CADM-01: elevate proof, effective.view key, compose removed, FORCE RLS report; local commits; not pushed)
+**Last current-state refresh:** 2026-12-01 (CADM-02 US-001 Step 0 delivered; continue S1 Stitch; local commits; not pushed)
 
 ---
 
 ## What to do next
 
-1. Review CHANGES CADM-01 evidence: `docs/iadm/iadm-02/evidence/CADM_CHANGES_PROOF.json` (9/9), `DEMO_S2.md` re-run **15/15**, `FORCE_RLS_CORE_COLLEGES_REPORT.md`.
-2. Reply `APPROVED CADM-01` / `APPROVED CADM-01 COMMIT` / further `CHANGES` — push **not** authorized unless you say so.
-3. Open: US-007 **Partial**; FORCE RLS still false; US-020 DEFERRED; IADM renew film + Stitch pack open.
+1. Continue CADM-02 execution: **US-002** Stitch inventory → **US-003…005** designs → **US-006** shell (design-first; no frontend before Stitch pack).
+2. Step 0 evidence: `docs/cadm/cadm-02/STEP0_REPORT.md` — proposed port **8108**, prefix `/api/v1/cadm/02`.
+3. CADM-01 remains awaiting `APPROVED CADM-01` / COMMIT separately; push **not** authorized unless you say so.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 
@@ -18,16 +18,16 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 
 ## 1. Current State in 10 Bullets (context)
 
-1. **Branch:** `feature/java-backend-integration` — CADM-01 S2 save pack implemented; not pushed.
-2. **CADM-01:** live `HttpIadm02DelegationLookup` + profile save (website/email/phone); S06 Stitch 5 outcomes; headed **15/15** `DEMO_S2.md`.
-3. **IADM-02:** consumer lookup elevates after verified headers (RLS fix so R04 can see grants); US-042 renew still partially completed.
-4. **CSV:** US-018/021–033 Demo-verified; US-019 Screen-ready; US-020 DEFERRED; US-007 API-ready (compose fallback).
-5. **FORCE RLS** on `core.colleges`: still **false** — no DDL applied; app + prior DB proof refuse cross-college writes.
-6. **Stitch S06:** under `docs/design/stitch/cadm-01/s06_*` + `S06_INDEX.md`.
+1. **Branch:** `feature/java-backend-integration` — CADM-02 kickoff; not pushed.
+2. **CADM-02 US-001:** Step 0 complete — legacy `/college-admin/users` is in-memory; handover = `plat.college_cadm_handovers.status=COMPLETED`.
+3. **CADM-02 Auth:** invite/create supported via existing IADM Auth Admin pattern; resend/deactivate/session revoke **NOT SUPPORTED** in verified adapters.
+4. **CADM-03:** **NOT FOUND** — role assignment Held (US-040…042).
+5. **CADM-01:** S2 save pack + CHANGES evidence still local; headed **15/15** `DEMO_S2.md`.
+6. **FORCE RLS** on `core.colleges`: still **false**.
 7. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
-8. **IADM-02 delegation** owner-approved earlier; CADM bound to real contract this session.
-9. **IADM-03** earlier APPROVED COMMIT locally (`086f3c8`); not pushed.
-10. **D-03** (apply vs record-only) stays with the owner.
+8. **Personas:** R08 HOD login missing; R05 email mismatch noted in Step 0.
+9. **IADM-03** D-03 apply vs record-only remains owner-open.
+10. **Next story:** CADM-02-US-002 design-system inventory.
 ---
 
 ## 2. File Map & Project Artifacts
