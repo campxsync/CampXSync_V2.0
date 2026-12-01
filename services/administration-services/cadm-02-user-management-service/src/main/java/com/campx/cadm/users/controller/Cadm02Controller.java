@@ -82,11 +82,19 @@ public class Cadm02Controller implements HttpHandler {
                 sendJson(exchange, 200, toJson(service.history(scope)));
                 return;
             }
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/auth/capabilities")) {
+                // Capabilities are not secrets; still require authenticated college actor.
+                service.requireDbPermission(scope, Cadm02PermissionMatrix.USERS_VIEW);
+                sendJson(exchange, 200, toJson(service.authCapabilities()));
+                return;
+            }
             if ("POST".equalsIgnoreCase(method) && path.endsWith("/invite/audit-sequence")) {
                 service.requireDbPermission(scope, Cadm02PermissionMatrix.USERS_MANAGE);
                 String idem = firstNonBlank(queryParam(exchange, "idempotencyRef"), jsonField(bodyBytes, "idempotencyRef"));
                 String fault = queryParam(exchange, "fault");
-                Map<String, Object> seq = service.runInviteAuditSequence(scope, idem, fault);
+                String email = firstNonBlank(queryParam(exchange, "email"), jsonField(bodyBytes, "email"));
+                String displayName = firstNonBlank(queryParam(exchange, "fullName"), jsonField(bodyBytes, "fullName"));
+                Map<String, Object> seq = service.runInviteAuditSequence(scope, idem, fault, email, displayName);
                 int status = Boolean.TRUE.equals(seq.get("success")) ? 200 : 409;
                 if (Boolean.TRUE.equals(seq.get("resumed"))) status = 200;
                 if ("CADM02_AUDIT_UNAVAILABLE".equals(seq.get("errorCode"))

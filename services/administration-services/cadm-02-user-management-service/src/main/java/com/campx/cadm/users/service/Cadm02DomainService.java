@@ -4,6 +4,8 @@ import com.campx.cadm.users.audit.DurableAuditWriter;
 import com.campx.cadm.users.audit.ExternalAuthCallGate;
 import com.campx.cadm.users.audit.InviteAuditSequence;
 import com.campx.cadm.users.audit.SharedAuditPort;
+import com.campx.cadm.users.auth.AdapterBackedAuthGate;
+import com.campx.cadm.users.auth.Cadm02SupabaseAuthAdapter;
 import com.campx.cadm.users.config.DatabaseConnectionManager;
 import com.campx.cadm.users.idempotency.IdempotencyStore;
 import com.campx.cadm.users.idempotency.IdempotentOperations;
@@ -32,38 +34,53 @@ public class Cadm02DomainService {
     private final DatabaseConnectionManager db;
     private final UserProfileRepository profiles;
     private final InviteAuditSequence inviteSequence;
-    private final ExternalAuthCallGate.RecordingStub authStub;
+    private final ExternalAuthCallGate authGate;
+    private final Cadm02SupabaseAuthAdapter authAdapter;
+    private final AdapterBackedAuthGate adapterGate;
     private final IdempotencyStore idempotencyStore;
 
     public Cadm02DomainService() {
         this(DatabaseConnectionManager.getInstance(), new PostgresUserProfileRepository(),
-                new ExternalAuthCallGate.RecordingStub(), new IdempotencyStore());
+                new Cadm02SupabaseAuthAdapter(), new IdempotencyStore());
     }
 
     public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles) {
-        this(db, profiles, new ExternalAuthCallGate.RecordingStub(), new IdempotencyStore());
+        this(db, profiles, new Cadm02SupabaseAuthAdapter(), new IdempotencyStore());
     }
 
     public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles,
-                               ExternalAuthCallGate.RecordingStub authStub) {
-        this(db, profiles, authStub, new IdempotencyStore());
-    }
-
-    public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles,
-                               ExternalAuthCallGate.RecordingStub authStub, IdempotencyStore idempotencyStore) {
+                               Cadm02SupabaseAuthAdapter authAdapter, IdempotencyStore idempotencyStore) {
         this.db = db;
         this.profiles = profiles == null ? new PostgresUserProfileRepository() : profiles;
-        this.authStub = authStub == null ? new ExternalAuthCallGate.RecordingStub() : authStub;
+        this.authAdapter = authAdapter == null ? new Cadm02SupabaseAuthAdapter() : authAdapter;
+        this.adapterGate = new AdapterBackedAuthGate(this.authAdapter);
+        this.authGate = this.adapterGate;
         this.idempotencyStore = idempotencyStore == null ? new IdempotencyStore() : idempotencyStore;
-        this.inviteSequence = new InviteAuditSequence(new SharedAuditPort(), this.authStub, this.idempotencyStore);
+        this.inviteSequence = new InviteAuditSequence(new SharedAuditPort(), this.authGate, this.idempotencyStore);
+    }
+
+    /** Test constructor with injectable Auth gate (RecordingStub). */
+    public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles,
+                               ExternalAuthCallGate authGate, IdempotencyStore idempotencyStore) {
+        this.db = db;
+        this.profiles = profiles == null ? new PostgresUserProfileRepository() : profiles;
+        this.authAdapter = new Cadm02SupabaseAuthAdapter("", "", false);
+        this.adapterGate = new AdapterBackedAuthGate(this.authAdapter);
+        this.authGate = authGate == null ? this.adapterGate : authGate;
+        this.idempotencyStore = idempotencyStore == null ? new IdempotencyStore() : idempotencyStore;
+        this.inviteSequence = new InviteAuditSequence(new SharedAuditPort(), this.authGate, this.idempotencyStore);
     }
 
     public IdempotencyStore getIdempotencyStore() {
         return idempotencyStore;
     }
 
-    public ExternalAuthCallGate.RecordingStub getAuthStub() {
-        return authStub;
+    public Cadm02SupabaseAuthAdapter getAuthAdapter() {
+        return authAdapter;
+    }
+
+    public Map<String, Object> authCapabilities() {
+        return authAdapter.capabilities();
     }
 
     public Map<String, Object> health() {
@@ -228,7 +245,7 @@ public class Cadm02DomainService {
     }
 
     /**
-     * Deactivate / reactivate accept idempotency now; Auth ops remain NOT SUPPORTED (US-014).
+     * Deactivate / reactivate / resend — honest unsupported via Auth adapter (US-014).
      */
     public Map<String, Object> unsupportedLifecycleMutation(
             CollegeScopeGuard.Scope scope, String operation, String idempotencyRef) {
@@ -240,13 +257,22 @@ public class Cadm02DomainService {
             resumed.put("resumed", Boolean.TRUE);
             return resumed;
         }
+        Cadm02SupabaseAuthAdapter.AuthResult auth;
+        if (IdempotentOperations.DEACTIVATE.equals(operation)) {
+            auth = authAdapter.deactivate(null, idem);
+        } else if (IdempotentOperations.REACTIVATE.equals(operation)) {
+            auth = authAdapter.reactivate(null, idem);
+        } else {
+            auth = authAdapter.resendInvitation(null, idem);
+        }
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("success", Boolean.FALSE);
         out.put("resumed", Boolean.FALSE);
         out.put("idempotencyRef", idem);
-        out.put("errorCode", "CADM02_AUTH_UNSUPPORTED");
-        out.put("detail", "This authentication lifecycle operation is not supported yet.");
+        out.put("errorCode", auth.code);
+        out.put("detail", auth.detail);
         out.put("operation", operation);
+        out.put("unsupported", Boolean.valueOf(auth.unsupported));
         idempotencyStore.rememberCompleted(operation, idem, out);
         return out;
     }
@@ -267,10 +293,15 @@ public class Cadm02DomainService {
     }
 
     /**
-     * US-012 invite/create audit sequence probe (Auth gate is stub until US-014).
+     * US-012 invite/create audit sequence probe (Auth via {@link AdapterBackedAuthGate} / US-014).
      * Fault: {@code intent-unavailable} | {@code outcome-unconfirmed}.
      */
     public Map<String, Object> runInviteAuditSequence(CollegeScopeGuard.Scope scope, String idempotencyRef, String fault) {
+        return runInviteAuditSequence(scope, idempotencyRef, fault, null, null);
+    }
+
+    public Map<String, Object> runInviteAuditSequence(
+            CollegeScopeGuard.Scope scope, String idempotencyRef, String fault, String email, String displayName) {
         requireDbPermission(scope, Cadm02PermissionMatrix.USERS_MANAGE);
         if (scope.tenantId == null) {
             throw new IllegalStateException("Tenant required");
@@ -278,6 +309,9 @@ public class Cadm02DomainService {
         final String idem = (idempotencyRef == null || idempotencyRef.trim().isEmpty())
                 ? UUID.randomUUID().toString() : idempotencyRef.trim();
         final String entityRef = UUID.randomUUID().toString();
+        if (authGate instanceof AdapterBackedAuthGate) {
+            ((AdapterBackedAuthGate) authGate).setPendingInvite(email, displayName);
+        }
         DurableAuditWriter.resetFaults();
         if ("intent-unavailable".equalsIgnoreCase(fault)) {
             DurableAuditWriter.setAuditUnavailableFault(true);
@@ -293,7 +327,7 @@ public class Cadm02DomainService {
                             new InviteAuditSequence.ProfileWriteStep() {
                                 @Override
                                 public void execute(java.sql.Connection c) {
-                                    // Profile persistence for invite lands with US-020/US-014; sequence only.
+                                    // Profile persistence for invite lands with US-020; Auth is US-014.
                                 }
                             });
                 }

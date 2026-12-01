@@ -24,9 +24,10 @@
 | US-009 | **partially completed** — DEV DDL applied (`cadm02_foundation_keys`); hashes unchanged; R04/R05/R31/R03/R28 probes PASS; **R08 NOT VERIFIED** (no HOD assignment) |
 | US-010 | **partially completed** — `iam.user_profiles` reuse; `row_version`; credential-column scan empty; cross-college RLS probe `updated=0`; FORCE shared-table report-only; category OWNER-OPEN |
 | US-011 | **API-ready** — `HandoverGate` on `plat.college_cadm_handovers.status=COMPLETED`; completed/missing SQL proof |
-| US-012 | **API-ready** — durable intent/outcome via `audit.log_event`; tests PASS; Auth stub until US-014 |
+| US-012 | **API-ready** — durable intent/outcome via `audit.log_event`; tests PASS; Auth via AdapterBackedAuthGate (US-014) |
 | US-013 | **API-ready** — idempotency store + version conflict API/tests PASS; **visual demo NOT COMPLETE** (UI shell only) |
-| Next | Continue US-014 Auth adapter; R08 HOD persona still missing |
+| US-014 | **API-ready** — `Cadm02SupabaseAuthAdapter`; capture-by-default; honest capabilities; unsupported lifecycle ops; credential log-scan PASS |
+| Next | Start S3 US-015 (read-only screens); R08 HOD persona still missing |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 

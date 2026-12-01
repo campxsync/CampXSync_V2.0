@@ -1,20 +1,18 @@
 # Next Task
 
-**STATUS: IADM-07 closed — `APPROVED IADM-07` + owner commit/push (2026-11-26). Awaiting owner authorization for the next module.**
+**STATUS: CADM-02 S2 through US-014 API-ready (local commits; not pushed). Continue S3.**
 
-## Closed this cycle
+## Closed this cycle (CADM-02)
 
-| Plain name | Code / ref | Status |
+| Story | Status | Evidence |
 |---|---|---|
-| IADM-07 S0–S4 | US-021…032 / US-001…020 | **APPROVED** — `docs/iadm/IADM-07_S4_Report.md`; headed **10/10 PASS** |
-| CSV statuses | `docs/user-stories/IADM-07-user-stories.csv` | 30 `completed` · 2 `partially completed` (US-006, US-009) |
-| Implementation commit | `8c6f243` | Security & Compliance Governance |
-| IADM-06 S0–S4 | `fad012b` | Included in owner-authorized push of this branch tip |
+| US-007…011 | API-ready / partially completed as recorded | `docs/cadm/cadm-02/evidence/` |
+| US-012 | API-ready | `US012_DURABLE_AUDIT.md` |
+| US-013 | API-ready; visual demo NOT COMPLETE | `US013_IDEMPOTENCY_VERSION.md` |
+| US-014 | API-ready | `US014_AUTH_ADAPTER.md` |
 
-## Stop gate — pick next
+## Next authorized story
 
-No further detailed blueprint/CSV in `D:\CampXSync\Documentation\Platform_InstituteAdmin\MicroServices\` after IADM-07 (IADM-01…07 only). Owner must authorize **one** of:
+**CADM-02-US-015** — S3 read-only screens / actor access (first S3 story in CSV).
 
-1. **IADM-08** — full Audit/Health/Ops rework (needs owner CSV + Detailed Blueprint; Wave B/F stories exist but no `:8106` service in tree today).
-2. **CADM** — College Administration Module.
-3. **STM / other** — name the exact backlog ID or CSV path.
+Constraints unchanged: DEV `azulbaxszsqxymqmlwfe` only; local commits; **do not push** unless owner says so; R08 HOD still missing.

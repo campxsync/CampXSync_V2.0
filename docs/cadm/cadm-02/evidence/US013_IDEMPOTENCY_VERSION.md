@@ -12,7 +12,7 @@
 | Edit accepts idempotency + `expectedVersion` | **Yes** — `PATCH /api/v1/cadm/02/users/{id}` |
 | Stale version → conflict | **Yes** — `CADM02_VERSION_CONFLICT` (409); repository `row_version` check |
 | Concurrent edits — one wins | **Yes** — unit test `staleVersionRefusedAndConcurrentOneWins` |
-| Deactivate / reactivate accept idempotency | **Yes** — endpoints exist; body returns `CADM02_AUTH_UNSUPPORTED` (US-014 Auth gap) idempotently |
+| Deactivate / reactivate accept idempotency | **Yes** — endpoints exist; body returns `CADM02_AUTH_UNSUPPORTED` (honest US-014 capability) idempotently |
 
 ## Tests
 

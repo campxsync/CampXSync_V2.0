@@ -33,7 +33,7 @@ Payload fields: `phase`, `outcome`, `idempotencyRef`, `fieldNames`, `actorId`, `
 |---|---|
 | `DurableAuditWriter` | `audit.log_event`; fault switches for unavailable / outcome-unconfirmed |
 | `AuditPort` / `SharedAuditPort` | Injectible boundary |
-| `ExternalAuthCallGate` | Irreversible-call gate (RecordingStub until US-014) |
+| `ExternalAuthCallGate` | Irreversible-call gate (`AdapterBackedAuthGate` / US-014; RecordingStub in unit tests) |
 | `InviteAuditSequence` | Intent → profile → Auth → outcome |
 | `POST /api/v1/cadm/02/invite/audit-sequence` | API probe (`fault=intent-unavailable\|outcome-unconfirmed`) |
 
@@ -58,4 +58,4 @@ Read-back `detail` contains field **names** and UUID refs only (idempotencyRef `
 
 ## Status
 
-**API-ready (tests + evidence)** — Auth adapter remains stub (US-014).
+**API-ready (tests + evidence)** — Auth adapter delivered in US-014 (`AdapterBackedAuthGate`).
