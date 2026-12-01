@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-error-container": "#93000a",
+          "surface-tint": "#0059c8",
+          "surface-container-lowest": "#ffffff",
+          "on-secondary-container": "#57657a",
+          "primary-fixed-dim": "#afc6ff",
+          "primary-container": "#1f6feb",
+          "on-surface-variant": "#424754",
+          "on-primary-fixed": "#001944",
+          "on-tertiary-container": "#fcfcff",
+          "tertiary": "#00628d",
+          "on-primary": "#ffffff",
+          "surface-container-low": "#f1f4f8",
+          "secondary-fixed": "#d5e3fc",
+          "surface-bright": "#f7fafe",
+          "on-tertiary-fixed": "#001e2f",
+          "outline": "#727786",
+          "secondary-fixed-dim": "#b9c7df",
+          "primary-fixed": "#d9e2ff",
+          "on-secondary-fixed": "#0d1c2e",
+          "on-secondary-fixed-variant": "#3a485b",
+          "on-error": "#ffffff",
+          "error": "#ba1a1a",
+          "surface-variant": "#e0e3e7",
+          "on-primary-fixed-variant": "#004299",
+          "tertiary-fixed": "#c9e6ff",
+          "secondary-container": "#d5e3fc",
+          "secondary": "#515f74",
+          "surface-container": "#ebeef2",
+          "background": "#f7fafe",
+          "surface-container-high": "#e5e8ec",
+          "outline-variant": "#c2c6d6",
+          "surface": "#f7fafe",
+          "inverse-surface": "#2d3134",
+          "on-surface": "#181c1f",
+          "inverse-primary": "#afc6ff",
+          "surface-container-highest": "#e0e3e7",
+          "surface-dim": "#d7dade",
+          "tertiary-container": "#007cb1",
+          "inverse-on-surface": "#eef1f5",
+          "on-tertiary-fixed-variant": "#004c6e",
+          "error-container": "#ffdad6",
+          "on-secondary": "#ffffff",
+          "on-background": "#181c1f",
+          "primary": "#0057c3",
+          "on-primary-container": "#fffcff",
+          "tertiary-fixed-dim": "#89ceff",
+          "on-tertiary": "#ffffff"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.125rem",
+          "lg": "0.25rem",
+          "xl": "0.5rem",
+          "full": "0.75rem"
+        },
+        "spacing": {
+          "space-xs": "0.25rem",
+          "space-sm": "0.5rem",
+          "space-md": "0.75rem",
+          "margin": "1.5rem",
+          "space-xl": "2rem",
+          "space-lg": "1.25rem",
+          "gutter": "1rem"
+        },
+        "fontFamily": {
+          "body-lg": [
+            "Inter"
+          ],
+          "headline-xl": [
+            "Outfit"
+          ],
+          "headline-md": [
+            "Outfit"
+          ],
+          "headline-sm": [
+            "Outfit"
+          ],
+          "body-sm": [
+            "Inter"
+          ],
+          "headline-lg": [
+            "Outfit"
+          ],
+          "label-md": [
+            "Inter"
+          ],
+          "body-md": [
+            "Inter"
+          ],
+          "label-sm": [
+            "Inter"
+          ]
+        },
+        "fontSize": {
+          "body-lg": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-xl": [
+            "28px",
+            {
+              "lineHeight": "36px",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-md": [
+            "18px",
+            {
+              "lineHeight": "24px",
+              "fontWeight": "500"
+            }
+          ],
+          "headline-sm": [
+            "15px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "500"
+            }
+          ],
+          "body-sm": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg": [
+            "22px",
+            {
+              "lineHeight": "28px",
+              "fontWeight": "600"
+            }
+          ],
+          "label-md": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "500"
+            }
+          ],
+          "body-md": [
+            "13px",
+            {
+              "lineHeight": "18px",
+              "fontWeight": "400"
+            }
+          ],
+          "label-sm": [
+            "11px",
+            {
+              "lineHeight": "14px",
+              "fontWeight": "500"
+            }
+          ]
+        }
+      },
+    },
+  }</script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/></head><body class="bg-surface font-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col pt-space-xl pb-space-xl"><div class="px-margin mb-margin flex items-center gap-space-sm"><span class="material-symbols-outlined text-primary text-[24px]">hub</span><span class="font-headline-lg text-headline-lg tracking-tight text-on-surface">CampXSync</span></div><div class="px-margin mb-space-lg"><div class="flex items-center gap-space-xs px-space-sm py-space-xs bg-secondary-container text-on-secondary-container rounded-lg text-label-md"><span class="material-symbols-outlined text-[16px]">school</span><span class="truncate">State University Admin</span></div></div><nav class="flex-1 px-space-sm space-y-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-medium rounded-lg"><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="user-list" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">group</span>User List</a><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="invite-user" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">person_add</span>Invite User</a><a aria-current="page" class="flex items-center px-space-sm py-space-sm transition-all bg-primary-container text-on-primary-container font-medium rounded-lg" data-path="role-assignment-request" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">assignment_ind</span>Role Assignment Request</a><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="history" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">history</span>History</a></nav><div class="px-margin text-label-sm text-outline">v2.4.0-enterprise</div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-margin"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-on-surface-variant">search</span><span class="text-body-lg text-outline">Search users, logs, or invitations...</span></div><div class="flex items-center gap-space-md"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface min-h-screen px-margin py-margin"><div class="flex flex-col w-full max-w-7xl mx-auto space-y-margin pb-20">
+<!-- Top Breadcrumb & Context Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex flex-col space-y-space-xs">
+<div class="flex items-center gap-space-xs text-body-sm text-outline">
+<span>User Administration</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-on-surface font-medium">Role Assignment Request</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">Role Assignment Request</h1>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-low px-space-md py-space-sm rounded-xl">
+<span class="material-symbols-outlined text-primary text-[20px]">apartment</span>
+<div class="flex flex-col">
+<span class="text-label-sm text-outline">Active Context</span>
+<span class="text-body-md font-medium text-on-surface">State University Admin</span>
+</div>
+</div>
+</div>
+<!-- Prominent Unavailable Banner -->
+<div class="relative overflow-hidden bg-surface-container-high rounded-xl p-space-xl flex items-start gap-space-lg shadow-sm">
+<div class="absolute -right-10 -bottom-10 opacity-5 pointer-events-none">
+<span class="material-symbols-outlined text-[200px] text-on-surface">lock_reset</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-primary-container/10 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[24px]" style="font-variation-settings: 'FILL' 1;">info</span>
+</div>
+<div class="flex flex-col space-y-space-xs relative z-10">
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Role assignment is not available yet.</h2>
+<p class="text-body-lg text-on-surface-variant max-w-3xl">
+        Release 2 management posture. Role assignment workflows will be enabled upon institutional SSO federation completion in Q3.
+      </p>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<span class="inline-flex items-center px-space-sm py-space-xs bg-surface-container-highest text-on-surface-variant rounded-lg text-label-md">
+<span class="material-symbols-outlined text-[14px] mr-space-xs">schedule</span>
+          Expected Q3 Integration
+        </span>
+<span class="inline-flex items-center px-space-sm py-space-xs bg-primary-container/10 text-primary-container rounded-lg text-label-md font-medium">
+          Release 1 Locked
+        </span>
+</div>
+</div>
+</div>
+<!-- Main Content Card / Form Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-xl">
+<!-- Left Column: Form / Context Card (2 cols) -->
+<div class="lg:col-span-2 bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col space-y-space-xl relative">
+<div class="flex items-center justify-between">
+<div class="flex flex-col space-y-space-xs">
+<h3 class="font-headline-md text-headline-md text-on-surface">Staff &amp; Faculty Role Configuration</h3>
+<p class="text-body-md text-outline">Submit structured provisioning petitions for department heads.</p>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center">
+<span class="material-symbols-outlined text-outline">assignment_ind</span>
+</div>
+</div>
+<div class="space-y-space-lg">
+<!-- Target User Field (Disabled simulation) -->
+<div class="flex flex-col space-y-space-xs">
+<label class="text-label-md text-on-surface font-medium">Target User / Educator Email</label>
+<div class="relative">
+<input class="w-full h-10 bg-surface-container-low text-outline px-space-md rounded-lg cursor-not-allowed opacity-70 text-body-md" disabled="" placeholder="e.g. j.hollingsworth@stateuni.edu" type="text"/>
+<span class="material-symbols-outlined absolute right-3 top-2.5 text-outline text-[20px]">lock</span>
+</div>
+<span class="text-body-sm text-outline">Search disabled in Release 1. Role assignment ships in a later release.</span>
+</div>
+<!-- Role Picker / Dropdowns (Explicitly Disabled) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="flex flex-col space-y-space-xs">
+<label class="text-label-md text-on-surface font-medium">Target Department Role</label>
+<div class="relative">
+<select class="w-full h-10 bg-surface-container-low text-outline px-space-md rounded-lg cursor-not-allowed opacity-70 appearance-none text-body-md" disabled="">
+<option>Select role level...</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-2.5 text-outline text-[20px]">expand_more</span>
+</div>
+</div>
+<div class="flex flex-col space-y-space-xs">
+<label class="text-label-md text-on-surface font-medium">Administrative Scope</label>
+<div class="relative">
+<select class="w-full h-10 bg-surface-container-low text-outline px-space-md rounded-lg cursor-not-allowed opacity-70 appearance-none text-body-md" disabled="">
+<option>College-wide Full Access</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-2.5 text-outline text-[20px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Justification Field -->
+<div class="flex flex-col space-y-space-xs">
+<label class="text-label-md text-on-surface font-medium">Assignment Justification &amp; Notes</label>
+<textarea class="w-full bg-surface-container-low text-outline p-space-md rounded-lg cursor-not-allowed opacity-70 text-body-md resize-none" disabled="" placeholder="Provide operational reasoning for escalated privileges..." rows="3"></textarea>
+<span class="text-body-sm text-outline">Role assignment is restricted in Release 1. Form inputs are locked.</span>
+</div>
+</div>
+<!-- Action Footer within Card -->
+<div class="pt-space-md flex items-center justify-between border-t border-surface-container">
+<div class="flex items-center gap-space-xs text-body-sm text-outline">
+<span class="material-symbols-outlined text-[16px]">info</span>
+<span>Requires Q3 security clearance protocol</span>
+</div>
+<button class="bg-primary-container/40 text-on-primary-container px-space-xl py-space-sm rounded-lg text-label-md cursor-not-allowed flex items-center gap-space-xs" disabled="">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+          Request Assignment
+        </button>
+</div>
+</div>
+<!-- Right Column: Context & Metadata Cards (1 col) -->
+<div class="flex flex-col space-y-space-lg">
+<!-- Feature Roadmap Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col space-y-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">map</span>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Release Roadmap</h4>
+</div>
+<div class="space-y-space-md">
+<div class="flex items-start gap-space-sm">
+<div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 text-body-sm font-bold">1</div>
+<div class="flex flex-col">
+<span class="text-body-md font-medium text-on-surface">Release 1 (Current)</span>
+<span class="text-body-sm text-outline">User inventory, basic invitation dispatch, and audit logging.</span>
+</div>
+</div>
+<div class="flex items-start gap-space-sm opacity-60">
+<div class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0 text-body-sm font-bold">2</div>
+<div class="flex flex-col">
+<span class="text-body-md font-medium text-on-surface">Release 2 (Q3)</span>
+<span class="text-body-sm text-outline">Automated role assignment via SAML/OAuth institutional federation.</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Security Guidance Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col space-y-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-[20px]">shield</span>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Release note</h4>
+</div>
+<p class="text-body-md text-on-surface-variant">
+          Manual privilege elevation is unavailable in Release 1. Role assignment will open after CADM-03 is delivered.
+        </p>
+<div class="pt-space-xs">
+<a class="text-label-md text-primary font-medium hover:underline flex items-center gap-space-xs" href="#">
+<span>Read security policy docs</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

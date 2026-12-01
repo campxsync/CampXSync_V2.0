@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>CADM-02 US-005 — Sibling side-by-side</title>
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; background: #F4F7FB; color: #181c1f; margin: 0; padding: 24px; }
+    h1 { font-family: Outfit, Inter, sans-serif; font-size: 22px; margin: 0 0 8px; }
+    p { font-size: 13px; color: #424754; max-width: 960px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+    figure { background: #fff; border: 1px solid #E2E8F0; border-radius: 4px; margin: 0; padding: 12px; }
+    figcaption { font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+    img { width: 100%; height: auto; border: 1px solid #e5e8ec; }
+    ul { font-size: 13px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <h1>CADM-02 vs CADM-01 (and IADM mapping)</h1>
+  <p>Open this file locally to compare Stitch screenshots. IADM desks are mapped in <code>STITCH_INVENTORY.md</code> (S02 ↔ IADM-03 list density).</p>
+  <div class="grid">
+    <figure>
+      <figcaption>CADM-02 S01 — User Administration Overview</figcaption>
+      <img src="../../../design/stitch/cadm-02/s01_overview/screen.png" alt="CADM-02 S01"/>
+    </figure>
+    <figure>
+      <figcaption>CADM-01 S01 — College Profile Overview (sibling)</figcaption>
+      <img src="../../../design/stitch/cadm-01/s01_overview/screen.png" alt="CADM-01 S01"/>
+    </figure>
+  </div>
+  <h2 style="font-family:Outfit,sans-serif;font-size:18px;margin-top:28px;">Deliberate differences</h2>
+  <ul>
+    <li>CADM-02 domain = college user accounts; CADM-01 = profile / delegated settings.</li>
+    <li>CADM-02 S06 unavailable banner exact copy; CADM-01 has no role-assignment shell.</li>
+    <li>CADM-02 S07 adds outcome unknown: “The result could not be confirmed”.</li>
+    <li>CADM-02 S08 audit shows refs/field names only.</li>
+    <li>Shared Calm Admin tokens (#1F6FEB / #F4F7FB / Outfit+Inter) — no new design system.</li>
+  </ul>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-error-container": "#93000a",
+          "surface-tint": "#0059c8",
+          "surface-container-lowest": "#ffffff",
+          "on-secondary-container": "#57657a",
+          "primary-fixed-dim": "#afc6ff",
+          "primary-container": "#1f6feb",
+          "on-surface-variant": "#424754",
+          "on-primary-fixed": "#001944",
+          "on-tertiary-container": "#fcfcff",
+          "tertiary": "#00628d",
+          "on-primary": "#ffffff",
+          "surface-container-low": "#f1f4f8",
+          "secondary-fixed": "#d5e3fc",
+          "surface-bright": "#f7fafe",
+          "on-tertiary-fixed": "#001e2f",
+          "outline": "#727786",
+          "secondary-fixed-dim": "#b9c7df",
+          "primary-fixed": "#d9e2ff",
+          "on-secondary-fixed": "#0d1c2e",
+          "on-secondary-fixed-variant": "#3a485b",
+          "on-error": "#ffffff",
+          "error": "#ba1a1a",
+          "surface-variant": "#e0e3e7",
+          "on-primary-fixed-variant": "#004299",
+          "tertiary-fixed": "#c9e6ff",
+          "secondary-container": "#d5e3fc",
+          "secondary": "#515f74",
+          "surface-container": "#ebeef2",
+          "background": "#f7fafe",
+          "surface-container-high": "#e5e8ec",
+          "outline-variant": "#c2c6d6",
+          "surface": "#f7fafe",
+          "inverse-surface": "#2d3134",
+          "on-surface": "#181c1f",
+          "inverse-primary": "#afc6ff",
+          "surface-container-highest": "#e0e3e7",
+          "surface-dim": "#d7dade",
+          "tertiary-container": "#007cb1",
+          "inverse-on-surface": "#eef1f5",
+          "on-tertiary-fixed-variant": "#004c6e",
+          "error-container": "#ffdad6",
+          "on-secondary": "#ffffff",
+          "on-background": "#181c1f",
+          "primary": "#0057c3",
+          "on-primary-container": "#fffcff",
+          "tertiary-fixed-dim": "#89ceff",
+          "on-tertiary": "#ffffff"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.125rem",
+          "lg": "0.25rem",
+          "xl": "0.5rem",
+          "full": "0.75rem"
+        },
+        "spacing": {
+          "space-xs": "0.25rem",
+          "space-sm": "0.5rem",
+          "space-md": "0.75rem",
+          "margin": "1.5rem",
+          "space-xl": "2rem",
+          "space-lg": "1.25rem",
+          "gutter": "1rem"
+        },
+        "fontFamily": {
+          "body-lg": [
+            "Inter"
+          ],
+          "headline-xl": [
+            "Outfit"
+          ],
+          "headline-md": [
+            "Outfit"
+          ],
+          "headline-sm": [
+            "Outfit"
+          ],
+          "body-sm": [
+            "Inter"
+          ],
+          "headline-lg": [
+            "Outfit"
+          ],
+          "label-md": [
+            "Inter"
+          ],
+          "body-md": [
+            "Inter"
+          ],
+          "label-sm": [
+            "Inter"
+          ]
+        },
+        "fontSize": {
+          "body-lg": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-xl": [
+            "28px",
+            {
+              "lineHeight": "36px",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-md": [
+            "18px",
+            {
+              "lineHeight": "24px",
+              "fontWeight": "500"
+            }
+          ],
+          "headline-sm": [
+            "15px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "500"
+            }
+          ],
+          "body-sm": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg": [
+            "22px",
+            {
+              "lineHeight": "28px",
+              "fontWeight": "600"
+            }
+          ],
+          "label-md": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "500"
+            }
+          ],
+          "body-md": [
+            "13px",
+            {
+              "lineHeight": "18px",
+              "fontWeight": "400"
+            }
+          ],
+          "label-sm": [
+            "11px",
+            {
+              "lineHeight": "14px",
+              "fontWeight": "500"
+            }
+          ]
+        }
+      },
+    },
+  }</script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/></head><body class="bg-surface font-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col pt-space-xl pb-space-xl"><div class="px-margin mb-margin flex items-center gap-space-sm"><span class="material-symbols-outlined text-primary text-[24px]">hub</span><span class="font-headline-lg text-headline-lg tracking-tight text-on-surface">CampXSync</span></div><div class="px-margin mb-space-lg"><div class="flex items-center gap-space-xs px-space-sm py-space-xs bg-secondary-container text-on-secondary-container rounded-lg text-label-md"><span class="material-symbols-outlined text-[16px]">school</span><span class="truncate">State University Admin</span></div></div><nav class="flex-1 px-space-sm space-y-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-medium rounded-lg"><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="user-list" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">group</span>User List</a><a aria-current="page" class="flex items-center px-space-sm py-space-sm transition-all bg-primary-container text-on-primary-container font-medium rounded-lg" data-path="user-account-details" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">badge</span>User Account Details</a><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="invite-user" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">person_add</span>Invite User</a><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="history" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">history</span>History</a></nav><div class="px-margin text-label-sm text-outline">v2.4.0-enterprise</div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-margin"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-on-surface-variant">search</span><span class="text-body-lg text-outline">Search users, logs, or invitations...</span></div><div class="flex items-center gap-space-md"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface min-h-screen px-margin py-margin"><div class="flex flex-col w-full">
+<!-- Breadcrumbs & Navigation Header -->
+<div class="flex items-center justify-between mb-space-xl">
+<div class="flex items-center gap-space-xs text-body-md text-on-surface-variant">
+<a class="hover:text-primary transition-colors flex items-center gap-space-xs" href="#">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+        User Administration
+      </a>
+<span class="text-outline">/</span>
+<span class="text-on-surface font-medium">User Account Details</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="inline-flex items-center gap-space-xs px-space-sm py-space-xs bg-surface-container-high rounded-lg text-label-md text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">verified_user</span>
+        CADM-02 S03
+      </span>
+<button class="bg-primary hover:bg-surface-tint text-on-primary text-label-md px-space-md py-space-sm rounded-lg shadow-sm transition-all flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+        Edit Account
+      </button>
+</div>
+</div>
+<!-- Main Grid Layout -->
+<div class="grid grid-cols-12 gap-gutter mb-space-xl">
+<!-- Left Column: Profile Card & Account Facts -->
+<div class="col-span-12 lg:col-span-4 flex flex-col gap-gutter">
+<div class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col items-center text-center relative overflow-hidden">
+<div class="absolute top-0 left-0 right-0 h-24 bg-gradient-to-br from-primary/10 via-transparent to-transparent"></div>
+<div class="w-24 h-24 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed text-headline-xl mb-space-md relative shadow-sm">
+          AR
+          <span class="absolute bottom-0 right-0 w-6 h-6 bg-emerald-500 rounded-full border-2 border-surface-container-lowest flex items-center justify-center" title="Active">
+<span class="material-symbols-outlined text-white text-[14px]">check</span>
+</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface mb-space-xs">Dr. Alexander Ross</h1>
+<p class="text-body-md text-on-surface-variant mb-space-md">alexander.ross@hti-809.edu</p>
+<div class="flex items-center gap-space-xs mb-space-xl">
+<span class="px-space-sm py-space-xs bg-primary-fixed text-on-primary-fixed rounded-full text-label-sm font-medium">Faculty / Dept Lead</span>
+<span class="px-space-sm py-space-xs bg-emerald-50 text-emerald-700 rounded-full text-label-sm font-medium flex items-center gap-space-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Active
+          </span>
+</div>
+<div class="w-full pt-space-md border-t border-surface-container flex justify-between items-center text-body-sm text-outline">
+<span>Employee ID</span>
+<span class="font-mono text-on-surface">HTI-90824</span>
+</div>
+</div>
+<!-- Directory Facts -->
+<div class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-md">
+<h2 class="font-headline-md text-headline-md text-on-surface flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">badge</span>
+          Directory Facts
+        </h2>
+<div class="space-y-space-md">
+<div class="flex justify-between items-center py-space-xs">
+<span class="text-body-md text-outline">Department</span>
+<span class="text-body-md font-medium text-on-surface">Computer Science</span>
+</div>
+<div class="flex justify-between items-center py-space-xs">
+<span class="text-body-md text-outline">Campus Location</span>
+<span class="text-body-md font-medium text-on-surface">Turing Hall, Room 402</span>
+</div>
+<div class="flex justify-between items-center py-space-xs">
+<span class="text-body-md text-outline">Date Joined</span>
+<span class="text-body-md font-medium text-on-surface">August 16, 2021</span>
+</div>
+<div class="flex justify-between items-center py-space-xs">
+<span class="text-body-md text-outline">Institution Scope</span>
+<span class="text-body-md font-medium text-on-surface">State University Admin</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Role Information & Activity/Permissions -->
+<div class="col-span-12 lg:col-span-8 flex flex-col gap-gutter">
+<!-- Role Information Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-lg">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-on-surface flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">security</span>
+            Role Information &amp; Permissions
+          </h2>
+<button class="text-primary hover:text-surface-tint text-label-md font-medium flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px]">manage_accounts</span>
+            Modify Roles
+          </button>
+</div>
+<!-- Assigned Roles List -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="bg-surface-container-low rounded-lg p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="text-label-md text-primary font-medium uppercase tracking-wider">Primary Role</span>
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">Department Lead</h3>
+<p class="text-body-sm text-on-surface-variant">Full administrative oversight for Computer Science faculty and curriculum mapping.</p>
+</div>
+<div class="mt-space-lg pt-space-sm border-t border-surface-container flex items-center justify-between">
+<span class="text-label-sm font-mono text-outline">Scope: CS-DEPT-01</span>
+<span class="px-space-xs py-0.5 bg-primary-fixed text-on-primary-fixed rounded text-label-sm">Active</span>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-lg p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="text-label-md text-tertiary font-medium uppercase tracking-wider">Permission Set</span>
+<span class="material-symbols-outlined text-tertiary text-[18px]">key</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">R04 Permissions</h3>
+<p class="text-body-sm text-on-surface-variant">Grants grade approval override, course schedule modifications, and budget review access.</p>
+</div>
+<div class="mt-space-lg pt-space-sm border-t border-surface-container flex items-center justify-between">
+<span class="text-label-sm font-mono text-outline">Level: Tier-4 Admin</span>
+<span class="px-space-xs py-0.5 bg-tertiary-fixed text-on-tertiary-fixed rounded text-label-sm">Assigned</span>
+</div>
+</div>
+</div>
+<!-- Access Status Banner -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+</div>
+<div>
+<h4 class="text-body-lg font-medium text-on-surface">Application Access Validated</h4>
+<p class="text-body-sm text-on-surface-variant">User is fully provisioned with active role bindings. No fallback messaging required.</p>
+</div>
+</div>
+</div>
+<!-- Audit Trail / Metadata Section -->
+<div class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-md">
+<h2 class="font-headline-md text-headline-md text-on-surface flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">history</span>
+          Account Audit Trail
+        </h2>
+<div class="space-y-space-md">
+<div class="flex items-center justify-between py-space-sm border-b border-surface-container">
+<div class="flex items-center gap-space-md">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+</div>
+<div>
+<p class="text-body-md font-medium text-on-surface">Role updated to R04</p>
+<p class="text-body-sm text-outline">Modified by System Administrator (ID: ADM-509)</p>
+</div>
+</div>
+<span class="text-body-sm text-outline">Oct 12, 2023, 14:22 EST</span>
+</div>
+<div class="flex items-center justify-between py-space-sm">
+<div class="flex items-center gap-space-md">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">person_add</span>
+</div>
+<div>
+<p class="text-body-md font-medium text-on-surface">Account provisioned</p>
+<p class="text-body-sm text-outline">Created via State University SSO integration</p>
+</div>
+</div>
+<span class="text-body-sm text-outline">Aug 16, 2021, 09:00 EST</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Version Metadata -->
+<div class="mt-auto pt-space-xl pb-space-lg border-t border-surface-container flex flex-col sm:flex-row items-center justify-between text-body-sm text-outline gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[16px]">hub</span>
+<span>CampXSync Enterprise Administration</span>
+</div>
+<div class="flex items-center gap-space-md font-mono text-label-sm">
+<span>CADM-02 S03</span>
+<span>•</span>
+<span>v2.4.0-enterprise</span>
+</div>
+</div>
+</div></main></div></body></html>

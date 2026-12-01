@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-error-container": "#93000a",
+          "surface-tint": "#0059c8",
+          "surface-container-lowest": "#ffffff",
+          "on-secondary-container": "#57657a",
+          "primary-fixed-dim": "#afc6ff",
+          "primary-container": "#1f6feb",
+          "on-surface-variant": "#424754",
+          "on-primary-fixed": "#001944",
+          "on-tertiary-container": "#fcfcff",
+          "tertiary": "#00628d",
+          "on-primary": "#ffffff",
+          "surface-container-low": "#f1f4f8",
+          "secondary-fixed": "#d5e3fc",
+          "surface-bright": "#f7fafe",
+          "on-tertiary-fixed": "#001e2f",
+          "outline": "#727786",
+          "secondary-fixed-dim": "#b9c7df",
+          "primary-fixed": "#d9e2ff",
+          "on-secondary-fixed": "#0d1c2e",
+          "on-secondary-fixed-variant": "#3a485b",
+          "on-error": "#ffffff",
+          "error": "#ba1a1a",
+          "surface-variant": "#e0e3e7",
+          "on-primary-fixed-variant": "#004299",
+          "tertiary-fixed": "#c9e6ff",
+          "secondary-container": "#d5e3fc",
+          "secondary": "#515f74",
+          "surface-container": "#ebeef2",
+          "background": "#f7fafe",
+          "surface-container-high": "#e5e8ec",
+          "outline-variant": "#c2c6d6",
+          "surface": "#f7fafe",
+          "inverse-surface": "#2d3134",
+          "on-surface": "#181c1f",
+          "inverse-primary": "#afc6ff",
+          "surface-container-highest": "#e0e3e7",
+          "surface-dim": "#d7dade",
+          "tertiary-container": "#007cb1",
+          "inverse-on-surface": "#eef1f5",
+          "on-tertiary-fixed-variant": "#004c6e",
+          "error-container": "#ffdad6",
+          "on-secondary": "#ffffff",
+          "on-background": "#181c1f",
+          "primary": "#0057c3",
+          "on-primary-container": "#fffcff",
+          "tertiary-fixed-dim": "#89ceff",
+          "on-tertiary": "#ffffff"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.125rem",
+          "lg": "0.25rem",
+          "xl": "0.5rem",
+          "full": "0.75rem"
+        },
+        "spacing": {
+          "space-xs": "0.25rem",
+          "space-sm": "0.5rem",
+          "space-md": "0.75rem",
+          "margin": "1.5rem",
+          "space-xl": "2rem",
+          "space-lg": "1.25rem",
+          "gutter": "1rem"
+        },
+        "fontFamily": {
+          "body-lg": [
+            "Inter"
+          ],
+          "headline-xl": [
+            "Outfit"
+          ],
+          "headline-md": [
+            "Outfit"
+          ],
+          "headline-sm": [
+            "Outfit"
+          ],
+          "body-sm": [
+            "Inter"
+          ],
+          "headline-lg": [
+            "Outfit"
+          ],
+          "label-md": [
+            "Inter"
+          ],
+          "body-md": [
+            "Inter"
+          ],
+          "label-sm": [
+            "Inter"
+          ]
+        },
+        "fontSize": {
+          "body-lg": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-xl": [
+            "28px",
+            {
+              "lineHeight": "36px",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-md": [
+            "18px",
+            {
+              "lineHeight": "24px",
+              "fontWeight": "500"
+            }
+          ],
+          "headline-sm": [
+            "15px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "500"
+            }
+          ],
+          "body-sm": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg": [
+            "22px",
+            {
+              "lineHeight": "28px",
+              "fontWeight": "600"
+            }
+          ],
+          "label-md": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "500"
+            }
+          ],
+          "body-md": [
+            "13px",
+            {
+              "lineHeight": "18px",
+              "fontWeight": "400"
+            }
+          ],
+          "label-sm": [
+            "11px",
+            {
+              "lineHeight": "14px",
+              "fontWeight": "500"
+            }
+          ]
+        }
+      },
+    },
+  }</script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/></head><body class="bg-surface font-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col pt-space-xl pb-space-xl"><div class="px-margin mb-margin flex items-center gap-space-sm"><span class="material-symbols-outlined text-primary text-[24px]">hub</span><span class="font-headline-lg text-headline-lg tracking-tight text-on-surface">CampXSync</span></div><div class="px-margin mb-space-lg"><div class="flex items-center gap-space-xs px-space-sm py-space-xs bg-secondary-container text-on-secondary-container rounded-lg text-label-md"><span class="material-symbols-outlined text-[16px]">school</span><span class="truncate">State University Admin</span></div></div><nav class="flex-1 px-space-sm space-y-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-medium rounded-lg"><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="user-list" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">group</span>User List</a><a aria-current="page" class="flex items-center px-space-sm py-space-sm transition-all bg-primary-container text-on-primary-container font-medium rounded-lg" data-path="college-user-list" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">school</span>College User List</a><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="invite-user" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">person_add</span>Invite User</a><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="history" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">history</span>History</a></nav><div class="px-margin text-label-sm text-outline">v2.4.0-enterprise</div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-margin"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-on-surface-variant">search</span><span class="text-body-lg text-outline">Search users, logs, or invitations...</span></div><div class="flex items-center gap-space-md"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface min-h-screen px-margin py-margin"><div class="flex flex-col w-full max-w-5xl mx-auto pb-12">
+<!-- Top Banner -->
+<div class="flex items-center justify-between mb-space-lg bg-surface-container-low px-space-md py-space-sm rounded-xl shadow-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">info</span>
+<span class="text-body-md text-on-surface-variant">Role assignment is not available yet (R04 management posture).</span>
+</div>
+<div class="bg-surface-container-high px-space-sm py-space-xs rounded text-label-sm font-label-md text-on-surface">
+      CADM-02 S04
+    </div>
+</div>
+<!-- Page Header -->
+<div class="mb-space-xl">
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight mb-space-xs">Invite User</h1>
+<p class="text-body-lg text-on-surface-variant">Send a secure onboarding invitation to verified university staff and faculty.</p>
+</div>
+<!-- Main Card / Form Container -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-xl relative overflow-hidden">
+<!-- Decorative background ambient glow -->
+<div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-primary/5 blur-3xl pointer-events-none"></div>
+<form class="space-y-space-xl relative z-10" id="invite-user-form" onsubmit="event.preventDefault(); showSuccessState();">
+<!-- Field 1: Full Name -->
+<div class="space-y-space-xs">
+<label class="block font-label-md text-on-surface" for="fullName">Full Name</label>
+<div class="relative">
+<input class="w-full h-10 px-space-sm bg-surface-container-lowest text-on-surface placeholder:text-outline-variant text-body-lg rounded-lg outline-none focus:ring-2 focus:ring-primary transition-all shadow-sm" id="fullName" placeholder="Dr. Jane Doe" required="" type="text"/>
+<span class="absolute right-3 top-2.5 material-symbols-outlined text-outline text-[18px]">badge</span>
+</div>
+<p class="text-body-sm text-outline">Enter the legal full name as listed in the university directory.</p>
+</div>
+<!-- Field 2: Email Address -->
+<div class="space-y-space-xs">
+<label class="block font-label-md text-on-surface" for="emailAddress">Email Address</label>
+<div class="relative">
+<input class="w-full h-10 px-space-sm bg-surface-container-lowest text-on-surface placeholder:text-outline-variant text-body-lg rounded-lg outline-none focus:ring-2 focus:ring-primary transition-all shadow-sm" id="emailAddress" placeholder="jane.doe@stateuni.edu" required="" type="email"/>
+<span class="absolute right-3 top-2.5 material-symbols-outlined text-outline text-[18px]">mail</span>
+</div>
+<p class="text-body-sm text-outline">Must be an official @stateuni.edu institutional email address.</p>
+</div>
+<!-- Field 3: Account Category -->
+<div class="space-y-space-xs">
+<label class="block font-label-md text-on-surface mb-space-xs">Account Category</label>
+<div class="grid grid-cols-2 gap-space-md">
+<label class="flex items-center p-space-sm rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container transition-all group">
+<input checked="" class="w-4 h-4 text-primary focus:ring-primary border-outline-variant" name="accountCategory" type="radio" value="staff"/>
+<div class="ml-space-sm">
+<span class="block font-headline-sm text-on-surface group-hover:text-primary transition-colors">Staff</span>
+<span class="block text-body-sm text-outline">Administrative &amp; Support Operations</span>
+</div>
+</label>
+<label class="flex items-center p-space-sm rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container transition-all group">
+<input class="w-4 h-4 text-primary focus:ring-primary border-outline-variant" name="accountCategory" type="radio" value="faculty"/>
+<div class="ml-space-sm">
+<span class="block font-headline-sm text-on-surface group-hover:text-primary transition-colors">Faculty</span>
+<span class="block text-body-sm text-outline">Academic Instructors &amp; Researchers</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Explicit Prominent Note -->
+<div class="p-space-md bg-secondary-container/40 rounded-lg flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">warning</span>
+<div>
+<span class="font-headline-sm text-on-secondary-container block">Access Restriction Policy</span>
+<p class="text-body-md text-on-secondary-container/90 mt-0.5">Note: No application access until a role is assigned via R04 management console post-acceptance.</p>
+</div>
+</div>
+<!-- Form Actions & Integration Footer -->
+<div class="pt-space-md flex items-center justify-between border-t border-surface-container">
+<div class="flex items-center gap-space-xs text-outline text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-tertiary">lock</span>
+<span>Submit invites via Supabase Auth</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container transition-all font-label-md" onclick="resetForm()" type="button">
+            Cancel
+          </button>
+<button class="bg-primary-container hover:bg-primary text-on-primary-container px-space-xl py-space-sm rounded-lg font-label-md transition-all shadow-sm flex items-center gap-space-xs" type="submit">
+<span class="material-symbols-outlined text-[18px]">send</span>
+            Send Invitation
+          </button>
+</div>
+</div>
+</form>
+</div>
+<!-- Success Notification State (Hidden by default) -->
+<div class="hidden fixed bottom-8 right-8 bg-inverse-surface text-inverse-on-surface px-space-lg py-space-md rounded-xl shadow-xl flex items-center gap-space-md z-50 animate-bounce" id="successToast">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[24px]">check_circle</span>
+<div>
+<h4 class="font-headline-sm text-inverse-on-surface">Invitation Dispatched</h4>
+<p class="text-body-sm text-outline-variant">Secure onboarding link sent via Supabase Auth.</p>
+</div>
+</div>
+<script>
+    function showSuccessState() {
+      const toast = document.getElementById('successToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        document.getElementById('invite-user-form').reset();
+      }, 3500);
+    }
+    function resetForm() {
+      document.getElementById('invite-user-form').reset();
+    }
+  </script>
+</div></main></div></body></html>

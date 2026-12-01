@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-error-container": "#93000a",
+          "surface-tint": "#0059c8",
+          "surface-container-lowest": "#ffffff",
+          "on-secondary-container": "#57657a",
+          "primary-fixed-dim": "#afc6ff",
+          "primary-container": "#1f6feb",
+          "on-surface-variant": "#424754",
+          "on-primary-fixed": "#001944",
+          "on-tertiary-container": "#fcfcff",
+          "tertiary": "#00628d",
+          "on-primary": "#ffffff",
+          "surface-container-low": "#f1f4f8",
+          "secondary-fixed": "#d5e3fc",
+          "surface-bright": "#f7fafe",
+          "on-tertiary-fixed": "#001e2f",
+          "outline": "#727786",
+          "secondary-fixed-dim": "#b9c7df",
+          "primary-fixed": "#d9e2ff",
+          "on-secondary-fixed": "#0d1c2e",
+          "on-secondary-fixed-variant": "#3a485b",
+          "on-error": "#ffffff",
+          "error": "#ba1a1a",
+          "surface-variant": "#e0e3e7",
+          "on-primary-fixed-variant": "#004299",
+          "tertiary-fixed": "#c9e6ff",
+          "secondary-container": "#d5e3fc",
+          "secondary": "#515f74",
+          "surface-container": "#ebeef2",
+          "background": "#f7fafe",
+          "surface-container-high": "#e5e8ec",
+          "outline-variant": "#c2c6d6",
+          "surface": "#f7fafe",
+          "inverse-surface": "#2d3134",
+          "on-surface": "#181c1f",
+          "inverse-primary": "#afc6ff",
+          "surface-container-highest": "#e0e3e7",
+          "surface-dim": "#d7dade",
+          "tertiary-container": "#007cb1",
+          "inverse-on-surface": "#eef1f5",
+          "on-tertiary-fixed-variant": "#004c6e",
+          "error-container": "#ffdad6",
+          "on-secondary": "#ffffff",
+          "on-background": "#181c1f",
+          "primary": "#0057c3",
+          "on-primary-container": "#fffcff",
+          "tertiary-fixed-dim": "#89ceff",
+          "on-tertiary": "#ffffff"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.125rem",
+          "lg": "0.25rem",
+          "xl": "0.5rem",
+          "full": "0.75rem"
+        },
+        "spacing": {
+          "space-xs": "0.25rem",
+          "space-sm": "0.5rem",
+          "space-md": "0.75rem",
+          "margin": "1.5rem",
+          "space-xl": "2rem",
+          "space-lg": "1.25rem",
+          "gutter": "1rem"
+        },
+        "fontFamily": {
+          "body-lg": [
+            "Inter"
+          ],
+          "headline-xl": [
+            "Outfit"
+          ],
+          "headline-md": [
+            "Outfit"
+          ],
+          "headline-sm": [
+            "Outfit"
+          ],
+          "body-sm": [
+            "Inter"
+          ],
+          "headline-lg": [
+            "Outfit"
+          ],
+          "label-md": [
+            "Inter"
+          ],
+          "body-md": [
+            "Inter"
+          ],
+          "label-sm": [
+            "Inter"
+          ]
+        },
+        "fontSize": {
+          "body-lg": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-xl": [
+            "28px",
+            {
+              "lineHeight": "36px",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-md": [
+            "18px",
+            {
+              "lineHeight": "24px",
+              "fontWeight": "500"
+            }
+          ],
+          "headline-sm": [
+            "15px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "500"
+            }
+          ],
+          "body-sm": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg": [
+            "22px",
+            {
+              "lineHeight": "28px",
+              "fontWeight": "600"
+            }
+          ],
+          "label-md": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "500"
+            }
+          ],
+          "body-md": [
+            "13px",
+            {
+              "lineHeight": "18px",
+              "fontWeight": "400"
+            }
+          ],
+          "label-sm": [
+            "11px",
+            {
+              "lineHeight": "14px",
+              "fontWeight": "500"
+            }
+          ]
+        }
+      },
+    },
+  }</script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/></head><body class="bg-surface font-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col pt-space-xl pb-space-xl"><div class="px-margin mb-margin flex items-center gap-space-sm"><span class="material-symbols-outlined text-primary text-[24px]">hub</span><span class="font-headline-lg text-headline-lg tracking-tight text-on-surface">CampXSync</span></div><div class="px-margin mb-space-lg"><div class="flex items-center gap-space-xs px-space-sm py-space-xs bg-secondary-container text-on-secondary-container rounded-lg text-label-md"><span class="material-symbols-outlined text-[16px]">school</span><span class="truncate">State University Admin</span></div></div><nav class="flex-1 px-space-sm space-y-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-medium rounded-lg"><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="user-list" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">group</span>User List</a><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="invite-user" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">person_add</span>Invite User</a><a aria-current="page" class="flex items-center px-space-sm py-space-sm transition-all bg-primary-container text-on-primary-container font-medium rounded-lg" data-path="action-result" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">task_alt</span>Action Result</a><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="history" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">history</span>History</a></nav><div class="px-margin text-label-sm text-outline">v2.4.0-enterprise</div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-margin"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-on-surface-variant">search</span><span class="text-body-lg text-outline">Search users, logs, or invitations...</span></div><div class="flex items-center gap-space-md"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface min-h-screen px-margin py-margin"><div class="flex flex-col w-full max-w-5xl mx-auto space-y-margin pb-16">
+<!-- Breadcrumb and Badge Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex flex-col space-y-space-xs">
+<div class="flex items-center gap-space-xs text-label-md text-outline">
+<span>User Administration</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-on-surface">Action Result</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">Action Result</h1>
+<p class="font-body-md text-on-surface-variant">Verification status for recent administrative operation.</p>
+</div>
+<div class="flex items-center self-start md:self-auto">
+<span class="px-space-md py-space-xs bg-secondary-container text-on-secondary-container rounded-lg font-label-md tracking-wider uppercase">CADM-02 S07</span>
+</div>
+</div>
+<!-- Main Result Card Grid / Bento Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-margin">
+<!-- Primary Result Panel (2 cols) -->
+<div class="lg:col-span-2 bg-surface-container-lowest rounded-xl p-8 shadow-sm flex flex-col justify-between relative overflow-hidden">
+<!-- Decorative ambient gradient -->
+<div class="absolute -right-12 -top-12 w-64 h-64 bg-gradient-to-br from-secondary/10 via-transparent to-transparent rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex flex-col space-y-6">
+<!-- Status Indicator Icon & Label -->
+<div class="flex items-center gap-space-md">
+<div class="w-14 h-14 rounded-full bg-secondary-container flex items-center justify-center text-secondary shadow-sm">
+<span class="material-symbols-outlined text-[32px]">help</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-md text-secondary uppercase tracking-wider">Status: UNKNOWN</span>
+</div>
+<span class="font-headline-md text-headline-md text-on-surface mt-0.5">Sync Gateway Timeout</span>
+</div>
+</div>
+<!-- Exact Required Text & Description -->
+<div class="flex flex-col space-y-2 py-4">
+<h2 class="font-headline-lg text-headline-lg text-on-surface">The result could not be confirmed.</h2>
+<p class="font-body-lg text-on-surface-variant max-w-xl">
+            The upstream authentication service did not return a definitive acknowledgment in time. Directory state could not be confirmed. Use Retry to repeat the same request safely.
+          </p>
+</div>
+<!-- Metadata pill row -->
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-space-md pt-2">
+<div class="bg-surface-container-low p-space-md rounded-lg flex flex-col">
+<span class="font-label-sm text-outline">Operation ID</span>
+<span class="font-body-md text-on-surface font-mono mt-0.5">OP-99482-X</span>
+</div>
+<div class="bg-surface-container-low p-space-md rounded-lg flex flex-col">
+<span class="font-label-sm text-outline">Initiated By</span>
+<span class="font-body-md text-on-surface mt-0.5">Admin (Sarah Jenkins)</span>
+</div>
+<div class="bg-surface-container-low p-space-md rounded-lg flex flex-col col-span-2 sm:col-span-1">
+<span class="font-label-sm text-outline">Timestamp</span>
+<span class="font-body-md text-on-surface mt-0.5">Oct 24, 14:32:10 UTC</span>
+</div>
+</div>
+</div>
+<!-- Action Section -->
+<div class="flex items-center justify-between pt-8 mt-6">
+<a class="text-primary font-label-md hover:underline flex items-center gap-space-xs" href="#">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          Return to User List
+        </a>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-xl py-space-sm bg-primary text-on-primary rounded-lg font-label-md hover:bg-surface-tint transition-all flex items-center gap-space-xs shadow-sm cursor-pointer" onclick="window.location.reload();">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+            Retry Operation
+          </button>
+</div>
+</div>
+</div>
+<!-- Right Side Diagnostic Card (1 col) -->
+<div class="flex flex-col space-y-margin">
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col space-y-4">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface">Cluster Telemetry</span>
+<span class="material-symbols-outlined text-outline text-[20px]">dns</span>
+</div>
+<div class="space-y-3 pt-2">
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant">Auth Node-A (Primary)</span>
+<span class="text-error font-medium flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-error"></span> Unresponsive</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant">Directory Sync Service</span>
+<span class="text-primary font-medium flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span> Operational</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant">Session Broker</span>
+<span class="text-primary font-medium flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span> Operational</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-4 rounded-lg mt-4 flex flex-col space-y-2">
+<div class="flex items-center gap-space-xs text-on-surface font-label-md">
+<span class="material-symbols-outlined text-[16px] text-tertiary">info</span>
+<span>Idempotency Guarantee</span>
+</div>
+<p class="font-body-sm text-outline">
+            Retrying this operation is fully safe. Transaction keys ensure duplicate execution requests are automatically suppressed.
+          </p>
+</div>
+</div>
+<!-- Quick Context Image Card -->
+<div class="relative rounded-xl overflow-hidden shadow-sm h-48 bg-cover bg-center flex flex-col justify-end p-6" data-alt="A high-tech enterprise server room with glowing blue indicator lights on racks of enterprise blade servers, clean cool lighting, modern campus IT infrastructure management aesthetic, blurred background with depth of field." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDnNuD79u8J8MJ2eS-AbouoZ-GUB56opjonki_qIfbwIIkXVnAh3gEZ8rqDs32ouqRIDPw8pj6kFnzFEZaAWpdUB0_TRQ5LUXKRGSRL9ikOZ59LE899mecB_UcW0x4hMT0MPnqFSAjQNlbgtwvxfavGZzs5S2I6p9FVKwezBzBtE7h_GzQtUROGiVnTFuisZeZAqy-VYzAX_RDxmu1y547m6XhHC958EvKeNGN98hZSgWWxfBKPEBZMvLXYIzHjsQ')">
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/40 to-transparent"></div>
+<div class="relative z-10 flex flex-col space-y-1">
+<span class="font-label-sm text-inverse-primary uppercase tracking-wider">Infrastructure Node</span>
+<span class="font-headline-sm text-inverse-on-surface">State University Central Data Center</span>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

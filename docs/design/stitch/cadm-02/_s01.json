@@ -1,0 +1,22 @@
+﻿{
+  "success": true,
+  "data": {
+    "deviceType": "DESKTOP",
+    "height": "2048",
+    "htmlCode": {
+      "downloadUrl": "https://stitch.googleapis.com/v1/projects/7813714091171467349/files/753d797a68dc4e8cb83e5f1d71b3ae2d:download",
+      "mimeType": "text/html",
+      "name": "projects/7813714091171467349/files/753d797a68dc4e8cb83e5f1d71b3ae2d"
+    },
+    "name": "projects/7813714091171467349/screens/127ad35047134419a3314ad0eaacad09",
+    "screenType": "DESIGN",
+    "screenshot": {
+      "downloadUrl": "https://stitch.googleapis.com/v1/projects/7813714091171467349/files/62ff08fac9924325a18455c7b0a5b7a3:download",
+      "mimeType": "png",
+      "name": "projects/7813714091171467349/files/62ff08fac9924325a18455c7b0a5b7a3"
+    },
+    "title": "User Administration Overview",
+    "width": "2560",
+    "id": "127ad35047134419a3314ad0eaacad09"
+  }
+}

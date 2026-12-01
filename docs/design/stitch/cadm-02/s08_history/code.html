@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-error-container": "#93000a",
+          "surface-tint": "#0059c8",
+          "surface-container-lowest": "#ffffff",
+          "on-secondary-container": "#57657a",
+          "primary-fixed-dim": "#afc6ff",
+          "primary-container": "#1f6feb",
+          "on-surface-variant": "#424754",
+          "on-primary-fixed": "#001944",
+          "on-tertiary-container": "#fcfcff",
+          "tertiary": "#00628d",
+          "on-primary": "#ffffff",
+          "surface-container-low": "#f1f4f8",
+          "secondary-fixed": "#d5e3fc",
+          "surface-bright": "#f7fafe",
+          "on-tertiary-fixed": "#001e2f",
+          "outline": "#727786",
+          "secondary-fixed-dim": "#b9c7df",
+          "primary-fixed": "#d9e2ff",
+          "on-secondary-fixed": "#0d1c2e",
+          "on-secondary-fixed-variant": "#3a485b",
+          "on-error": "#ffffff",
+          "error": "#ba1a1a",
+          "surface-variant": "#e0e3e7",
+          "on-primary-fixed-variant": "#004299",
+          "tertiary-fixed": "#c9e6ff",
+          "secondary-container": "#d5e3fc",
+          "secondary": "#515f74",
+          "surface-container": "#ebeef2",
+          "background": "#f7fafe",
+          "surface-container-high": "#e5e8ec",
+          "outline-variant": "#c2c6d6",
+          "surface": "#f7fafe",
+          "inverse-surface": "#2d3134",
+          "on-surface": "#181c1f",
+          "inverse-primary": "#afc6ff",
+          "surface-container-highest": "#e0e3e7",
+          "surface-dim": "#d7dade",
+          "tertiary-container": "#007cb1",
+          "inverse-on-surface": "#eef1f5",
+          "on-tertiary-fixed-variant": "#004c6e",
+          "error-container": "#ffdad6",
+          "on-secondary": "#ffffff",
+          "on-background": "#181c1f",
+          "primary": "#0057c3",
+          "on-primary-container": "#fffcff",
+          "tertiary-fixed-dim": "#89ceff",
+          "on-tertiary": "#ffffff"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.125rem",
+          "lg": "0.25rem",
+          "xl": "0.5rem",
+          "full": "0.75rem"
+        },
+        "spacing": {
+          "space-xs": "0.25rem",
+          "space-sm": "0.5rem",
+          "space-md": "0.75rem",
+          "margin": "1.5rem",
+          "space-xl": "2rem",
+          "space-lg": "1.25rem",
+          "gutter": "1rem"
+        },
+        "fontFamily": {
+          "body-lg": [
+            "Inter"
+          ],
+          "headline-xl": [
+            "Outfit"
+          ],
+          "headline-md": [
+            "Outfit"
+          ],
+          "headline-sm": [
+            "Outfit"
+          ],
+          "body-sm": [
+            "Inter"
+          ],
+          "headline-lg": [
+            "Outfit"
+          ],
+          "label-md": [
+            "Inter"
+          ],
+          "body-md": [
+            "Inter"
+          ],
+          "label-sm": [
+            "Inter"
+          ]
+        },
+        "fontSize": {
+          "body-lg": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-xl": [
+            "28px",
+            {
+              "lineHeight": "36px",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-md": [
+            "18px",
+            {
+              "lineHeight": "24px",
+              "fontWeight": "500"
+            }
+          ],
+          "headline-sm": [
+            "15px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "500"
+            }
+          ],
+          "body-sm": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg": [
+            "22px",
+            {
+              "lineHeight": "28px",
+              "fontWeight": "600"
+            }
+          ],
+          "label-md": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "500"
+            }
+          ],
+          "body-md": [
+            "13px",
+            {
+              "lineHeight": "18px",
+              "fontWeight": "400"
+            }
+          ],
+          "label-sm": [
+            "11px",
+            {
+              "lineHeight": "14px",
+              "fontWeight": "500"
+            }
+          ]
+        }
+      },
+    },
+  }</script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/></head><body class="bg-surface font-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col pt-space-xl pb-space-xl"><div class="px-margin mb-margin flex items-center gap-space-sm"><span class="material-symbols-outlined text-primary text-[24px]">hub</span><span class="font-headline-lg text-headline-lg tracking-tight text-on-surface">CampXSync</span></div><div class="px-margin mb-space-lg"><div class="flex items-center gap-space-xs px-space-sm py-space-xs bg-secondary-container text-on-secondary-container rounded-lg text-label-md"><span class="material-symbols-outlined text-[16px]">school</span><span class="truncate">State University Admin</span></div></div><nav class="flex-1 px-space-sm space-y-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-medium rounded-lg"><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="user-list" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">group</span>User List</a><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="invite-user" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">person_add</span>Invite User</a><a class="flex items-center px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="history" href="#"><span class="material-symbols-outlined mr-space-sm text-[20px]">history</span>History</a></nav><div class="px-margin text-label-sm text-outline">v2.4.0-enterprise</div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-margin"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-on-surface-variant">search</span><span class="text-body-lg text-outline">Search users, logs, or invitations...</span></div><div class="flex items-center gap-space-md"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface min-h-screen px-margin py-margin"><div class="flex flex-col w-full">
+<!-- Hero / Header Section -->
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-margin gap-space-md">
+<div>
+<div class="flex items-center gap-space-xs text-outline mb-space-xs font-label-md">
+<span>CADM-02 S08</span>
+<span>/</span>
+<span>R04 COLLEGE ADMIN</span>
+<span>/</span>
+<span class="text-primary font-medium">AUDIT LOGS</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">User Administration History</h1>
+<p class="text-body-lg text-on-surface-variant mt-space-xs">System-wide audit trail of administrative actions and policy transitions.</p>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="flex items-center gap-space-xs bg-surface-container-high text-on-surface px-space-md py-space-sm rounded-lg text-label-md shadow-sm hover:bg-surface-container-highest transition-all">
+<span class="material-symbols-outlined text-[18px]">download</span>
+        Export Audit CSV
+      </button>
+<button class="flex items-center gap-space-xs bg-primary-container text-on-primary-container px-space-md py-space-sm rounded-lg text-label-md shadow-sm hover:opacity-90 transition-all">
+<span class="material-symbols-outlined text-[18px]">filter_list</span>
+        Advanced Filters
+      </button>
+</div>
+</div>
+<!-- Summary Metric Cards -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-md mb-margin">
+<div class="bg-surface-container-low rounded-xl p-space-lg shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="text-label-md text-outline uppercase tracking-wider">Total Audit Entries</span>
+<span class="material-symbols-outlined text-primary text-[20px]">history</span>
+</div>
+<div class="font-headline-xl text-headline-xl text-on-surface">4,120</div>
+<div class="text-body-sm text-outline mt-space-xs flex items-center gap-space-xs">
+<span class="text-primary font-medium">+124</span> in last 24h
+      </div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-space-lg shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="text-label-md text-outline uppercase tracking-wider">Active Actors (R04)</span>
+<span class="material-symbols-outlined text-tertiary text-[20px]">group</span>
+</div>
+<div class="font-headline-xl text-headline-xl text-on-surface">38</div>
+<div class="text-body-sm text-outline mt-space-xs">College scope assigned</div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-space-lg shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="text-label-md text-outline uppercase tracking-wider">Policy Transitions</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">rule</span>
+</div>
+<div class="font-headline-xl text-headline-xl text-on-surface">1,042</div>
+<div class="text-body-sm text-outline mt-space-xs">Audit entries in college scope</div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-space-lg shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="text-label-md text-outline uppercase tracking-wider">Visible fields</span>
+<span class="material-symbols-outlined text-green-600 text-[20px]">verified</span>
+</div>
+<div class="font-headline-xl text-headline-xl text-on-surface">Refs only</div>
+<div class="text-body-sm text-outline mt-space-xs">No personal values shown</div>
+</div>
+</div>
+<!-- Filter & Search Toolbar -->
+<div class="bg-surface-container-low rounded-xl p-space-md mb-margin shadow-sm flex flex-col md:flex-row gap-space-md items-center justify-between">
+<div class="flex flex-wrap items-center gap-space-sm w-full md:w-auto flex-1">
+<div class="relative flex-1 min-w-[240px]">
+<span class="absolute inset-y-0 left-0 pl-space-sm flex items-center pointer-events-none material-symbols-outlined text-outline text-[18px]">search</span>
+<input class="w-full bg-surface-container-lowest text-on-surface text-body-md pl-9 pr-space-sm py-2 rounded-lg outline-none focus:ring-1 focus:ring-primary" placeholder="Search actor ref (e.g. ADM-509) or action code..." type="text"/>
+</div>
+<select class="bg-surface-container-lowest text-on-surface text-body-md px-space-sm py-2 rounded-lg outline-none focus:ring-1 focus:ring-primary border-0">
+<option>All Actions</option>
+<option>R04_ROLE_ASSIGN</option>
+<option>DEPT_SCOPE_UPDATE</option>
+<option>STATUS_TOGGLE_ACTIVE</option>
+</select>
+<select class="bg-surface-container-lowest text-on-surface text-body-md px-space-sm py-2 rounded-lg outline-none focus:ring-1 focus:ring-primary border-0">
+<option>All Departments</option>
+<option>DEPT-ENG-01</option>
+<option>DEPT-SCI-04</option>
+<option>DEPT-MED-09</option>
+</select>
+</div>
+<div class="flex items-center gap-space-sm w-full md:w-auto justify-end">
+<span class="text-body-sm text-outline">Date Range:</span>
+<input class="bg-surface-container-lowest text-on-surface text-body-md px-space-sm py-2 rounded-lg outline-none" type="date" value="2023-10-01"/>
+</div>
+</div>
+<!-- Audit Metadata Table -->
+<div class="bg-surface-container-low rounded-xl shadow-sm overflow-hidden mb-margin">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container text-on-surface-variant font-label-md">
+<th class="py-space-sm px-margin">Timestamp</th>
+<th class="py-space-sm px-margin">Actor Ref</th>
+<th class="py-space-sm px-margin">Action Code</th>
+<th class="py-space-sm px-margin">Field Names Modified</th>
+<th class="py-space-sm px-margin text-right">Scope Ref</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<tr class="hover:bg-surface-container/50 transition-colors">
+<td class="py-space-sm px-margin text-body-md font-mono text-outline">2023-10-24 14:32:10 UTC</td>
+<td class="py-space-sm px-margin">
+<span class="inline-flex items-center gap-space-xs font-mono bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded text-label-sm">
+<span class="material-symbols-outlined text-[14px]">badge</span>
+                ADM-509
+              </span>
+</td>
+<td class="py-space-sm px-margin">
+<span class="inline-flex items-center px-space-xs py-0.5 rounded text-label-sm bg-primary-fixed text-on-primary-fixed font-medium">
+                R04_ROLE_ASSIGN
+              </span>
+</td>
+<td class="py-space-sm px-margin font-mono text-body-sm text-on-surface-variant">role_assignment, scope_level</td>
+<td class="py-space-sm px-margin text-right font-mono text-body-sm text-outline">COL-ENG-01</td>
+</tr>
+<tr class="hover:bg-surface-container/50 transition-colors">
+<td class="py-space-sm px-margin text-body-md font-mono text-outline">2023-10-24 13:15:44 UTC</td>
+<td class="py-space-sm px-margin">
+<span class="inline-flex items-center gap-space-xs font-mono bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded text-label-sm">
+<span class="material-symbols-outlined text-[14px]">badge</span>
+                ADM-102
+              </span>
+</td>
+<td class="py-space-sm px-margin">
+<span class="inline-flex items-center px-space-xs py-0.5 rounded text-label-sm bg-tertiary-fixed text-on-tertiary-fixed font-medium">
+                DEPT_SCOPE_UPDATE
+              </span>
+</td>
+<td class="py-space-sm px-margin font-mono text-body-sm text-on-surface-variant">department_scope, sub_unit_id</td>
+<td class="py-space-sm px-margin text-right font-mono text-body-sm text-outline">COL-SCI-02</td>
+</tr>
+<tr class="hover:bg-surface-container/50 transition-colors">
+<td class="py-space-sm px-margin text-body-md font-mono text-outline">2023-10-24 11:04:22 UTC</td>
+<td class="py-space-sm px-margin">
+<span class="inline-flex items-center gap-space-xs font-mono bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded text-label-sm">
+<span class="material-symbols-outlined text-[14px]">badge</span>
+                ADM-311
+              </span>
+</td>
+<td class="py-space-sm px-margin">
+<span class="inline-flex items-center px-space-xs py-0.5 rounded text-label-sm bg-surface-container-highest text-on-surface font-medium">
+                STATUS_TOGGLE_ACTIVE
+              </span>
+</td>
+<td class="py-space-sm px-margin font-mono text-body-sm text-on-surface-variant">account_status</td>
+<td class="py-space-sm px-margin text-right font-mono text-body-sm text-outline">COL-MED-04</td>
+</tr>
+<tr class="hover:bg-surface-container/50 transition-colors">
+<td class="py-space-sm px-margin text-body-md font-mono text-outline">2023-10-24 09:50:12 UTC</td>
+<td class="py-space-sm px-margin">
+<span class="inline-flex items-center gap-space-xs font-mono bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded text-label-sm">
+<span class="material-symbols-outlined text-[14px]">badge</span>
+                ADM-509
+              </span>
+</td>
+<td class="py-space-sm px-margin">
+<span class="inline-flex items-center px-space-xs py-0.5 rounded text-label-sm bg-primary-fixed text-on-primary-fixed font-medium">
+                R04_ROLE_ASSIGN
+              </span>
+</td>
+<td class="py-space-sm px-margin font-mono text-body-sm text-on-surface-variant">role_assignment</td>
+<td class="py-space-sm px-margin text-right font-mono text-body-sm text-outline">COL-ENG-01</td>
+</tr>
+<tr class="hover:bg-surface-container/50 transition-colors">
+<td class="py-space-sm px-margin text-body-md font-mono text-outline">2023-10-23 16:22:05 UTC</td>
+<td class="py-space-sm px-margin">
+<span class="inline-flex items-center gap-space-xs font-mono bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded text-label-sm">
+<span class="material-symbols-outlined text-[14px]">badge</span>
+                ADM-084
+              </span>
+</td>
+<td class="py-space-sm px-margin">
+<span class="inline-flex items-center px-space-xs py-0.5 rounded text-label-sm bg-tertiary-fixed text-on-tertiary-fixed font-medium">
+                DEPT_SCOPE_UPDATE
+              </span>
+</td>
+<td class="py-space-sm px-margin font-mono text-body-sm text-on-surface-variant">department_scope, clearance_level</td>
+<td class="py-space-sm px-margin text-right font-mono text-body-sm text-outline">COL-BUS-03</td>
+</tr>
+<tr class="hover:bg-surface-container/50 transition-colors">
+<td class="py-space-sm px-margin text-body-md font-mono text-outline">2023-10-23 14:11:50 UTC</td>
+<td class="py-space-sm px-margin">
+<span class="inline-flex items-center gap-space-xs font-mono bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded text-label-sm">
+<span class="material-symbols-outlined text-[14px]">badge</span>
+                ADM-102
+              </span>
+</td>
+<td class="py-space-sm px-margin">
+<span class="inline-flex items-center px-space-xs py-0.5 rounded text-label-sm bg-surface-container-highest text-on-surface font-medium">
+                STATUS_TOGGLE_ACTIVE
+              </span>
+</td>
+<td class="py-space-sm px-margin font-mono text-body-sm text-on-surface-variant">account_status</td>
+<td class="py-space-sm px-margin text-right font-mono text-body-sm text-outline">COL-SCI-02</td>
+</tr>
+<tr class="hover:bg-surface-container/50 transition-colors">
+<td class="py-space-sm px-margin text-body-md font-mono text-outline">2023-10-23 10:05:30 UTC</td>
+<td class="py-space-sm px-margin">
+<span class="inline-flex items-center gap-space-xs font-mono bg-secondary-container text-on-secondary-container px-space-xs py-0.5 rounded text-label-sm">
+<span class="material-symbols-outlined text-[14px]">badge</span>
+                ADM-412
+              </span>
+</td>
+<td class="py-space-sm px-margin">
+<span class="inline-flex items-center px-space-xs py-0.5 rounded text-label-sm bg-primary-fixed text-on-primary-fixed font-medium">
+                R04_ROLE_ASSIGN
+              </span>
+</td>
+<td class="py-space-sm px-margin font-mono text-body-sm text-on-surface-variant">role_assignment, delegated_rights</td>
+<td class="py-space-sm px-margin text-right font-mono text-body-sm text-outline">COL-ART-05</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="flex items-center justify-between px-margin py-space-md bg-surface-container-low border-t border-surface-container">
+<div class="text-body-sm text-outline">
+        Showing <span class="font-medium text-on-surface">1-15</span> of <span class="font-medium text-on-surface">412</span> audit entries
+      </div>
+<div class="flex items-center gap-space-xs">
+<button class="px-space-sm py-1 bg-surface-container-high rounded text-label-md text-outline cursor-not-allowed" disabled="">Previous</button>
+<button class="px-space-sm py-1 bg-primary text-on-primary rounded text-label-md font-medium">1</button>
+<button class="px-space-sm py-1 bg-surface-container-high hover:bg-surface-container-highest rounded text-label-md text-on-surface">2</button>
+<button class="px-space-sm py-1 bg-surface-container-high hover:bg-surface-container-highest rounded text-label-md text-on-surface">3</button>
+<span class="text-outline px-space-xs">...</span>
+<button class="px-space-sm py-1 bg-surface-container-high hover:bg-surface-container-highest rounded text-label-md text-on-surface">28</button>
+<button class="px-space-sm py-1 bg-surface-container-high hover:bg-surface-container-highest rounded text-label-md text-on-surface">Next</button>
+</div>
+</div>
+</div>
+<!-- CADM-02 Compliance Note Footer -->
+<div class="flex items-center justify-between p-space-md bg-secondary-container/30 rounded-xl text-body-sm text-on-secondary-container">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-primary">security</span>
+<span>History shows audit references and field names only. Personal values are not displayed on this desk.</span>
+</div>
+<span class="font-mono text-label-sm text-outline">SEC-LOG-OK</span>
+</div>
+</div></main></div></body></html>
