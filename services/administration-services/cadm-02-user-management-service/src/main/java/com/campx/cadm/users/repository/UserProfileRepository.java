@@ -16,6 +16,12 @@ public interface UserProfileRepository {
     UserProfileRecord findByEmail(Connection conn, UUID tenantId, UUID collegeId, String email) throws SQLException;
 
     /**
+     * Boolean-only uniqueness probe across all colleges/tenants (US-021).
+     * Must never expose college_id, tenant_id, or profile identity to callers.
+     */
+    boolean emailExistsAnywhere(Connection conn, String email) throws SQLException;
+
+    /**
      * Inserts a college-scoped invite profile (no roles, no credentials).
      * Intended category is stored only in {@code preferences} (OWNER-OPEN column).
      */

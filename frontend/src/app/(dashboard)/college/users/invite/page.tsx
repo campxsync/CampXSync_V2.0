@@ -109,6 +109,22 @@ export default function CollegeUsersInvitePage() {
         });
         return;
       }
+      // US-021 — neutral refusal; keep typed values; never surface college/tenant location.
+      if (
+        res.status === 409 ||
+        body.errorCode === 'CADM02_EMAIL_EXISTS' ||
+        body.neutral === true
+      ) {
+        const neutral = String(body.detail || 'This email cannot be used.');
+        setFieldError(neutral);
+        setResult({
+          outcome: 'blocked',
+          message: neutral,
+          field: 'invite',
+          code: body.errorCode || 'CADM02_EMAIL_EXISTS',
+        });
+        return;
+      }
       setResult({
         outcome: 'technical',
         message: String(body.detail || 'The result could not be confirmed'),

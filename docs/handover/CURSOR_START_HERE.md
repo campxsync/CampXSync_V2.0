@@ -2,13 +2,13 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-01 (CADM-02 through US-020 invite partial; local commits; not pushed)
+**Last current-state refresh:** 2026-12-01 (CADM-02 through US-021 duplicate-email partial; local commits; not pushed)
 
 ---
 
 ## What to do next
 
-1. Continue CADM-02 **S4 US-021** (next account-ops story).
+1. Continue CADM-02 **S4 US-022** (edit permitted display fields).
 2. US-013 visual idempotency/version demo can use invite + version flows as UI lands.
 3. R08 HOD assignment still missing — US-009/US-019 R08 **NOT VERIFIED**. Push **not** authorized unless you say so.
 
@@ -27,7 +27,7 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 7. **FORCE RLS** on `core.colleges`: still **false**.
 8. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
 9. **Personas:** R08 HOD login missing; R05 email mismatch noted in Step 0.
-10. **Next:** S4 US-021; US-020 invite headed PASS; R08 still open; DEV handover COMPLETED for college 0002.
+10. **Next:** S4 US-022; US-021 neutral email headed PASS; R08 still open; DEV handover COMPLETED for college 0002.
 ---
 
 ## 2. File Map & Project Artifacts

@@ -90,6 +90,11 @@ public class IdempotencyAndVersionTest {
             }
 
             @Override
+            public boolean emailExistsAnywhere(Connection conn, String email) {
+                return false;
+            }
+
+            @Override
             public UserProfileRecord insertInviteProfile(
                     Connection conn, UUID tenantId, UUID collegeId, UUID profileId,
                     String email, String fullName, String intendedCategory, UUID createdBy) {

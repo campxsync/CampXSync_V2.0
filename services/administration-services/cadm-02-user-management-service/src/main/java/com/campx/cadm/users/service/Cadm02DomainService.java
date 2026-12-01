@@ -33,6 +33,11 @@ import java.util.UUID;
  */
 public class Cadm02DomainService {
 
+    /** US-021 — identical copy for same-college, other-college, and other-institute collisions. */
+    public static final String NEUTRAL_EMAIL_REFUSAL =
+            "This email cannot be used.";
+    public static final String EMAIL_UNAVAILABLE_CODE = "CADM02_EMAIL_EXISTS";
+
     private final DatabaseConnectionManager db;
     private final UserProfileRepository profiles;
     private final InviteAuditSequence inviteSequence;
@@ -589,20 +594,9 @@ public class Cadm02DomainService {
             return resumed;
         }
 
-        UserSecurityContext pre = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
-        UserProfileRecord existing = pre.executeInTransaction(db, new UserSecurityContext.TransactionCallback<UserProfileRecord>() {
-            @Override
-            public UserProfileRecord execute(java.sql.Connection conn) throws java.sql.SQLException {
-                return profiles.findByEmail(conn, scope.tenantId, scope.collegeId, mail);
-            }
-        });
-        if (existing != null) {
-            Map<String, Object> dup = new LinkedHashMap<String, Object>();
-            dup.put("success", Boolean.FALSE);
-            dup.put("errorCode", "CADM02_EMAIL_EXISTS");
-            dup.put("detail", "An account with that email already exists in this college.");
-            dup.put("idempotencyRef", idem);
-            return dup;
+        // US-021: always the same EXISTS-only probe + identical refusal (no college/tenant leak).
+        if (emailTakenAnywhere(mail)) {
+            return neutralEmailRefusal(idem);
         }
 
         final UUID profileId = UUID.randomUUID();
@@ -642,6 +636,29 @@ public class Cadm02DomainService {
             seq.put("detail", "Invitation completed; durable audit outcome confirmed.");
         }
         return seq;
+    }
+
+    /**
+     * Privileged EXISTS-only probe (pool role; no SET LOCAL ROLE).
+     * Required because authenticated RLS cannot see other colleges/tenants (US-021).
+     * Never returns college_id / tenant_id.
+     */
+    boolean emailTakenAnywhere(String email) {
+        try (java.sql.Connection conn = db.getConnection()) {
+            return profiles.emailExistsAnywhere(conn, email);
+        } catch (java.sql.SQLException ex) {
+            throw new IllegalStateException(ex.getMessage(), ex);
+        }
+    }
+
+    public static Map<String, Object> neutralEmailRefusal(String idempotencyRef) {
+        Map<String, Object> dup = new LinkedHashMap<String, Object>();
+        dup.put("success", Boolean.FALSE);
+        dup.put("errorCode", EMAIL_UNAVAILABLE_CODE);
+        dup.put("detail", NEUTRAL_EMAIL_REFUSAL);
+        dup.put("idempotencyRef", idempotencyRef);
+        dup.put("neutral", Boolean.TRUE);
+        return dup;
     }
 
     private List<Map<String, Object>> listUserMaps(CollegeScopeGuard.Scope scope) {

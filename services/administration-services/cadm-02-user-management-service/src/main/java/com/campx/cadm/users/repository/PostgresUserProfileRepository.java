@@ -49,6 +49,13 @@ public class PostgresUserProfileRepository implements UserProfileRepository {
                     + "WHERE tenant_id = ? AND college_id = ? AND lower(email) = lower(?) AND deleted_at IS NULL "
                     + "LIMIT 1";
 
+    /** US-021 — EXISTS only; no college/tenant columns in the result set. */
+    public static final String EMAIL_EXISTS_ANYWHERE_SQL =
+            "SELECT EXISTS ("
+                    + "SELECT 1 FROM iam.user_profiles "
+                    + "WHERE lower(email) = lower(?) AND deleted_at IS NULL"
+                    + ")";
+
     public static final String INSERT_INVITE_SQL =
             "INSERT INTO iam.user_profiles "
                     + "(id, tenant_id, college_id, email, full_name, username, status, preferences, created_by, updated_by) "
@@ -105,6 +112,16 @@ public class PostgresUserProfileRepository implements UserProfileRepository {
                     return null;
                 }
                 return mapRow(rs);
+            }
+        }
+    }
+
+    @Override
+    public boolean emailExistsAnywhere(Connection conn, String email) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(EMAIL_EXISTS_ANYWHERE_SQL)) {
+            ps.setString(1, email);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getBoolean(1);
             }
         }
     }
