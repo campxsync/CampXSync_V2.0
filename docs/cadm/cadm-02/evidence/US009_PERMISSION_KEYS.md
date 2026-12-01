@@ -19,9 +19,9 @@ No keys for R03 or R28. Matrix letters A/AS are not keys. No wildcards.
 | Java vocabulary `Cadm02PermissionMatrix` | Offline expected holders only |
 | Runtime auth | **`iam.has_permission` via `UserSecurityContext`** (not role-name matrix) |
 | Controller | `requireDbPermission` for view/history |
-| SQL migration | Corrected exact-code materialize + sibling exact rollback — **HOLD, not applied** |
-| Pre-apply persona DB probes | Documented in `US009_RUNTIME_AUTH_AND_MIGRATION.md` |
-| DEV apply + after-hash | **BLOCKED — awaiting owner DDL approval** |
+| SQL migration | Applied on DEV `azulbaxszsqxymqmlwfe` as `cadm02_foundation_keys` |
+| Pre/post persona DB probes | `US009_RUNTIME_AUTH_AND_MIGRATION.md` + `US009_DDL_APPLY_EVIDENCE.md` |
+| DEV apply + after-hash | **PASS** — non-cadm02 hashes unchanged; R08 **NOT VERIFIED** |
 
 ## Before-state hashes (2026-12-01)
 

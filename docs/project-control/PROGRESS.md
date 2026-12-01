@@ -21,10 +21,10 @@
 | Personas | R08 HOD login **missing**; R05 email mismatch risk noted in Step 0 |
 | US-007 | **API-ready** — service `:8108` `/api/v1/cadm/02`; HMAC refuse test PASS |
 | US-008 | **API-ready** — `CollegeScopeGuard`; forged college + R03 refused |
-| US-009 | **partially completed** — Java keys + tests; SQL `20261201163000_cadm02_foundation_keys.sql` **awaiting DDL approve** |
+| US-009 | **partially completed** — DEV DDL applied (`cadm02_foundation_keys`); hashes unchanged; R04/R05/R31/R03/R28 probes PASS; **R08 NOT VERIFIED** (no HOD assignment) |
 | US-010 | **partially completed** — `iam.user_profiles` reuse; `row_version`; credential-column scan empty; cross-college RLS probe `updated=0`; FORCE shared-table report-only; category OWNER-OPEN |
 | US-011 | **API-ready** — `HandoverGate` on `plat.college_cadm_handovers.status=COMPLETED`; completed/missing SQL proof |
-| Next | Continue US-012 durable audit intent/outcome (DDL approve for cadm02 keys still open) |
+| Next | Continue US-012 durable audit intent/outcome; R08 HOD persona still missing |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 
