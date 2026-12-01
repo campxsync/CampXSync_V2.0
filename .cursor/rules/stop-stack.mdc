@@ -1,0 +1,13 @@
+---
+description: Always stop start_stack.ps1 before killing stack services
+alwaysApply: true
+---
+
+# Stop Stack — Supervisor First
+
+When stopping the local CampXSync stack (or any "kill background processes" / shutdown request):
+
+1. **Stop `scripts/dev/start_stack.ps1` first.** It is a supervisor that respawns Java/Node services if you kill listeners while it is still running.
+2. Prefer `powershell -ExecutionPolicy Bypass -File scripts/dev/stop_stack.ps1` (it kills the supervisor first, then ports, then leftover CampX JVMs / Next.js).
+3. Do **not** only kill ports or individual PIDs while `start_stack.ps1` is alive — services will come back.
+4. Leave Cursor IDE, Stitch MCP, and unrelated system `node`/`java` processes alone.
