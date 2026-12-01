@@ -6,6 +6,7 @@ import com.campx.cadm.users.repository.PostgresUserProfileRepository;
 import com.campx.cadm.users.repository.UserProfileRepository;
 import com.campx.cadm.users.security.CollegeScopeGuard;
 import com.campx.cadm.users.security.GatewayHmacVerifier;
+import com.campx.cadm.users.security.HandoverGate;
 import com.campx.cadm.users.security.UserSecurityContext;
 
 import java.util.ArrayList;
@@ -53,6 +54,40 @@ public class Cadm02DomainService {
                 auth.getUserRole(),
                 clientClaimedCollegeId,
                 handoverCompleted);
+    }
+
+    /**
+     * Authoritative IADM-01 signal — never inferred from accounts or invitations (US-011).
+     */
+    public boolean isHandoverCompleted(GatewayHmacVerifier.VerificationResult auth) {
+        UUID tenant = parseUuidOrNull(auth.getTenantId());
+        UUID college = parseUuidOrNull(auth.getCollegeId());
+        if (tenant == null || college == null) {
+            return false;
+        }
+        UUID actor = parseUuidOrNull(auth.getUserId());
+        if (actor == null) {
+            actor = UUID.fromString(UserSecurityContext.DEFAULT_PLATFORM_ADMIN_ID);
+        }
+        final UUID tenantId = tenant;
+        final UUID collegeId = college;
+        UserSecurityContext ctx = new UserSecurityContext(actor, tenant, college);
+        Boolean done = ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<Boolean>() {
+            @Override
+            public Boolean execute(java.sql.Connection conn) throws java.sql.SQLException {
+                return Boolean.valueOf(HandoverGate.isCompleted(conn, tenantId, collegeId));
+            }
+        });
+        return done != null && done.booleanValue();
+    }
+
+    private static UUID parseUuidOrNull(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return null;
+        try {
+            return UUID.fromString(raw.trim());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     public Map<String, Object> overview(CollegeScopeGuard.Scope scope) {

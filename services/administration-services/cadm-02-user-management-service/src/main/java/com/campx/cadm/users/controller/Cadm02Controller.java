@@ -3,6 +3,7 @@ package com.campx.cadm.users.controller;
 import com.campx.cadm.users.security.Cadm02PermissionMatrix;
 import com.campx.cadm.users.security.CollegeScopeGuard;
 import com.campx.cadm.users.security.GatewayHmacVerifier;
+import com.campx.cadm.users.security.HandoverGate;
 import com.campx.cadm.users.service.Cadm02DomainService;
 import com.campx.logger.CampXLogger;
 import com.campx.logger.CampXLoggerFactory;
@@ -55,9 +56,13 @@ public class Cadm02Controller implements HttpHandler {
             if (clientCollege == null || clientCollege.trim().isEmpty()) {
                 clientCollege = queryParam(exchange, "selectedCollegeId");
             }
-            // Handover live check lands in US-011; US-008 treats completed=true for R03 refuse path.
-            boolean handoverCompleted = true;
+            boolean handoverCompleted = service.isHandoverCompleted(auth);
             CollegeScopeGuard.Scope scope = service.requireScope(auth, clientCollege, handoverCompleted);
+            if (!handoverCompleted) {
+                throw new HandoverGate.HandoverException(
+                        HandoverGate.ERROR_CODE,
+                        "College user administration is available only after the first College Admin handover is completed.");
+            }
             String role = scope.role;
 
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/overview")) {
@@ -91,8 +96,10 @@ public class Cadm02Controller implements HttpHandler {
                     "That page or action could not be found.", path, "route not found");
         } catch (CollegeScopeGuard.ScopeException scopeEx) {
             logger.warn("CADM-02 scope refused path={} code={} trace={}", path, scopeEx.getCode(), traceId);
-            int status = "CADM02_SCOPE_VIOLATION".equals(scopeEx.getCode()) ? 403 : 403;
-            sendSafeError(exchange, status, scopeEx.getCode(), scopeEx.getMessage(), path, scopeEx.getCode());
+            sendSafeError(exchange, 403, scopeEx.getCode(), scopeEx.getMessage(), path, scopeEx.getCode());
+        } catch (HandoverGate.HandoverException handEx) {
+            logger.warn("CADM-02 handover gate path={} code={} trace={}", path, handEx.getCode(), traceId);
+            sendSafeError(exchange, 403, handEx.getCode(), handEx.getMessage(), path, handEx.getCode());
         } catch (Exception ex) {
             logger.error("CADM-02 unexpected error path={} trace={}", path, traceId, ex);
             sendSafeError(exchange, 503, "CADM02_SERVICE_UNAVAILABLE",
