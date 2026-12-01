@@ -12,6 +12,7 @@ import com.campx.cadm.users.idempotency.IdempotentOperations;
 import com.campx.cadm.users.model.UserProfileRecord;
 import com.campx.cadm.users.repository.PostgresUserProfileRepository;
 import com.campx.cadm.users.repository.UserProfileRepository;
+import com.campx.cadm.users.security.Cadm02ContactMask;
 import com.campx.cadm.users.security.Cadm02PermissionDeniedException;
 import com.campx.cadm.users.security.Cadm02PermissionMatrix;
 import com.campx.cadm.users.security.CollegeScopeGuard;
@@ -293,14 +294,28 @@ public class Cadm02DomainService {
         out.put("collegeName", loadCollegeName(scope));
         out.put("profileStore", "iam.user_profiles");
         out.put("viewerPosture", postureLabel(scope.role));
-        out.put("viewerReadOnly", Boolean.valueOf(Cadm02PermissionMatrix.isReadOnlyActor(scope.role)));
+        out.put("viewerReadOnly", Boolean.valueOf(
+                Cadm02PermissionMatrix.isReadOnlyActor(scope.role)
+                        || Cadm02PermissionMatrix.isLimitedViewActor(scope.role)));
+        out.put("viewerLimitedScope", Boolean.valueOf(Cadm02PermissionMatrix.isLimitedViewActor(scope.role)));
         out.put("accountCategoryStatus", "OWNER-OPEN");
         out.put("includedScope", "staff_faculty_default");
         out.put("excludedRoles", Arrays.asList("STUDENT", "PARENT", "GUARDIAN"));
         out.put("filterableFields", Arrays.asList("fullName", "email", "status", "username"));
+        out.put("contactMask", Cadm02PermissionMatrix.isLimitedViewActor(scope.role)
+                ? "DEFAULT first-local-char***@domain"
+                : "none");
+        // US-019: Academic Modules department feed NOT FOUND — interim scope = IAM role_assignment.department_id.
+        out.put("departmentScopeSource", Cadm02PermissionMatrix.isLimitedViewActor(scope.role)
+                ? "iam.role_assignments.department_id (interim; Academic Modules NOT FOUND)"
+                : "college");
         List<Map<String, Object>> items = listUserMaps(scope);
         out.put("itemCount", Integer.valueOf(items.size()));
         out.put("items", items);
+        if (Cadm02PermissionMatrix.isLimitedViewActor(scope.role) && items.isEmpty()) {
+            out.put("emptyReason", "NO_AUTHORISED_DEPARTMENT_SCOPE");
+            out.put("emptyDetail", "No authorised department scope is available for this limited view.");
+        }
         return out;
     }
 
@@ -313,6 +328,13 @@ public class Cadm02DomainService {
             @Override
             public DetailBundle execute(java.sql.Connection conn) throws java.sql.SQLException {
                 UserProfileRecord row = profiles.findById(conn, scope.tenantId, scope.collegeId, profileId);
+                if (row != null && Cadm02PermissionMatrix.isLimitedViewActor(scope.role)) {
+                    UUID actorDept = loadActorDepartmentId(conn, scope);
+                    if (actorDept == null || row.departmentId == null || !actorDept.equals(row.departmentId)) {
+                        // Do not reveal out-of-department existence.
+                        return new DetailBundle(null, Collections.<String>emptyList());
+                    }
+                }
                 List<String> roles = row == null ? Collections.<String>emptyList() : loadRoleCodes(conn, profileId);
                 return new DetailBundle(row, roles);
             }
@@ -321,14 +343,17 @@ public class Cadm02DomainService {
         out.put("collegeId", scope.collegeId.toString());
         out.put("collegeName", loadCollegeName(scope));
         out.put("viewerPosture", postureLabel(scope.role));
-        out.put("viewerReadOnly", Boolean.valueOf(Cadm02PermissionMatrix.isReadOnlyActor(scope.role)));
+        out.put("viewerReadOnly", Boolean.valueOf(
+                Cadm02PermissionMatrix.isReadOnlyActor(scope.role)
+                        || Cadm02PermissionMatrix.isLimitedViewActor(scope.role)));
+        out.put("viewerLimitedScope", Boolean.valueOf(Cadm02PermissionMatrix.isLimitedViewActor(scope.role)));
         out.put("profileStore", "iam.user_profiles");
         out.put("secretsPolicy", "never-return-password-token-or-invite-secret");
         if (bundle.row == null) {
             out.put("item", null);
             return out;
         }
-        Map<String, Object> item = toMap(bundle.row);
+        Map<String, Object> item = toMap(bundle.row, Cadm02PermissionMatrix.isLimitedViewActor(scope.role));
         // Distinct sections for S03 (US-017) — no secrets.
         Map<String, Object> account = new LinkedHashMap<String, Object>();
         account.put("id", item.get("id"));
@@ -336,6 +361,7 @@ public class Cadm02DomainService {
         account.put("username", item.get("username"));
         account.put("status", item.get("status"));
         account.put("rowVersion", item.get("rowVersion"));
+        account.put("contactMasked", item.get("contactMasked"));
         Map<String, Object> directory = new LinkedHashMap<String, Object>();
         directory.put("fullName", item.get("fullName"));
         directory.put("departmentId", item.get("departmentId"));
@@ -532,32 +558,72 @@ public class Cadm02DomainService {
         if (scope.tenantId == null) {
             return Collections.emptyList();
         }
+        final boolean limited = Cadm02PermissionMatrix.isLimitedViewActor(scope.role);
         UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
         List<UserProfileRecord> rows = ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<List<UserProfileRecord>>() {
             @Override
             public List<UserProfileRecord> execute(java.sql.Connection conn) throws java.sql.SQLException {
-                return profiles.listByCollege(conn, scope.tenantId, scope.collegeId);
+                List<UserProfileRecord> all = profiles.listByCollege(conn, scope.tenantId, scope.collegeId);
+                if (!limited) {
+                    return all;
+                }
+                UUID actorDept = loadActorDepartmentId(conn, scope);
+                if (actorDept == null) {
+                    return Collections.emptyList();
+                }
+                List<UserProfileRecord> scoped = new ArrayList<UserProfileRecord>();
+                for (UserProfileRecord row : all) {
+                    if (row.departmentId != null && actorDept.equals(row.departmentId)) {
+                        scoped.add(row);
+                    }
+                }
+                return scoped;
             }
         });
         List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
         for (UserProfileRecord row : rows) {
-            items.add(toMap(row));
+            items.add(toMap(row, limited));
         }
         return items;
     }
 
+    private static UUID loadActorDepartmentId(java.sql.Connection conn, CollegeScopeGuard.Scope scope)
+            throws java.sql.SQLException {
+        try (java.sql.PreparedStatement ps = conn.prepareStatement(
+                "SELECT ra.department_id FROM iam.role_assignments ra "
+                        + "INNER JOIN iam.roles r ON r.id = ra.role_id "
+                        + "WHERE ra.user_id = ? AND ra.deleted_at IS NULL "
+                        + "AND (ra.valid_to IS NULL OR ra.valid_to > now()) "
+                        + "AND upper(coalesce(r.code, r.name)) IN ('HOD','R08') "
+                        + "AND ra.department_id IS NOT NULL "
+                        + "ORDER BY ra.created_at DESC NULLS LAST LIMIT 1")) {
+            ps.setObject(1, scope.userId);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return (UUID) rs.getObject(1);
+                }
+            }
+        }
+        return null;
+    }
+
     private static Map<String, Object> toMap(UserProfileRecord row) {
+        return toMap(row, false);
+    }
+
+    private static Map<String, Object> toMap(UserProfileRecord row, boolean maskContacts) {
         Map<String, Object> m = new LinkedHashMap<String, Object>();
         m.put("id", row.id.toString());
         m.put("tenantId", row.tenantId == null ? null : row.tenantId.toString());
         m.put("collegeId", row.collegeId == null ? null : row.collegeId.toString());
         m.put("departmentId", row.departmentId == null ? null : row.departmentId.toString());
         m.put("personId", row.personId == null ? null : row.personId.toString());
-        m.put("email", row.email);
+        m.put("email", maskContacts ? Cadm02ContactMask.maskEmail(row.email) : row.email);
         m.put("fullName", row.fullName);
-        m.put("username", row.username);
+        m.put("username", maskContacts ? Cadm02ContactMask.maskUsername(row.username) : row.username);
         m.put("status", row.status);
         m.put("rowVersion", Integer.valueOf(row.rowVersion));
+        m.put("contactMasked", Boolean.valueOf(maskContacts));
         // Account category OWNER-OPEN (Blueprint Panel 11) — not invented here.
         m.put("accountCategory", null);
         m.put("accountCategoryStatus", "OWNER-OPEN");

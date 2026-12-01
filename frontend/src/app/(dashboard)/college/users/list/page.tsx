@@ -24,6 +24,10 @@ type ListPayload = {
   items?: UserRow[];
   filterableFields?: string[];
   excludedRoles?: string[];
+  emptyReason?: string;
+  emptyDetail?: string;
+  contactMask?: string;
+  viewerLimitedScope?: boolean;
   detail?: string;
   errorCode?: string;
 };
@@ -142,9 +146,17 @@ export default function CollegeUsersListPage() {
 
             {items.length === 0 && (
               <p data-testid="cadm02-user-list-empty" className="text-sm text-slate-700">
-                No authorised staff or faculty accounts are in scope yet.
+                {payload?.emptyReason === 'NO_AUTHORISED_DEPARTMENT_SCOPE'
+                  ? payload.emptyDetail ||
+                    'No authorised department scope is available for this limited view.'
+                  : 'No authorised staff or faculty accounts are in scope yet.'}
               </p>
             )}
+            {payload?.viewerLimitedScope ? (
+              <p data-testid="cadm02-user-list-limited" className="text-xs text-slate-500">
+                Limited department view — contacts masked ({payload.contactMask || 'DEFAULT'}).
+              </p>
+            ) : null}
 
             {items.length > 0 && filtered.length === 0 && (
               <p data-testid="cadm02-user-list-no-match" className="text-sm text-slate-700">

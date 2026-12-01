@@ -31,7 +31,8 @@
 | US-016 | **partially completed** — S02 staff/faculty list + headed 5/5 (R04/R31); R05 NOT VERIFIED; Stitch side-by-side deferred |
 | US-017 | **partially completed** — S03 account/directory/roles detail + headed 4/4 R04; R05 NOT VERIFIED; Stitch side-by-side deferred |
 | US-018 | **partially completed** — read-only UI + write 403/blocked; headed 6/6 (R31/R03/R28); R05/R08 NOT VERIFIED |
-| Next | Continue S3 US-019; R08 HOD persona still missing |
+| US-019 | **partially completed** — HOD dept filter + contact mask; Academic Modules NOT FOUND; R08 headed NOT VERIFIED |
+| Next | Start S4 US-020 (invite); R08 HOD persona still missing for US-019 close-out |
 
 ## Owner decisions – CHANGES CADM-01 (01-12-2026)
 
