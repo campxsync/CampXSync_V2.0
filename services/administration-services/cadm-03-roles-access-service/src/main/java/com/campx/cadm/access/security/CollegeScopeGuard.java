@@ -44,6 +44,18 @@ public final class CollegeScopeGuard {
         return "R28".equals(r) || "AUDITOR".equals(r);
     }
 
+    public static boolean isRegistrar(String role) {
+        if (role == null) return false;
+        String r = role.trim().toUpperCase(Locale.ROOT);
+        return "R31".equals(r) || "REGISTRAR".equals(r);
+    }
+
+    public static boolean isCollegeAdmin(String role) {
+        if (role == null) return false;
+        String r = role.trim().toUpperCase(Locale.ROOT);
+        return "R04".equals(r) || "COLLEGE_ADMIN".equals(r);
+    }
+
     public static Scope resolve(
             String verifiedUserId,
             String verifiedTenantId,

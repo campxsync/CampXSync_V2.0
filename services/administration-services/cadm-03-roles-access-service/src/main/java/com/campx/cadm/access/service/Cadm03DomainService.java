@@ -292,4 +292,23 @@ public class Cadm03DomainService {
     private static UserSecurityContext ctx(CollegeScopeGuard.Scope scope) {
         return new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
     }
+
+  /** US-034 / US-038 — R04 lists college delegations; R31 sees own delegation only. */
+    public Map<String, Object> delegations(CollegeScopeGuard.Scope scope) {
+        requireDbPermission(scope, Cadm03PermissionMatrix.ACCESS_VIEW);
+        UserSecurityContext uctx = ctx(scope);
+        UUID delegateFilter = CollegeScopeGuard.isRegistrar(scope.role) ? scope.userId : null;
+        List<Map<String, Object>> items = uctx.executeInTransaction(db,
+            new UserSecurityContext.TransactionCallback<List<Map<String, Object>>>() {
+                @Override
+                public List<Map<String, Object>> execute(java.sql.Connection conn)
+                        throws java.sql.SQLException {
+                    return repository.listDelegations(conn, scope.collegeId, delegateFilter);
+                }
+            });
+        Map<String, Object> out = withCollegeItems(scope, "delegations", items);
+        out.put("fixedValidityDays", Integer.valueOf(com.campx.cadm.access.workflow.Cadm03DelegationGuards.FIXED_VALIDITY_DAYS));
+        out.put("viewerScope", delegateFilter == null ? "COLLEGE" : "OWN_DELEGATION");
+        return out;
+    }
 }

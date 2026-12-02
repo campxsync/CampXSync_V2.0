@@ -12,8 +12,8 @@ export async function POST(_req: NextRequest, context: Params) {
   const supabase = await createClient();
   const resolution = await resolveUserRole(supabase);
   const role = resolution.success ? resolution.session.role : null;
-  if (!resolution.success || role !== 'college_admin') {
-    return NextResponse.json({ errorCode: 'FORBIDDEN', detail: 'College admin required' }, { status: 403 });
+  if (!resolution.success || (role !== 'college_admin' && role !== 'registrar')) {
+    return NextResponse.json({ errorCode: 'FORBIDDEN', detail: 'College admin or registrar required' }, { status: 403 });
   }
 
   const path = `/api/v1/cadm/03/assignments/${encodeURIComponent(id)}/revoke`;

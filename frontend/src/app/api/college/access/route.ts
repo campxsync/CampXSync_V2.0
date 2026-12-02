@@ -78,6 +78,9 @@ export async function GET(req: NextRequest) {
     case 'notifications':
       path = '/api/v1/cadm/03/notifications';
       break;
+    case 'delegations':
+      path = '/api/v1/cadm/03/delegations';
+      break;
     default:
       return NextResponse.json({ errorCode: 'BAD_REQUEST', detail: 'Unknown view' }, { status: 400 });
   }

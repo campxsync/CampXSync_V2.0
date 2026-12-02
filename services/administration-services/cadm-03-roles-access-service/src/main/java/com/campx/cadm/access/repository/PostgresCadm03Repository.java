@@ -87,7 +87,7 @@ public class PostgresCadm03Repository {
             throws SQLException {
         String sql = "SELECT id, subject_user_id, requester_user_id, target_role_code, status, "
                 + "department_id, scope_type, valid_from, valid_to, college_id, approval_required, "
-                + "reason, row_version, iam_assignment_id, created_at, updated_at "
+                + "reason, row_version, iam_assignment_id, delegation_id, created_at, updated_at "
                 + "FROM cadm03.assignment_requests WHERE college_id = ? AND id = ? LIMIT 1";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setObject(1, collegeId);
@@ -102,6 +102,12 @@ public class PostgresCadm03Repository {
                     item.put("iamAssignmentId", iam == null ? null : iam.toString());
                 } catch (SQLException ignored) {
                     item.put("iamAssignmentId", null);
+                }
+                try {
+                    Object del = rs.getObject("delegation_id");
+                    item.put("delegationId", del == null ? null : del.toString());
+                } catch (SQLException ignored) {
+                    item.put("delegationId", null);
                 }
                 item.put("updatedAt", rs.getString("updated_at"));
                 item.put("history", listHistory(conn, requestId));
@@ -287,12 +293,12 @@ public class PostgresCadm03Repository {
 
     public UUID insertRequest(Connection conn, UUID tenantId, UUID collegeId, UUID requesterId,
                               UUID subjectUserId, String roleCode, UUID departmentId, String scopeType,
-                              String reason, boolean approvalRequired, String idempotencyKey)
+                              String reason, boolean approvalRequired, String idempotencyKey, UUID delegationId)
             throws SQLException {
         String sql = "INSERT INTO cadm03.assignment_requests ("
                 + "tenant_id, college_id, requester_user_id, subject_user_id, target_role_code, "
-                + "department_id, scope_type, reason, status, approval_required, idempotency_key) "
-                + "VALUES (?,?,?,?,?,?,?,?, 'SUBMITTED', ?, ?) RETURNING id";
+                + "department_id, scope_type, reason, status, approval_required, idempotency_key, delegation_id) "
+                + "VALUES (?,?,?,?,?,?,?,?, 'SUBMITTED', ?, ?, ?) RETURNING id";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             int i = 1;
             ps.setObject(i++, tenantId);
@@ -305,8 +311,10 @@ public class PostgresCadm03Repository {
             ps.setString(i++, scopeType == null ? "COLLEGE" : scopeType);
             ps.setString(i++, reason == null ? "" : reason);
             ps.setBoolean(i++, approvalRequired);
-            if (idempotencyKey == null || idempotencyKey.trim().isEmpty()) ps.setNull(i, Types.VARCHAR);
-            else ps.setString(i, idempotencyKey.trim());
+            if (idempotencyKey == null || idempotencyKey.trim().isEmpty()) ps.setNull(i++, Types.VARCHAR);
+            else ps.setString(i++, idempotencyKey.trim());
+            if (delegationId == null) ps.setNull(i, Types.OTHER);
+            else ps.setObject(i, delegationId);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return (UUID) rs.getObject(1);
@@ -453,5 +461,161 @@ public class PostgresCadm03Repository {
 
     private static String normalizeRole(String roleCode) {
         return roleCode == null ? "" : roleCode.trim().toUpperCase(Locale.ROOT);
+    }
+
+    public UUID insertDelegation(Connection conn, UUID tenantId, UUID collegeId, UUID issuerUserId,
+                                 UUID delegateUserId, String roleSubsetJson, Timestamp validFrom,
+                                 Timestamp validTo, String correlationId, UUID auditEventId)
+            throws SQLException {
+        String sql = "INSERT INTO cadm03.delegations (tenant_id, college_id, issuer_user_id, delegate_user_id, "
+                + "role_subset, status, valid_from, valid_to, correlation_id, audit_event_id) "
+                + "VALUES (?,?,?,?,?::jsonb,'ACTIVE',?,?,?,?) RETURNING id";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            int i = 1;
+            ps.setObject(i++, tenantId);
+            ps.setObject(i++, collegeId);
+            ps.setObject(i++, issuerUserId);
+            ps.setObject(i++, delegateUserId);
+            ps.setString(i++, roleSubsetJson);
+            ps.setTimestamp(i++, validFrom);
+            ps.setTimestamp(i++, validTo);
+            ps.setString(i++, correlationId == null ? "" : correlationId);
+            ps.setObject(i, auditEventId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return (UUID) rs.getObject(1);
+            }
+        }
+    }
+
+    public boolean hasActiveDelegationForDelegate(Connection conn, UUID tenantId, UUID collegeId, UUID delegateId)
+            throws SQLException {
+        String sql = "SELECT 1 FROM cadm03.delegations WHERE tenant_id = ? AND college_id = ? "
+                + "AND delegate_user_id = ? AND status = 'ACTIVE' AND valid_to > now() LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, tenantId);
+            ps.setObject(2, collegeId);
+            ps.setObject(3, delegateId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException ex) {
+            if (isMissingRelation(ex)) return false;
+            throw ex;
+        }
+    }
+
+    public Map<String, Object> findActiveDelegationForDelegate(Connection conn, UUID tenantId, UUID collegeId,
+                                                               UUID delegateId) throws SQLException {
+        String sql = "SELECT id, issuer_user_id, delegate_user_id, role_subset, status, valid_from, valid_to "
+                + "FROM cadm03.delegations WHERE tenant_id = ? AND college_id = ? AND delegate_user_id = ? "
+                + "AND status = 'ACTIVE' AND valid_to > now() AND valid_from <= now() "
+                + "ORDER BY valid_from DESC LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, tenantId);
+            ps.setObject(2, collegeId);
+            ps.setObject(3, delegateId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                return mapDelegationRow(rs);
+            }
+        } catch (SQLException ex) {
+            if (isMissingRelation(ex)) return null;
+            throw ex;
+        }
+    }
+
+    public Map<String, Object> loadDelegation(Connection conn, UUID collegeId, UUID delegationId)
+            throws SQLException {
+        String sql = "SELECT id, tenant_id, college_id, issuer_user_id, delegate_user_id, role_subset, status, "
+                + "valid_from, valid_to, revoked_at, revoked_by, created_at, updated_at "
+                + "FROM cadm03.delegations WHERE college_id = ? AND id = ? LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, collegeId);
+            ps.setObject(2, delegationId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                Map<String, Object> row = mapDelegationRow(rs);
+                row.put("tenantId", rs.getString("tenant_id"));
+                row.put("collegeId", rs.getString("college_id"));
+                row.put("revokedAt", rs.getString("revoked_at"));
+                Object rb = rs.getObject("revoked_by");
+                row.put("revokedBy", rb == null ? null : rb.toString());
+                row.put("createdAt", rs.getString("created_at"));
+                row.put("updatedAt", rs.getString("updated_at"));
+                return row;
+            }
+        } catch (SQLException ex) {
+            if (isMissingRelation(ex)) return null;
+            throw ex;
+        }
+    }
+
+    public List<Map<String, Object>> listDelegations(Connection conn, UUID collegeId, UUID delegateFilter)
+            throws SQLException {
+        StringBuilder sql = new StringBuilder(
+                "SELECT id, issuer_user_id, delegate_user_id, role_subset, status, valid_from, valid_to, "
+                + "revoked_at, created_at FROM cadm03.delegations WHERE college_id = ? ");
+        if (delegateFilter != null) {
+            sql.append("AND delegate_user_id = ? ");
+        }
+        sql.append("ORDER BY created_at DESC LIMIT 100");
+        List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
+        try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            ps.setObject(1, collegeId);
+            if (delegateFilter != null) ps.setObject(2, delegateFilter);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Map<String, Object> row = mapDelegationRow(rs);
+                    row.put("revokedAt", rs.getString("revoked_at"));
+                    row.put("createdAt", rs.getString("created_at"));
+                    items.add(row);
+                }
+            }
+        } catch (SQLException ex) {
+            if (isMissingRelation(ex)) return items;
+            throw ex;
+        }
+        return items;
+    }
+
+    public void revokeDelegation(Connection conn, UUID delegationId, UUID revokedBy, UUID auditEventId)
+            throws SQLException {
+        String sql = "UPDATE cadm03.delegations SET status = 'REVOKED', revoked_at = now(), revoked_by = ?, "
+                + "updated_at = now() WHERE id = ? AND status = 'ACTIVE'";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, revokedBy);
+            ps.setObject(2, delegationId);
+            int n = ps.executeUpdate();
+            if (n != 1) {
+                throw new SQLException("CADM03_DELEGATION_STATUS_CONFLICT");
+            }
+        }
+    }
+
+    private static Map<String, Object> mapDelegationRow(ResultSet rs) throws SQLException {
+        Map<String, Object> row = new LinkedHashMap<String, Object>();
+        row.put("id", rs.getString("id"));
+        row.put("issuerUserId", rs.getString("issuer_user_id"));
+        row.put("delegateUserId", rs.getString("delegate_user_id"));
+        row.put("roleSubset", parseRoleSubset(rs.getString("role_subset")));
+        row.put("status", rs.getString("status"));
+        row.put("validFrom", rs.getString("valid_from"));
+        row.put("validTo", rs.getString("valid_to"));
+        return row;
+    }
+
+    private static List<String> parseRoleSubset(String json) {
+        List<String> roles = new ArrayList<String>();
+        if (json == null || json.trim().isEmpty()) return roles;
+        String s = json.trim();
+        if (s.startsWith("[")) {
+            String inner = s.substring(1, s.length() - 1);
+            for (String part : inner.split(",")) {
+                String t = part.trim().replaceAll("^\"|\"$", "");
+                if (!t.isEmpty()) roles.add(t.toUpperCase(Locale.ROOT));
+            }
+        }
+        return roles;
     }
 }

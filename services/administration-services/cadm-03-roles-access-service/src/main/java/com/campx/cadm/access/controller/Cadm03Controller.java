@@ -69,6 +69,16 @@ public class Cadm03Controller implements HttpHandler {
                     sendJson(exchange, 201, toJson(mutations.submit(scope, bodyBytes, traceId)));
                     return;
                 }
+                if ("POST".equalsIgnoreCase(method) && path.endsWith("/delegations")) {
+                    sendJson(exchange, 201, toJson(mutations.issueDelegation(scope, bodyBytes, traceId)));
+                    return;
+                }
+                UUID delegationIdMut = extractDelegationIdIfRevoke(path);
+                if (delegationIdMut != null && "POST".equalsIgnoreCase(method)
+                        && path.contains("/delegations/") && path.endsWith("/revoke")) {
+                    sendJson(exchange, 200, toJson(mutations.revokeDelegationRecord(scope, delegationIdMut, traceId)));
+                    return;
+                }
                 UUID requestId = extractRequestId(path);
                 if (requestId != null && "POST".equalsIgnoreCase(method)) {
                     if (path.endsWith("/cancel")) {
@@ -155,6 +165,10 @@ public class Cadm03Controller implements HttpHandler {
             }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/notifications")) {
                 sendJson(exchange, 200, toJson(service.notificationQueue(scope)));
+                return;
+            }
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/delegations")) {
+                sendJson(exchange, 200, toJson(service.delegations(scope)));
                 return;
             }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/assignments")) {
@@ -246,6 +260,20 @@ public class Cadm03Controller implements HttpHandler {
         if (path == null || !path.contains("/assignments/")) return null;
         try {
             return extractAssignmentId(path);
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+    }
+
+    private static UUID extractDelegationIdIfRevoke(String path) {
+        if (path == null || !path.contains("/delegations/")) return null;
+        String marker = "/delegations/";
+        int idx = path.indexOf(marker);
+        if (idx < 0) return null;
+        String rest = path.substring(idx + marker.length());
+        if (rest.length() < 36) return null;
+        try {
+            return UUID.fromString(rest.substring(0, 36));
         } catch (IllegalArgumentException ex) {
             return null;
         }

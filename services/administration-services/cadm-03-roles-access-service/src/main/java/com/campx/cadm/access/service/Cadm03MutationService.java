@@ -8,6 +8,7 @@ import com.campx.cadm.access.security.Cadm03PermissionMatrix;
 import com.campx.cadm.access.security.CollegeScopeGuard;
 import com.campx.cadm.access.security.UserSecurityContext;
 import com.campx.cadm.access.util.Cadm03JsonBody;
+import com.campx.cadm.access.workflow.Cadm03DelegationGuards;
 import com.campx.cadm.access.workflow.Cadm03RequestGuards;
 import com.campx.cadm.access.workflow.Cadm03WorkflowException;
 
@@ -15,6 +16,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -26,6 +28,8 @@ public class Cadm03MutationService {
   public static final String ACTION_REJECT = "CADM03_REQUEST_REJECT";
   public static final String ACTION_APPLY = "CADM03_ASSIGN_APPLY";
   public static final String ACTION_REVOKE = "CADM03_ASSIGN_REVOKE";
+  public static final String ACTION_DELEGATION_ISSUE = "CADM03_DELEGATION_ISSUE";
+  public static final String ACTION_DELEGATION_REVOKE = "CADM03_DELEGATION_REVOKE";
 
   private final DatabaseConnectionManager db;
   private final PostgresCadm03Repository repository;
@@ -72,6 +76,18 @@ public class Cadm03MutationService {
           throw new Cadm03WorkflowException("CADM03_SCOPE_VIOLATION",
               "That person is not in your college.", 409);
         }
+        UUID delegationId = null;
+        if (CollegeScopeGuard.isRegistrar(scope.role)) {
+          Map<String, Object> delegation = repository.findActiveDelegationForDelegate(
+              conn, scope.tenantId, scope.collegeId, scope.userId);
+          Cadm03DelegationGuards.Refusal dRef = Cadm03DelegationGuards.checkRegistrarAuthority(
+              delegation, roleCode, System.currentTimeMillis());
+          if (dRef != null) {
+            auditDeny(conn, ctx, scope.tenantId, dRef.code, dRef.message, traceId);
+            throw new Cadm03WorkflowException(dRef.code, dRef.message, 409);
+          }
+          delegationId = UUID.fromString(String.valueOf(delegation.get("id")));
+        }
         boolean open = repository.hasOpenRequest(conn, scope.tenantId, scope.collegeId, subject, roleCode);
         Cadm03RequestGuards.Refusal refusal = Cadm03RequestGuards.checkSubmit(
             scope.userId, subject, null, roleCode, open);
@@ -84,7 +100,7 @@ public class Cadm03MutationService {
         boolean needsApproval = approvalRequired != null && approvalRequired.booleanValue();
         UUID requestId = repository.insertRequest(conn, scope.tenantId, scope.collegeId, scope.userId,
             subject, roleCode, departmentId, departmentId == null ? "COLLEGE" : "DEPARTMENT",
-            reason, needsApproval, idempotencyKey);
+            reason, needsApproval, idempotencyKey, delegationId);
 
         repository.transitionStatus(conn, requestId, "SUBMITTED", "VALIDATED", scope.userId, "validated", auditId);
         String status = "VALIDATED";
@@ -207,6 +223,23 @@ public class Cadm03MutationService {
       if (!"ACTIVE".equals(String.valueOf(row.get("status")))) {
         throw new Cadm03WorkflowException("CADM03_BAD_STATE", "Only active assignments can be revoked.", 409);
       }
+      if (CollegeScopeGuard.isRegistrar(scope.role)) {
+        UUID delOnRequest = parseUuidField(row.get("delegationId"));
+        UUID requester = UUID.fromString(String.valueOf(row.get("requesterUserId")));
+        UUID delegationDelegate = null;
+        if (delOnRequest != null) {
+          Map<String, Object> del = repository.loadDelegation(conn, scope.collegeId, delOnRequest);
+          if (del != null && del.get("delegateUserId") != null) {
+            delegationDelegate = UUID.fromString(String.valueOf(del.get("delegateUserId")));
+          }
+        }
+        Cadm03DelegationGuards.Refusal scopeRef = Cadm03DelegationGuards.checkRegistrarRevokeAssignment(
+            scope.userId, requester, delOnRequest, delegationDelegate);
+        if (scopeRef != null) {
+          auditDeny(conn, ctx, scope.tenantId, scopeRef.code, scopeRef.message, traceId);
+          throw new Cadm03WorkflowException(scopeRef.code, scopeRef.message, 403);
+        }
+      }
       String roleCode = String.valueOf(row.get("roleCode"));
       int admins = repository.countActiveCollegeAdmins(conn, scope.tenantId, scope.collegeId);
       Cadm03RequestGuards.Refusal last = Cadm03RequestGuards.checkRevokeCollegeAdmin(roleCode, admins);
@@ -245,9 +278,21 @@ public class Cadm03MutationService {
 
   private String applyInternal(Connection conn, UserSecurityContext ctx, CollegeScopeGuard.Scope scope,
                                Map<String, Object> row, UUID requestId, UUID auditId) throws SQLException {
-    repository.transitionStatus(conn, requestId, "APPROVED", "APPLYING", scope.userId, "applying", auditId);
     UUID subject = UUID.fromString(String.valueOf(row.get("subjectUserId")));
     String roleCode = String.valueOf(row.get("roleCode"));
+    if (CollegeScopeGuard.isRegistrar(scope.role)) {
+      UUID delOnRequest = parseUuidField(row.get("delegationId"));
+      Map<String, Object> delegation = delOnRequest == null
+          ? null
+          : repository.loadDelegation(conn, scope.collegeId, delOnRequest);
+      Cadm03DelegationGuards.Refusal dRef = Cadm03DelegationGuards.checkRegistrarAuthority(
+          delegation, roleCode, System.currentTimeMillis());
+      if (dRef != null) {
+        auditDeny(conn, ctx, scope.tenantId, dRef.code, dRef.message, String.valueOf(requestId));
+        throw new Cadm03WorkflowException(dRef.code, dRef.message, 409);
+      }
+    }
+    repository.transitionStatus(conn, requestId, "APPROVED", "APPLYING", scope.userId, "applying", auditId);
     UUID dept = null;
     Object deptObj = row.get("departmentId");
     if (deptObj != null && !String.valueOf(deptObj).isEmpty()) {
@@ -298,5 +343,96 @@ public class Cadm03MutationService {
     out.put("status", status);
     out.put("auditEventId", auditId == null ? null : auditId.toString());
     return out;
+  }
+
+  public Map<String, Object> issueDelegation(CollegeScopeGuard.Scope scope, byte[] bodyBytes, String traceId) {
+    List<String> roleSubset = Cadm03DelegationGuards.normalizeRoleList(
+        Cadm03JsonBody.parseStringArray(bodyBytes, "roleSubset"));
+    Map<String, String> fields = Cadm03JsonBody.parseStrings(bodyBytes);
+    UUID delegateUserId = Cadm03JsonBody.parseUuid(fields, "delegateUserId");
+    UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+    return ctx.executeInTransaction(db, conn -> {
+      boolean mayDelegate = ctx.hasPermission(conn, Cadm03PermissionMatrix.DELEGATE_MANAGE);
+      Cadm03DelegationGuards.Refusal noRe = Cadm03DelegationGuards.checkNoRedelegate(mayDelegate);
+      if (noRe != null) {
+        auditDeny(conn, ctx, scope.tenantId, noRe.code, noRe.message, traceId);
+        throw new Cadm03WorkflowException(noRe.code, noRe.message, 403);
+      }
+      ctx.requirePermission(conn, Cadm03PermissionMatrix.DELEGATE_MANAGE);
+      if (delegateUserId == null) {
+        throw new Cadm03WorkflowException("CADM03_BAD_REQUEST", "delegateUserId is required.", 400);
+      }
+      if (scope.userId.equals(delegateUserId)) {
+        throw new Cadm03WorkflowException(Cadm03DelegationGuards.DELEGATION_SUBSET_INVALID,
+            "You cannot delegate assignment authority to yourself.", 409);
+      }
+      if (!repository.isSubjectInCollege(conn, scope.tenantId, scope.collegeId, delegateUserId)) {
+        throw new Cadm03WorkflowException("CADM03_SCOPE_VIOLATION",
+            "The delegate must belong to your college.", 409);
+      }
+      Cadm03DelegationGuards.Refusal subset = Cadm03DelegationGuards.checkIssueRoleSubset(roleSubset);
+      if (subset != null) {
+        auditDeny(conn, ctx, scope.tenantId, subset.code, subset.message, traceId);
+        throw new Cadm03WorkflowException(subset.code, subset.message, 409);
+      }
+      if (repository.hasActiveDelegationForDelegate(conn, scope.tenantId, scope.collegeId, delegateUserId)) {
+        throw new Cadm03WorkflowException("CADM03_DELEGATION_ACTIVE_EXISTS",
+            "An active delegation already exists for this Registrar.", 409);
+      }
+      long now = System.currentTimeMillis();
+      Timestamp validFrom = new Timestamp(now);
+      Timestamp validTo = new Timestamp(now + Cadm03DelegationGuards.FIXED_VALIDITY_DAYS * 24L * 60L * 60L * 1000L);
+      String subsetJson = toJsonArray(roleSubset);
+      UUID auditId = auditOk(conn, ctx, scope.tenantId, ACTION_DELEGATION_ISSUE, "issue", traceId, "delegate,roles");
+      UUID id = repository.insertDelegation(conn, scope.tenantId, scope.collegeId, scope.userId,
+          delegateUserId, subsetJson, validFrom, validTo, traceId, auditId);
+      Map<String, Object> out = new LinkedHashMap<String, Object>();
+      out.put("id", id.toString());
+      out.put("status", "ACTIVE");
+      out.put("validFrom", validFrom.toInstant().toString());
+      out.put("validTo", validTo.toInstant().toString());
+      out.put("validityDays", Integer.valueOf(Cadm03DelegationGuards.FIXED_VALIDITY_DAYS));
+      out.put("roleSubset", roleSubset);
+      out.put("auditEventId", auditId == null ? null : auditId.toString());
+      return out;
+    });
+  }
+
+  public Map<String, Object> revokeDelegationRecord(CollegeScopeGuard.Scope scope, UUID delegationId, String traceId) {
+    UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+    return ctx.executeInTransaction(db, conn -> {
+      ctx.requirePermission(conn, Cadm03PermissionMatrix.DELEGATE_MANAGE);
+      Map<String, Object> row = repository.loadDelegation(conn, scope.collegeId, delegationId);
+      if (row == null) throw notFound();
+      if (!"ACTIVE".equals(String.valueOf(row.get("status")))) {
+        throw new Cadm03WorkflowException("CADM03_BAD_STATE", "Only active delegations can be revoked.", 409);
+      }
+      UUID auditId = auditOk(conn, ctx, scope.tenantId, ACTION_DELEGATION_REVOKE, "revoke", traceId, "delegationId");
+      repository.revokeDelegation(conn, delegationId, scope.userId, auditId);
+      return envelope(delegationId, "REVOKED", auditId);
+    });
+  }
+
+  private static UUID parseUuidField(Object raw) {
+    if (raw == null) return null;
+    String s = String.valueOf(raw);
+    if (s.isEmpty() || "null".equals(s)) return null;
+    try {
+      return UUID.fromString(s);
+    } catch (IllegalArgumentException ex) {
+      return null;
+    }
+  }
+
+  private static String toJsonArray(List<String> roles) {
+    StringBuilder sb = new StringBuilder("[");
+    boolean first = true;
+    for (String r : roles) {
+      if (!first) sb.append(',');
+      first = false;
+      sb.append('"').append(r.replace("\\", "\\\\").replace("\"", "\\\"")).append('"');
+    }
+    sb.append(']');
+    return sb.toString();
   }
 }

@@ -26,8 +26,12 @@ export async function POST(req: NextRequest, context: Params) {
     if (role !== 'principal') {
       return NextResponse.json({ errorCode: 'FORBIDDEN', detail: 'Principal approval required' }, { status: 403 });
     }
-  } else if (action === 'apply' || action === 'cancel') {
-    if (role !== 'college_admin' && !(action === 'cancel' && role === 'registrar')) {
+  } else if (action === 'apply') {
+    if (role !== 'college_admin' && role !== 'registrar') {
+      return NextResponse.json({ errorCode: 'FORBIDDEN', detail: 'You do not have access to this action' }, { status: 403 });
+    }
+  } else if (action === 'cancel') {
+    if (role !== 'college_admin' && role !== 'registrar') {
       return NextResponse.json({ errorCode: 'FORBIDDEN', detail: 'You do not have access to this action' }, { status: 403 });
     }
   }

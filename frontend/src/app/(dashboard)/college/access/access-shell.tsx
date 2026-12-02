@@ -20,9 +20,10 @@ const S1_LINKS: NavLink[] = [
   { href: '/college/access/effective', label: 'Effective access', slug: 'effective' },
   { href: '/college/access/review', label: 'Access review', slug: 'review' },
   { href: '/college/access/audit', label: 'Audit trail', slug: 'audit' },
+  { href: '/college/access/delegations', label: 'Delegations', slug: 'delegations' },
 ];
 
-const LATER_LINKS = ['Delegations'];
+const LATER_LINKS: string[] = [];
 
 export function AccessDeskChrome({
   deskKey,
@@ -70,12 +71,14 @@ export function AccessDeskChrome({
           </Link>
         ))}
       </nav>
-      <div
-        data-testid="cadm03-later-screens"
-        className={`${collegeDeskSectionClass} border-dashed border-slate-300 bg-slate-50/80 px-4 py-2 text-xs text-slate-600`}
-      >
-        Coming in a later release: {LATER_LINKS.join(', ')}.
-      </div>
+      {LATER_LINKS.length > 0 ? (
+        <div
+          data-testid="cadm03-later-screens"
+          className={`${collegeDeskSectionClass} border-dashed border-slate-300 bg-slate-50/80 px-4 py-2 text-xs text-slate-600`}
+        >
+          Coming in a later release: {LATER_LINKS.join(', ')}.
+        </div>
+      ) : null}
       <footer
         data-testid="cadm03-takes-effect-note"
         className="rounded border border-slate-200 bg-white px-4 py-2 text-xs text-slate-600"
