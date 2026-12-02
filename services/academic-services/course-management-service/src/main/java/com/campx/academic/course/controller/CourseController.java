@@ -18,7 +18,9 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -135,6 +137,13 @@ public class CourseController implements HttpHandler {
             if (path.equals("/api/v1/courses/search") && "GET".equalsIgnoreCase(method)) {
                 flow.step("handleSearchCourses");
                 handleSearchCourses(exchange);
+                return;
+            }
+
+            // 1b. CADM-02 HOD department scope (literal before {id}; D-02 Option 1)
+            if (path.equals("/api/v1/courses/hod-department-scope") && "GET".equalsIgnoreCase(method)) {
+                flow.step("handleHodDepartmentScope");
+                handleHodDepartmentScope(exchange, authResult);
                 return;
             }
 
@@ -619,6 +628,77 @@ public class CourseController implements HttpHandler {
 
         Course updated = domainService.updateDraftCourse(context, id, update);
         sendJson(exchange, 200, "{\"status\":\"UPDATED\",\"id\":\"" + updated.getId() + "\",\"courseCode\":\"" + updated.getCourseCode() + "\"}");
+    }
+
+    /**
+     * CADM-02 HOD department scope — identity from gateway headers only.
+     * Allowed caller roles: HOD / R08 / DEPARTMENT_HEAD / COLLEGE_ADMIN / SUPER_ADMIN
+     * (CADM-02 forwards the verified actor).
+     */
+    private void handleHodDepartmentScope(
+            HttpExchange exchange,
+            com.campx.academic.course.security.GatewayHmacVerifier.VerificationResult authResult) throws IOException {
+        String role = authResult.getUserRole();
+        if (!isHodScopeCallerAllowed(role)) {
+            sendError(exchange, 403, "Forbidden", "ACD01_HOD_SCOPE_CALLER_DENIED",
+                    "Caller role is not allowed to read HOD department scope",
+                    "/api/v1/courses/hod-department-scope");
+            return;
+        }
+        String userIdRaw = authResult.getUserId();
+        String tenantIdRaw = authResult.getTenantId();
+        String collegeIdRaw = exchange.getRequestHeaders().getFirst(
+                com.campx.logger.security.GatewayHmacProtocol.HEADER_COLLEGE_ID);
+        if (userIdRaw == null || userIdRaw.trim().isEmpty()
+                || tenantIdRaw == null || tenantIdRaw.trim().isEmpty()
+                || collegeIdRaw == null || collegeIdRaw.trim().isEmpty()) {
+            sendError(exchange, 401, "Unauthorized", "ACD01_HOD_SCOPE_IDENTITY_REQUIRED",
+                    "tenantId, collegeId and userId are required from gateway identity",
+                    "/api/v1/courses/hod-department-scope");
+            return;
+        }
+        UUID userId;
+        UUID tenantId;
+        UUID collegeId;
+        try {
+            userId = UUID.fromString(userIdRaw.trim());
+            tenantId = UUID.fromString(tenantIdRaw.trim());
+            collegeId = UUID.fromString(collegeIdRaw.trim());
+        } catch (IllegalArgumentException e) {
+            sendError(exchange, 401, "Unauthorized", "ACD01_HOD_SCOPE_IDENTITY_INVALID",
+                    "Gateway identity headers must be valid UUIDs",
+                    "/api/v1/courses/hod-department-scope");
+            return;
+        }
+        com.campx.academic.course.security.UserSecurityContext context =
+                new com.campx.academic.course.security.UserSecurityContext(userId, tenantId);
+        List<UUID> departmentIds = domainService.listHodDepartmentIds(context, collegeId);
+        StringBuilder sb = new StringBuilder(256);
+        sb.append("{\"tenantId\":\"").append(tenantId).append("\",");
+        sb.append("\"collegeId\":\"").append(collegeId).append("\",");
+        sb.append("\"userId\":\"").append(userId).append("\",");
+        sb.append("\"departmentIds\":[");
+        for (int i = 0; i < departmentIds.size(); i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+            sb.append('"').append(departmentIds.get(i)).append('"');
+        }
+        sb.append("]}");
+        sendJson(exchange, 200, sb.toString());
+    }
+
+    private static boolean isHodScopeCallerAllowed(String role) {
+        if (role == null || role.trim().isEmpty()) {
+            return false;
+        }
+        String n = role.trim().toUpperCase(Locale.ROOT);
+        return "HOD".equals(n)
+                || "R08".equals(n)
+                || "DEPARTMENT_HEAD".equals(n)
+                || "COLLEGE_ADMIN".equals(n)
+                || "SUPER_ADMIN".equals(n)
+                || "R04".equals(n);
     }
 
     private void handleSearchCourses(HttpExchange exchange) throws IOException {

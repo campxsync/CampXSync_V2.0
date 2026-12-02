@@ -7,6 +7,7 @@ export type AuditPersona =
   | 'institution_admin'
   | 'registrar'
   | 'principal'
+  | 'hod'
   | 'faculty'
   | 'student';
 
@@ -16,6 +17,8 @@ const PERSONA_ENV: Record<AuditPersona, { emailKey: string; passwordKey: string 
   institution_admin: { emailKey: 'INSTITUTION_ADMIN_EMAIL', passwordKey: 'INSTITUTION_ADMIN_PW' },
   registrar: { emailKey: 'REGISTRAR_PILOT_EMAIL', passwordKey: 'REGISTRAR_PILOT_PW' },
   principal: { emailKey: 'PRINCIPAL_EMAIL', passwordKey: 'PRINCIPAL_PW' },
+  /** Populated only after D-02/D-04 R08 synthetic seed — Wave C readiness wires the key names. */
+  hod: { emailKey: 'HOD_EMAIL', passwordKey: 'HOD_PW' },
   faculty: { emailKey: 'FACULTY_EMAIL', passwordKey: 'FACULTY_PW' },
   student: { emailKey: 'STUDENT1_EMAIL', passwordKey: 'STUDENT1_PW' },
 };

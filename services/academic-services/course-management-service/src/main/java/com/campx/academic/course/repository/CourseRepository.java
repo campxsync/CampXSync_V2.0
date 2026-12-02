@@ -71,4 +71,15 @@ public interface CourseRepository {
      * @param id      course UUID
      */
     void deleteCourse(UserSecurityContext context, String id);
+
+    /**
+     * CADM-02 HOD scope (D-02 Option 1): departments headed by the Auth user via
+     * {@code core.departments.head_employee_id} → {@code hrm.employees} → {@code iam.user_profiles}.
+     * Empty list means no headed departments (not an error).
+     *
+     * @param context   authenticated caller (userId + tenantId)
+     * @param collegeId college UUID from gateway identity
+     * @return department UUIDs (may be empty)
+     */
+    List<java.util.UUID> listHodDepartmentIds(UserSecurityContext context, java.util.UUID collegeId);
 }

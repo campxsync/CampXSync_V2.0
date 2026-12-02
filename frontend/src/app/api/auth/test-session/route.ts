@@ -58,6 +58,20 @@ function buildLegacySession(role: string, authUserId?: string, email?: string) {
       },
     };
   }
+  if (role === 'hod') {
+    return {
+      id: authUserId || 'c08a0000-0000-4000-8000-000000000008',
+      email: email || 'hod.campx@gmail.com',
+      app_metadata: {
+        tenant_id: 'a0000000-0000-0000-0000-000000000001',
+        college_id: 'a0000000-0000-0000-0000-000000000002',
+        role: 'HOD',
+      },
+      user_metadata: {
+        full_name: 'Dev Head of Department (R08)',
+      },
+    };
+  }
   if (role === 'faculty') {
     return {
       id: authUserId || '11111111-9e05-0000-0000-000000000001',
@@ -152,6 +166,7 @@ export async function POST(req: NextRequest) {
     role === 'institution_admin' ||
     role === 'registrar' ||
     role === 'principal' ||
+    role === 'hod' ||
     role === 'faculty' ||
     role === 'student'
       ? role
@@ -165,6 +180,8 @@ export async function POST(req: NextRequest) {
         ? '/platform'
         : persona === 'institution_admin' || persona === 'principal'
           ? '/college/profile'
+        : persona === 'hod'
+          ? '/college/users'
         : persona === 'faculty'
           ? '/faculty/advisees'
           : persona === 'student'
@@ -211,6 +228,7 @@ export async function GET(req: NextRequest) {
     role === 'institution_admin' ||
     role === 'registrar' ||
     role === 'principal' ||
+    role === 'hod' ||
     role === 'faculty' ||
     role === 'student'
       ? role

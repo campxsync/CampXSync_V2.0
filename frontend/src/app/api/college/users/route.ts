@@ -6,7 +6,7 @@ import { fetchFromGateway, GatewayAuthError } from '@/lib/api/gateway-client';
 export const dynamic = 'force-dynamic';
 
 /** Roles allowed to call CADM-02 read BFF (Java / iam.has_permission remain authoritative). */
-const CADM02_VIEW_ROLES = new Set(['college_admin', 'principal', 'registrar']);
+const CADM02_VIEW_ROLES = new Set(['college_admin', 'principal', 'hod', 'registrar']);
 /** Mutations — College Admin only at BFF; Java still enforces iam.has_permission. */
 const CADM02_MANAGE_ROLES = new Set(['college_admin']);
 /** US-030 history — R04 only at BFF until owner opens to other actors. */

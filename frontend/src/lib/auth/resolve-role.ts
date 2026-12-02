@@ -11,6 +11,7 @@ export type UserRole =
   | 'institution_admin'
   | 'college_admin'
   | 'principal'
+  | 'hod'
   | 'registrar'
   | 'faculty'
   | 'student';
@@ -301,9 +302,13 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
           // CADM-02 R05 — distinct view-only bucket; never fold into college_admin manage.
           effectiveRole = 'principal';
           iamRoleCode = 'PRINCIPAL';
+        } else if (rawRole === 'HOD' || rawRole === 'R08') {
+          // CADM-02 R08 — distinct limited-view bucket; never inherit general faculty desks.
+          effectiveRole = 'hod';
+          iamRoleCode = 'HOD';
         } else if (rawRole.includes('ADMIN') && rawRole !== 'SUPER_ADMIN') {
           effectiveRole = 'college_admin';
-        } else if (rawRole.includes('FACULTY') || rawRole === 'HOD' || rawRole === 'DEAN' || rawRole === 'TEACHER') {
+        } else if (rawRole.includes('FACULTY') || rawRole === 'DEAN' || rawRole === 'TEACHER') {
           effectiveRole = 'faculty';
         }
 
@@ -409,9 +414,11 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
       return { success: false, reason: 'inactive_membership' };
     }
 
-    // Priority: auditor (R28) > institution_admin (R03) > college_admin > registrar > faculty > student.
+    // Priority: auditor (R28) > institution_admin (R03) > principal > college_admin > hod >
+    // registrar > faculty > student.
     // REGISTRAR/R31 is a distinct UI bucket (D10/D12d) — never fold into college_admin.
     // INSTITUTION_ADMIN must not fold into college_admin (IADM-01 US-005 / FINDING-IADM01-UI-01).
+    // HOD/R08 is a distinct CADM-02 limited-view bucket — never fold into faculty desks.
     let resolvedRole: UserRole | null = null;
     let matchedIamRoleCode: string | null = null;
     let matchedCollegeId: string | null = null;
@@ -444,6 +451,23 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         resolvedRole = 'college_admin';
         matchedIamRoleCode = code;
         break;
+      } else if (code === 'HOD' || code === 'R08') {
+        // CADM-02 R08 — limited department view; do not inherit faculty attendance/roster desks.
+        if (
+          !resolvedRole ||
+          resolvedRole === 'student' ||
+          resolvedRole === 'faculty' ||
+          resolvedRole === 'registrar'
+        ) {
+          resolvedRole = 'hod';
+          matchedIamRoleCode = 'HOD';
+          if (assign.college_id) {
+            matchedCollegeId = assign.college_id;
+          }
+          if (assign.department_id) {
+            matchedDeptId = assign.department_id;
+          }
+        }
       } else if (code === 'REGISTRAR' || code === 'R31') {
         // college_admin already broke above; only upgrade student/faculty → registrar
         if (!resolvedRole || resolvedRole === 'student' || resolvedRole === 'faculty') {
@@ -456,7 +480,6 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         }
       } else if (
         code === 'FACULTY' ||
-        code === 'HOD' ||
         code === 'DEAN' ||
         code === 'TEACHER' ||
         code === 'SECTION_COORDINATOR'

@@ -1,0 +1,10 @@
+{
+  "status": 404,
+  "body": {
+    "errorCode": "CADM02_NOT_FOUND",
+    "detail": "That user account could not be found in this college. Return to the user list and open a current account.",
+    "action": "View account",
+    "nextStep": "Return to the user list and open a current account.",
+    "requestReference": "6ca644d0-95ce-47c2-af75-9d130c6ab929"
+  }
+}

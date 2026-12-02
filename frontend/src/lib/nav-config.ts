@@ -96,6 +96,10 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'College Profile', href: '/college/profile', icon: Building2 },
     { title: 'User Administration', href: '/college/users', icon: Users },
   ],
+  /** R08 HOD — CADM-02 limited department User Administration only (no faculty desks). */
+  hod: [
+    { title: 'User Administration', href: '/college/users', icon: Users },
+  ],
   faculty: [
     { title: 'Today', href: '/faculty', icon: Clock },
     { title: 'Take Attendance', href: '/faculty/attendance', icon: ClipboardCheck },

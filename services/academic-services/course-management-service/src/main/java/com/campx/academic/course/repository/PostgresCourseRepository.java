@@ -406,6 +406,54 @@ public class PostgresCourseRepository implements CourseRepository {
         });
     }
 
+    /**
+     * Read-only HOD department scope for CADM-02 (D-02 Option 1).
+     * Columns verified against {@code database/migrations/Scripts_V3.0/20_tables.sql}.
+     * <p>
+     * Isolation is enforced by explicit {@code tenant_id}/{@code college_id}/{@code userId}
+     * predicates (not by switching to {@code authenticated} RLS). Cross-schema headship
+     * joins are otherwise invisible to a typical HOD JWT under FORCE RLS.
+     */
+    @Override
+    public List<UUID> listHodDepartmentIds(UserSecurityContext context, UUID collegeId) {
+        if (context == null || context.getTenantId() == null || context.getUserId() == null || collegeId == null) {
+            return Collections.emptyList();
+        }
+        String sql =
+                "SELECT d.id "
+                        + "FROM core.departments d "
+                        + "INNER JOIN hrm.employees e ON e.id = d.head_employee_id "
+                        + "  AND e.tenant_id = d.tenant_id AND e.deleted_at IS NULL "
+                        + "INNER JOIN iam.user_profiles up ON up.person_id = e.person_id "
+                        + "  AND up.tenant_id = e.tenant_id AND up.deleted_at IS NULL "
+                        + "WHERE d.tenant_id = ? "
+                        + "  AND d.college_id = ? "
+                        + "  AND up.id = ? "
+                        + "  AND d.deleted_at IS NULL "
+                        + "  AND d.head_employee_id IS NOT NULL "
+                        + "ORDER BY d.code NULLS LAST, d.id";
+        try (Connection conn = connectionManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, context.getTenantId());
+            ps.setObject(2, collegeId);
+            ps.setObject(3, context.getUserId());
+            List<UUID> ids = new ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    UUID id = (UUID) rs.getObject(1);
+                    if (id != null) {
+                        ids.add(id);
+                    }
+                }
+            }
+            return ids;
+        } catch (SQLException e) {
+            logger.error("HOD department scope query failed: {}", e.getMessage(), e);
+            throw new CourseSecurityException(503, "ACD01_HOD_SCOPE_UNAVAILABLE",
+                    "Unable to resolve HOD department scope");
+        }
+    }
+
     private Course mapRow(ResultSet rs) throws SQLException {
         Course c = new Course();
         c.setId(rs.getString("id"));

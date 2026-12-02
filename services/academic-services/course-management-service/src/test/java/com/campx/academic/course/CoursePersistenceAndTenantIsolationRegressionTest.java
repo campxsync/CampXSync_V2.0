@@ -679,6 +679,11 @@ public class CoursePersistenceAndTenantIsolationRegressionTest {
         public void deleteCourse(UserSecurityContext context, String id) {
             deletedIds.add(id);
         }
+
+        @Override
+        public List<UUID> listHodDepartmentIds(UserSecurityContext context, UUID collegeId) {
+            return Collections.emptyList();
+        }
     }
 }
 

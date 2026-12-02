@@ -14,6 +14,8 @@ import com.campx.cadm.users.idempotency.IdempotentOperations;
 import com.campx.cadm.users.model.UserProfileRecord;
 import com.campx.cadm.users.repository.PostgresUserProfileRepository;
 import com.campx.cadm.users.repository.UserProfileRepository;
+import com.campx.cadm.users.scope.HodDepartmentScopeClient;
+import com.campx.cadm.users.scope.HttpHodDepartmentScopeClient;
 import com.campx.cadm.users.security.AccountActionGuardrails;
 import com.campx.cadm.users.security.Cadm02ContactMask;
 import com.campx.cadm.users.security.Cadm02PermissionDeniedException;
@@ -41,6 +43,9 @@ public class Cadm02DomainService {
             "This email cannot be used.";
     public static final String EMAIL_UNAVAILABLE_CODE = "CADM02_EMAIL_EXISTS";
 
+    public static final String ACD01_DEPARTMENT_SCOPE_SOURCE =
+            "GET /api/v1/courses/hod-department-scope (ACD-01; core.departments.head_employee_id → hrm.employees → iam.user_profiles)";
+
     private final DatabaseConnectionManager db;
     private final UserProfileRepository profiles;
     private final InviteAuditSequence inviteSequence;
@@ -49,18 +54,25 @@ public class Cadm02DomainService {
     private final Cadm02SupabaseAuthAdapter authAdapter;
     private final AdapterBackedAuthGate adapterGate;
     private final IdempotencyStore idempotencyStore;
+    private final HodDepartmentScopeClient hodDepartmentScopeClient;
 
     public Cadm02DomainService() {
         this(DatabaseConnectionManager.getInstance(), new PostgresUserProfileRepository(),
-                new Cadm02SupabaseAuthAdapter(), new IdempotencyStore());
+                new Cadm02SupabaseAuthAdapter(), new IdempotencyStore(), new HttpHodDepartmentScopeClient());
     }
 
     public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles) {
-        this(db, profiles, new Cadm02SupabaseAuthAdapter(), new IdempotencyStore());
+        this(db, profiles, new Cadm02SupabaseAuthAdapter(), new IdempotencyStore(), new HttpHodDepartmentScopeClient());
     }
 
     public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles,
                                Cadm02SupabaseAuthAdapter authAdapter, IdempotencyStore idempotencyStore) {
+        this(db, profiles, authAdapter, idempotencyStore, new HttpHodDepartmentScopeClient());
+    }
+
+    public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles,
+                               Cadm02SupabaseAuthAdapter authAdapter, IdempotencyStore idempotencyStore,
+                               HodDepartmentScopeClient hodDepartmentScopeClient) {
         this.db = db;
         this.profiles = profiles == null ? new PostgresUserProfileRepository() : profiles;
         this.authAdapter = authAdapter == null ? new Cadm02SupabaseAuthAdapter() : authAdapter;
@@ -69,11 +81,20 @@ public class Cadm02DomainService {
         this.idempotencyStore = idempotencyStore == null ? new IdempotencyStore() : idempotencyStore;
         this.inviteSequence = new InviteAuditSequence(new SharedAuditPort(), this.authGate, this.idempotencyStore);
         this.displayEditSequence = new DisplayEditAuditSequence(new SharedAuditPort(), this.idempotencyStore);
+        this.hodDepartmentScopeClient = hodDepartmentScopeClient == null
+                ? new HttpHodDepartmentScopeClient() : hodDepartmentScopeClient;
     }
 
     /** Test constructor with injectable Auth gate (RecordingStub). */
     public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles,
                                ExternalAuthCallGate authGate, IdempotencyStore idempotencyStore) {
+        this(db, profiles, authGate, idempotencyStore, new HttpHodDepartmentScopeClient());
+    }
+
+    /** Test constructor with injectable Auth gate and HOD scope client. */
+    public Cadm02DomainService(DatabaseConnectionManager db, UserProfileRepository profiles,
+                               ExternalAuthCallGate authGate, IdempotencyStore idempotencyStore,
+                               HodDepartmentScopeClient hodDepartmentScopeClient) {
         this.db = db;
         this.profiles = profiles == null ? new PostgresUserProfileRepository() : profiles;
         this.authAdapter = new Cadm02SupabaseAuthAdapter("", "", false);
@@ -82,6 +103,8 @@ public class Cadm02DomainService {
         this.idempotencyStore = idempotencyStore == null ? new IdempotencyStore() : idempotencyStore;
         this.inviteSequence = new InviteAuditSequence(new SharedAuditPort(), this.authGate, this.idempotencyStore);
         this.displayEditSequence = new DisplayEditAuditSequence(new SharedAuditPort(), this.idempotencyStore);
+        this.hodDepartmentScopeClient = hodDepartmentScopeClient == null
+                ? new HttpHodDepartmentScopeClient() : hodDepartmentScopeClient;
     }
 
     public IdempotencyStore getIdempotencyStore() {
@@ -320,9 +343,9 @@ public class Cadm02DomainService {
         out.put("contactMask", Cadm02PermissionMatrix.isLimitedViewActor(scope.role)
                 ? "DEFAULT first-local-char***@domain"
                 : "none");
-        // US-019: Academic Modules department feed NOT FOUND — interim scope = IAM role_assignment.department_id.
+        // US-019: ACD-01 HOD department-scope contract (D-02 Option 1). Fail-closed when empty.
         out.put("departmentScopeSource", Cadm02PermissionMatrix.isLimitedViewActor(scope.role)
-                ? "iam.role_assignments.department_id (interim; Academic Modules NOT FOUND)"
+                ? ACD01_DEPARTMENT_SCOPE_SOURCE
                 : "college");
         List<Map<String, Object>> items = listUserMaps(scope);
         out.put("itemCount", Integer.valueOf(items.size()));
@@ -338,17 +361,17 @@ public class Cadm02DomainService {
         if (scope.tenantId == null) {
             throw new IllegalStateException("Tenant required for profile read");
         }
+        final List<UUID> actorDepts = Cadm02PermissionMatrix.isLimitedViewActor(scope.role)
+                ? loadActorDepartmentIds(scope) : Collections.<UUID>emptyList();
         UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
         final DetailBundle bundle = ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<DetailBundle>() {
             @Override
             public DetailBundle execute(java.sql.Connection conn) throws java.sql.SQLException {
                 UserProfileRecord row = profiles.findById(conn, scope.tenantId, scope.collegeId, profileId);
-                if (row != null && Cadm02PermissionMatrix.isLimitedViewActor(scope.role)) {
-                    UUID actorDept = loadActorDepartmentId(conn, scope);
-                    if (actorDept == null || row.departmentId == null || !actorDept.equals(row.departmentId)) {
-                        // Do not reveal out-of-department existence.
-                        return new DetailBundle(null, Collections.<String>emptyList());
-                    }
+                if (row != null && Cadm02PermissionMatrix.isLimitedViewActor(scope.role)
+                        && !isProfileInDepartmentScope(row, actorDepts)) {
+                    // Do not reveal out-of-department existence.
+                    return new DetailBundle(null, Collections.<String>emptyList());
                 }
                 List<String> roles = row == null ? Collections.<String>emptyList() : loadRoleCodes(conn, profileId);
                 return new DetailBundle(row, roles);
@@ -962,6 +985,10 @@ public class Cadm02DomainService {
             return Collections.emptyList();
         }
         final boolean limited = Cadm02PermissionMatrix.isLimitedViewActor(scope.role);
+        final List<UUID> actorDepts = limited ? loadActorDepartmentIds(scope) : Collections.<UUID>emptyList();
+        if (limited && actorDepts.isEmpty()) {
+            return Collections.emptyList();
+        }
         UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
         List<UserProfileRecord> rows = ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<List<UserProfileRecord>>() {
             @Override
@@ -970,17 +997,7 @@ public class Cadm02DomainService {
                 if (!limited) {
                     return all;
                 }
-                UUID actorDept = loadActorDepartmentId(conn, scope);
-                if (actorDept == null) {
-                    return Collections.emptyList();
-                }
-                List<UserProfileRecord> scoped = new ArrayList<UserProfileRecord>();
-                for (UserProfileRecord row : all) {
-                    if (row.departmentId != null && actorDept.equals(row.departmentId)) {
-                        scoped.add(row);
-                    }
-                }
-                return scoped;
+                return applyDepartmentScope(all, actorDepts);
             }
         });
         List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
@@ -990,24 +1007,45 @@ public class Cadm02DomainService {
         return items;
     }
 
-    private static UUID loadActorDepartmentId(java.sql.Connection conn, CollegeScopeGuard.Scope scope)
-            throws java.sql.SQLException {
-        try (java.sql.PreparedStatement ps = conn.prepareStatement(
-                "SELECT ra.department_id FROM iam.role_assignments ra "
-                        + "INNER JOIN iam.roles r ON r.id = ra.role_id "
-                        + "WHERE ra.user_id = ? AND ra.deleted_at IS NULL "
-                        + "AND (ra.valid_to IS NULL OR ra.valid_to > now()) "
-                        + "AND upper(coalesce(r.code, r.name)) IN ('HOD','R08') "
-                        + "AND ra.department_id IS NOT NULL "
-                        + "ORDER BY ra.created_at DESC NULLS LAST LIMIT 1")) {
-            ps.setObject(1, scope.userId);
-            try (java.sql.ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return (UUID) rs.getObject(1);
-                }
+    /**
+     * Limited-view HOD departments from ACD-01. Fail-closed: empty on client miss/error.
+     * Interim {@code iam.role_assignments.department_id} query removed (D-02 Option 1).
+     */
+    private List<UUID> loadActorDepartmentIds(CollegeScopeGuard.Scope scope) {
+        if (scope == null || scope.tenantId == null || scope.collegeId == null || scope.userId == null) {
+            return Collections.emptyList();
+        }
+        List<UUID> ids = hodDepartmentScopeClient.listDepartmentIds(
+                scope.tenantId, scope.collegeId, scope.userId, scope.role);
+        return ids == null ? Collections.<UUID>emptyList() : ids;
+    }
+
+    /** Test-visible fail-closed resolver used by limited-view list/detail filters. */
+    public List<UUID> resolveLimitedDepartmentIds(CollegeScopeGuard.Scope scope) {
+        return loadActorDepartmentIds(scope);
+    }
+
+    /** Visible for limited-view unit tests (HOD / R08). */
+    public static List<UserProfileRecord> applyDepartmentScope(List<UserProfileRecord> all, List<UUID> actorDepts) {
+        if (all == null || all.isEmpty() || actorDepts == null || actorDepts.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<UserProfileRecord> scoped = new ArrayList<UserProfileRecord>();
+        for (UserProfileRecord row : all) {
+            if (isProfileInDepartmentScope(row, actorDepts)) {
+                scoped.add(row);
             }
         }
-        return null;
+        return scoped;
+    }
+
+    /** Visible for limited-view unit tests — false never reveals out-of-dept existence. */
+    public static boolean isProfileInDepartmentScope(UserProfileRecord row, List<UUID> actorDepts) {
+        return row != null
+                && row.departmentId != null
+                && actorDepts != null
+                && !actorDepts.isEmpty()
+                && actorDepts.contains(row.departmentId);
     }
 
     private static Map<String, Object> toMap(UserProfileRecord row) {

@@ -147,13 +147,24 @@ export async function middleware(request: NextRequest) {
     !isPlatformUser &&
     !isInstitutionAdminUser &&
     !isCollegeAdminUser;
+  const isHodUser =
+    (rawRole === 'HOD' || rawRole === 'R08') &&
+    !isPlatformUser &&
+    !isInstitutionAdminUser &&
+    !isCollegeAdminUser &&
+    !isPrincipalUser;
   const isRegistrarUser =
     (rawRole === 'REGISTRAR' || rawRole === 'R31') &&
     !isPlatformUser &&
     !isCollegeAdminUser &&
     !isInstitutionAdminUser &&
-    !isPrincipalUser;
-  const isFacultyUser = (rawRole === 'FACULTY' || rawRole === 'HOD' || rawRole === 'DEAN' || rawRole === 'TEACHER') && !isPlatformUser;
+    !isPrincipalUser &&
+    !isHodUser;
+  // HOD/R08 is a distinct limited-view bucket — never inherit faculty route prefixes.
+  const isFacultyUser =
+    (rawRole === 'FACULTY' || rawRole === 'DEAN' || rawRole === 'TEACHER') &&
+    !isPlatformUser &&
+    !isHodUser;
   const isStudentUser = rawRole === 'STUDENT' && !isPlatformUser;
   // Auditor (R28) — IADM-02 read-only configuration history (US-028)
   const isAuditorUser =
@@ -181,6 +192,12 @@ export async function middleware(request: NextRequest) {
   const principalCanAccessCollegePath = (path: string) => {
     if (path === '/college' || path === '/college/') return false;
     return principalAllowedCollegePrefixes.some((p) => path === p || path.startsWith(`${p}/`));
+  };
+  // CADM-02 R08 — HOD limited User Administration only. No faculty desks; no manage elevation.
+  const hodAllowedCollegePrefixes = ['/college/users'];
+  const hodCanAccessCollegePath = (path: string) => {
+    if (path === '/college' || path === '/college/') return false;
+    return hodAllowedCollegePrefixes.some((p) => path === p || path.startsWith(`${p}/`));
   };
 
   // Enforce inactive membership guard
@@ -260,6 +277,9 @@ export async function middleware(request: NextRequest) {
       if (isPrincipalUser) {
         return NextResponse.redirect(new URL('/college/profile', request.url));
       }
+      if (isHodUser) {
+        return NextResponse.redirect(new URL('/college/users', request.url));
+      }
       if (isRegistrarUser) {
         return NextResponse.redirect(new URL('/college/lifecycle', request.url));
       }
@@ -328,6 +348,8 @@ export async function middleware(request: NextRequest) {
         (pathname === '/college/profile' || pathname.startsWith('/college/profile/'));
       // CADM-01/CADM-02 R05 — Principal may open College Profile + User Administration (view-only).
       const principalOk = isPrincipalUser && principalCanAccessCollegePath(pathname);
+      // CADM-02 R08 — HOD may open User Administration only (limited view; Java enforces dept scope).
+      const hodOk = isHodUser && hodCanAccessCollegePath(pathname);
       // STM-07-US-003 / B3-D5 — R01 platform admin may open staff account-link desk
       const platformAccountDeskOk =
         isPlatformUser &&
@@ -339,6 +361,7 @@ export async function middleware(request: NextRequest) {
         !registrarOk &&
         !institutionProfileOk &&
         !principalOk &&
+        !hodOk &&
         !platformAccountDeskOk
       ) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
@@ -346,6 +369,7 @@ export async function middleware(request: NextRequest) {
     }
 
     if (pathname.startsWith('/faculty')) {
+      // HOD must not inherit faculty desks.
       if (!isFacultyUser && !isCollegeAdminUser) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
       }

@@ -13,6 +13,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class InMemoryCourseRepository implements CourseRepository {
 
     private final Map<String, Course> store = new ConcurrentHashMap<>();
+    /** Test-only HOD scope map: key = tenantId|collegeId|userId → department UUIDs. */
+    private final Map<String, List<UUID>> hodScopeByActor = new ConcurrentHashMap<>();
 
     @Override
     public Course createCourse(UserSecurityContext context, Course course) {
@@ -105,5 +107,28 @@ public class InMemoryCourseRepository implements CourseRepository {
         if (id != null) {
             store.remove(id);
         }
+    }
+
+    /** Test helper: seed HOD department ids for an actor (unit tests only). */
+    public void seedHodDepartments(UUID tenantId, UUID collegeId, UUID userId, List<UUID> departmentIds) {
+        if (tenantId == null || collegeId == null || userId == null) {
+            return;
+        }
+        String key = tenantId + "|" + collegeId + "|" + userId;
+        if (departmentIds == null || departmentIds.isEmpty()) {
+            hodScopeByActor.remove(key);
+        } else {
+            hodScopeByActor.put(key, new ArrayList<>(departmentIds));
+        }
+    }
+
+    @Override
+    public List<UUID> listHodDepartmentIds(UserSecurityContext context, UUID collegeId) {
+        if (context == null || context.getTenantId() == null || context.getUserId() == null || collegeId == null) {
+            return Collections.emptyList();
+        }
+        String key = context.getTenantId() + "|" + collegeId + "|" + context.getUserId();
+        List<UUID> seeded = hodScopeByActor.get(key);
+        return seeded == null ? Collections.<UUID>emptyList() : new ArrayList<>(seeded);
     }
 }

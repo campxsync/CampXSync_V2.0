@@ -54,6 +54,19 @@ public class CourseDomainService {
         seedInitialData();
     }
 
+    /**
+     * CADM-02 HOD scope (D-02 Option 1): departments headed by the Auth user.
+     * Empty list is a valid answer (not an error).
+     */
+    public List<UUID> listHodDepartmentIds(
+            com.campx.academic.course.security.UserSecurityContext context, UUID collegeId) {
+        if (context == null || collegeId == null || courseRepository == null) {
+            return Collections.emptyList();
+        }
+        List<UUID> ids = courseRepository.listHodDepartmentIds(context, collegeId);
+        return ids == null ? Collections.<UUID>emptyList() : ids;
+    }
+
     public static String getPersistenceMode() {
         String mode = System.getProperty("campx.persistence.mode");
         if (mode == null || mode.trim().isEmpty()) {

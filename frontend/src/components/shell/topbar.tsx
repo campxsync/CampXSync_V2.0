@@ -61,6 +61,8 @@ export function Topbar({
         return <Badge variant="role" roleType="college">College Admin</Badge>;
       case 'principal':
         return <Badge variant="role" roleType="college">Principal (R05)</Badge>;
+      case 'hod':
+        return <Badge variant="role" roleType="college">HOD (R08)</Badge>;
       case 'registrar':
         return <Badge variant="role" roleType="registrar">Registrar (R31)</Badge>;
       case 'faculty':

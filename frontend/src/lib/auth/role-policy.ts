@@ -71,6 +71,8 @@ export function gatewayActorRoleHint(uiRole: UserRole | string | null | undefine
       return 'REGISTRAR';
     case 'principal':
       return 'PRINCIPAL';
+    case 'hod':
+      return 'HOD';
     case 'faculty':
       return 'FACULTY';
     case 'student':
@@ -95,6 +97,8 @@ export function defaultDashboardForRole(role: UserRole): string {
       return '/college';
     case 'principal':
       return '/college/profile';
+    case 'hod':
+      return '/college/users';
     case 'registrar':
       return REGISTRAR_HOME;
     case 'faculty':
@@ -155,6 +159,13 @@ export function isReturnToAuthorizedForRole(role: UserRole, returnTo: string): b
       returnTo === '/college/users' ||
       returnTo.startsWith('/college/users/'))
   ) {
+    return true;
+  }
+  if (
+    role === 'hod' &&
+    (returnTo === '/college/users' || returnTo.startsWith('/college/users/'))
+  ) {
+    // CADM-02 R08 limited view — User Administration only; no faculty desks.
     return true;
   }
   if (role === 'registrar' && canRegistrarAccessCollegePath(returnTo)) return true;
