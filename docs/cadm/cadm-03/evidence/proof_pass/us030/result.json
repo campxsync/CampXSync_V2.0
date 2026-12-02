@@ -1,0 +1,32 @@
+{
+  "targetUserId": "bdf7a805-ff27-4ecd-862e-4c0c7b7090ae",
+  "requestId": "9f0d6c48-6d29-4642-bd7e-3182322b633f",
+  "initialUrl": "http://localhost:3000/student",
+  "deniedBeforeAssign": true,
+  "deniedBeforeRefresh": true,
+  "resolveAfterSignIn": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "role": "student",
+      "destination": "/student"
+    }
+  },
+  "deniedAfterSignIn": true,
+  "worksAfterSignIn": false,
+  "dbCheck": {
+    "id": "9f0d6c48-6d29-4642-bd7e-3182322b633f",
+    "status": "ACTIVE",
+    "iam_assignment_id": "47ed3073-3d66-416c-ad84-d603ef011497",
+    "deleted_at": null,
+    "iam_role": "FACULTY"
+  },
+  "revokeJson": {
+    "status": 200,
+    "body": {
+      "id": "9f0d6c48-6d29-4642-bd7e-3182322b633f",
+      "status": "REVOKED",
+      "auditEventId": "693ff0ef-caef-4160-b58a-726a59bd70ba"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "reqA": "5528ba97-1423-401e-9004-9510a40a9925",
+  "reqB": "ffa8da79-295f-4cd1-a3fe-a65450dc379d",
+  "reqC": "c955dc7d-c98e-4d52-9440-92fcfc6a394c",
+  "approveJson": {
+    "id": "5528ba97-1423-401e-9004-9510a40a9925",
+    "status": "APPROVED",
+    "auditEventId": "5bc7e049-7958-4118-9510-4997b7cf7b3a"
+  },
+  "rejectJson": {
+    "id": "ffa8da79-295f-4cd1-a3fe-a65450dc379d",
+    "status": "REJECTED",
+    "auditEventId": "73014531-3d0e-4ae3-9260-fcf7c12f6422"
+  },
+  "sodJson": {
+    "errorCode": "CADM03_SOD_VIOLATION",
+    "detail": "Approver must be distinct from requester and target.",
+    "action": "Roles & Access action",
+    "nextStep": "Try again or contact your institute administrator if this continues.",
+    "requestReference": "b71347e8-59d0-447f-ba66-2c2ca0486cca"
+  },
+  "applyRes": {
+    "status": 200,
+    "body": {
+      "id": "5528ba97-1423-401e-9004-9510a40a9925",
+      "status": "ACTIVE",
+      "auditEventId": "ad930253-a374-464f-b93e-88c009b3d1ae"
+    }
+  },
+  "decisions": [
+    {
+      "request_id": "5528ba97-1423-401e-9004-9510a40a9925",
+      "decider_user_id": "c05a0000-0000-4000-8000-000000000005",
+      "decision": "APPROVED",
+      "reason": "Approved",
+      "status": "ACTIVE"
+    },
+    {
+      "request_id": "ffa8da79-295f-4cd1-a3fe-a65450dc379d",
+      "decider_user_id": "c05a0000-0000-4000-8000-000000000005",
+      "decision": "REJECTED",
+      "reason": "Rejected",
+      "status": "REJECTED"
+    }
+  ]
+}

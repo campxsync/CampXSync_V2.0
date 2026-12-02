@@ -1,7 +1,27 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-02 (Handoff Cursor → Antigravity; CADM-03 CHANGES S4 local; not pushed)
+**Updated:** 2026-12-02 (CADM-03 Proof Pass + Workhorse Takeover Inspection; local commit only; not pushed)
+
+## CADM-03 Proof Pass & Workhorse Takeover (02-12-2026)
+
+**Authorized by:** owner `CADM-03 PROOF PASS` prompt (`IMPLEMENT`, DEV `azulbaxszsqxymqmlwfe` test data, test/demo scripts, evidence/docs only; zero product code changes, no push).  
+**Report:** [`docs/cadm/cadm-03/evidence/PROOF_PASS_REPORT.md`](../cadm/cadm-03/evidence/PROOF_PASS_REPORT.md)
+
+| Item | Result |
+|---|---|
+| Takeover git check | `0` ahead, `0` behind `origin/feature/java-backend-integration` (`d1ccde0` already on `origin` per `git show-ref` / `git reflog`, contradicting prior "not pushed" notes; reported without altering history). |
+| CADM-02 bookkeeping | `CADM-02-US-040` and `CADM-02-US-041` recorded as proven by CADM-03 evidence (`CampXSync_CADM-02_User_Stories.csv`, `US040_042_HELD.md`); `US-042` stays `HOLD (Release 2)`. |
+| US-025 / US-026 | **tested** / CSV `Demo-verified` (`proof_pass/us025_us026/DEMO.md`) — Principal headed approve & reject + R04 `403` + R05 target SoD `409`. |
+| US-037 | **tested** / CSV `Demo-verified` (`proof_pass/us037_us013/DEMO.md`) — Registrar headed revoke of R04 assignment refused (`403`), own-delegation revoke succeeded (`200 REVOKED`). |
+| US-029 | **tested** / CSV `API-ready` (`proof_pass/us029/DEMO.md`) — near-simultaneous double-revoke & apply-vs-cancel races (`200` + `503` from `CADM03_STATUS_CONFLICT`; clean rollback, no half-applied state). |
+| US-023 | **Partial** (`proof_pass/us023/DEMO.md`) — CADM-02 invite + CADM-03 request allowed (`auth_id=null`), but UI shows `Request applied (ACTIVE)` instead of `waits for account activation`. |
+| US-028 | **Partial** (`PROOF_PASS_REPORT.md`) — cannot induce without code hook (`plat.cadm03_assign_role` shares DB tx with no savepoint or external IAM dependency). |
+| US-030 | **Partial** (`proof_pass/us030/DEMO.md`) — `(a)–(c)` passed for `R10`, `(d)` failed right after sign-out & `/login` sign-in due to 5-min `ROLE_RESOLUTION_CACHE` / `IDENTITY_CACHE` TTLs. |
+| US-013 | **Partial** (`proof_pass/us037_us013/DEMO.md`) — detail API returns 5 history rows; UI shows `"History timeline is not available in Release 1 read screens."` (carry-over). |
+| US-009 | **Partial** (`proof_pass/us009/DEMO.md`, `SIDE_BY_SIDE.html`) — 8/8 Stitch vs live side-by-side images captured; owner sign-off pending. |
+| CADM-03 CSV counts | **Demo-verified 33** / **API-ready 1** / **Screen-ready 0** / **Partial 8** / **HOLD 0** (total 42). |
+| Missing `start_stack.ps1` | `STM-02` (`8094`), `STM-03` (`8095`), `STM-05` (`8097`), `ACD-01` (`8083`) recorded in `CARRY_OVER_REGISTER.md`. |
 
 ## Handoff — Cursor to Antigravity (02-12-2026)
 

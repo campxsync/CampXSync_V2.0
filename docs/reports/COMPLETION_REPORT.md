@@ -2518,3 +2518,32 @@ Carry-over listed in close-out report. **Do not push.**
 - US-040�042 Held (CADM-03 missing).
 
 Carry-over listed in close-out report. **Do not push.**
+
+
+---
+
+## Entry — CADM-03 Proof Pass & Workhorse Takeover Inspection (2026-12-02)
+
+**Task ID:** `CADM-03-PROOF-PASS`  
+**Mode:** `IMPLEMENT` (DEV test data in `azulbaxszsqxymqmlwfe` only, test/demo scripts, and evidence/documentation; zero product code changes, zero DDL, zero push)  
+**Branch:** `feature/java-backend-integration` (`d1ccde0` at takeover)  
+**Full Report:** `docs/cadm/cadm-03/evidence/PROOF_PASS_REPORT.md`
+
+### Phase 0 — Takeover Inspection
+- **Git / Origin:** `0` ahead, `0` behind `origin/feature/java-backend-integration` (`d1ccde0` already on `origin` per `git show-ref` and `git reflog show origin/feature/java-backend-integration`, contradicting `HANDOFF_CURSOR_TO_ANTIGRAVITY.md` and `PROGRESS.md` "not pushed" notes; reported without altering history). Pre-existing dirty working tree (7 modified tracked files + untracked trees) and `stash@{0}` preserved.
+- **Document Register (Section 3.3):** `docs/AGREEMENT_V2.1.md`, `AGENTS.md`, `campxsync-wave-control.md` (`.agent/` and `.agent/rules/`), `docs/project-control/WAVE_IMPLEMENTATION_PLAN.md`, `docs/project-control/PROGRESS.md`, `docs/reports/COMPLETION_REPORT.md`, `docs/prompts/NEXT_TASK.md` all confirmed present.
+- **CADM-02 Bookkeeping:** Recorded `CADM-02-US-040` and `CADM-02-US-041` as proven by CADM-03 evidence (`docs/cadm/cadm-03/evidence/s2/DEMO.md`, `live/DEMO.md`, `live/LIVE_DB_READBACK.md`, `negatives/DEMO.md`, `negatives/02_above_ceiling.png`) in `docs/user-stories/CampXSync_CADM-02_User_Stories.csv` and `docs/cadm/cadm-02/evidence/US040_042_HELD.md`; `CADM-02-US-042` remains `HOLD (Release 2)`.
+- **Minimal Stack:** Started `cadm-03-roles-access-service` (`:8109`), `cadm-02-user-management-service` (`:8108`), `api-gateway` (`:8080`), and `frontend` (`:3000`); `start_stack.ps1` unchanged (missing `STM-02`, `STM-03`, `STM-05`, `ACD-01` recorded in `CARRY_OVER_REGISTER.md`).
+
+### Phase 1 — Tests & Outcomes (Section 7A)
+- **US-023 (not-yet-active account):** `node scripts/demo/cadm03_proof_us023_inactive_headed.mjs` (exit `0`) — **Partial** (`docs/cadm/cadm-03/evidence/proof_pass/us023/DEMO.md`): CADM-02 invite created (`auth_id=null`), CADM-03 request allowed (`201`, `ACTIVE`, no Auth creation/activation), but UI shows `"Request applied (ACTIVE). Assigned — takes effect at next sign-in/refresh."` rather than `"waits for account activation"`.
+- **US-025 & US-026 (R05 Principal approval queue):** `node scripts/demo/cadm03_proof_us025_us026_approvals_headed.mjs` (exit `0`, 9/9 PASS) — **Demo-verified (CSV)** / **tested** (`docs/cadm/cadm-03/evidence/proof_pass/us025_us026/DEMO.md`): R04 self-approve `403`, R05 approver==target `409 CADM03_SOD_VIOLATION`, headed Approve (`APPROVED`) and Reject (`REJECTED`, fixed `reason="Rejected"` stored in `cadm03.assignment_decisions`).
+- **US-028 (Unconfirmed):** **Partial** (`docs/cadm/cadm-03/evidence/PROOF_PASS_REPORT.md`): cannot be induced without a product code hook (`plat.cadm03_assign_role` shares the PostgreSQL transaction without a savepoint; no external HTTP IAM dependency or fault switch).
+- **US-029 (Concurrent assign/revoke):** `node scripts/demo/cadm03_proof_us029_concurrency.mjs` (exit `0`, 6/6 PASS) — **API-ready (CSV)** / **tested** (`docs/cadm/cadm-03/evidence/proof_pass/us029/DEMO.md`): double-revoke and apply-vs-cancel races produced 1 winner (`200`) and 1 safe failure (`503 CADM03_SERVICE_UNAVAILABLE` from `CADM03_STATUS_CONFLICT`), rolled back cleanly with `row_version=6` and no half-applied state.
+- **US-030 (Access after confirmation + browser sign-in/refresh):** `node scripts/demo/cadm03_proof_us030_token_refresh_headed.mjs` (exit `0`) — **Partial** (`docs/cadm/cadm-03/evidence/proof_pass/us030/DEMO.md`): `(a)–(c)` passed for `R10` (`FACULTY`) on `student2`, `(d)` failed immediately after sign-out & `/login` sign-in because 5-minute `ROLE_RESOLUTION_CACHE` (`resolve-role.ts`) and `IDENTITY_CACHE` (`JdbcIdentityResolver.java`) are not evicted on logout/login/assign. **CADM-02 US-042 stays `HOLD (Release 2)`.**
+- **US-037 (R31 own-delegation revoke):** `node scripts/demo/cadm03_proof_us037_us013_headed.mjs` (exit `0`, 6/6 PASS) — **Demo-verified (CSV)** / **tested** (`docs/cadm/cadm-03/evidence/proof_pass/us037_us013/DEMO.md`): headed R31 revoke of R04 assignment refused (`403 CADM03_DELEGATION_REVOKE_SCOPE`), own-delegation revoke succeeded (`200 REVOKED`).
+- **US-013 (Assignment history):** **Partial** (`docs/cadm/cadm-03/evidence/proof_pass/us037_us013/DEMO.md`): detail API returned 5 transitions; UI renders `"History timeline is not available in Release 1 read screens."` (carry-over).
+- **US-009 (Stitch side-by-side):** `node scripts/demo/cadm03_proof_us009_stitch_side_by_side.mjs` (exit `0`, 8/8 captured) — **Partial** (`docs/cadm/cadm-03/evidence/proof_pass/us009/DEMO.md`, `SIDE_BY_SIDE.html`); owner sign-off pending.
+- **Typecheck:** `Push-Location frontend; npx tsc --noEmit` (exit `0`, `0` errors).
+- **DEV DB test rows:** 10 `cadm03.assignment_requests`, 1 `cadm03.delegations`, 3 `cadm03.assignment_decisions`, 8 `iam.role_assignments` (all soft-deleted), 2 synthetic `iam.user_profiles` (both soft-deleted), `audit.events` `CADM03_*` entries.
+- **Section 3.2E:** Product code exception handling and logging service were not modified (zero product code changes in scope); proof-pass scripts/reports log diagnostics without `.env.audit` secrets, and documentation/CSVs were updated accurately.

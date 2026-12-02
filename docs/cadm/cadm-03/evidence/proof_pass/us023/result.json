@@ -1,0 +1,21 @@
+{
+  "inviteEmail": "cadm03.us023.1796212160923@demo.campxsync.test",
+  "invitedUserId": "74047e6b-f5e9-477e-b498-5ed7fb80fe72",
+  "requestId": "85b9e05b-513c-4e0b-847b-32dbb547eaba",
+  "reqBody": {
+    "id": "85b9e05b-513c-4e0b-847b-32dbb547eaba",
+    "status": "ACTIVE",
+    "auditEventId": "1113d242-6982-4c27-869e-72ef4f8ac72d"
+  },
+  "uiRequestMessage": "Request applied (ACTIVE). Assigned — takes effect at next sign-in/refresh.",
+  "uiEffectiveText": "Subject user ID Load effective access Loading…",
+  "postRow": {
+    "profile_status": "ACTIVE",
+    "auth_id": null,
+    "req_id": "85b9e05b-513c-4e0b-847b-32dbb547eaba",
+    "req_status": "ACTIVE",
+    "iam_assignment_id": "79b5c0bf-20e6-45d7-9df9-1a78bac9f2d1",
+    "iam_id": "79b5c0bf-20e6-45d7-9df9-1a78bac9f2d1",
+    "deleted_at": null
+  }
+}

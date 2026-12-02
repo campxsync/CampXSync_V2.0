@@ -1,0 +1,105 @@
+{
+  "delId": "bf5a9aac-2791-4b37-b682-50e0da8007e6",
+  "reqOther": "4b2f1de2-c3f3-4ed7-9d98-56c9dc6492ff",
+  "reqOwn": "1bd21119-fe6d-4e09-8344-9c077fb7d278",
+  "refuseResp": {
+    "status": 403,
+    "body": {
+      "errorCode": "CADM03_DELEGATION_REVOKE_SCOPE",
+      "detail": "You may only revoke assignments made under your own delegation.",
+      "action": "Roles & Access action",
+      "nextStep": "Try again or contact your institute administrator if this continues.",
+      "requestReference": "fd7f794c-f83f-4530-849c-a5ac3d5cec7c"
+    }
+  },
+  "allowResp": {
+    "status": 200,
+    "body": {
+      "id": "1bd21119-fe6d-4e09-8344-9c077fb7d278",
+      "status": "REVOKED",
+      "auditEventId": "ecc5c0a9-8fa6-4fcd-9054-f7ea13fca898"
+    }
+  },
+  "historyUiText": "History timeline is not available in Release 1 read screens.",
+  "detailText": "← Back to assignments Assignment ID 1bd21119-fe6d-4e09-8344-9c077fb7d278 Subject user 2e897b80-b275-48c6-9061-0ba86ea7d154 Role R39 Status REVOKED Valid from — Valid to — History timeline is not available in Release 1 read screens.",
+  "apiHistoryCount": 5,
+  "apiHistory": [
+    {
+      "id": "067fe9d2-7748-424a-8575-44ae2bf2d560",
+      "fromStatus": "SUBMITTED",
+      "toStatus": "VALIDATED",
+      "actorUserId": "c31a0000-0000-4000-8000-000000000031",
+      "note": "validated",
+      "createdAt": "2026-12-02 12:12:44.078073+00"
+    },
+    {
+      "id": "030d9b7c-3b0a-4377-ae6f-e21b993dd10f",
+      "fromStatus": "VALIDATED",
+      "toStatus": "APPROVED",
+      "actorUserId": "c31a0000-0000-4000-8000-000000000031",
+      "note": "auto-approved",
+      "createdAt": "2026-12-02 12:12:44.078073+00"
+    },
+    {
+      "id": "bde3fecb-3644-4dea-9884-5ed8d87787a1",
+      "fromStatus": "APPROVED",
+      "toStatus": "APPLYING",
+      "actorUserId": "c31a0000-0000-4000-8000-000000000031",
+      "note": "applying",
+      "createdAt": "2026-12-02 12:12:44.078073+00"
+    },
+    {
+      "id": "6735553a-ccbc-4097-8b42-8bd01ae92a49",
+      "fromStatus": "APPLYING",
+      "toStatus": "ACTIVE",
+      "actorUserId": "c31a0000-0000-4000-8000-000000000031",
+      "note": "Assigned — takes effect at next sign-in/refresh",
+      "createdAt": "2026-12-02 12:12:44.078073+00"
+    },
+    {
+      "id": "2c35e3b6-0d72-4d87-b01a-be35dedde35c",
+      "fromStatus": "ACTIVE",
+      "toStatus": "REVOKED",
+      "actorUserId": "c31a0000-0000-4000-8000-000000000031",
+      "note": "revoked",
+      "createdAt": "2026-12-02 12:12:58.442435+00"
+    }
+  ],
+  "dbHistory": [
+    {
+      "from_status": "SUBMITTED",
+      "to_status": "VALIDATED",
+      "actor_user_id": "c31a0000-0000-4000-8000-000000000031",
+      "note": "validated",
+      "created_at": "2026-12-02T12:12:44.078Z"
+    },
+    {
+      "from_status": "VALIDATED",
+      "to_status": "APPROVED",
+      "actor_user_id": "c31a0000-0000-4000-8000-000000000031",
+      "note": "auto-approved",
+      "created_at": "2026-12-02T12:12:44.078Z"
+    },
+    {
+      "from_status": "APPROVED",
+      "to_status": "APPLYING",
+      "actor_user_id": "c31a0000-0000-4000-8000-000000000031",
+      "note": "applying",
+      "created_at": "2026-12-02T12:12:44.078Z"
+    },
+    {
+      "from_status": "APPLYING",
+      "to_status": "ACTIVE",
+      "actor_user_id": "c31a0000-0000-4000-8000-000000000031",
+      "note": "Assigned — takes effect at next sign-in/refresh",
+      "created_at": "2026-12-02T12:12:44.078Z"
+    },
+    {
+      "from_status": "ACTIVE",
+      "to_status": "REVOKED",
+      "actor_user_id": "c31a0000-0000-4000-8000-000000000031",
+      "note": "revoked",
+      "created_at": "2026-12-02T12:12:58.442Z"
+    }
+  ]
+}
