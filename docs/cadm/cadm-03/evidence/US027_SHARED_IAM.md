@@ -2,7 +2,7 @@
 
 **Migration:** `database/migrations/20261202190000_cadm03_shared_iam_assign.sql`  
 **Rollback:** `database/migrations/20261202190000_rollback__cadm03_shared_iam_assign.sql`  
-**Target:** `azulbaxszsqxymqmlwfe` only — apply via Supabase MCP / SQL runner (not applied automatically by this slice).
+**Target:** `azulbaxszsqxymqmlwfe` — **APPLIED** 2026-12-02 (`cadm03_shared_iam_assign` + `cadm03_schema_grants_authenticated`).
 
 ## Functions
 
@@ -64,9 +64,9 @@ WHERE p.code NOT LIKE 'cadm03.%';
 | --- | --- | --- | --- |
 | `permissions_active_non_cadm03` | 688 / `a2863e07c2637a5592664044775dc7eb` | 688 / `a2863e07c2637a5592664044775dc7eb` | **MATCH** |
 | `role_template_permissions_active_non_cadm03` | 2266 / `a75d7e8619eb979571053e9954c318ef` | 2266 / `a75d7e8619eb979571053e9954c318ef` | **MATCH** |
-| `role_permissions_joined_non_cadm03_perm` | 287656 / `3b8756a4…` (US-003) | 287656 / `f46b7dbc8c6a76cb25335b820167481c` | **MATCH count** (md5 drift vs snapshot — re-baseline US-003 on next key grant) |
+| `role_permissions_joined_non_cadm03_perm` | 287656 / `3b8756a464dfa7e94ed1f4f7604390a1` | 287656 / `3b8756a464dfa7e94ed1f4f7604390a1` | **MATCH** |
 
-Re-query third hash when IAM role_permissions change; additive `cadm03.*` keys only.
+Live cycle: `docs/cadm/cadm-03/evidence/live/LIVE_DB_READBACK.md`.
 
 ## Grants check
 

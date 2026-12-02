@@ -626,9 +626,45 @@ switch ($Service.ToLower()) {
             exit 1
         }
     }
+    { $_ -in @("cadm-03", "cadm-03-roles-access-service", "cadm03", "cadm-03-roles-access") } {
+        Write-Host "1. Building cadm-03-roles-access-service..." -ForegroundColor Cyan
+        $cadmDir = "$baseDir\services\administration-services\cadm-03-roles-access-service"
+        Push-Location $cadmDir
+        & mvn -q -DskipTests compile dependency:build-classpath "-Dmdep.outputFile=classpath.txt"
+        if ($LASTEXITCODE -ne 0) {
+            Pop-Location
+            Write-Host "cadm-03 compilation failed! Aborting restart." -ForegroundColor Red
+            exit 1
+        }
+        Pop-Location
+        Write-Host "2. Stopping port 8109 listener..." -ForegroundColor Cyan
+        Stop-PortListener 8109
+        Write-Host "3. Launching cadm-03..." -ForegroundColor Cyan
+        if (-not $env:CAMPX_CADM03_ALLOWLIST) {
+            $env:CAMPX_CADM03_ALLOWLIST = "R08,R09,R10,R11,R33,R34,R35,R36,R39"
+        }
+        $cadm03Allowlist = $env:CAMPX_CADM03_ALLOWLIST
+        $cadmCp = (Get-Content "$cadmDir\classpath.txt" -Raw).Trim()
+        $cadmProc = Start-Process -FilePath "java" -ArgumentList @(
+            "-Xms32m",
+            "-Xmx96m",
+            "-Dcampx.persistence.mode=postgres",
+            "-Dcampx.internal.auth.enabled=true",
+            "-Dcampx.cadm03.allowlist=$cadm03Allowlist",
+            "-cp",
+            "target\classes;$cadmCp",
+            "com.campx.cadm.access.Cadm03Application",
+            "8109"
+        ) -WorkingDirectory $cadmDir -RedirectStandardOutput "$baseDir\docs\latency-audit\logs\cadm-03.log" -RedirectStandardError "$baseDir\docs\latency-audit\logs\cadm-03.err" -WindowStyle Minimized -PassThru
+        Write-Host "Started cadm-03 PID $($cadmProc.Id) allowlist=$cadm03Allowlist" -ForegroundColor DarkGray
+        if (-not (Wait-HealthCheck "http://127.0.0.1:8109/api/v1/cadm/03/health" 25)) {
+            Write-Host "cadm-03 health check timed out — aborting." -ForegroundColor Red
+            exit 1
+        }
+    }
 
     default {
-        Write-Host "Unknown service: $Service. Supported: document-service, api-gateway, lifecycle-service, frontend, attendance-service, subject-management-service, analytics-service, iadm-01, iadm-02, iadm-03, iadm-04, iadm-05, iadm-06, iadm-07, iadm-08, cadm-01, cadm-02" -ForegroundColor Red
+        Write-Host "Unknown service: $Service. Supported: document-service, api-gateway, lifecycle-service, frontend, attendance-service, subject-management-service, analytics-service, iadm-01, iadm-02, iadm-03, iadm-04, iadm-05, iadm-06, iadm-07, iadm-08, cadm-01, cadm-02, cadm-03" -ForegroundColor Red
         exit 1
     }
 }

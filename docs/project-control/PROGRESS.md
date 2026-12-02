@@ -1,25 +1,24 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-02 (CADM-03 S2/S3/S4 slice — B3 applied; local commits; not pushed)
+**Updated:** 2026-12-02 (CADM-03 Checkpoint 1 reply → S2/S3/S4 + live apply/revoke; local commits; not pushed)
 
-## Owner decisions – CADM-03 Checkpoint 1 (S0/S1) (02-12-2026)
+## Owner decisions – CADM-03 Checkpoint 1 reply → S4 (02-12-2026)
 
-**Authorized by:** owner CADM-03 S0/S1 prompt. DEV only; local commits; **not pushed**.
+**Authorized by:** owner Checkpoint 1 reply. DEV only; local commits; **not pushed**.
 
 | Item | Result |
 |---|---|
-| Step 0 | `docs/cadm/cadm-03/STEP0_REPORT.md` |
-| Checkpoint 1 | `docs/cadm/cadm-03/CHECKPOINT1_REPORT.md` — **STOP** |
-| Service | `cadm-03-roles-access-service` port **8109** `/api/v1/cadm/03` |
-| Keys / schema | Additive `cadm03.*` + `cadm03` FORCE RLS; non-cadm03 hashes MATCH |
-| Stitch | `docs/design/stitch/cadm-03/` project `1979142168471990840` |
-| S1 headed | `evidence/s1/DEMO.md` **14/14 PASS** |
-| B3 allowlist | **APPROVED** — nine codes; `evidence/B3_ALLOWLIST_SOD_CHECK.md` |
-| Shared IAM | `evidence/US027_SHARED_IAM.md`; plat functions on DEV |
-| S2/S3 | Mutations + guards; Maven **24/24**; `evidence/s2/DEMO.md` |
-| S4 | Audit/review/notifications; `evidence/S4_CLOSEOUT.md`; IAM cycle **gap** |
-| US-034…038 | HOLD B1 |
+| Step 0 / CP1 | `STEP0_REPORT.md` / `CHECKPOINT1_REPORT.md` |
+| B3 allowlist | **APPROVED** nine codes; SoD check **none dropped** (`B3_ALLOWLIST_SOD_CHECK.md`); DEV env + BUILD_DEFAULTS |
+| Shared IAM | NEW `plat.cadm03_*` **APPLIED**; hash MATCH; rollback script present |
+| Schema grants | `authenticated` USAGE/DML on `cadm03` (DEV) |
+| Live cycle | `evidence/live/` request `b77c549b-…` ACTIVE→REVOKED; IAM soft-delete; `CADM03_*` in `audit.events` |
+| S1–S4 demos | `evidence/s1`, `s2`, `s4`, `live` |
+| Tests | Maven CADM-03 **24/24**; tsc 0 |
+| US-008 | College audit UI shows events; IADM-08 `persistence=none` **gap** |
+| US-034…038 | **HOLD B1** (issuer brackets ambiguous) |
+| Counts | completed **28** / partially completed **9** / HOLD **5** |
 
 ## Owner decisions – CADM-02 Final Seven (D-02/D-04) (02-12-2026)
 

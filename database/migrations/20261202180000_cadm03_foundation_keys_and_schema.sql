@@ -212,4 +212,16 @@ CREATE POLICY cadm03_status_history_tenant ON cadm03.status_history
     OR tenant_id::text = coalesce(current_setting('request.jwt.claims', true)::json->>'tenant_id', '')
   );
 
+-- Authenticated path (Java SET LOCAL ROLE authenticated) needs schema/table grants; RLS still enforces tenant.
+GRANT USAGE ON SCHEMA cadm03 TO authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA cadm03 TO authenticated, service_role;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA cadm03 TO authenticated, service_role;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA cadm03 TO authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA cadm03
+  GRANT SELECT, INSERT, UPDATE ON TABLES TO authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA cadm03
+  GRANT USAGE, SELECT ON SEQUENCES TO authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA cadm03
+  GRANT EXECUTE ON FUNCTIONS TO authenticated, service_role;
+
 COMMIT;

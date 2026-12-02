@@ -284,4 +284,9 @@ GRANT EXECUTE ON FUNCTION plat.cadm03_assign_role(uuid, text, uuid, uuid, uuid, 
 REVOKE ALL ON FUNCTION plat.cadm03_revoke_role(uuid, uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION plat.cadm03_revoke_role(uuid, uuid, uuid) TO authenticated, service_role;
 
+-- Ensure CADM-03 schema remains usable under SET LOCAL ROLE authenticated (RLS still applies).
+GRANT USAGE ON SCHEMA cadm03 TO authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA cadm03 TO authenticated, service_role;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA cadm03 TO authenticated, service_role;
+
 COMMIT;

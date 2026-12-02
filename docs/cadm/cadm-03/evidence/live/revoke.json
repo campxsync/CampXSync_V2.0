@@ -1,0 +1,8 @@
+{
+  "status": 200,
+  "body": {
+    "id": "b77c549b-3113-4bdc-ba74-25d435c9bb1f",
+    "status": "REVOKED",
+    "auditEventId": "3cb9b07a-e734-42e0-a52c-7f6655960c6d"
+  }
+}
