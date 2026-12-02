@@ -1,7 +1,100 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-01 (CADM-02 Closure Wave A; 25 COMPLETE / 14 PARTIAL / 3 HELD; not pushed)
+**Updated:** 2026-12-02 (CADM-03 Checkpoint 1 — S0/S1 delivered; STOP for owner B3 + reuse-or-new; not pushed)
+
+## Owner decisions – CADM-03 Checkpoint 1 (S0/S1) (02-12-2026)
+
+**Authorized by:** owner CADM-03 S0/S1 prompt. DEV only; local commits; **not pushed**.
+
+| Item | Result |
+|---|---|
+| Step 0 | `docs/cadm/cadm-03/STEP0_REPORT.md` |
+| Checkpoint 1 | `docs/cadm/cadm-03/CHECKPOINT1_REPORT.md` — **STOP** |
+| Service | `cadm-03-roles-access-service` port **8109** `/api/v1/cadm/03` |
+| Keys / schema | Additive `cadm03.*` + `cadm03` FORCE RLS; non-cadm03 hashes MATCH |
+| Stitch | `docs/design/stitch/cadm-03/` project `1979142168471990840` |
+| S1 headed | `evidence/s1/DEMO.md` **14/14 PASS** |
+| B3 / reuse-or-new | Recommended role list + **NEW** shared-IAM function — await owner |
+| S2/S3 | Not started until Checkpoint 1 reply |
+| US-034…038 | HOLD B1 |
+
+## Owner decisions – CADM-02 Final Seven (D-02/D-04) (02-12-2026)
+
+**Authorized by:** owner Final Seven closure prompt. DEV only; **no commit**; **not pushed**.
+
+| Item | Result |
+|---|---|
+| D-02 contract search | **NOT FOUND** — no invent / no interim promotion |
+| D-04 R08 seed | **NOT EXECUTED** |
+| Report | `docs/cadm/cadm-02/CADM-02_FINAL_SEVEN_STORY_CLOSURE_REPORT.md` |
+| Escalation | `docs/cadm/cadm-02/final_seven/ACADEMIC_MODULES_CONTRACT_ESCALATION.md` |
+| Seven stories | Remain **PARTIAL/BLOCKED** (US-009,015,018,019,031,035,037) |
+| Counts | **31 COMPLETE / 7 PARTIAL / 3 HELD / 1 N/A** |
+| Regression | Maven 69/69; tsc 0 |
+| Next | Academic Modules delivers contract → integrate → D-04 → headed close |
+
+## Owner decisions – CADM-02 Consolidated PARTIAL Closure (02-12-2026)
+
+**Authorized by:** owner consolidated PARTIAL closure prompt. DEV only; **no commit**; **not pushed**.
+
+| Item | Result |
+|---|---|
+| Report | `docs/cadm/cadm-02/CADM-02_CONSOLIDATED_PARTIAL_CLOSURE_REPORT.md` |
+| Counts | **31 COMPLETE / 7 PARTIAL / 3 HELD / 1 N/A** |
+| Promoted | US-010, US-023, US-024, US-026, US-036 → COMPLETE |
+| Remaining PARTIAL | US-009,015,018,019,031,035,037 — Academic Modules / R08 BLOCKED |
+| Stitch | `evidence/partial_closure/stitch/SIDE_BY_SIDE.html` |
+| Regression | Maven 69/69; tsc 0 |
+| Next | Owner review; Academic Modules contract → D-04 |
+
+## Owner decisions – CADM-02 Closure Wave C FINAL (02-12-2026)
+
+**Authorized by:** owner Wave C final completion & verification prompt. DEV only; **no commit**; **not pushed**.
+
+| Item | Result |
+|---|---|
+| Final report | `docs/cadm/cadm-02/CADM-02_CLOSURE_WAVE_C_FINAL_REPORT.md` |
+| Counts (recalculated CSV) | **26 COMPLETE / 12 PARTIAL / 3 HELD / 1 N/A** |
+| D-02 / D-04 | Option A preserved; contract unavailable; R08 not seeded |
+| US-026 | Last-admin + ceiling-on-target headed PASS; Stitch residual → PARTIAL |
+| US-028 | O4 AC review → **COMPLETE** |
+| US-032 | Synthetic assignment soft-end executed + restored → **COMPLETE** |
+| US-023/024 | Session revoke NOT_SUPPORTED → PARTIAL |
+| Regression | Maven 69/69; `tsc --noEmit` 0 |
+| Next | Owner review; **do not start Wave D** without explicit instruction |
+
+## Owner decisions – CADM-02 Closure Wave C interim (02-12-2026)
+
+**Authorized by:** owner decision record + Wave C boundaries. DEV only; **no commit**; **not pushed**.
+
+| Item | Result |
+|---|---|
+| Report | `docs/cadm/cadm-02/CADM-02_CLOSURE_WAVE_C_REPORT.md` |
+| Counts | **25 COMPLETE / 14 PARTIAL / 3 HELD** (superseded by FINAL recalculation) |
+| D-02 | Option A — Academic Modules required; contract unavailable; no R08 seed |
+| C2 HOD UI/BFF | Distinct `hod` bucket + BFF view allow — ready; seed blocked |
+| US-026 last-admin | Headed PASS; fixture restored |
+| US-028 | O4 manual recovery documented |
+| US-032 | Assignment-end feasible; live not executed |
+| US-023/024 | Session revoke OPEN |
+| Next | Final Wave C verification pass |
+
+## Owner decisions – CADM-02 Closure Wave B (02-12-2026)
+
+**Authorized by:** owner implementation prompt (Closure Wave B). DEV only; **no commit**; **not pushed**.
+
+| Item | Result |
+|---|---|
+| Report | `docs/cadm/cadm-02/CADM-02_CLOSURE_WAVE_B_REPORT.md` |
+| Counts | **25 COMPLETE / 14 PARTIAL / 3 HELD** (no COMPLETE promotions) |
+| D-02 Academic Modules | **CONTRACT NOT FOUND** — `wave_b/ACADEMIC_MODULES_DEPARTMENT_SCOPE_FINDINGS.md` |
+| R08 seed | **STOPPED** |
+| Auth session revoke | **NOT_SUPPORTED** — `wave_b/AUTH_SESSION_REVOCATION_FINDINGS.md` |
+| US-026 | Peer/other-college/ceiling/self headed PASS; last-admin unit-only |
+| US-028 | Reconciliation **OWNER-OPEN** |
+| US-032 | Runbook only; live revoke **UNEXECUTED** |
+| Next | Owner decisions → Wave C |
 
 ## Owner decisions – CADM-02 Closure Wave A (01-12-2026)
 

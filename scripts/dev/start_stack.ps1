@@ -282,6 +282,26 @@ if (Test-Path "$cadm02Dir\classpath.txt") {
     Write-Host "CADM-02 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
+# 3a1k. Launch CADM-03 Roles & Access on port 8109
+Write-Host "Starting CADM-03 Roles & Access Service on port 8109 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$cadm03Dir = "$baseDir\services\administration-services\cadm-03-roles-access-service"
+if (Test-Path "$cadm03Dir\classpath.txt") {
+    $cadm03Cp = (Get-Content "$cadm03Dir\classpath.txt" -Raw).Trim()
+    $cadm03Proc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-cp",
+        "target\classes;$cadm03Cp",
+        "com.campx.cadm.access.Cadm03Application",
+        "8109"
+    ) -WorkingDirectory $cadm03Dir -RedirectStandardOutput "$logDir\cadm-03.log" -RedirectStandardError "$logDir\cadm-03.err" -WindowStyle Minimized -PassThru
+    Write-Host "CADM-03 launched with PID $($cadm03Proc.Id)" -ForegroundColor DarkGray
+} else {
+    Write-Host "CADM-03 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+}
+
 # Path C + STM-07 IAM role port client base (student-service)
 $env:CAMPX_IAM_DELEGATION_BASE_URL = "http://127.0.0.1:8081"
 

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={theme:{extend:{colors:{primary:"#1F6FEB","on-primary":"#FFFFFF","primary-container":"#E8F0FE","on-primary-container":"#0D3A82",surface:"#F4F7FB","on-surface":"#1A202C","surface-container-low":"#FFFFFF","surface-container-high":"#E2E8F0","on-surface-variant":"#4A5568"},fontFamily:{body:["Inter","sans-serif"],headline:["Inter","sans-serif"]}}}</script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/></head><body class="bg-surface font-body text-on-surface"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col pt-6 pb-8 shadow-[1px_0_8px_rgba(0,0,0,0.02)]"><div class="px-6 mb-8 text-xl font-headline font-bold tracking-tight text-primary flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[24px]">verified_user</span>CampXSync</div><nav class="flex-1 px-4 space-y-1.5 overflow-y-auto" data-active-classes="bg-primary-container text-on-primary-container font-semibold"><a aria-current="page" class="flex items-center px-4 py-3 rounded-xl transition-all bg-primary-container text-on-primary-container font-semibold" data-path="access-overview" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">dashboard</span>Access overview</a><a class="flex items-center px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="role-catalogue" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">menu_book</span>Role catalogue</a><a class="flex items-center px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="assignments" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">assignment_ind</span>Assignments</a><a class="flex items-center px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="new-request" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">add_circle</span>New request</a><a class="flex items-center px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="approvals" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">task_alt</span>Approvals</a><a class="flex items-center px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="delegations" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">swap_horiz</span>Delegations</a><a class="flex items-center px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="effective-access" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">security</span>Effective access</a><a class="flex items-center px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="access-review" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">fact_check</span>Access review</a></nav></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.02)] z-40 flex items-center justify-between px-8"><div class="flex items-center gap-3 w-96"><div class="flex items-center w-full bg-surface-container-low rounded-xl px-3 py-1.5 shadow-[0_1px_4px_rgba(0,0,0,0.02)]"><span class="material-symbols-outlined text-on-surface-variant text-[20px] mr-2">search</span><input class="w-full bg-transparent border-none outline-none text-sm text-on-surface placeholder:text-on-surface-variant" placeholder="Search permissions, roles, or users..." type="text"/></div></div><div class="flex items-center gap-4"><button class="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface shadow-[0_1px_4px_rgba(0,0,0,0.02)] transition-all"><span class="material-symbols-outlined text-[20px]">notifications</span></button><div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center shadow-[0_2px_6px_rgba(31,111,235,0.2)]"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full pb-16">
+<!-- Top Header Section -->
+<div class="px-8 pt-8 pb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+<div>
+<div class="flex items-center gap-2 text-xs uppercase tracking-wider text-on-surface-variant font-label font-semibold mb-1">
+<span>CADM-03</span>
+<span>/</span>
+<span>Access Admin</span>
+</div>
+<h1 class="text-3xl font-headline font-bold tracking-tight text-on-surface">Assignments</h1>
+</div>
+<div class="flex items-center gap-3">
+<button class="px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-all font-medium text-sm shadow-[0_1px_4px_rgba(0,0,0,0.02)] flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">download</span>
+        Export CSV
+      </button>
+<button class="px-5 py-2.5 rounded-xl bg-primary text-on-primary hover:opacity-95 transition-all font-medium text-sm shadow-[0_4px_12px_rgba(31,111,235,0.25)] flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+        New assignment
+      </button>
+</div>
+</div>
+<!-- Filter and Search Bar -->
+<div class="px-8 mb-6">
+<div class="bg-surface-container-low p-4 rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-wrap items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-3 flex-1">
+<!-- Search Input -->
+<div class="flex items-center bg-surface px-3.5 py-2 rounded-xl w-72 shadow-[0_1px_3px_rgba(0,0,0,0.01)]">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px] mr-2">search</span>
+<input class="w-full bg-transparent border-none outline-none text-sm text-on-surface placeholder:text-on-surface-variant" id="searchInput" placeholder="Filter assignments..." type="text"/>
+</div>
+<!-- Role Dropdown -->
+<select class="bg-surface text-on-surface text-sm px-3.5 py-2 rounded-xl outline-none shadow-[0_1px_3px_rgba(0,0,0,0.01)] cursor-pointer" id="filterRole">
+<option value="">All Roles</option>
+<option value="Lab Lead">Lab Lead</option>
+<option value="Research Fellow">Research Fellow</option>
+<option value="Teaching Assistant">Teaching Assistant</option>
+<option value="System Admin">System Admin</option>
+</select>
+<!-- Department Dropdown -->
+<select class="bg-surface text-on-surface text-sm px-3.5 py-2 rounded-xl outline-none shadow-[0_1px_3px_rgba(0,0,0,0.01)] cursor-pointer" id="filterDept">
+<option value="">All Departments</option>
+<option value="Computer Science">Computer Science</option>
+<option value="AI Lab Alpha">AI Lab Alpha</option>
+<option value="Robotics Core">Robotics Core</option>
+<option value="Infrastructure">Infrastructure</option>
+</select>
+<!-- Status Dropdown -->
+<select class="bg-surface text-on-surface text-sm px-3.5 py-2 rounded-xl outline-none shadow-[0_1px_3px_rgba(0,0,0,0.01)] cursor-pointer" id="filterStatus">
+<option value="">All Statuses</option>
+<option value="Active">Active</option>
+<option value="Pending">Pending</option>
+<option value="Revoked">Revoked</option>
+</select>
+</div>
+<div class="text-xs text-on-surface-variant font-medium">
+        Showing <span class="font-bold text-on-surface" id="rowCount">4</span> entries
+      </div>
+</div>
+</div>
+<!-- Data Table Section -->
+<div class="px-8">
+<div class="bg-surface-container-low rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] overflow-hidden">
+<table class="w-full text-left border-collapse" id="assignmentsTable">
+<thead>
+<tr class="bg-surface/50 text-on-surface-variant text-xs font-label uppercase tracking-wider">
+<th class="py-4 px-6 font-semibold">Person</th>
+<th class="py-4 px-6 font-semibold">Role</th>
+<th class="py-4 px-6 font-semibold">Scope</th>
+<th class="py-4 px-6 font-semibold">Status</th>
+<th class="py-4 px-6 font-semibold">Validity</th>
+<th class="py-4 px-6 text-right font-semibold">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface text-sm text-on-surface">
+<!-- Row 1 -->
+<tr class="hover:bg-surface/60 transition-colors cursor-pointer group" data-dept="AI Lab Alpha" data-role="Lab Lead" data-status="Active" onclick="openDetailPanel({
+            name: 'Dr. Eleanor Vance',
+            email: 'eleanor.vance@campx.edu',
+            role: 'Lab Lead',
+            scope: 'AI Lab Alpha',
+            status: 'Active',
+            validity: 'Oct 12, 2023 - Oct 12, 2024',
+            assigner: 'Admin System (CADM-01)',
+            avatarBg: 'bg-primary-container text-on-primary-container',
+            initials: 'EV',
+            timeline: [
+              {step: 'Requested', time: 'Oct 10, 2023 - 09:15 AM', done: true},
+              {step: 'Approved', time: 'Oct 11, 2023 - 02:30 PM', done: true},
+              {step: 'Active', time: 'Oct 12, 2023 - 12:00 AM', done: true}
+            ]
+          })">
+<td class="py-4 px-6 flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-sm shadow-[0_2px_4px_rgba(0,0,0,0.02)]">EV</div>
+<div>
+<div class="font-semibold text-on-surface group-hover:text-primary transition-colors">Dr. Eleanor Vance</div>
+<div class="text-xs text-on-surface-variant">eleanor.vance@campx.edu</div>
+</div>
+</td>
+<td class="py-4 px-6 font-medium">Lab Lead</td>
+<td class="py-4 px-6 text-on-surface-variant">AI Lab Alpha</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
+                Active
+              </span>
+</td>
+<td class="py-4 px-6 text-on-surface-variant text-xs">Oct 12, 2023 - Oct 12, 2024</td>
+<td class="py-4 px-6 text-right">
+<button class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface/60 transition-colors cursor-pointer group" data-dept="Computer Science" data-role="Research Fellow" data-status="Pending" onclick="openDetailPanel({
+            name: 'Marcus Chen',
+            email: 'marcus.chen@campx.edu',
+            role: 'Research Fellow',
+            scope: 'Computer Science',
+            status: 'Pending',
+            validity: 'Nov 01, 2023 - May 01, 2024',
+            assigner: 'Prof. Alan Turing',
+            avatarBg: 'bg-amber-100 text-amber-800',
+            initials: 'MC',
+            timeline: [
+              {step: 'Requested', time: 'Yesterday - 04:12 PM', done: true},
+              {step: 'Review Pending', time: 'Awaiting Department Head', done: false},
+              {step: 'Active', time: 'Scheduled', done: false}
+            ]
+          })">
+<td class="py-4 px-6 flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-sm shadow-[0_2px_4px_rgba(0,0,0,0.02)]">MC</div>
+<div>
+<div class="font-semibold text-on-surface group-hover:text-primary transition-colors">Marcus Chen</div>
+<div class="text-xs text-on-surface-variant">marcus.chen@campx.edu</div>
+</div>
+</td>
+<td class="py-4 px-6 font-medium">Research Fellow</td>
+<td class="py-4 px-6 text-on-surface-variant">Computer Science</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span>
+                Pending
+              </span>
+</td>
+<td class="py-4 px-6 text-on-surface-variant text-xs">Nov 01, 2023 - May 01, 2024</td>
+<td class="py-4 px-6 text-right">
+<button class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface/60 transition-colors cursor-pointer group" data-dept="Robotics Core" data-role="Teaching Assistant" data-status="Active" onclick="openDetailPanel({
+            name: 'Sarah Jenkins',
+            email: 'sarah.j@campx.edu',
+            role: 'Teaching Assistant',
+            scope: 'Robotics Core',
+            status: 'Active',
+            validity: 'Sep 01, 2023 - Dec 20, 2023',
+            assigner: 'Dr. Sarah Connor',
+            avatarBg: 'bg-primary-container text-on-primary-container',
+            initials: 'SJ',
+            timeline: [
+              {step: 'Requested', time: 'Aug 25, 2023', done: true},
+              {step: 'Approved', time: 'Aug 28, 2023', done: true},
+              {step: 'Active', time: 'Sep 01, 2023', done: true}
+            ]
+          })">
+<td class="py-4 px-6 flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-sm shadow-[0_2px_4px_rgba(0,0,0,0.02)]">SJ</div>
+<div>
+<div class="font-semibold text-on-surface group-hover:text-primary transition-colors">Sarah Jenkins</div>
+<div class="text-xs text-on-surface-variant">sarah.j@campx.edu</div>
+</div>
+</td>
+<td class="py-4 px-6 font-medium">Teaching Assistant</td>
+<td class="py-4 px-6 text-on-surface-variant">Robotics Core</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
+                Active
+              </span>
+</td>
+<td class="py-4 px-6 text-on-surface-variant text-xs">Sep 01, 2023 - Dec 20, 2023</td>
+<td class="py-4 px-6 text-right">
+<button class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface/60 transition-colors cursor-pointer group" data-dept="Infrastructure" data-role="System Admin" data-status="Revoked" onclick="openDetailPanel({
+            name: 'David Kaluuya',
+            email: 'david.k@campx.edu',
+            role: 'System Admin',
+            scope: 'Infrastructure',
+            status: 'Revoked',
+            validity: 'Jan 10, 2022 - Oct 01, 2023',
+            assigner: 'Security Lead (CADM-02)',
+            avatarBg: 'bg-surface-container-high text-on-surface-variant',
+            initials: 'DK',
+            timeline: [
+              {step: 'Requested', time: 'Jan 05, 2022', done: true},
+              {step: 'Active', time: 'Jan 10, 2022', done: true},
+              {step: 'Revoked', time: 'Oct 01, 2023', done: true}
+            ]
+          })">
+<td class="py-4 px-6 flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-bold text-sm shadow-[0_2px_4px_rgba(0,0,0,0.02)]">DK</div>
+<div>
+<div class="font-semibold text-on-surface group-hover:text-primary transition-colors">David Kaluuya</div>
+<div class="text-xs text-on-surface-variant">david.k@campx.edu</div>
+</div>
+</td>
+<td class="py-4 px-6 font-medium">System Admin</td>
+<td class="py-4 px-6 text-on-surface-variant">Infrastructure</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-container-high text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant mr-1.5"></span>
+                Revoked
+              </span>
+</td>
+<td class="py-4 px-6 text-on-surface-variant text-xs">Jan 10, 2022 - Oct 01, 2023</td>
+<td class="py-4 px-6 text-right">
+<button class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Footer Notice -->
+<div class="px-8 mt-8">
+<div class="text-xs text-on-surface-variant flex items-center gap-2 font-medium">
+<span class="material-symbols-outlined text-[16px] text-primary">info</span>
+      Assigned — takes effect at next sign-in/refresh.
+    </div>
+</div>
+<!-- Right Detail Sliding Panel Backdrop & Container -->
+<div class="fixed inset-0 bg-black/20 backdrop-blur-xs z-50 transition-opacity duration-300 opacity-0 pointer-events-none" id="detailOverlay" onclick="closeDetailPanel()"></div>
+<div class="fixed top-0 right-0 h-full w-[440px] bg-surface-container-low shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col" id="detailPanel">
+<!-- Panel Header -->
+<div class="p-6 border-b border-surface flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-base" id="panelAvatar"></div>
+<div>
+<h3 class="font-headline font-bold text-lg text-on-surface" id="panelName"></h3>
+<p class="text-xs text-on-surface-variant" id="panelEmail"></p>
+</div>
+</div>
+<button class="w-9 h-9 rounded-xl bg-surface flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-all" onclick="closeDetailPanel()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Panel Body -->
+<div class="flex-1 overflow-y-auto p-6 space-y-6">
+<!-- Role & Scope Box -->
+<div class="bg-surface p-4 rounded-2xl space-y-3">
+<div class="flex justify-between items-center text-xs text-on-surface-variant">
+<span class="font-label uppercase tracking-wider">Assignment Details</span>
+<span id="panelStatusBadge"></span>
+</div>
+<div class="grid grid-cols-2 gap-4 pt-1">
+<div>
+<div class="text-xs text-on-surface-variant">Assigned Role</div>
+<div class="font-semibold text-on-surface text-sm mt-0.5" id="panelRole"></div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Access Scope</div>
+<div class="font-semibold text-on-surface text-sm mt-0.5" id="panelScope"></div>
+</div>
+</div>
+<div class="pt-2 border-t border-surface-container-high">
+<div class="text-xs text-on-surface-variant">Validity Window</div>
+<div class="font-medium text-on-surface text-xs mt-0.5 flex items-center gap-1.5" id="panelValidity">
+<span class="material-symbols-outlined text-[14px] text-primary">calendar_today</span>
+<span id="panelValidityText"></span>
+</div>
+</div>
+<div class="pt-2 border-t border-surface-container-high">
+<div class="text-xs text-on-surface-variant">Assigned By</div>
+<div class="font-medium text-on-surface text-xs mt-0.5" id="panelAssigner"></div>
+</div>
+</div>
+<!-- Status History Timeline -->
+<div class="bg-surface p-4 rounded-2xl space-y-4">
+<div class="text-xs font-label uppercase tracking-wider text-on-surface-variant">Status History Timeline</div>
+<div class="space-y-4 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-container-high" id="panelTimeline">
+<!-- Timeline items injected dynamically -->
+</div>
+</div>
+</div>
+<!-- Panel Footer Actions -->
+<div class="p-6 border-t border-surface bg-surface-container-low flex items-center gap-3">
+<button class="flex-1 py-3 px-4 rounded-xl bg-surface text-on-surface hover:bg-surface-container-high font-medium text-sm transition-all text-center flex items-center justify-center gap-2" onclick="alert('Assignment extended successfully.'); closeDetailPanel();">
+<span class="material-symbols-outlined text-[18px]">update</span>
+        Extend Validity
+      </button>
+<button class="flex-1 py-3 px-4 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 font-medium text-sm transition-all text-center flex items-center justify-center gap-2" onclick="alert('Assignment revoked.'); closeDetailPanel();">
+<span class="material-symbols-outlined text-[18px]">block</span>
+        Revoke Access
+      </button>
+</div>
+</div>
+<!-- Interactive Filtering & Panel JS -->
+<script>
+    function openDetailPanel(data) {
+      document.getElementById('panelAvatar').className = 'w-12 h-12 rounded-full flex items-center justify-center font-bold text-base ' + data.avatarBg;
+      document.getElementById('panelAvatar').innerText = data.initials;
+      document.getElementById('panelName').innerText = data.name;
+      document.getElementById('panelEmail').innerText = data.email;
+      document.getElementById('panelRole').innerText = data.role;
+      document.getElementById('panelScope').innerText = data.scope;
+      document.getElementById('panelValidityText').innerText = data.validity;
+      document.getElementById('panelAssigner').innerText = data.assigner;
+
+      let badgeHtml = '';
+      if(data.status === 'Active') {
+        badgeHtml = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>Active</span>';
+      } else if(data.status === 'Pending') {
+        badgeHtml = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span>Pending</span>';
+      } else {
+        badgeHtml = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-surface-container-high text-on-surface-variant"><span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant mr-1.5"></span>Revoked</span>';
+      }
+      document.getElementById('panelStatusBadge').innerHTML = badgeHtml;
+
+      let timelineHtml = '';
+      data.timeline.forEach(t => {
+        let dotColor = t.done ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface-variant';
+        let textColor = t.done ? 'text-on-surface' : 'text-on-surface-variant opacity-60';
+        timelineHtml += `
+          <div class="flex items-start gap-3 relative pl-2">
+            <div class="w-2.5 h-2.5 rounded-full ${t.done ? 'bg-primary' : 'bg-surface-container-high'} mt-1 relative z-10 ring-4 ring-surface"></div>
+            <div>
+              <div class="text-xs font-semibold ${textColor}">${t.step}</div>
+              <div class="text-[11px] text-on-surface-variant">${t.time}</div>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('panelTimeline').innerHTML = timelineHtml;
+
+      document.getElementById('detailOverlay').classList.remove('opacity-0', 'pointer-events-none');
+      document.getElementById('detailPanel').classList.remove('translate-x-full');
+    }
+
+    function closeDetailPanel() {
+      document.getElementById('detailOverlay').classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('detailPanel').classList.add('translate-x-full');
+    }
+
+    // Filter Logic
+    const searchInput = document.getElementById('searchInput');
+    const filterRole = document.getElementById('filterRole');
+    const filterDept = document.getElementById('filterDept');
+    const filterStatus = document.getElementById('filterStatus');
+    const rowCountEl = document.getElementById('rowCount');
+    const tableRows = document.querySelectorAll('#assignmentsTable tbody tr');
+
+    function applyFilters() {
+      const query = searchInput.value.toLowerCase();
+      const roleVal = filterRole.value;
+      const deptVal = filterDept.value;
+      const statusVal = filterStatus.value;
+      let visibleCount = 0;
+
+      tableRows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        const role = row.getAttribute('data-role');
+        const dept = row.getAttribute('data-dept');
+        const status = row.getAttribute('data-status');
+
+        const matchesSearch = text.includes(query);
+        const matchesRole = !roleVal || role === roleVal;
+        const matchesDept = !deptVal || dept === deptVal;
+        const matchesStatus = !statusVal || status === statusVal;
+
+        if (matchesSearch && matchesRole && matchesDept && matchesStatus) {
+          row.style.display = '';
+          visibleCount++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      rowCountEl.innerText = visibleCount;
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+    filterRole.addEventListener('change', applyFilters);
+    filterDept.addEventListener('change', applyFilters);
+    filterStatus.addEventListener('change', applyFilters);
+  </script>
+</div></main></div></body></html>

@@ -41,6 +41,7 @@ $services = @(
     @{ Name = "IADM-08 Audit Health Ops"; Port = 8106; HealthUrl = "http://127.0.0.1:8106/api/v1/iadm/08/health"; AcceptAuthChallenge = $true },
     @{ Name = "CADM-01 College Profile"; Port = 8107; HealthUrl = "http://127.0.0.1:8107/api/v1/cadm/01/health"; AcceptAuthChallenge = $true },
     @{ Name = "CADM-02 User Management"; Port = 8108; HealthUrl = "http://127.0.0.1:8108/api/v1/cadm/02/health"; AcceptAuthChallenge = $true },
+    @{ Name = "CADM-03 Roles & Access"; Port = 8109; HealthUrl = "http://127.0.0.1:8109/api/v1/cadm/03/health"; AcceptAuthChallenge = $true },
     @{ Name = "Student Service (STM-01/07)"; Port = 8093; HealthUrl = "http://127.0.0.1:8093/actuator/health"; AcceptAuthChallenge = $true },
     @{ Name = "Admissions Service (STM-02)"; Port = 8094; HealthUrl = "http://127.0.0.1:8094/health"; AcceptAuthChallenge = $true },
     @{ Name = "Enrollment Service (STM-03)"; Port = 8095; HealthUrl = "http://127.0.0.1:8095/health"; AcceptAuthChallenge = $true },

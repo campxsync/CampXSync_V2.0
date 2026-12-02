@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={theme:{extend:{colors:{primary:"#1F6FEB","on-primary":"#FFFFFF","primary-container":"#E8F0FE","on-primary-container":"#0D3A82",surface:"#F4F7FB","on-surface":"#1A202C","surface-container-low":"#FFFFFF","surface-container-high":"#E2E8F0","on-surface-variant":"#4A5568"},fontFamily:{body:["Inter","sans-serif"],headline:["Inter","sans-serif"]}}}</script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/></head><body class="bg-surface font-body text-on-surface"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col pt-6 pb-8 shadow-[1px_0_8px_rgba(0,0,0,0.02)]"><div class="px-6 mb-8 text-xl font-headline font-bold tracking-tight text-primary flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[24px]">verified_user</span>CampXSync</div><nav class="flex-1 px-4 space-y-1.5 overflow-y-auto" data-active-classes="bg-primary-container text-on-primary-container font-semibold"><a aria-current="page" class="flex items-center px-4 py-3 rounded-xl transition-all bg-primary-container text-on-primary-container font-semibold" data-path="access-overview" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">dashboard</span>Access overview</a><a class="flex items-center px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="role-catalogue" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">menu_book</span>Role catalogue</a><a class="flex items-center px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="assignments" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">assignment_ind</span>Assignments</a><a class="flex items-center px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="new-request" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">add_circle</span>New request</a><a class="flex items-center px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="approvals" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">task_alt</span>Approvals</a><a class="flex items-center px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="delegations" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">swap_horiz</span>Delegations</a><a class="flex items-center px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="effective-access" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">security</span>Effective access</a><a class="flex items-center px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="access-review" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">fact_check</span>Access review</a></nav></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.02)] z-40 flex items-center justify-between px-8"><div class="flex items-center gap-3 w-96"><div class="flex items-center w-full bg-surface-container-low rounded-xl px-3 py-1.5 shadow-[0_1px_4px_rgba(0,0,0,0.02)]"><span class="material-symbols-outlined text-on-surface-variant text-[20px] mr-2">search</span><input class="w-full bg-transparent border-none outline-none text-sm text-on-surface placeholder:text-on-surface-variant" placeholder="Search permissions, roles, or users..." type="text"/></div></div><div class="flex items-center gap-4"><button class="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface shadow-[0_1px_4px_rgba(0,0,0,0.02)] transition-all"><span class="material-symbols-outlined text-[20px]">notifications</span></button><div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center shadow-[0_2px_6px_rgba(31,111,235,0.2)]"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full pb-20">
+<div class="max-w-5xl mx-auto w-full px-8 pt-8">
+<!-- Breadcrumb & Header -->
+<div class="mb-8">
+<div class="flex items-center gap-2 text-xs font-semibold text-on-surface-variant tracking-wider uppercase mb-2 font-label">
+<span>Roles and Access</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary">New request</span>
+</div>
+<h1 class="text-3xl font-bold font-headline text-on-surface tracking-tight">Request Access &amp; Roles</h1>
+<p class="text-on-surface-variant text-sm mt-1">Submit provisional or permanent role assignments for faculty, staff, and researchers.</p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Main Form Area -->
+<div class="lg:col-span-2 space-y-6">
+<div class="bg-surface-container-low rounded-xl p-8 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+<form class="space-y-6" id="access-request-form" onsubmit="event.preventDefault(); showSuccessModal();">
+<!-- Field 1: Target Person -->
+<div class="space-y-2">
+<label class="block text-sm font-semibold text-on-surface font-label flex items-center justify-between">
+<span>Target Person</span>
+<span class="text-xs text-primary font-normal">Active Directory Sync</span>
+</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">person</span>
+</div>
+<input class="w-full pl-11 pr-4 py-3 bg-surface rounded-xl text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/20 transition-all font-body" placeholder="Search by name or email..." type="text" value="Dr. Evelyn Vance (Department Chair, Computer Science)"/>
+</div>
+<p class="text-xs text-on-surface-variant pl-1">Person verified via campus LDAP directory.</p>
+</div>
+<!-- Field 2: Role -->
+<div class="space-y-2">
+<label class="block text-sm font-semibold text-on-surface font-label">Role Catalogue</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">menu_book</span>
+</div>
+<select class="w-full pl-11 pr-10 py-3 bg-surface rounded-xl text-sm text-on-surface outline-none appearance-none focus:ring-2 focus:ring-primary/20 transition-all font-body cursor-pointer">
+<option selected="" value="dept_chair">Department Chair (Full Academic Governance)</option>
+<option value="lab_admin">Lab Admin (Hardware &amp; Inventory Management)</option>
+<option value="research_asst">Research Assistant (Grant &amp; Sandbox Access)</option>
+<option value="faculty_standard">Faculty Standard (LMS &amp; Grading Access)</option>
+</select>
+<div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Field 3: Optional Department Scope -->
+<div class="space-y-2">
+<label class="block text-sm font-semibold text-on-surface font-label">Department Scope <span class="text-xs text-on-surface-variant font-normal">(Optional)</span></label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">domain</span>
+</div>
+<input class="w-full pl-11 pr-4 py-3 bg-surface rounded-xl text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/20 transition-all font-body" placeholder="e.g. School of Engineering, Physics Lab B" type="text" value="Computer Science &amp; Engineering Department"/>
+</div>
+</div>
+<!-- Field 4: Reason Textarea -->
+<div class="space-y-2">
+<label class="block text-sm font-semibold text-on-surface font-label">Reason for Request</label>
+<div class="relative">
+<textarea class="w-full p-4 bg-surface rounded-xl text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/20 transition-all font-body resize-none" placeholder="Provide clear context on why this role is required for the semester or project..." rows="4">Appointed as interim Department Chair for the upcoming academic cycle. Requires override permissions for curriculum scheduling and faculty resource allocation.</textarea>
+</div>
+<div class="flex justify-between items-center text-xs text-on-surface-variant px-1">
+<span>Minimum 20 characters required for compliance audit.</span>
+<span id="char-count">214 chars</span>
+</div>
+</div>
+<!-- Action & Helper Area -->
+<div class="pt-4 space-y-4">
+<button class="w-full py-3.5 px-6 bg-primary text-on-primary font-semibold rounded-xl shadow-[0_4px_12px_rgba(31,111,235,0.3)] hover:opacity-95 transition-all flex items-center justify-center gap-2 font-label" type="submit">
+<span class="material-symbols-outlined text-[20px]">send</span>
+                Submit Access Request
+              </button>
+<div class="flex items-start gap-3 p-4 bg-surface rounded-xl text-xs text-on-surface-variant leading-relaxed">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">info</span>
+<p>
+<strong class="text-on-surface">Assigned</strong> — takes effect at next sign-in/refresh. If account is currently inactive, note that execution waits for account activation.
+                </p>
+</div>
+</div>
+</form>
+</div>
+</div>
+<!-- Sidebar / Summary & Context Cards -->
+<div class="space-y-6">
+<!-- Validation Summary Card -->
+<div class="bg-surface-container-low rounded-xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-4">
+<div class="flex items-center gap-2 text-on-surface font-semibold font-headline">
+<span class="material-symbols-outlined text-primary text-[20px]">verified</span>
+<span>Validation Summary</span>
+</div>
+<div class="space-y-3 pt-2">
+<div class="flex items-center gap-3 text-sm">
+<div class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</div>
+<span class="text-on-surface">LDAP User Profile Verified</span>
+</div>
+<div class="flex items-center gap-3 text-sm">
+<div class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</div>
+<span class="text-on-surface">Catalogue Policy Match</span>
+</div>
+<div class="flex items-center gap-3 text-sm">
+<div class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+</div>
+<span class="text-on-surface-variant">Auto-Approval Eligibility (Pending Review)</span>
+</div>
+</div>
+<div class="p-4 bg-surface rounded-xl mt-4">
+<div class="text-xs font-semibold text-on-surface uppercase tracking-wider mb-1 font-label">Estimated SLA</div>
+<div class="text-lg font-bold font-headline text-primary">~ 4 Working Hours</div>
+<p class="text-xs text-on-surface-variant mt-1">Routed automatically to IT Security &amp; Academic Senate.</p>
+</div>
+</div>
+<!-- Quick Help Card -->
+<div class="bg-surface-container-low rounded-xl p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-3">
+<div class="flex items-center gap-2 text-on-surface font-semibold font-headline">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">help</span>
+<span>Need Assistance?</span>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+            If you require customized access scopes not found in the governed catalogue, submit an exceptional variance ticket through the service desk.
+          </p>
+<a class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline pt-1" href="#">
+<span>Read Role Provisioning Guidelines</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+<!-- Success Notification Modal (Hidden by default) -->
+<div class="fixed inset-0 bg-black/20 backdrop-blur-sm z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300" id="success-modal">
+<div class="bg-surface-container-low rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[24px]">task_alt</span>
+</div>
+<h3 class="text-xl font-bold font-headline text-on-surface mb-2">Request Submitted Successfully</h3>
+<p class="text-sm text-on-surface-variant mb-6">Your access request for Dr. Evelyn Vance has been registered under ID <span class="text-on-surface font-semibold">#REQ-88421</span>. You will receive notifications upon approval.</p>
+<button class="w-full py-3 bg-primary text-on-primary font-semibold rounded-xl shadow-[0_4px_12px_rgba(31,111,235,0.3)] hover:opacity-95 transition-all text-sm font-label" onclick="hideSuccessModal()">
+        Done
+      </button>
+</div>
+</div>
+<script>
+    function showSuccessModal() {
+      const modal = document.getElementById('success-modal');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.querySelector('div').classList.remove('scale-95');
+      modal.querySelector('div').classList.add('scale-100');
+    }
+
+    function hideSuccessModal() {
+      const modal = document.getElementById('success-modal');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modal.querySelector('div').classList.remove('scale-100');
+      modal.querySelector('div').classList.add('scale-95');
+    }
+  </script>
+</div></main></div></body></html>

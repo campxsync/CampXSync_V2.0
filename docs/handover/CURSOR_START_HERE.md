@@ -2,15 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-01 (CADM-02 Closure Wave A; counts 25/14/3; not pushed)
+**Last current-state refresh:** 2026-12-02 (CADM-03 Checkpoint 1 — S0/S1 delivered; STOP for B3 + reuse-or-new; not pushed)
 
 ---
 
 ## What to do next
 
-1. Owner review of `docs/cadm/cadm-02/CADM-02_CLOSURE_WAVE_A_REPORT.md`.
-2. Wave B: R08 seed after D-02; optional live Auth ban; US-032 live revoke runbook.
-3. US-040…042 remain **Held** until CADM-03 exists. Push **not** authorized unless you say so.
+1. **Owner Checkpoint 1** for CADM-03: confirm B3 first-release role allowlist + reuse-or-new shared-IAM assignment function — see `docs/cadm/cadm-03/CHECKPOINT1_REPORT.md`.
+2. After Checkpoint 1 reply: CADM-03 S2 then S3 (US-017…033). Delegation US-034…038 stay HOLD until B1.
+3. CADM-02 Final Seven / Academic Modules contract remains blocked separately (`docs/cadm/cadm-02/final_seven/ACADEMIC_MODULES_CONTRACT_ESCALATION.md`). Push **not** authorized unless you say so.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 
@@ -18,16 +18,17 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 
 ## 1. Current State in 10 Bullets (context)
 
-1. **Branch:** `feature/java-backend-integration` — Closure Wave A local; **not pushed**; HEAD `e802623` + uncommitted Wave A work.
-2. **CADM-02 counts:** **25 COMPLETE / 14 PARTIAL / 3 HELD** after Wave A (baseline was 14/25/3).
-3. **R05:** distinct `principal` UI bucket; headed **6/6** `evidence/wave_a/r05`.
-4. **Auth:** invite/create + deactivate/reactivate (`ban_duration`) supported; resend + session revoke **NOT_SUPPORTED**.
-5. **CADM-03:** **NOT FOUND** — US-040…042 Held.
-6. **Stitch runtime index:** `evidence/wave_a/stitch/STITCH_RUNTIME_COMPARISON_INDEX.md` (8/8).
-7. **FORCE RLS** on `core.colleges`: still **false**.
-8. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
-9. **Personas:** R08 still missing (Academic Modules contract NOT FOUND); R05 verified for CADM-02 view.
-10. **Next:** Owner Wave A review; Wave B R08/live Auth/US-032.
+1. **Branch:** `feature/java-backend-integration` — CADM-03 S0/S1 local; **not pushed**.
+2. **CADM-03:** service `:8109` `/api/v1/cadm/03`; schema `cadm03` FORCE RLS; additive `cadm03.*` keys hash-proved.
+3. **CADM-03 Checkpoint 1:** STOP — owner B3 allowlist + NEW shared-IAM function recommendation.
+4. **Stitch:** eight screens under `docs/design/stitch/cadm-03/` (project `1979142168471990840`).
+5. **S1 headed:** `evidence/s1/DEMO.md` — **14/14 PASS** (R04/R05/R31 + R08/R03 refuse).
+6. **CADM-02 counts (unchanged):** **31 COMPLETE / 7 PARTIAL / 3 HELD / 1 N/A**; Final Seven still blocked on Academic Modules.
+7. **Allowlist:** `CAMPX_CADM03_ALLOWLIST` default empty until B3.
+8. **Delegation:** US-034…038 HOLD B1.
+9. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
+10. **Next:** Owner Checkpoint 1 reply → S2/S3.
+
 ---
 
 ## 2. File Map & Project Artifacts
