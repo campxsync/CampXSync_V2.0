@@ -2,16 +2,16 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-02 (CADM-03 CHANGES S4: B1 + plat lockdown + negatives; await APPROVED; not pushed)
+**Last current-state refresh:** 2026-12-02 (Handoff to Antigravity; await `APPROVED CADM-03-S4`; not pushed)
 
 ---
 
 ## What to do next
 
-1. **CADM-03 owner approval** for this slice (`APPROVED CADM-03-S4` or `CHANGES`).
-2. Delegation **US-034…038** stays **HOLD B1** until Option A is confirmed in clear text.
-3. Optional follow-up: wire IADM-08 persistence so `/platform/audit` lists `CADM03_*` (today `persistence=none`).
-4. CADM-02 Final Seven remains blocked on Academic Modules. Push **not** authorized unless you say so.
+1. Read **`docs/HANDOFF_CURSOR_TO_ANTIGRAVITY.md`** (full Cursor → Antigravity inventory).
+2. **CADM-03 owner approval** for the CHANGES S4 slice (`APPROVED CADM-03-S4` or `CHANGES`).
+3. Next engineering job after approval: CADM-03 proof pass gaps in the handoff §6 (US-023/025/026/028/029/030/037/013).
+4. Push **not** authorized unless the owner says so.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 

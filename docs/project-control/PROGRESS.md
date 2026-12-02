@@ -1,7 +1,12 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-02 (CADM-03 CHANGES S4: B1 Option A + plat EXECUTE lockdown + negatives; local commits; not pushed)
+**Updated:** 2026-12-02 (Handoff Cursor → Antigravity; CADM-03 CHANGES S4 local; not pushed)
+
+## Handoff — Cursor to Antigravity (02-12-2026)
+
+**Document:** [`docs/HANDOFF_CURSOR_TO_ANTIGRAVITY.md`](../HANDOFF_CURSOR_TO_ANTIGRAVITY.md)  
+Read-only inventory for the next agent: unpushed commits, pending approvals, stack facts, personas (no secrets), per-module counts, CADM-03 proof-pass gaps, working rules. **No push** until the owner says so.
 
 ## Owner decisions – CADM-03 Checkpoint 1 reply → S4 (02-12-2026)
 
