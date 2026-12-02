@@ -1,7 +1,7 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-02 (CADM-03 Checkpoint 1 reply → S2/S3/S4 + live apply/revoke; local commits; not pushed)
+**Updated:** 2026-12-02 (CADM-03 CHANGES S4: B1 Option A + plat EXECUTE lockdown + negatives; local commits; not pushed)
 
 ## Owner decisions – CADM-03 Checkpoint 1 reply → S4 (02-12-2026)
 

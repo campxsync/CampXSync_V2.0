@@ -24,19 +24,30 @@ public class PostgresCadm03Repository {
     public boolean isSubjectInCollege(Connection conn, UUID tenantId, UUID collegeId, UUID subjectUserId)
             throws SQLException {
         if (subjectUserId == null) return false;
-        String sql = "SELECT 1 FROM iam.user_profiles WHERE id = ? AND tenant_id = ? AND college_id = ? "
-                + "AND deleted_at IS NULL LIMIT 1";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setObject(1, subjectUserId);
-            ps.setObject(2, tenantId);
-            ps.setObject(3, collegeId);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next();
+        // Read under service_role: authenticated RLS on iam.user_profiles can hide peers from Registrar.
+        return withServiceRole(conn, new SqlCallable<Boolean>() {
+            @Override
+            public Boolean call() throws SQLException {
+                String sql = "SELECT 1 FROM iam.user_profiles up WHERE up.id = ? AND up.tenant_id = ? "
+                        + "AND up.deleted_at IS NULL AND ("
+                        + "  up.college_id = ? "
+                        + "  OR EXISTS ("
+                        + "    SELECT 1 FROM iam.role_assignments ra "
+                        + "    WHERE ra.user_id = up.id AND ra.tenant_id = up.tenant_id "
+                        + "      AND ra.college_id = ? AND ra.deleted_at IS NULL"
+                        + "  )"
+                        + ") LIMIT 1";
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setObject(1, subjectUserId);
+                    ps.setObject(2, tenantId);
+                    ps.setObject(3, collegeId);
+                    ps.setObject(4, collegeId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        return Boolean.valueOf(rs.next());
+                    }
+                }
             }
-        } catch (SQLException ex) {
-            if (isMissingRelation(ex)) return false;
-            throw ex;
-        }
+        });
     }
 
     public List<Map<String, Object>> listAssignments(UserSecurityContext ctx, Connection conn, UUID collegeId)
@@ -371,38 +382,69 @@ public class PostgresCadm03Repository {
         }
     }
 
+    /**
+     * Invokes shared IAM assign under {@code service_role} only — {@code authenticated} has no EXECUTE
+     * on {@code plat.cadm03_*}. JWT claims remain set for SECURITY DEFINER checks inside the function.
+     */
     public UUID callAssignRole(Connection conn, UUID subjectUserId, String roleCode, UUID tenantId,
                                UUID collegeId, UUID departmentId, Timestamp validFrom, Timestamp validTo,
                                String idempotencyKey) throws SQLException {
-        String sql = "SELECT plat.cadm03_assign_role(?, ?, ?, ?, ?, ?, ?, ?)";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setObject(1, subjectUserId);
-            ps.setString(2, roleCode);
-            ps.setObject(3, tenantId);
-            ps.setObject(4, collegeId);
-            if (departmentId == null) ps.setNull(5, Types.OTHER);
-            else ps.setObject(5, departmentId);
-            ps.setTimestamp(6, validFrom);
-            if (validTo == null) ps.setNull(7, Types.TIMESTAMP);
-            else ps.setTimestamp(7, validTo);
-            if (idempotencyKey == null || idempotencyKey.isEmpty()) ps.setNull(8, Types.VARCHAR);
-            else ps.setString(8, idempotencyKey);
-            try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                return (UUID) rs.getObject(1);
+        return withServiceRole(conn, new SqlCallable<UUID>() {
+            @Override
+            public UUID call() throws SQLException {
+                String sql = "SELECT plat.cadm03_assign_role(?, ?, ?, ?, ?, ?, ?, ?)";
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setObject(1, subjectUserId);
+                    ps.setString(2, roleCode);
+                    ps.setObject(3, tenantId);
+                    ps.setObject(4, collegeId);
+                    if (departmentId == null) ps.setNull(5, Types.OTHER);
+                    else ps.setObject(5, departmentId);
+                    ps.setTimestamp(6, validFrom);
+                    if (validTo == null) ps.setNull(7, Types.TIMESTAMP);
+                    else ps.setTimestamp(7, validTo);
+                    if (idempotencyKey == null || idempotencyKey.isEmpty()) ps.setNull(8, Types.VARCHAR);
+                    else ps.setString(8, idempotencyKey);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        rs.next();
+                        return (UUID) rs.getObject(1);
+                    }
+                }
             }
-        }
+        });
     }
 
     public boolean callRevokeRole(Connection conn, UUID iamAssignmentId, UUID tenantId, UUID collegeId)
             throws SQLException {
-        try (PreparedStatement ps = conn.prepareStatement("SELECT plat.cadm03_revoke_role(?, ?, ?)")) {
-            ps.setObject(1, iamAssignmentId);
-            ps.setObject(2, tenantId);
-            ps.setObject(3, collegeId);
-            try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                return rs.getBoolean(1);
+        return withServiceRole(conn, new SqlCallable<Boolean>() {
+            @Override
+            public Boolean call() throws SQLException {
+                try (PreparedStatement ps = conn.prepareStatement("SELECT plat.cadm03_revoke_role(?, ?, ?)")) {
+                    ps.setObject(1, iamAssignmentId);
+                    ps.setObject(2, tenantId);
+                    ps.setObject(3, collegeId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        rs.next();
+                        return Boolean.valueOf(rs.getBoolean(1));
+                    }
+                }
+            }
+        });
+    }
+
+    private interface SqlCallable<T> {
+        T call() throws SQLException;
+    }
+
+    private static <T> T withServiceRole(Connection conn, SqlCallable<T> work) throws SQLException {
+        try (java.sql.Statement st = conn.createStatement()) {
+            st.execute("SET LOCAL ROLE service_role");
+        }
+        try {
+            return work.call();
+        } finally {
+            try (java.sql.Statement st = conn.createStatement()) {
+                st.execute("SET LOCAL ROLE authenticated");
             }
         }
     }

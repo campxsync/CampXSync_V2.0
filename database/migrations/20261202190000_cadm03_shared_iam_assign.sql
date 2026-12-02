@@ -277,12 +277,15 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION plat.cadm03_assign_role(uuid, text, uuid, uuid, uuid, timestamptz, timestamptz, text) FROM PUBLIC;
+-- EXECUTE only for CADM-03 service path (SET LOCAL ROLE service_role). Not for authenticated.
+REVOKE ALL ON FUNCTION plat.cadm03_assign_role(uuid, text, uuid, uuid, uuid, timestamptz, timestamptz, text)
+  FROM PUBLIC, authenticated, anon;
 GRANT EXECUTE ON FUNCTION plat.cadm03_assign_role(uuid, text, uuid, uuid, uuid, timestamptz, timestamptz, text)
-  TO authenticated, service_role;
+  TO service_role;
 
-REVOKE ALL ON FUNCTION plat.cadm03_revoke_role(uuid, uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION plat.cadm03_revoke_role(uuid, uuid, uuid) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION plat.cadm03_revoke_role(uuid, uuid, uuid)
+  FROM PUBLIC, authenticated, anon;
+GRANT EXECUTE ON FUNCTION plat.cadm03_revoke_role(uuid, uuid, uuid) TO service_role;
 
 -- Ensure CADM-03 schema remains usable under SET LOCAL ROLE authenticated (RLS still applies).
 GRANT USAGE ON SCHEMA cadm03 TO authenticated, service_role;

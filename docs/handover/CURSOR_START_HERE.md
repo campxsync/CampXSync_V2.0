@@ -2,7 +2,7 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-02 (CADM-03 CP1 reply → S4 + live ACTIVE→REVOKED; not pushed)
+**Last current-state refresh:** 2026-12-02 (CADM-03 CHANGES S4: B1 + plat lockdown + negatives; await APPROVED; not pushed)
 
 ---
 

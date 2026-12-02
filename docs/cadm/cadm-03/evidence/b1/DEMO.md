@@ -1,14 +1,12 @@
 # CADM-03 B1 Registrar delegation — headed demo
 
-**Date:** 2026-12-02T10:59:00.256Z
-**Result:** FAIL (0 pass / 1 fail)
+**Date:** 2026-12-02T11:05:52.859Z
+**Result:** PASS (2 pass / 0 fail)
 
 | Step | Result | Detail |
 |---|---|---|
-| demo-exception | FAIL | page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/api/auth/test-session?role=college_admin&returnTo=%2Fcollege%2Faccess%2Fdelegations
-Call log:
-  - navigating to "http://localhost:3000/api/auth/test-session?role=college_admin&returnTo=%2Fcollege%2Faccess%2Fdelegations", waiting until "domcontentloaded"
- |
+| R04 delegations desk | PASS | form=1 section=1 |
+| R31 delegation view (no issue) | PASS | section=1 issue=0 |
 
 ## Screenshots
 
