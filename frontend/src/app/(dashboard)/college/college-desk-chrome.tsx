@@ -29,7 +29,12 @@ export type CadmDeskKey =
   | 'users-detail'
   | 'users-action'
   | 'users-roles'
-  | 'users-history';
+  | 'users-history'
+  | 'access'
+  | 'access-catalogue'
+  | 'access-assignments'
+  | 'access-assignment-detail'
+  | 'access-effective';
 
 export interface CadmDeskMeta {
   eyebrow: string;
@@ -192,6 +197,31 @@ export const CADM_DESK_META: Record<CadmDeskKey, CadmDeskMeta> = {
     eyebrow: 'CADM-02',
     title: 'User Administration History',
     description: 'R04 only. Audit references and field names — no personal values.',
+  },
+  access: {
+    eyebrow: 'CADM-03',
+    title: 'Roles & Access',
+    description: 'College-scoped role catalogue, assignments, and effective access — read paths only in Release 1.',
+  },
+  'access-catalogue': {
+    eyebrow: 'CADM-03',
+    title: 'Role Catalogue',
+    description: 'Roles that can be requested or assigned within college ceiling and allowlist rules.',
+  },
+  'access-assignments': {
+    eyebrow: 'CADM-03',
+    title: 'Role Assignments',
+    description: 'Recorded assignments with pending vs active status.',
+  },
+  'access-assignment-detail': {
+    eyebrow: 'CADM-03',
+    title: 'Assignment Detail',
+    description: 'Single assignment record and validity window.',
+  },
+  'access-effective': {
+    eyebrow: 'CADM-03',
+    title: 'Effective Access',
+    description: 'Active roles for a subject user after apply rules.',
   },
 };
 

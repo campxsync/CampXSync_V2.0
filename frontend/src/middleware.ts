@@ -181,14 +181,15 @@ export async function middleware(request: NextRequest) {
     '/college/account-provisioning',
     '/college/documents',
     '/college/guardians',
+    '/college/access',
   ];
   const registrarCanAccessCollegePath = (path: string) => {
     // Exact /college dashboard is College Admin only — bounce Registrar to lifecycle desk.
     if (path === '/college' || path === '/college/') return false;
     return registrarAllowedCollegePrefixes.some((p) => path === p || path.startsWith(`${p}/`));
   };
-  // CADM-02 R05 — Principal view desks only (profile + user administration). No manage elevation.
-  const principalAllowedCollegePrefixes = ['/college/profile', '/college/users'];
+  // CADM-02 R05 — Principal view desks (profile + user administration + CADM-03 access read). No manage elevation.
+  const principalAllowedCollegePrefixes = ['/college/profile', '/college/users', '/college/access'];
   const principalCanAccessCollegePath = (path: string) => {
     if (path === '/college' || path === '/college/') return false;
     return principalAllowedCollegePrefixes.some((p) => path === p || path.startsWith(`${p}/`));
