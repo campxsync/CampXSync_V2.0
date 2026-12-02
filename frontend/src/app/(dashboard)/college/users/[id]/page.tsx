@@ -401,7 +401,17 @@ export default function CollegeUserDetailPage() {
                   ))}
                 </ul>
               )}
-              <p className="text-xs text-slate-500">Role assignment is not available yet in this release.</p>
+              {!readOnly ? (
+                <Link
+                  href={`/college/access/request?targetUserId=${encodeURIComponent(userId)}`}
+                  data-testid="cadm02-request-role-link"
+                  className="inline-block text-sm text-[#1F6FEB] underline"
+                >
+                  Request role (CADM-03)
+                </Link>
+              ) : (
+                <p className="text-xs text-slate-500">Role requests are not available in read-only mode.</p>
+              )}
             </section>
           </>
         )}

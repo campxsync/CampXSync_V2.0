@@ -287,11 +287,16 @@ Write-Host "Starting CADM-03 Roles & Access Service on port 8109 (-Xms32m -Xmx96
 $cadm03Dir = "$baseDir\services\administration-services\cadm-03-roles-access-service"
 if (Test-Path "$cadm03Dir\classpath.txt") {
     $cadm03Cp = (Get-Content "$cadm03Dir\classpath.txt" -Raw).Trim()
+    if (-not $env:CAMPX_CADM03_ALLOWLIST) {
+        $env:CAMPX_CADM03_ALLOWLIST = "R08,R09,R10,R11,R33,R34,R35,R36,R39"
+    }
+    $cadm03Allowlist = $env:CAMPX_CADM03_ALLOWLIST
     $cadm03Proc = Start-Process -FilePath "java" -ArgumentList @(
         "-Xms32m",
         "-Xmx96m",
         "-Dcampx.persistence.mode=postgres",
         "-Dcampx.internal.auth.enabled=true",
+        "-Dcampx.cadm03.allowlist=$cadm03Allowlist",
         "-cp",
         "target\classes;$cadm03Cp",
         "com.campx.cadm.access.Cadm03Application",

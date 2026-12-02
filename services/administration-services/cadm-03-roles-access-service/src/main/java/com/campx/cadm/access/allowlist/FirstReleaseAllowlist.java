@@ -17,14 +17,32 @@ public final class FirstReleaseAllowlist {
 
     public static final String ENV_ALLOWLIST = "CAMPX_CADM03_ALLOWLIST";
 
+    private static volatile String testOverrideAllowlist;
+
     private FirstReleaseAllowlist() {
     }
 
+    /** Unit tests only — bypasses process env so CI/local shell env does not flake tests. */
+    public static void setTestOverrideAllowlist(String raw) {
+        testOverrideAllowlist = raw;
+    }
+
+    public static void clearTestOverrideAllowlist() {
+        testOverrideAllowlist = null;
+    }
+
     public static List<String> configuredRaw() {
+        if (testOverrideAllowlist != null) {
+            return parseList(testOverrideAllowlist);
+        }
         String raw = System.getenv(ENV_ALLOWLIST);
         if (raw == null || raw.trim().isEmpty()) {
             raw = System.getProperty("campx.cadm03.allowlist", "");
         }
+        return parseList(raw);
+    }
+
+    private static List<String> parseList(String raw) {
         if (raw == null || raw.trim().isEmpty()) {
             return Collections.emptyList();
         }

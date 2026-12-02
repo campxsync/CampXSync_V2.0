@@ -48,32 +48,49 @@ export default function CollegeAccessAssignmentsPage() {
   const [forbidden, setForbidden] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [payload, setPayload] = useState<AssignmentsPayload | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  async function loadAssignments() {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/college/access?view=assignments', { cache: 'no-store' });
+      const body = (await res.json().catch(() => ({}))) as AssignmentsPayload;
+      if (res.status === 403) {
+        setForbidden(true);
+        setError(String(body.detail || CADM03_STATE_COPY.forbidden));
+        return;
+      }
+      if (!res.ok) {
+        setError(String(body.detail || CADM03_STATE_COPY.network));
+        setPayload(body);
+        return;
+      }
+      setPayload(body);
+      setError(null);
+    } catch {
+      setError(CADM03_STATE_COPY.network);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    void (async () => {
-      setLoading(true);
-      try {
-        const res = await fetch('/api/college/access?view=assignments', { cache: 'no-store' });
-        const body = (await res.json().catch(() => ({}))) as AssignmentsPayload;
-        if (res.status === 403) {
-          setForbidden(true);
-          setError(String(body.detail || CADM03_STATE_COPY.forbidden));
-          return;
-        }
-        if (!res.ok) {
-          setError(String(body.detail || CADM03_STATE_COPY.network));
-          setPayload(body);
-          return;
-        }
-        setPayload(body);
-        setError(null);
-      } catch {
-        setError(CADM03_STATE_COPY.network);
-      } finally {
-        setLoading(false);
-      }
-    })();
+    void loadAssignments();
   }, []);
+
+  async function mutate(id: string, action: 'apply' | 'revoke') {
+    setBusyId(id);
+    try {
+      const path =
+        action === 'apply'
+          ? `/api/college/access/requests/${encodeURIComponent(id)}/apply`
+          : `/api/college/access/assignments/${encodeURIComponent(id)}/revoke`;
+      await fetch(path, { method: 'POST' });
+      await loadAssignments();
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   const items = Array.isArray(payload?.items) ? payload.items : [];
 
@@ -99,7 +116,8 @@ export default function CollegeAccessAssignmentsPage() {
                 <th className="py-2 pr-4">Role</th>
                 <th className="py-2 pr-4">Subject user</th>
                 <th className="py-2 pr-4">Status</th>
-                <th className="py-2">Detail</th>
+                <th className="py-2 pr-4">Detail</th>
+                <th className="py-2">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -108,7 +126,7 @@ export default function CollegeAccessAssignmentsPage() {
                   <td className="py-2 pr-4 font-mono">{row.roleCode || '—'}</td>
                   <td className="py-2 pr-4 break-all font-mono text-xs">{row.subjectUserId || '—'}</td>
                   <td className="py-2 pr-4">{statusBadge(row.status)}</td>
-                  <td className="py-2">
+                  <td className="py-2 pr-4">
                     {row.id ? (
                       <Link
                         href={`/college/access/assignments/${encodeURIComponent(row.id)}`}
@@ -120,6 +138,30 @@ export default function CollegeAccessAssignmentsPage() {
                     ) : (
                       '—'
                     )}
+                  </td>
+                  <td className="py-2 space-x-2">
+                    {row.status === 'APPROVED' && row.id ? (
+                      <button
+                        type="button"
+                        data-testid={`cadm03-apply-${row.id}`}
+                        disabled={busyId === row.id}
+                        onClick={() => void mutate(row.id!, 'apply')}
+                        className="rounded bg-[#1F6FEB] px-2 py-1 text-xs text-white"
+                      >
+                        Apply
+                      </button>
+                    ) : null}
+                    {row.status === 'ACTIVE' && row.id ? (
+                      <button
+                        type="button"
+                        data-testid={`cadm03-revoke-${row.id}`}
+                        disabled={busyId === row.id}
+                        onClick={() => void mutate(row.id!, 'revoke')}
+                        className="rounded bg-rose-800 px-2 py-1 text-xs text-white"
+                      >
+                        Revoke
+                      </button>
+                    ) : null}
                   </td>
                 </tr>
               ))}

@@ -10,10 +10,12 @@ public class FirstReleaseAllowlistTest {
     @After
     public void tearDown() {
         System.clearProperty("campx.cadm03.allowlist");
+        FirstReleaseAllowlist.clearTestOverrideAllowlist();
     }
 
     @Test
     public void defaultAllowlistIsEmpty() {
+        FirstReleaseAllowlist.setTestOverrideAllowlist("");
         Assert.assertTrue(FirstReleaseAllowlist.isAllowlistEmpty());
         Assert.assertTrue(FirstReleaseAllowlist.effectiveAllowlist().isEmpty());
         Assert.assertFalse(FirstReleaseAllowlist.wouldPermitAssignment("R10"));
@@ -21,7 +23,7 @@ public class FirstReleaseAllowlistTest {
 
     @Test
     public void configuredAllowlistIntersectsCeiling() {
-        System.setProperty("campx.cadm03.allowlist", "R10,R04,R27");
+        FirstReleaseAllowlist.setTestOverrideAllowlist("R10,R04,R27");
         Assert.assertFalse(FirstReleaseAllowlist.isAllowlistEmpty());
         Assert.assertEquals(1, FirstReleaseAllowlist.effectiveAllowlist().size());
         Assert.assertTrue(FirstReleaseAllowlist.effectiveAllowlist().contains("R10"));

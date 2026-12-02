@@ -1,6 +1,7 @@
 package com.campx.cadm.access.service;
 
 import com.campx.cadm.access.allowlist.FirstReleaseAllowlist;
+import com.campx.cadm.access.audit.SharedAuditHistoryReader;
 import com.campx.cadm.access.ceiling.CeilingReader;
 import com.campx.cadm.access.config.DatabaseConnectionManager;
 import com.campx.cadm.access.repository.PostgresCadm03Repository;
@@ -45,7 +46,7 @@ public class Cadm03DomainService {
         out.put("port", Integer.valueOf(8109));
         out.put("prefix", "/api/v1/cadm/03");
         out.put("schema", "cadm03");
-        out.put("mutations", "NOT_IMPLEMENTED");
+        out.put("mutations", "S2/S3");
         return out;
     }
 
@@ -98,10 +99,14 @@ public class Cadm03DomainService {
         out.put("activeAssignments", counts.get("ACTIVE"));
         out.put("permissionKeys", new ArrayList<String>(Cadm03PermissionMatrix.allKeys()));
         out.put("offlineKeysForRole", new ArrayList<String>(Cadm03PermissionMatrix.keysFor(scope.role)));
-        out.put("assignmentApplyAvailable", Boolean.FALSE);
+        boolean allowlistReady = !FirstReleaseAllowlist.isAllowlistEmpty();
+        out.put("assignmentApplyAvailable", Boolean.valueOf(allowlistReady));
         out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh");
         out.put("legacyV14Isolation", "CADM-03 never calls IADM-03 legacy V1.4 grant apply HTTP routes on port 8101");
-        out.put("message", "College roles and access — read paths only until shared-IAM apply function lands.");
+        out.put("sharedIamFunctions", "plat.cadm03_assign_role / plat.cadm03_revoke_role");
+        out.put("message", allowlistReady
+                ? "College roles and access — S2 mutations via shared IAM."
+                : "Configure CAMPX_CADM03_ALLOWLIST and apply migration for assign.");
         return out;
     }
 
@@ -163,6 +168,77 @@ public class Cadm03DomainService {
                         return repository.effectiveAccess(ctx, conn, scope.collegeId, subjectUserId);
                     }
                 });
+    }
+
+    public Map<String, Object> auditTrail(CollegeScopeGuard.Scope scope, String actionPrefix, int limit) {
+        requireDbPermission(scope, Cadm03PermissionMatrix.ACCESS_VIEW);
+        UserSecurityContext ctx = ctx(scope);
+        List<Map<String, Object>> items = ctx.executeInTransaction(db,
+                new UserSecurityContext.TransactionCallback<List<Map<String, Object>>>() {
+                    @Override
+                    public List<Map<String, Object>> execute(java.sql.Connection conn) throws java.sql.SQLException {
+                        try {
+                            return SharedAuditHistoryReader.listForCollege(
+                                    conn, scope.tenantId, scope.collegeId, actionPrefix, limit);
+                        } catch (java.sql.SQLException ex) {
+                            if (ex.getMessage() != null && ex.getMessage().toLowerCase().contains("audit.events")) {
+                                return new ArrayList<Map<String, Object>>();
+                            }
+                            throw ex;
+                        }
+                    }
+                });
+        Map<String, Object> out = withCollegeItems(scope, "audit-trail", items);
+        out.put("source", "audit.events (shared audit; CADM03_* prefix)");
+        out.put("readOnly", Boolean.TRUE);
+        return out;
+    }
+
+    public Map<String, Object> accessReview(CollegeScopeGuard.Scope scope, String statusFilter, String roleFilter,
+                                            Boolean expiredOnly) {
+        requireDbPermission(scope, Cadm03PermissionMatrix.ACCESS_VIEW);
+        UserSecurityContext ctx = ctx(scope);
+        List<Map<String, Object>> items = ctx.executeInTransaction(db,
+                new UserSecurityContext.TransactionCallback<List<Map<String, Object>>>() {
+                    @Override
+                    public List<Map<String, Object>> execute(java.sql.Connection conn) throws java.sql.SQLException {
+                        return repository.listAssignmentsFiltered(
+                                conn, scope.collegeId, statusFilter, roleFilter, expiredOnly);
+                    }
+                });
+        Map<String, Object> out = withCollegeItems(scope, "access-review", items);
+        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh");
+        out.put("manualRevokeFromList", Boolean.TRUE);
+        return out;
+    }
+
+    public Map<String, Object> notificationQueue(CollegeScopeGuard.Scope scope) {
+        requireDbPermission(scope, Cadm03PermissionMatrix.ACCESS_VIEW);
+        Map<String, Object> overview = overview(scope);
+        Map<String, Object> counts = (Map<String, Object>) overview.get("statusCounts");
+        List<Map<String, Object>> queue = new ArrayList<Map<String, Object>>();
+        if (counts != null) {
+            addQueueItem(queue, "AWAITING_APPROVAL", counts.get("AWAITING_APPROVAL"), "Requests awaiting your approval");
+            addQueueItem(queue, "PENDING", counts.get("PENDING"), "Open role requests in your college");
+            addQueueItem(queue, "UNCONFIRMED", counts.get("UNCONFIRMED"), "Assignments needing confirmation");
+        }
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("collegeId", scope.collegeId.toString());
+        out.put("collection", "notifications");
+        out.put("items", queue);
+        out.put("inAppOnly", Boolean.TRUE);
+        out.put("queueFailureNeverBlocksAssignment", Boolean.TRUE);
+        return out;
+    }
+
+    private static void addQueueItem(List<Map<String, Object>> queue, String key, Object countObj, String label) {
+        int c = countObj instanceof Number ? ((Number) countObj).intValue() : 0;
+        if (c <= 0) return;
+        Map<String, Object> row = new LinkedHashMap<String, Object>();
+        row.put("kind", key);
+        row.put("count", Integer.valueOf(c));
+        row.put("label", label);
+        queue.add(row);
     }
 
     private List<Map<String, Object>> buildCatalogue(CollegeScopeGuard.Scope scope) {

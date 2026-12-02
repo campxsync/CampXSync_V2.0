@@ -12,7 +12,8 @@
 | JVM (stack script) | `-Xms32m -Xmx96m` |
 | Audit prefix | `CADM03_*` via shared `audit.log_event` (fail-closed) |
 | Permission keys | `cadm03.access.view`, `cadm03.request.submit`, `cadm03.request.approve`, `cadm03.assign.apply`, `cadm03.assign.revoke`, `cadm03.delegate.manage` |
-| Allowlist env | `CAMPX_CADM03_ALLOWLIST` — default **empty**; intersected with local `R04_PROHIBITED` ceiling |
+| Allowlist env | `CAMPX_CADM03_ALLOWLIST` = **`R08,R09,R10,R11,R33,R34,R35,R36,R39`** (DEV stack default); intersected with `R04_PROHIBITED` in Java; DB mirror `cadm03.release_allowlist` |
+| Shared IAM | `plat.cadm03_assign_role` / `plat.cadm03_revoke_role` — migration `20261202190000_cadm03_shared_iam_assign.sql` |
 | IADM-03 V1.4 | **Never called** — ceiling encoded locally in `CeilingReader` |
 
 ## Build
@@ -30,4 +31,4 @@ mvn -pl services/administration-services/cadm-03-roles-access-service dependency
 GET http://127.0.0.1:8109/api/v1/cadm/03/health
 ```
 
-Mutations (`POST`/`PUT`/`PATCH`/`DELETE`) return **501** until shared-IAM apply lands.
+S2 mutations: `POST /requests`, `POST /requests/{id}/cancel|approve|reject|apply`, `POST /assignments/{id}/revoke`.
