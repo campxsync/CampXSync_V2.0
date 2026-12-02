@@ -1,0 +1,25 @@
+{
+  "reqId": "1abb6050-c0d6-422b-9f1b-370c1c895ff1",
+  "emptyApiRes": {
+    "status": 400,
+    "body": {
+      "errorCode": "CADM03_BAD_REQUEST",
+      "detail": "A rejection reason between 3 and 500 characters is required.",
+      "action": "Roles & Access action",
+      "nextStep": "Try again or contact your institute administrator if this continues.",
+      "requestReference": "20650639-9eea-48d5-806e-09ca4b80b046"
+    }
+  },
+  "rejJson": {
+    "id": "1abb6050-c0d6-422b-9f1b-370c1c895ff1",
+    "status": "REJECTED",
+    "subjectUserId": "2e897b80-b275-48c6-9061-0ba86ea7d154",
+    "auditEventId": "9cbfcf3f-0e2c-4e5f-bd21-3c17cc968239"
+  },
+  "dbDecision": {
+    "decision": "REJECTED",
+    "reason": "Missing HOD endorsement for the requested term"
+  },
+  "shownStatus": "REJECTED",
+  "shownReason": "Missing HOD endorsement for the requested term"
+}

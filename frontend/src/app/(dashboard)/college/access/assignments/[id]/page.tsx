@@ -14,6 +14,16 @@ type DetailPayload = {
     subjectUserId?: string;
     roleCode?: string;
     status?: string;
+    reason?: string | null;
+    decisionReason?: string | null;
+    decision?: {
+      decision?: string;
+      reason?: string | null;
+      deciderUserId?: string | null;
+      createdAt?: string | null;
+    } | null;
+    targetAccountActive?: boolean;
+    wording?: string | null;
     validFrom?: string | null;
     validTo?: string | null;
   } | null;
@@ -119,6 +129,32 @@ export default function CollegeAccessAssignmentDetailPage() {
               <dt className="text-slate-500">Valid to</dt>
               <dd>{item.validTo || '—'}</dd>
             </div>
+            <div className="grid grid-cols-[10rem_1fr] gap-2">
+              <dt className="text-slate-500">Request reason</dt>
+              <dd data-testid="cadm03-request-reason-value">{item.reason || '—'}</dd>
+            </div>
+            {(item.decision || item.decisionReason) ? (
+              <>
+                <div className="grid grid-cols-[10rem_1fr] gap-2">
+                  <dt className="text-slate-500">Decision</dt>
+                  <dd data-testid="cadm03-decision-status">{item.decision?.decision || status || '—'}</dd>
+                </div>
+                <div className="grid grid-cols-[10rem_1fr] gap-2">
+                  <dt className="text-slate-500">Decision reason</dt>
+                  <dd data-testid="cadm03-decision-reason" className="break-words">
+                    {item.decisionReason || item.decision?.reason || '—'}
+                  </dd>
+                </div>
+              </>
+            ) : null}
+            {item.targetAccountActive === false && active ? (
+              <div
+                data-testid="cadm03-pending-activation-note"
+                className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950"
+              >
+                Assignment recorded — waits for account activation. No effective access until the account is activated.
+              </div>
+            ) : null}
           </dl>
         )}
         <div data-testid="cadm03-assignment-history" className="text-xs text-slate-500">

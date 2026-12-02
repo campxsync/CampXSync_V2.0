@@ -1,0 +1,53 @@
+{
+  "requestId": "96299f4a-7b75-4c97-8260-ba9243b0b135",
+  "gwBaseline": {
+    "status": 200,
+    "role": "STUDENT",
+    "roles": [
+      "STUDENT"
+    ]
+  },
+  "gwAfterAssign": {
+    "status": 200,
+    "role": "STUDENT",
+    "roles": [
+      "STUDENT"
+    ]
+  },
+  "gwAfterRevoke": {
+    "status": 200,
+    "role": "STUDENT",
+    "roles": [
+      "STUDENT"
+    ]
+  },
+  "uiMsg": "Request applied (ACTIVE). Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.",
+  "footerNote": "Role changes take effect at next sign-in/refresh for web pages (API gateway identity cache may lag up to 5 minutes for grants and revocations).",
+  "results": [
+    {
+      "step": "(a) student2 initially denied /faculty",
+      "ok": true,
+      "detail": "url=http://localhost:3000/access-denied?reason=forbidden gw={\"status\":200,\"role\":\"STUDENT\",\"roles\":[\"STUDENT\"]}"
+    },
+    {
+      "step": "(b) R04 assigns R10 -> ACTIVE + matched wording",
+      "ok": true,
+      "detail": "id=96299f4a-7b75-4c97-8260-ba9243b0b135 msg=\"Request applied (ACTIVE). Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.\" footer=\"Role changes take effect at next sign-in/refresh for web pages (API gateway identity cache may lag up to 5 minutes for grants and revocations).\""
+    },
+    {
+      "step": "(c) After sign-out/sign-in /faculty granted immediately (0s UI lag)",
+      "ok": true,
+      "detail": "url=http://localhost:3000/faculty gwAfterAssign={\"status\":200,\"role\":\"STUDENT\",\"roles\":[\"STUDENT\"]}"
+    },
+    {
+      "step": "(d) R04 revokes R10 in headed UI",
+      "ok": true,
+      "detail": "http=200"
+    },
+    {
+      "step": "(e) After revoke /faculty immediately denied (0s UI lag; Gateway cache recorded)",
+      "ok": true,
+      "detail": "immediateUrl=http://localhost:3000/access-denied?reason=forbidden deniedImmediate=true deniedRelogin=true gwAfterRevoke={\"status\":200,\"role\":\"STUDENT\",\"roles\":[\"STUDENT\"]}"
+    }
+  ]
+}

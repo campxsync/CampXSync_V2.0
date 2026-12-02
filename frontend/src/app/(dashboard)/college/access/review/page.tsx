@@ -118,7 +118,9 @@ export default function CollegeAccessReviewPage() {
                   <td className="py-2 pr-4">
                     {row.status}
                     {row.status === 'ACTIVE' ? (
-                      <span className="ml-2 block text-xs text-slate-500">takes effect at next sign-in/refresh</span>
+                      <span className="ml-2 block text-xs text-slate-500">
+                        takes effect at next sign-in/refresh (web pages; gateway cache up to 5 min)
+                      </span>
                     ) : null}
                   </td>
                   <td className="py-2">

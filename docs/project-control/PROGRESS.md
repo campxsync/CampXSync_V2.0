@@ -1,7 +1,22 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-02 (CADM-03 Proof Pass + Workhorse Takeover Inspection; local commit only; not pushed)
+**Updated:** 2026-12-03 (CADM-03 Defect Fix Pass; local commit only; not pushed)
+
+## CADM-03 Defect Fix Pass (03-12-2026)
+
+**Authorized by:** owner `CADM-03 DEFECT FIX PASS` prompt (`IMPLEMENT`, DEV `azulbaxszsqxymqmlwfe`, code changes restricted to Fix Items 1–4 across frontend role resolution, CADM-03 service, and CADM-03 screens; zero DDL, zero `api-gateway` cross-service edits, no push).  
+**Report:** [`docs/cadm/cadm-03/evidence/FIX_PASS_REPORT.md`](../cadm/cadm-03/evidence/FIX_PASS_REPORT.md)
+
+| Item | Result |
+|---|---|
+| Part A1 & A2 | `CADM-03-US-026` set `Partial` before fix and restored `Demo-verified` after Item 3 proof; confirmed commit `e5a7c91` swept in pre-existing uncommitted Wave A–C edits of `CampXSync_CADM-02_User_Stories.csv` (`38 ++--` lines) without rewriting history. |
+| Item 1 (`US-030` / `CADM-02 US-042`) | **Partial** (`fix_pass/us030/DEMO.md`, `us030_lag/lag_measurement.json`) — Unmodified baseline lag measured: assign `fe=153s` / `gw=174s`, revoke `fe=260s` / `gw=292s`. **Implemented** same-process Next.js `ROLE_RESOLUTION_CACHE` eviction on sign-in, sign-out, and CADM-03 BFF assign/apply/revoke (`0s` UI lag for assign & revoke, 5/5 PASS) + aligned wording. **Stopped** before changing `api-gateway` `IDENTITY_CACHE` (`300s` TTL, separate JVM) and reported in-boundary options to owner; `CADM-02-US-042` stays `HOLD (Release 2)`. |
+| Item 2 (`US-029` conflict) | **tested** / CSV `Demo-verified` (`fix_pass/us029/DEMO.md`) — Concurrent races return `409 CADM03_STATUS_CONFLICT` (zero `503`), write `CADM03_STATUS_CONFLICT` to `audit.events` (`2` rows), and leave zero half-applied DB state (7/7 PASS). |
+| Item 3 (`US-026` reject reason) | **tested** / CSV `Demo-verified` (`fix_pass/us026/DEMO.md`) — Required `3–500` char reject reason validated in API (`400`) & `/college/access/approvals` UI, stored in `cadm03.assignment_decisions`, and displayed on `/college/access/assignments/[id]` (6/6 PASS). |
+| Item 4 (`US-023` inactive wording) | **tested** / CSV `Demo-verified` (`proof_pass/us023/DEMO.md`) — Read-only `iam.user_profiles` check shows `"waits for account activation"` wording when target has no active sign-in account (`auth_id=null`, 5/5 PASS). |
+| Builds & suites | Maven `cadm-03-roles-access-service`: **35/35** tests passed (`0` failures, `0` skipped); Frontend `npx tsc --noEmit`: `0` errors. |
+| CADM-03 CSV counts | **Demo-verified 35** / **API-ready 0** / **Screen-ready 0** / **Partial 7** / **HOLD 0** (total 42). |
 
 ## CADM-03 Proof Pass & Workhorse Takeover (02-12-2026)
 

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { resolveUserRole } from '@/lib/auth/resolve-role';
+import { resolveUserRole, invalidateRoleCache } from '@/lib/auth/resolve-role';
 import { fetchFromGateway, GatewayAuthError } from '@/lib/api/gateway-client';
 
 export const dynamic = 'force-dynamic';
@@ -46,7 +46,11 @@ export async function POST(req: NextRequest, context: Params) {
       body: bodyText || undefined,
       headers: bodyText ? { 'Content-Type': 'application/json' } : undefined,
     });
-    return NextResponse.json(await res.json().catch(() => ({})), { status: res.status });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && typeof data?.subjectUserId === 'string' && data.subjectUserId) {
+      invalidateRoleCache(data.subjectUserId);
+    }
+    return NextResponse.json(data, { status: res.status });
   } catch (err) {
     if (err instanceof GatewayAuthError) {
       return NextResponse.json({ errorCode: err.code, detail: err.message }, { status: err.status });

@@ -2547,3 +2547,19 @@ Carry-over listed in close-out report. **Do not push.**
 - **Typecheck:** `Push-Location frontend; npx tsc --noEmit` (exit `0`, `0` errors).
 - **DEV DB test rows:** 10 `cadm03.assignment_requests`, 1 `cadm03.delegations`, 3 `cadm03.assignment_decisions`, 8 `iam.role_assignments` (all soft-deleted), 2 synthetic `iam.user_profiles` (both soft-deleted), `audit.events` `CADM03_*` entries.
 - **Section 3.2E:** Product code exception handling and logging service were not modified (zero product code changes in scope); proof-pass scripts/reports log diagnostics without `.env.audit` secrets, and documentation/CSVs were updated accurately.
+
+---
+
+## Entry — CADM-03 Defect Fix Pass (2026-12-03)
+
+**Task ID:** `CADM-03-DEFECT-FIX-PASS`  
+**Mode:** `IMPLEMENT` (DEV `azulbaxszsqxymqmlwfe`; product code changes restricted to Fix Items 1–4 in frontend role resolution, CADM-03 service, and CADM-03 screens; zero DDL, zero `api-gateway` cross-service edits, zero push)  
+**Full Report:** `docs/cadm/cadm-03/evidence/FIX_PASS_REPORT.md`
+
+- **Part A1 & A2:** Reverted `CADM-03-US-026` to `Partial` until Item 3 finished, then restored to `Demo-verified`; confirmed commit `e5a7c91` included pre-existing uncommitted Wave A–C edits of `docs/user-stories/CampXSync_CADM-02_User_Stories.csv` (`38 ++--` lines) without rewriting git history.
+- **Item 1 (`US-030` access lag & revocation; decides `CADM-02-US-042`):** Unmodified baseline lag measured (`cadm03_fix_us030_measure_lag.mjs`): assign `fe=153s` / `gw=174s`, revoke `fe=260s` / `gw=292s` (max `300s` TTL). Implemented same-process `ROLE_RESOLUTION_CACHE` eviction in Next.js on sign-in (`/api/auth/resolve`), sign-out (`DELETE /api/auth/test-session`), and CADM-03 assign/apply/revoke BFF routes plus updated wording (`cadm03_fix_us030_headed.mjs`, 5/5 PASS -> `0s` Next.js UI lag on grant & revoke). **STOPPED at `api-gateway` `IDENTITY_CACHE` boundary** (separate JVM, no existing invalidation path); in-boundary options (`15–30s` TTL, `TTL=0` bypass, UI-only eviction + wording, or approved cross-service invalidation) reported to owner. `CADM-03-US-030` stays `Partial` and `CADM-02-US-042` stays `HOLD (Release 2)`.
+- **Item 2 (`US-029` conflict):** `Cadm03MutationService.executeMutationTx` + `Cadm03Controller` now return safe `409 CADM03_STATUS_CONFLICT` and record `CADM03_STATUS_CONFLICT` in `audit.events` (`cadm03_fix_us029_race.mjs`, 7/7 PASS; `0` HTTP 503s).
+- **Item 3 (`US-026` reject reason):** Required `3–500` char reject reason with unsafe-payload check added in `Cadm03MutationService.reject` and `/college/access/approvals`, stored in `cadm03.assignment_decisions`, and displayed on `/college/access/assignments/[id]` (`cadm03_fix_us026_headed.mjs`, 6/6 PASS).
+- **Item 4 (`US-023` inactive account wording):** Added read-only `isSubjectSignInActive` check on `iam.user_profiles` (`status` + `cadm02Invite` + `last_seen_at`) and `"waits for account activation"` wording on request, detail, and effective screens (`cadm03_proof_us023_inactive_headed.mjs`, 5/5 PASS).
+- **Build & Checks:** `mvn clean test -pl services/administration-services/cadm-03-roles-access-service` (exit `0`, 35/35 passed, 0 skipped); `npx tsc --noEmit` (exit `0`, 0 errors). CSV updated (`35 Demo-verified / 7 Partial = 42`).
+- **Section 3.2E:** Exception handling (`409` concurrency, `400` reject reason), safe `CADM03_STATUS_CONFLICT` logging/audit without secrets, and documentation updated accurately.

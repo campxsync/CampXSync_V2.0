@@ -116,9 +116,16 @@ public class Cadm03Controller implements HttpHandler {
                 sendSafeError(exchange, wf.getHttpStatus(), wf.getErrorCode(), wf.getMessage(), method, path,
                         wf.getMessage(), traceId);
             } catch (RuntimeException ex) {
-                logger.error("CADM-03 mutation error path={} requestRef={}", path, traceId, ex);
-                sendSafeError(exchange, 503, "CADM03_SERVICE_UNAVAILABLE",
-                        "Roles and access action is temporarily unavailable.", method, path, ex.getMessage(), traceId);
+                if (isConflictException(ex)) {
+                    logger.warn("CADM-03 concurrency conflict path={} requestRef={}", path, traceId);
+                    sendSafeError(exchange, 409, "CADM03_STATUS_CONFLICT",
+                            "This request or assignment was updated concurrently. Reload and try again.",
+                            method, path, "CADM03_STATUS_CONFLICT", traceId);
+                } else {
+                    logger.error("CADM-03 mutation error path={} requestRef={}", path, traceId, ex);
+                    sendSafeError(exchange, 503, "CADM03_SERVICE_UNAVAILABLE",
+                            "Roles and access action is temporarily unavailable.", method, path, ex.getMessage(), traceId);
+                }
             }
             return;
         }
@@ -320,6 +327,10 @@ public class Cadm03Controller implements HttpHandler {
             if (n > 0) bos.write(buf, 0, n);
         }
         return bos.toByteArray();
+    }
+
+    private static boolean isConflictException(Throwable ex) {
+        return Cadm03MutationService.isStatusConflict(ex);
     }
 
     private static void sendSafeError(HttpExchange exchange, int status, String code, String detail,

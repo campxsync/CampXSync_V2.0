@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { isTestSessionAllowed } from '@/lib/auth/test-session-gate';
 import { loadAuditPersonaCredentials, AuditPersona } from '@/lib/auth/audit-credentials';
+import { invalidateRoleCache } from '@/lib/auth/resolve-role';
+import { createClient } from '@/lib/supabase/server';
 
 function buildLegacySession(role: string, authUserId?: string, email?: string) {
   if (role === 'college_admin') {
@@ -249,6 +251,10 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    if (jwt.userId) {
+      invalidateRoleCache(jwt.userId);
+    }
+
     const userSession = buildLegacySession(persona, jwt.userId, jwt.email);
     res.cookies.set('campx_test_session', JSON.stringify(userSession), {
       path: '/',
@@ -263,7 +269,25 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(req: NextRequest) {
+  try {
+    const rawCookie = req.cookies.get('campx_test_session')?.value;
+    if (rawCookie) {
+      const parsed = JSON.parse(rawCookie) as { id?: string };
+      if (parsed?.id) invalidateRoleCache(parsed.id);
+    }
+  } catch {
+    // ignore invalid test-session cookie during logout
+  }
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getUser();
+    if (data?.user?.id) {
+      invalidateRoleCache(data.user.id);
+    }
+  } catch {
+    // ignore if session already cleared
+  }
   const res = NextResponse.json({ success: true });
   res.cookies.delete('campx_test_session');
   return res;

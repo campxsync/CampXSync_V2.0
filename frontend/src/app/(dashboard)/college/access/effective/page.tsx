@@ -17,6 +17,9 @@ type EffectivePayload = {
   collegeId?: string;
   subjectUserId?: string;
   roles?: EffectiveRole[];
+  activeAssignments?: EffectiveRole[];
+  pendingRequests?: EffectiveRole[];
+  targetAccountActive?: boolean;
   schemaReady?: boolean;
   detail?: string;
   errorCode?: string;
@@ -72,7 +75,9 @@ export default function CollegeAccessEffectivePage() {
     }
   }
 
-  const roles = Array.isArray(payload?.roles) ? payload.roles : [];
+  const roles = Array.isArray(payload?.roles)
+    ? payload.roles
+    : [...(Array.isArray(payload?.activeAssignments) ? payload.activeAssignments : []), ...(Array.isArray(payload?.pendingRequests) ? payload.pendingRequests : [])];
   const schemaReady = payload?.schemaReady !== false;
 
   return (
@@ -113,6 +118,13 @@ export default function CollegeAccessEffectivePage() {
             state="unavailable"
             testId="cadm03-state-unavailable"
             message={CADM03_STATE_COPY.schemaNotReady}
+          />
+        )}
+        {!loading && !forbidden && !error && payload && payload.targetAccountActive === false && (
+          <Cadm03StateBanner
+            state="pending-activation"
+            testId="cadm03-pending-activation-note"
+            message="Account not yet active — recorded assignments wait for account activation and grant no effective access yet."
           />
         )}
         {!loading && !forbidden && !error && payload && schemaReady && roles.length === 0 && (

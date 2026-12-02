@@ -1,0 +1,602 @@
+{
+  "startedAt": "2026-12-02T13:19:34.577Z",
+  "targetUserId": "bdf7a805-ff27-4ecd-862e-4c0c7b7090ae",
+  "warmBaseline": {
+    "warmFe": {
+      "status": 200,
+      "role": "student",
+      "allowed": null
+    },
+    "warmGw": {
+      "status": 200,
+      "businessRole": "STUDENT",
+      "normalizedRole": "student",
+      "roles": [
+        "STUDENT"
+      ],
+      "userStatus": "ACTIVE",
+      "errorCode": null
+    },
+    "warmFac": {
+      "url": "http://localhost:3000/access-denied?reason=forbidden",
+      "denied": true
+    },
+    "warmedAt": "2026-12-02T13:20:04.940Z"
+  },
+  "assignment": {
+    "assignedAt": "2026-12-02T13:20:49.871Z",
+    "immediateAfterRelogin": {
+      "elapsedSec": 28,
+      "fe": {
+        "status": 200,
+        "role": "student",
+        "allowed": null
+      },
+      "gw": {
+        "status": 200,
+        "businessRole": "STUDENT",
+        "normalizedRole": "student",
+        "roles": [
+          "STUDENT"
+        ],
+        "userStatus": "ACTIVE",
+        "errorCode": null
+      },
+      "fac": {
+        "url": "http://localhost:3000/access-denied?reason=forbidden",
+        "denied": true
+      }
+    },
+    "frontendObservedSec": 153,
+    "gatewayObservedSec": 174,
+    "facultyPageAllowedAt": {
+      "elapsedSec": 153,
+      "url": "http://localhost:3000/faculty",
+      "denied": false
+    },
+    "polls": [
+      {
+        "elapsedSec": 43,
+        "fe": {
+          "status": 200,
+          "role": "student",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "STUDENT",
+          "normalizedRole": "student",
+          "roles": [
+            "STUDENT"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 58,
+        "fe": {
+          "status": 200,
+          "role": "student",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "STUDENT",
+          "normalizedRole": "student",
+          "roles": [
+            "STUDENT"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 74,
+        "fe": {
+          "status": 200,
+          "role": "student",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "STUDENT",
+          "normalizedRole": "student",
+          "roles": [
+            "STUDENT"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 90,
+        "fe": {
+          "status": 200,
+          "role": "student",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "STUDENT",
+          "normalizedRole": "student",
+          "roles": [
+            "STUDENT"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 106,
+        "fe": {
+          "status": 200,
+          "role": "student",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "STUDENT",
+          "normalizedRole": "student",
+          "roles": [
+            "STUDENT"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 121,
+        "fe": {
+          "status": 200,
+          "role": "student",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "STUDENT",
+          "normalizedRole": "student",
+          "roles": [
+            "STUDENT"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 137,
+        "fe": {
+          "status": 200,
+          "role": "student",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "STUDENT",
+          "normalizedRole": "student",
+          "roles": [
+            "STUDENT"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 153,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "STUDENT",
+          "normalizedRole": "student",
+          "roles": [
+            "STUDENT"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 174,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      }
+    ],
+    "requestId": "a5d44eaa-86bb-42bc-ab64-a614eb0319fa"
+  },
+  "revocation": {
+    "revokedAt": "2026-12-02T13:24:03.696Z",
+    "immediateAfterRelogin": {
+      "elapsedSec": 18,
+      "fe": {
+        "status": 200,
+        "role": "faculty",
+        "allowed": null
+      },
+      "gw": {
+        "status": 200,
+        "businessRole": "FACULTY",
+        "normalizedRole": "faculty",
+        "roles": [
+          "STUDENT",
+          "FACULTY"
+        ],
+        "userStatus": "ACTIVE",
+        "errorCode": null
+      },
+      "fac": {
+        "url": "http://localhost:3000/faculty",
+        "denied": false
+      }
+    },
+    "frontendObservedSec": 260,
+    "gatewayObservedSec": 292,
+    "facultyPageDeniedAt": {
+      "elapsedSec": 260,
+      "url": "http://localhost:3000/access-denied?reason=forbidden",
+      "denied": true
+    },
+    "polls": [
+      {
+        "elapsedSec": 33,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 48,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 63,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 78,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 93,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 108,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 123,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 139,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 154,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 169,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 184,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 199,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 214,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 229,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 245,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 260,
+        "fe": {
+          "status": 200,
+          "role": "student",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 277,
+        "fe": {
+          "status": 200,
+          "role": "student",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "STUDENT",
+            "FACULTY"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      },
+      {
+        "elapsedSec": 292,
+        "fe": {
+          "status": 200,
+          "role": "student",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "STUDENT",
+          "normalizedRole": "student",
+          "roles": [
+            "STUDENT"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      }
+    ]
+  },
+  "timeline": [],
+  "finishedAt": "2026-12-02T13:28:56.349Z"
+}

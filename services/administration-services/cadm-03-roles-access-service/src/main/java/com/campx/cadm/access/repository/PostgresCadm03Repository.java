@@ -21,6 +21,37 @@ import java.util.UUID;
  */
 public class PostgresCadm03Repository {
 
+    public boolean isSubjectSignInActive(Connection conn, UUID tenantId, UUID collegeId, UUID subjectUserId)
+            throws SQLException {
+        if (subjectUserId == null) return false;
+        return withServiceRole(conn, new SqlCallable<Boolean>() {
+            @Override
+            public Boolean call() throws SQLException {
+                String sql = "SELECT 1 FROM iam.user_profiles up "
+                        + "WHERE up.id = ? AND (? IS NULL OR up.tenant_id = ?) AND up.deleted_at IS NULL "
+                        + "AND upper(coalesce(up.status, '')) = 'ACTIVE' "
+                        + "AND NOT (coalesce(up.preferences->>'cadm02Invite', 'false') = 'true' AND up.last_seen_at IS NULL) "
+                        + "LIMIT 1";
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setObject(1, subjectUserId);
+                    if (tenantId == null) {
+                        ps.setNull(2, Types.OTHER);
+                        ps.setNull(3, Types.OTHER);
+                    } else {
+                        ps.setObject(2, tenantId);
+                        ps.setObject(3, tenantId);
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        return Boolean.valueOf(rs.next());
+                    }
+                } catch (SQLException ex) {
+                    if (isMissingRelation(ex)) return Boolean.FALSE;
+                    throw ex;
+                }
+            }
+        });
+    }
+
     public boolean isSubjectInCollege(Connection conn, UUID tenantId, UUID collegeId, UUID subjectUserId)
             throws SQLException {
         if (subjectUserId == null) return false;
@@ -121,6 +152,17 @@ public class PostgresCadm03Repository {
                     item.put("delegationId", null);
                 }
                 item.put("updatedAt", rs.getString("updated_at"));
+                Map<String, Object> decision = getLatestDecision(conn, requestId);
+                item.put("decision", decision);
+                item.put("decisionReason", decision == null ? null : decision.get("reason"));
+                UUID subjectId = UUID.fromString(String.valueOf(item.get("subjectUserId")));
+                boolean targetActive = ctx != null
+                        ? isSubjectSignInActive(conn, ctx.getTenantId(), collegeId, subjectId)
+                        : true;
+                item.put("targetAccountActive", Boolean.valueOf(targetActive));
+                if ("ACTIVE".equals(item.get("status")) && !targetActive) {
+                    item.put("wording", "Recorded — waits for account activation. No effective access until activated.");
+                }
                 item.put("history", listHistory(conn, requestId));
                 return item;
             }
@@ -132,6 +174,7 @@ public class PostgresCadm03Repository {
 
     public Map<String, Object> effectiveAccess(UserSecurityContext ctx, Connection conn, UUID collegeId, UUID subjectUserId)
             throws SQLException {
+        boolean targetActive = isSubjectSignInActive(conn, ctx != null ? ctx.getTenantId() : null, collegeId, subjectUserId);
         List<Map<String, Object>> active = new ArrayList<Map<String, Object>>();
         List<Map<String, Object>> pending = new ArrayList<Map<String, Object>>();
         String sql = "SELECT id, target_role_code, status, valid_from, valid_to, department_id, scope_type "
@@ -154,9 +197,15 @@ public class PostgresCadm03Repository {
                     row.put("scopeType", rs.getString("scope_type"));
                     String status = rs.getString("status");
                     if ("ACTIVE".equals(status)) {
-                        row.put("takesEffectAtNextSignInRefresh", Boolean.TRUE);
-                        row.put("wording", "Assigned — takes effect at next sign-in/refresh");
-                        active.add(row);
+                        if (targetActive) {
+                            row.put("takesEffectAtNextSignInRefresh", Boolean.TRUE);
+                            row.put("wording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.");
+                            active.add(row);
+                        } else {
+                            row.put("takesEffectAtNextSignInRefresh", Boolean.FALSE);
+                            row.put("wording", "Recorded — waits for account activation. No effective access until activated.");
+                            pending.add(row);
+                        }
                     } else {
                         pending.add(row);
                     }
@@ -169,6 +218,7 @@ public class PostgresCadm03Repository {
             throw ex;
         }
         Map<String, Object> out = emptyEffective(collegeId, subjectUserId, true);
+        out.put("targetAccountActive", Boolean.valueOf(targetActive));
         out.put("activeAssignments", active);
         out.put("pendingRequests", pending);
         out.put("authorizationNote",
@@ -241,7 +291,7 @@ public class PostgresCadm03Repository {
         out.put("activeAssignments", new ArrayList<Map<String, Object>>());
         out.put("pendingRequests", new ArrayList<Map<String, Object>>());
         out.put("schemaReady", Boolean.valueOf(schemaReady));
-        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh");
+        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.");
         return out;
     }
 
@@ -270,7 +320,7 @@ public class PostgresCadm03Repository {
                 && !"REJECTED".equals(status) && !"CANCELLED".equals(status) && !"EXPIRED".equals(status)));
         row.put("isActive", Boolean.valueOf("ACTIVE".equals(status)));
         if ("ACTIVE".equals(status)) {
-            row.put("wording", "Assigned — takes effect at next sign-in/refresh");
+            row.put("wording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.");
         }
         return row;
     }
@@ -361,6 +411,30 @@ public class PostgresCadm03Repository {
             ps.setObject(1, iamAssignmentId);
             ps.setObject(2, requestId);
             ps.executeUpdate();
+        }
+    }
+
+    public Map<String, Object> getLatestDecision(Connection conn, UUID requestId) throws SQLException {
+        String sql = "SELECT id, decider_user_id, decision, reason, audit_event_id, created_at "
+                + "FROM cadm03.assignment_decisions WHERE request_id = ? ORDER BY created_at DESC LIMIT 1";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, requestId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                Map<String, Object> out = new LinkedHashMap<String, Object>();
+                out.put("id", rs.getString("id"));
+                Object decider = rs.getObject("decider_user_id");
+                out.put("deciderUserId", decider == null ? null : decider.toString());
+                out.put("decision", rs.getString("decision"));
+                out.put("reason", rs.getString("reason"));
+                Object ae = rs.getObject("audit_event_id");
+                out.put("auditEventId", ae == null ? null : ae.toString());
+                out.put("createdAt", rs.getString("created_at"));
+                return out;
+            }
+        } catch (SQLException ex) {
+            if (isMissingRelation(ex)) return null;
+            throw ex;
         }
     }
 

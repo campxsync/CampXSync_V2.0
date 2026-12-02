@@ -1,21 +1,23 @@
 {
-  "inviteEmail": "cadm03.us023.1796212160923@demo.campxsync.test",
-  "invitedUserId": "74047e6b-f5e9-477e-b498-5ed7fb80fe72",
-  "requestId": "85b9e05b-513c-4e0b-847b-32dbb547eaba",
+  "inviteEmail": "cadm03.us023.1796236497891@demo.campxsync.test",
+  "invitedUserId": "31601f22-e1fa-431b-af30-d852caefd888",
+  "requestId": "e26a61c3-4c29-44c6-a7cf-2cafadae9305",
   "reqBody": {
-    "id": "85b9e05b-513c-4e0b-847b-32dbb547eaba",
+    "id": "e26a61c3-4c29-44c6-a7cf-2cafadae9305",
     "status": "ACTIVE",
-    "auditEventId": "1113d242-6982-4c27-869e-72ef4f8ac72d"
+    "subjectUserId": "31601f22-e1fa-431b-af30-d852caefd888",
+    "targetAccountActive": false,
+    "auditEventId": "211faec4-c130-473f-b9d3-e4ff94147dfb"
   },
-  "uiRequestMessage": "Request applied (ACTIVE). Assigned — takes effect at next sign-in/refresh.",
-  "uiEffectiveText": "Subject user ID Load effective access Loading…",
+  "uiRequestMessage": "Request recorded (ACTIVE) — waits for account activation. No effective access until the account is activated.",
+  "uiEffectiveText": "Subject user ID Load effective access",
   "postRow": {
     "profile_status": "ACTIVE",
     "auth_id": null,
-    "req_id": "85b9e05b-513c-4e0b-847b-32dbb547eaba",
+    "req_id": "e26a61c3-4c29-44c6-a7cf-2cafadae9305",
     "req_status": "ACTIVE",
-    "iam_assignment_id": "79b5c0bf-20e6-45d7-9df9-1a78bac9f2d1",
-    "iam_id": "79b5c0bf-20e6-45d7-9df9-1a78bac9f2d1",
+    "iam_assignment_id": "91de65e4-eead-41aa-a097-168af2ce0f2b",
+    "iam_id": "91de65e4-eead-41aa-a097-168af2ce0f2b",
     "deleted_at": null
   }
 }

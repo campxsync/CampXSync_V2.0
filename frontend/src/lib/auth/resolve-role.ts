@@ -69,7 +69,8 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
 }
 
   export const resolveUserRole = cache(async function resolveUserRole(
-    supabase: SupabaseClient
+    supabase: SupabaseClient,
+    options?: { bypassCache?: boolean }
   ): Promise<RoleResolutionResult> {
     // 1. Get authenticated user from test session cookie or Supabase session
     let user: any = null;
@@ -117,6 +118,9 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
     }
 
     const userId = user.id;
+    if (options?.bypassCache) {
+      ROLE_RESOLUTION_CACHE.delete(userId);
+    }
 
     // Check in-memory fast-cache to eliminate redundant PostgreSQL roundtrips.
     // Always re-check the subscription gate for institute sessions so PENDING ↔ ACTIVE

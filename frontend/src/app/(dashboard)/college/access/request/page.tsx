@@ -59,11 +59,17 @@ export default function CollegeAccessNewRequestPage() {
         return;
       }
       const st = String(body.status || 'SUBMITTED');
-      setMessage(
-        st === 'ACTIVE'
-          ? `Request applied (${st}). Assigned — takes effect at next sign-in/refresh.`
-          : `Request recorded (${st}).`
-      );
+      if (body.targetAccountActive === false) {
+        setMessage(
+          `Request recorded (${st}) — waits for account activation. No effective access until the account is activated.`
+        );
+      } else {
+        setMessage(
+          st === 'ACTIVE'
+            ? `Request applied (${st}). Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.`
+            : `Request recorded (${st}).`
+        );
+      }
     } catch {
       setError(CADM03_STATE_COPY.network);
     } finally {

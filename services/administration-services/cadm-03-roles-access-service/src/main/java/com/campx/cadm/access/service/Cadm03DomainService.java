@@ -101,7 +101,7 @@ public class Cadm03DomainService {
         out.put("offlineKeysForRole", new ArrayList<String>(Cadm03PermissionMatrix.keysFor(scope.role)));
         boolean allowlistReady = !FirstReleaseAllowlist.isAllowlistEmpty();
         out.put("assignmentApplyAvailable", Boolean.valueOf(allowlistReady));
-        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh");
+        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.");
         out.put("legacyV14Isolation", "CADM-03 never calls IADM-03 legacy V1.4 grant apply HTTP routes on port 8101");
         out.put("sharedIamFunctions", "plat.cadm03_assign_role / plat.cadm03_revoke_role");
         out.put("message", allowlistReady
@@ -118,7 +118,7 @@ public class Cadm03DomainService {
         out.put("ceilingSource", CeilingReader.ceilingSourceNote());
         out.put("allowlistEmpty", Boolean.valueOf(FirstReleaseAllowlist.isAllowlistEmpty()));
         out.put("readOnly", Boolean.TRUE);
-        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh");
+        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.");
         if (FirstReleaseAllowlist.isAllowlistEmpty()) {
             out.put("releaseNote", "First-release allowlist is empty until owner sets B3 — nothing is assignable.");
         }
@@ -136,7 +136,7 @@ public class Cadm03DomainService {
                     }
                 });
         Map<String, Object> out = withCollegeItems(scope, "assignments", items);
-        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh");
+        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.");
         return out;
     }
 
@@ -153,7 +153,7 @@ public class Cadm03DomainService {
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("collegeId", scope.collegeId.toString());
         out.put("item", item);
-        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh");
+        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.");
         out.put("historyIsWorkflowNotSharedAudit", Boolean.TRUE);
         return out;
     }
@@ -207,7 +207,7 @@ public class Cadm03DomainService {
                     }
                 });
         Map<String, Object> out = withCollegeItems(scope, "access-review", items);
-        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh");
+        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.");
         out.put("manualRevokeFromList", Boolean.TRUE);
         return out;
     }

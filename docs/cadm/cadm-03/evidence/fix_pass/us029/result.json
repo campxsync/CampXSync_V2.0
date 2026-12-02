@@ -1,0 +1,76 @@
+{
+  "race1": {
+    "race1": [
+      {
+        "status": 409,
+        "body": {
+          "errorCode": "CADM03_STATUS_CONFLICT",
+          "detail": "This request or assignment was updated concurrently. Reload and try again.",
+          "action": "Roles & Access action",
+          "nextStep": "Try again or contact your institute administrator if this continues.",
+          "requestReference": "4b26cabf-671a-4e98-a276-c4ff0d9a9917"
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "id": "559c02fa-bd75-446d-94a2-400289904d0e",
+          "status": "REVOKED",
+          "subjectUserId": "2e897b80-b275-48c6-9061-0ba86ea7d154",
+          "auditEventId": "79c43fba-d44b-4697-be90-f69621509c16"
+        }
+      }
+    ],
+    "db1": {
+      "status": "REVOKED",
+      "row_version": 6,
+      "iam_assignment_id": "bd650eed-b9dd-4926-a6ed-1270c535cd3a",
+      "deleted_at": "2026-12-02T18:23:57.254Z"
+    }
+  },
+  "race2": {
+    "race2": [
+      {
+        "op": "apply",
+        "status": 200,
+        "body": {
+          "id": "179a2a7f-445f-4281-9c62-296c7ced2476",
+          "status": "ACTIVE",
+          "subjectUserId": "2e897b80-b275-48c6-9061-0ba86ea7d154",
+          "auditEventId": "7dce8ca5-b5f6-4020-afb7-eddbc6732471"
+        }
+      },
+      {
+        "op": "cancel",
+        "status": 409,
+        "body": {
+          "errorCode": "CADM03_STATUS_CONFLICT",
+          "detail": "This request or assignment was updated concurrently. Reload and try again.",
+          "action": "Roles & Access action",
+          "nextStep": "Try again or contact your institute administrator if this continues.",
+          "requestReference": "9dfa898f-072a-41a0-b834-8a9200cf287b"
+        }
+      }
+    ],
+    "db2": {
+      "status": "ACTIVE",
+      "row_version": 6,
+      "iam_assignment_id": "6abfed14-34a8-49e7-a96c-da6230038d2b",
+      "deleted_at": null
+    }
+  },
+  "conflictAudit": [
+    {
+      "id": "777d40a5-ae50-42fa-a088-d564b10fad6a",
+      "action": "CADM03_STATUS_CONFLICT",
+      "status": "DENIED",
+      "created_at": "2026-12-02T18:24:08.943Z"
+    },
+    {
+      "id": "24f514dc-c80b-493b-bb9d-85b4e8e113b1",
+      "action": "CADM03_STATUS_CONFLICT",
+      "status": "DENIED",
+      "created_at": "2026-12-02T18:23:57.932Z"
+    }
+  ]
+}

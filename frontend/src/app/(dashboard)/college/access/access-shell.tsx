@@ -83,7 +83,7 @@ export function AccessDeskChrome({
         data-testid="cadm03-takes-effect-note"
         className="rounded border border-slate-200 bg-white px-4 py-2 text-xs text-slate-600"
       >
-        Assigned — takes effect at next sign-in/refresh
+        Role changes take effect at next sign-in/refresh for web pages (API gateway identity cache may lag up to 5 minutes for grants and revocations).
       </footer>
       {banner}
       {children}

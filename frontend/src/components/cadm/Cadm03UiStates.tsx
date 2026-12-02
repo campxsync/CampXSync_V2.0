@@ -31,6 +31,10 @@ export function cadm03ErrorMessage(body: { errorCode?: string; detail?: string }
       return 'An open request already exists for this person and role.';
     case 'CADM03_LAST_ADMIN':
       return 'You cannot revoke the last active College Admin.';
+    case 'CADM03_STATUS_CONFLICT':
+      return detail || 'This request or assignment was updated concurrently. Reload and try again.';
+    case 'CADM03_BAD_REQUEST':
+      return detail || 'Please check the required fields and try again.';
     case 'CADM03_UNCONFIRMED':
       return 'This change is unconfirmed — access is not active until confirmed.';
     case 'CADM03_FORBIDDEN':

@@ -5,6 +5,7 @@ import com.campx.cadm.access.audit.DurableAuditWriter;
 import com.campx.cadm.access.config.DatabaseConnectionManager;
 import com.campx.cadm.access.repository.PostgresCadm03Repository;
 import com.campx.cadm.access.security.Cadm03PermissionMatrix;
+import com.campx.cadm.access.security.Cadm03SafeErrors;
 import com.campx.cadm.access.security.CollegeScopeGuard;
 import com.campx.cadm.access.security.UserSecurityContext;
 import com.campx.cadm.access.util.Cadm03JsonBody;
@@ -30,6 +31,9 @@ public class Cadm03MutationService {
   public static final String ACTION_REVOKE = "CADM03_ASSIGN_REVOKE";
   public static final String ACTION_DELEGATION_ISSUE = "CADM03_DELEGATION_ISSUE";
   public static final String ACTION_DELEGATION_REVOKE = "CADM03_DELEGATION_REVOKE";
+  public static final String ACTION_CONFLICT = "CADM03_STATUS_CONFLICT";
+  private static final int REJECT_REASON_MIN = 3;
+  private static final int REJECT_REASON_MAX = 500;
 
   private final DatabaseConnectionManager db;
   private final PostgresCadm03Repository repository;
@@ -57,7 +61,7 @@ public class Cadm03MutationService {
     }
 
     UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
-    return ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<Map<String, Object>>() {
+    return executeMutationTx(scope, ctx, traceId, "submit", new UserSecurityContext.TransactionCallback<Map<String, Object>>() {
       @Override
       public Map<String, Object> execute(Connection conn) throws SQLException {
         ctx.requirePermission(conn, Cadm03PermissionMatrix.REQUEST_SUBMIT);
@@ -98,6 +102,7 @@ public class Cadm03MutationService {
         UUID auditId = auditOk(conn, ctx, scope.tenantId, ACTION_SUBMIT, "submit", traceId, "subject,role");
 
         boolean needsApproval = approvalRequired != null && approvalRequired.booleanValue();
+        boolean targetActive = repository.isSubjectSignInActive(conn, scope.tenantId, scope.collegeId, subject);
         UUID requestId = repository.insertRequest(conn, scope.tenantId, scope.collegeId, scope.userId,
             subject, roleCode, departmentId, departmentId == null ? "COLLEGE" : "DEPARTMENT",
             reason, needsApproval, idempotencyKey, delegationId);
@@ -117,6 +122,8 @@ public class Cadm03MutationService {
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("id", requestId.toString());
         out.put("status", status);
+        out.put("subjectUserId", subject.toString());
+        out.put("targetAccountActive", Boolean.valueOf(targetActive));
         out.put("auditEventId", auditId == null ? null : auditId.toString());
         return out;
       }
@@ -125,7 +132,7 @@ public class Cadm03MutationService {
 
   public Map<String, Object> cancel(CollegeScopeGuard.Scope scope, UUID requestId, String traceId) {
     UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
-    return ctx.executeInTransaction(db, conn -> {
+    return executeMutationTx(scope, ctx, traceId, String.valueOf(requestId), conn -> {
       ctx.requirePermission(conn, Cadm03PermissionMatrix.REQUEST_SUBMIT);
       Map<String, Object> row = repository.loadRequest(conn, scope.collegeId, requestId);
       if (row == null) throw notFound();
@@ -140,7 +147,7 @@ public class Cadm03MutationService {
       }
       UUID auditId = auditOk(conn, ctx, scope.tenantId, ACTION_CANCEL, "cancel", traceId, "requestId");
       repository.transitionStatus(conn, requestId, status, "CANCELLED", scope.userId, "cancelled", auditId);
-      return envelope(requestId, "CANCELLED", auditId);
+      return envelope(requestId, "CANCELLED", auditId, parseUuidField(row.get("subjectUserId")));
     });
   }
 
@@ -148,7 +155,7 @@ public class Cadm03MutationService {
     Map<String, String> fields = Cadm03JsonBody.parseStrings(bodyBytes);
     String reason = fields.get("reason");
     UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
-    return ctx.executeInTransaction(db, conn -> {
+    return executeMutationTx(scope, ctx, traceId, String.valueOf(requestId), conn -> {
       ctx.requirePermission(conn, Cadm03PermissionMatrix.REQUEST_APPROVE);
       Map<String, Object> row = repository.loadRequest(conn, scope.collegeId, requestId);
       if (row == null) throw notFound();
@@ -168,15 +175,15 @@ public class Cadm03MutationService {
           scope.userId, "APPROVED", reason, auditId);
       repository.transitionStatus(conn, requestId, "AWAITING_APPROVAL", "APPROVED", scope.userId, reason, auditId);
       String next = autoApplyIfAllowed(conn, ctx, scope, requestId, auditId, "APPROVED");
-      return envelope(requestId, next, auditId);
+      return envelope(requestId, next, auditId, subject);
     });
   }
 
   public Map<String, Object> reject(CollegeScopeGuard.Scope scope, UUID requestId, byte[] bodyBytes, String traceId) {
     Map<String, String> fields = Cadm03JsonBody.parseStrings(bodyBytes);
-    String reason = fields.get("reason");
+    String reason = validateRejectReason(fields.get("reason"));
     UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
-    return ctx.executeInTransaction(db, conn -> {
+    return executeMutationTx(scope, ctx, traceId, String.valueOf(requestId), conn -> {
       ctx.requirePermission(conn, Cadm03PermissionMatrix.REQUEST_APPROVE);
       Map<String, Object> row = repository.loadRequest(conn, scope.collegeId, requestId);
       if (row == null) throw notFound();
@@ -188,13 +195,13 @@ public class Cadm03MutationService {
       repository.insertDecision(conn, scope.tenantId, scope.collegeId, requestId,
           scope.userId, "REJECTED", reason, auditId);
       repository.transitionStatus(conn, requestId, "AWAITING_APPROVAL", "REJECTED", scope.userId, reason, auditId);
-      return envelope(requestId, "REJECTED", auditId);
+      return envelope(requestId, "REJECTED", auditId, parseUuidField(row.get("subjectUserId")));
     });
   }
 
   public Map<String, Object> apply(CollegeScopeGuard.Scope scope, UUID requestId, String traceId) {
     UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
-    return ctx.executeInTransaction(db, conn -> {
+    return executeMutationTx(scope, ctx, traceId, String.valueOf(requestId), conn -> {
       ctx.requirePermission(conn, Cadm03PermissionMatrix.ASSIGN_APPLY);
       if (FirstReleaseAllowlist.isAllowlistEmpty()) {
         auditDeny(conn, ctx, scope.tenantId, Cadm03RequestGuards.ALLOWLIST_EMPTY,
@@ -210,13 +217,13 @@ public class Cadm03MutationService {
       }
       UUID auditId = auditOk(conn, ctx, scope.tenantId, ACTION_APPLY, "apply", traceId, "requestId");
       String next = applyInternal(conn, ctx, scope, row, requestId, auditId);
-      return envelope(requestId, next, auditId);
+      return envelope(requestId, next, auditId, parseUuidField(row.get("subjectUserId")));
     });
   }
 
   public Map<String, Object> revoke(CollegeScopeGuard.Scope scope, UUID requestId, String traceId) {
     UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
-    return ctx.executeInTransaction(db, conn -> {
+    return executeMutationTx(scope, ctx, traceId, String.valueOf(requestId), conn -> {
       ctx.requirePermission(conn, Cadm03PermissionMatrix.ASSIGN_REVOKE);
       Map<String, Object> row = repository.loadRequest(conn, scope.collegeId, requestId);
       if (row == null) throw notFound();
@@ -261,7 +268,7 @@ public class Cadm03MutationService {
         }
       }
       repository.transitionStatus(conn, requestId, "ACTIVE", "REVOKED", scope.userId, "revoked", auditId);
-      return envelope(requestId, "REVOKED", auditId);
+      return envelope(requestId, "REVOKED", auditId, parseUuidField(row.get("subjectUserId")));
     });
   }
 
@@ -302,8 +309,11 @@ public class Cadm03MutationService {
       UUID iamId = repository.callAssignRole(conn, subject, roleCode, scope.tenantId, scope.collegeId,
           dept, new Timestamp(System.currentTimeMillis()), null, requestId.toString());
       repository.setIamAssignmentId(conn, requestId, iamId);
-      repository.transitionStatus(conn, requestId, "APPLYING", "ACTIVE", scope.userId,
-          "Assigned — takes effect at next sign-in/refresh", auditId);
+      boolean targetActive = repository.isSubjectSignInActive(conn, scope.tenantId, scope.collegeId, subject);
+      String activeNote = targetActive
+          ? "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes."
+          : "Role assignment recorded — waits for account activation";
+      repository.transitionStatus(conn, requestId, "APPLYING", "ACTIVE", scope.userId, activeNote, auditId);
       return "ACTIVE";
     } catch (SQLException ex) {
       repository.transitionStatus(conn, requestId, "APPLYING", "UNCONFIRMED", scope.userId,
@@ -338,11 +348,71 @@ public class Cadm03MutationService {
   }
 
   private static Map<String, Object> envelope(UUID id, String status, UUID auditId) {
+    return envelope(id, status, auditId, null);
+  }
+
+  private static Map<String, Object> envelope(UUID id, String status, UUID auditId, UUID subjectUserId) {
     Map<String, Object> out = new LinkedHashMap<String, Object>();
     out.put("id", id.toString());
     out.put("status", status);
+    if (subjectUserId != null) {
+      out.put("subjectUserId", subjectUserId.toString());
+    }
     out.put("auditEventId", auditId == null ? null : auditId.toString());
     return out;
+  }
+
+  public static String validateRejectReason(String raw) {
+    String trimmed = raw == null ? "" : raw.trim();
+    if (trimmed.length() < REJECT_REASON_MIN || trimmed.length() > REJECT_REASON_MAX) {
+      throw new Cadm03WorkflowException("CADM03_BAD_REQUEST",
+          "A rejection reason between 3 and 500 characters is required.", 400);
+    }
+    if (Cadm03SafeErrors.looksUnsafeForClient(trimmed)) {
+      throw new Cadm03WorkflowException("CADM03_BAD_REQUEST",
+          "Rejection reason must not contain tokens, passwords, or internal details.", 400);
+    }
+    return trimmed;
+  }
+
+  private <T> T executeMutationTx(CollegeScopeGuard.Scope scope, UserSecurityContext ctx, String traceId,
+                                  String entityRef, UserSecurityContext.TransactionCallback<T> work) {
+    try {
+      return ctx.executeInTransaction(db, work);
+    } catch (RuntimeException ex) {
+      if (isStatusConflict(ex)) {
+        try {
+          ctx.executeInTransaction(db, conn -> {
+            DurableAuditWriter.append(conn, ctx, scope.tenantId, ACTION_CONFLICT, entityRef,
+                "conflict", traceId, "status,row_version", "DENIED");
+            return Boolean.TRUE;
+          });
+        } catch (RuntimeException ignored) {
+          // Safe fallback: conflict HTTP 409 still returned even if secondary audit tx fails.
+        }
+        throw new Cadm03WorkflowException("CADM03_STATUS_CONFLICT",
+            "This request or assignment was updated concurrently. Reload and try again.", 409);
+      }
+      throw ex;
+    }
+  }
+
+  public static boolean isStatusConflict(Throwable ex) {
+    Throwable cur = ex;
+    while (cur != null) {
+      String msg = cur.getMessage();
+      if (msg != null && (msg.contains("CADM03_STATUS_CONFLICT") || msg.contains("CADM03_DELEGATION_STATUS_CONFLICT"))) {
+        return true;
+      }
+      if (cur instanceof SQLException) {
+        String state = ((SQLException) cur).getSQLState();
+        if ("40001".equals(state) || "40P01".equals(state)) {
+          return true;
+        }
+      }
+      cur = cur.getCause();
+    }
+    return false;
   }
 
   public Map<String, Object> issueDelegation(CollegeScopeGuard.Scope scope, byte[] bodyBytes, String traceId) {
@@ -400,7 +470,7 @@ public class Cadm03MutationService {
 
   public Map<String, Object> revokeDelegationRecord(CollegeScopeGuard.Scope scope, UUID delegationId, String traceId) {
     UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
-    return ctx.executeInTransaction(db, conn -> {
+    return executeMutationTx(scope, ctx, traceId, String.valueOf(delegationId), conn -> {
       ctx.requirePermission(conn, Cadm03PermissionMatrix.DELEGATE_MANAGE);
       Map<String, Object> row = repository.loadDelegation(conn, scope.collegeId, delegationId);
       if (row == null) throw notFound();

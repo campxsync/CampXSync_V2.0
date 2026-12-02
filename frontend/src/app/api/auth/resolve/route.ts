@@ -24,7 +24,7 @@ function getAuthorizedDestination(role: string, returnTo: string | null): string
 export async function GET(req: NextRequest) {
   try {
     const supabase = await createClient();
-    const resolution = await resolveUserRole(supabase);
+    const resolution = await resolveUserRole(supabase, { bypassCache: true });
 
     if (!resolution.success) {
       return NextResponse.json({
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
     }
 
     const supabase = await createClient();
-    const resolution = await resolveUserRole(supabase);
+    const resolution = await resolveUserRole(supabase, { bypassCache: true });
 
     if (!resolution.success) {
       return NextResponse.json({
