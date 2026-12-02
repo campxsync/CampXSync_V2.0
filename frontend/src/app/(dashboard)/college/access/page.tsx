@@ -15,6 +15,10 @@ type OverviewPayload = {
   permissionKeys?: string[];
   offlineKeysForRole?: string[];
   assignmentApplyAvailable?: boolean;
+  statusCounts?: Record<string, number>;
+  pendingRequests?: number;
+  awaitingApproval?: number;
+  activeAssignments?: number;
   message?: string;
   detail?: string;
   errorCode?: string;
@@ -105,6 +109,7 @@ export default function CollegeAccessOverviewPage() {
               testId="cadm03-overview-keys"
               items={data.offlineKeysForRole}
             />
+            <OverviewNotifications data={data} />
             <p className="text-sm text-slate-700">{data.message}</p>
             <div className="flex flex-wrap gap-2 text-sm">
               <Link
@@ -129,6 +134,24 @@ export default function CollegeAccessOverviewPage() {
         )}
       </section>
     </AccessDeskChrome>
+  );
+}
+
+function OverviewNotifications({ data }: { data: OverviewPayload }) {
+  const counts = data.statusCounts || {};
+  const awaiting = Number(counts.AWAITING_APPROVAL || data.awaitingApproval || 0);
+  const pending = Number(counts.PENDING || data.pendingRequests || 0);
+  const active = Number(counts.ACTIVE || data.activeAssignments || 0);
+  if (awaiting === 0 && pending === 0 && active === 0) return null;
+  return (
+    <div data-testid="cadm03-notification-queue" className="rounded border border-slate-200 bg-white p-3 text-sm">
+      <p className="text-xs uppercase tracking-wide text-slate-500">In-app queue (this college)</p>
+      <ul className="mt-2 list-inside list-disc text-slate-800">
+        {awaiting > 0 && <li data-testid="cadm03-notify-awaiting">{awaiting} awaiting approval</li>}
+        {pending > 0 && <li data-testid="cadm03-notify-pending">{pending} open requests</li>}
+        {active > 0 && <li data-testid="cadm03-notify-active">{active} active assignments</li>}
+      </ul>
+    </div>
   );
 }
 

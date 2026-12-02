@@ -1,7 +1,7 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-02 (CADM-03 Checkpoint 1 — S0/S1 delivered; STOP for owner B3 + reuse-or-new; not pushed)
+**Updated:** 2026-12-02 (CADM-03 S2/S3/S4 slice — B3 applied; local commits; not pushed)
 
 ## Owner decisions – CADM-03 Checkpoint 1 (S0/S1) (02-12-2026)
 
@@ -15,8 +15,10 @@
 | Keys / schema | Additive `cadm03.*` + `cadm03` FORCE RLS; non-cadm03 hashes MATCH |
 | Stitch | `docs/design/stitch/cadm-03/` project `1979142168471990840` |
 | S1 headed | `evidence/s1/DEMO.md` **14/14 PASS** |
-| B3 / reuse-or-new | Recommended role list + **NEW** shared-IAM function — await owner |
-| S2/S3 | Not started until Checkpoint 1 reply |
+| B3 allowlist | **APPROVED** — nine codes; `evidence/B3_ALLOWLIST_SOD_CHECK.md` |
+| Shared IAM | `evidence/US027_SHARED_IAM.md`; plat functions on DEV |
+| S2/S3 | Mutations + guards; Maven **24/24**; `evidence/s2/DEMO.md` |
+| S4 | Audit/review/notifications; `evidence/S4_CLOSEOUT.md`; IAM cycle **gap** |
 | US-034…038 | HOLD B1 |
 
 ## Owner decisions – CADM-02 Final Seven (D-02/D-04) (02-12-2026)

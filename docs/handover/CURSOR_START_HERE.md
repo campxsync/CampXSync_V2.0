@@ -2,14 +2,14 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-02 (CADM-03 Checkpoint 1 — S0/S1 delivered; STOP for B3 + reuse-or-new; not pushed)
+**Last current-state refresh:** 2026-12-02 (CADM-03 S2/S3/S4 — B3 allowlist + shared IAM; S4 partial on live IAM cycle; not pushed)
 
 ---
 
 ## What to do next
 
-1. **Owner Checkpoint 1** for CADM-03: confirm B3 first-release role allowlist + reuse-or-new shared-IAM assignment function — see `docs/cadm/cadm-03/CHECKPOINT1_REPORT.md`.
-2. After Checkpoint 1 reply: CADM-03 S2 then S3 (US-017…033). Delegation US-034…038 stay HOLD until B1.
+1. **CADM-03 owner approval** for this S2/S3/S4 slice (`APPROVED CADM-03-S4` or changes). Optional headed apply→revoke on DEV when a subject user id is chosen.
+2. Delegation **US-034…038** stays **HOLD B1** until owner confirms issuer.
 3. CADM-02 Final Seven / Academic Modules contract remains blocked separately (`docs/cadm/cadm-02/final_seven/ACADEMIC_MODULES_CONTRACT_ESCALATION.md`). Push **not** authorized unless you say so.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
@@ -20,14 +20,14 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 
 1. **Branch:** `feature/java-backend-integration` — CADM-03 S0/S1 local; **not pushed**.
 2. **CADM-03:** service `:8109` `/api/v1/cadm/03`; schema `cadm03` FORCE RLS; additive `cadm03.*` keys hash-proved.
-3. **CADM-03 Checkpoint 1:** STOP — owner B3 allowlist + NEW shared-IAM function recommendation.
+3. **CADM-03:** B3 allowlist live; S2/S3 mutations via `plat.cadm03_*`; S4 audit/review desks; live IAM read-back **pending** first assignment row on DEV.
 4. **Stitch:** eight screens under `docs/design/stitch/cadm-03/` (project `1979142168471990840`).
 5. **S1 headed:** `evidence/s1/DEMO.md` — **14/14 PASS** (R04/R05/R31 + R08/R03 refuse).
 6. **CADM-02 counts (unchanged):** **31 COMPLETE / 7 PARTIAL / 3 HELD / 1 N/A**; Final Seven still blocked on Academic Modules.
-7. **Allowlist:** `CAMPX_CADM03_ALLOWLIST` default empty until B3.
+7. **Allowlist:** nine R08–R39 codes via `CAMPX_CADM03_ALLOWLIST` + `cadm03.release_allowlist`.
 8. **Delegation:** US-034…038 HOLD B1.
 9. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
-10. **Next:** Owner Checkpoint 1 reply → S2/S3.
+10. **Next:** Owner slice approval; optional full apply→revoke demo + IADM-08 CADM03 search screenshot.
 
 ---
 

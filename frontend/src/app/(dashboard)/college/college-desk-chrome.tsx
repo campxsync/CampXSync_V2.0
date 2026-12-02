@@ -34,7 +34,11 @@ export type CadmDeskKey =
   | 'access-catalogue'
   | 'access-assignments'
   | 'access-assignment-detail'
-  | 'access-effective';
+  | 'access-effective'
+  | 'access-request'
+  | 'access-approvals'
+  | 'access-review'
+  | 'access-audit';
 
 export interface CadmDeskMeta {
   eyebrow: string;
@@ -201,7 +205,7 @@ export const CADM_DESK_META: Record<CadmDeskKey, CadmDeskMeta> = {
   access: {
     eyebrow: 'CADM-03',
     title: 'Roles & Access',
-    description: 'College-scoped role catalogue, assignments, and effective access — read paths only in Release 1.',
+    description: 'College-scoped catalogue, requests, approvals, assign/revoke, and audit — via API Gateway.',
   },
   'access-catalogue': {
     eyebrow: 'CADM-03',
@@ -222,6 +226,26 @@ export const CADM_DESK_META: Record<CadmDeskKey, CadmDeskMeta> = {
     eyebrow: 'CADM-03',
     title: 'Effective Access',
     description: 'Active roles for a subject user after apply rules.',
+  },
+  'access-request': {
+    eyebrow: 'CADM-03',
+    title: 'New Role Request',
+    description: 'Submit a college role assignment request for a subject user.',
+  },
+  'access-approvals': {
+    eyebrow: 'CADM-03',
+    title: 'Approval Queue',
+    description: 'Principal review for ceiling-marked assignment requests.',
+  },
+  'access-review': {
+    eyebrow: 'CADM-03',
+    title: 'Access Review',
+    description: 'Filter active and expired assignments; revoke from the list.',
+  },
+  'access-audit': {
+    eyebrow: 'CADM-03',
+    title: 'Audit Trail',
+    description: 'College-scoped CADM03_* events from shared audit.',
   },
 };
 

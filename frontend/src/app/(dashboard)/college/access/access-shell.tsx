@@ -15,10 +15,14 @@ const S1_LINKS: NavLink[] = [
   { href: '/college/access', label: 'Access overview', slug: 'overview' },
   { href: '/college/access/catalogue', label: 'Role catalogue', slug: 'catalogue' },
   { href: '/college/access/assignments', label: 'Assignments', slug: 'assignments' },
+  { href: '/college/access/request', label: 'New request', slug: 'request' },
+  { href: '/college/access/approvals', label: 'Approvals', slug: 'approvals' },
   { href: '/college/access/effective', label: 'Effective access', slug: 'effective' },
+  { href: '/college/access/review', label: 'Access review', slug: 'review' },
+  { href: '/college/access/audit', label: 'Audit trail', slug: 'audit' },
 ];
 
-const LATER_LINKS = ['Approvals', 'Delegations', 'New request', 'Review'];
+const LATER_LINKS = ['Delegations'];
 
 export function AccessDeskChrome({
   deskKey,

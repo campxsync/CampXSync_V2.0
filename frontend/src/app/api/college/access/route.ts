@@ -57,6 +57,27 @@ export async function GET(req: NextRequest) {
       }
       path = `/api/v1/cadm/03/effective-access?subjectUserId=${encodeURIComponent(subjectUserId)}`;
       break;
+    case 'audit':
+      path = '/api/v1/cadm/03/audit-trail';
+      if (searchParams.get('actionPrefix')) {
+        path += `?actionPrefix=${encodeURIComponent(searchParams.get('actionPrefix')!)}`;
+      }
+      break;
+    case 'review': {
+      const q = new URLSearchParams();
+      const status = searchParams.get('status');
+      const role = searchParams.get('role');
+      const expiredOnly = searchParams.get('expiredOnly');
+      if (status) q.set('status', status);
+      if (role) q.set('role', role);
+      if (expiredOnly) q.set('expiredOnly', expiredOnly);
+      const qs = q.toString();
+      path = `/api/v1/cadm/03/access-review${qs ? `?${qs}` : ''}`;
+      break;
+    }
+    case 'notifications':
+      path = '/api/v1/cadm/03/notifications';
+      break;
     default:
       return NextResponse.json({ errorCode: 'BAD_REQUEST', detail: 'Unknown view' }, { status: 400 });
   }
@@ -85,12 +106,4 @@ export async function GET(req: NextRequest) {
       { status: 503 }
     );
   }
-}
-
-/** S1 — mutations not exposed through BFF yet. */
-export async function POST() {
-  return NextResponse.json(
-    { errorCode: 'NOT_IMPLEMENTED', detail: 'Writes are not available in Release 1 read screens.' },
-    { status: 501 }
-  );
 }

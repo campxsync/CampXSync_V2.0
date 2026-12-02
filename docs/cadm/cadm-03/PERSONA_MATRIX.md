@@ -10,4 +10,4 @@ Credentials live in repo-root `.env.audit` only — **never commit or print pass
 | R08 HOD | `hod` | `HOD_EMAIL` | `HOD_PW` | **403** at BFF (explicit refuse) |
 | R03 Institution Admin | `institution_admin` | `INSTITUTION_ADMIN_EMAIL` | `INSTITUTION_ADMIN_PW` | **403** at BFF |
 
-R28 Auditor uses `auditor` test-session; also **403** at CADM-03 BFF (no college desk).
+| R28 Auditor | `auditor` | `AUDITOR_EMAIL` | `AUDITOR_PW` | **403** at BFF — headed `docs/cadm/cadm-03/evidence/s2/r28_forbidden.png` |
