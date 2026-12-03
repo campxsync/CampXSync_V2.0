@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary-container": "#d5e3fc", "surface": "#f7fafe", "surface-tint": "#0059c8", "on-primary-fixed": "#001944", "on-tertiary-container": "#fcfcff", "on-primary-fixed-variant": "#004299", "on-error-container": "#93000a", "on-error": "#ffffff", "on-tertiary-fixed": "#001e2f", "error-container": "#ffdad6", "primary-container": "#1f6feb", "tertiary-fixed-dim": "#89ceff", "on-tertiary-fixed-variant": "#004c6e", "on-secondary-fixed-variant": "#3a485b", "surface-container-high": "#e5e8ec", "primary-fixed-dim": "#afc6ff", "background": "#f7fafe", "on-background": "#181c1f", "surface-dim": "#d7dade", "inverse-primary": "#afc6ff", "on-secondary-container": "#57657a", "secondary-fixed": "#d5e3fc", "primary": "#0057c3", "surface-bright": "#f7fafe", "secondary": "#515f74", "inverse-on-surface": "#eef1f5", "outline": "#727786", "tertiary": "#00628d", "inverse-surface": "#2d3134", "on-surface-variant": "#424754", "surface-container-low": "#f1f4f8", "on-tertiary": "#ffffff", "on-surface": "#181c1f", "on-secondary": "#ffffff", "surface-container-highest": "#e0e3e7", "outline-variant": "#c2c6d6", "error": "#ba1a1a", "tertiary-container": "#007cb1", "primary-fixed": "#d9e2ff", "on-primary-container": "#fffcff", "surface-container": "#ebeef2", "surface-variant": "#e0e3e7", "on-secondary-fixed": "#0d1c2e", "tertiary-fixed": "#c9e6ff", "secondary-fixed-dim": "#b9c7df", "on-primary": "#ffffff", "surface-container-lowest": "#ffffff" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-xl": "2.5rem", "gutter": "1.5rem", "margin": "2rem", "space-md": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-lg": "1.5rem" }, "fontFamily": { "headline-lg-mobile": ["Inter"], "headline-xl-mobile": ["Inter"], "body-sm": ["Inter"], "label-md": ["Inter"], "headline-lg": ["Inter"], "headline-sm": ["Inter"], "label-sm": ["Inter"], "headline-xl": ["Inter"], "headline-md": ["Inter"], "body-md": ["Inter"], "body-lg": ["Inter"] }, "fontSize": { "headline-lg-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "headline-xl-mobile": ["26px", { "lineHeight": "32px", "fontWeight": "600" }], "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }] } } } }</script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/></head><body class="bg-surface font-body text-on-surface"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low z-50 flex flex-col pt-6 pb-8"><div class="px-8 mb-8 flex items-center justify-between"><span class="text-headline-sm font-headline text-primary font-bold">CampXSync</span><span class="px-2 py-1 bg-primary-container text-on-primary-container text-label-sm font-label-md rounded-full">CADM-04</span></div><nav class="flex-1 px-4 space-y-1" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded-lg"><a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md" data-path="overview" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">dashboard</span>Overview</a><a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md" data-path="student-directory" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">school</span>Student Directory</a><a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md" data-path="faculty-directory" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">badge</span>Faculty Directory</a><a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md" data-path="data-quality-queue" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">rule</span>Data Quality Queue</a><a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md" data-path="correction-referrals" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">swap_horiz</span>Correction Referrals</a><a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md" data-path="account-links" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">link</span>Account Links</a><a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md" data-path="person-history" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">history</span>Person History</a></nav></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-margin"><div class="flex items-center gap-4"><div class="flex items-center gap-2 px-3 py-1 bg-surface-container-high rounded-full text-on-surface text-label-md"><span class="material-symbols-outlined text-[16px] text-primary">apartment</span><span>College of Arts &amp; Sciences</span></div></div><div class="flex items-center gap-4"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">search</span><input class="w-64 pl-9 pr-4 py-1.5 bg-surface border border-outline-variant rounded-lg text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="Search directory..." type="text"/></div><button class="p-2 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface min-h-[calc(100vh-4rem)] p-margin"><div class="flex flex-col w-full pb-16">
+<!-- Top Banner / Header Segment -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 bg-surface-container-low p-6 rounded-xl">
+<div>
+<div class="flex items-center gap-3">
+<h1 class="text-headline-xl font-headline text-on-surface">Student Directory</h1>
+<span class="px-3 py-1 bg-primary-container text-on-primary-container text-label-sm rounded-full font-semibold">Source: Student Module (read-only)</span>
+</div>
+<p class="text-body-md text-on-surface-variant mt-1">Institutional records, active enrollments, and system link statuses.</p>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<div class="flex items-center gap-2 px-3 py-1.5 bg-surface-container-high rounded-lg text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+<span>Last Refreshed: Today, 08:42 AM EST</span>
+</div>
+<div class="flex items-center gap-2 px-3 py-1.5 bg-tertiary-container text-on-tertiary-container rounded-lg text-body-sm font-medium">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>No Export in V1</span>
+</div>
+</div>
+</div>
+<!-- Search & Filter Toolbar -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm mb-6 flex flex-col gap-4">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex-1 relative">
+<span class="material-symbols-outlined absolute left-4 top-3.5 text-outline text-[20px]">search</span>
+<input class="w-full pl-12 pr-4 py-3 bg-surface border border-outline-variant rounded-lg text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Search by Enrollment No, Display Name, or Institutional UID (min. 2 characters)..." type="text"/>
+<span class="absolute right-4 top-3.5 text-label-sm text-outline">Min. 2 characters required</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2 bg-surface px-3 py-2.5 rounded-lg border border-outline-variant text-body-sm text-on-surface">
+<span class="text-outline">Rows:</span>
+<select class="bg-transparent focus:outline-none font-medium text-primary cursor-pointer">
+<option>25 rows</option>
+<option>50 rows</option>
+<option>100 max</option>
+</select>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 pt-2 border-t border-surface-container-high">
+<span class="text-label-md text-outline mr-2">Active Filters:</span>
+<button class="px-3 py-1 bg-primary text-on-primary rounded-full text-label-md flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">check</span>
+        Active Students Only
+      </button>
+<button class="px-3 py-1 bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest rounded-full text-label-md flex items-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[14px]">add</span>
+        Add Filter
+      </button>
+</div>
+</div>
+<!-- Dense Data Table Container -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden mb-6">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant text-label-md uppercase tracking-wider">
+<th class="py-4 px-6 font-semibold">Enrollment No</th>
+<th class="py-4 px-6 font-semibold">Display Name</th>
+<th class="py-4 px-6 font-semibold">Status</th>
+<th class="py-4 px-6 font-semibold">Program / Batch</th>
+<th class="py-4 px-6 font-semibold">Institutional Email</th>
+<th class="py-4 px-6 font-semibold">Link Status</th>
+<th class="py-4 px-6 font-semibold text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-high text-body-md text-on-surface">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-4 px-6 font-medium text-primary">STU-99420</td>
+<td class="py-4 px-6 font-semibold">Jane Doe</td>
+<td class="py-4 px-6"><span class="px-2.5 py-1 bg-primary-fixed text-on-primary-fixed text-label-sm font-semibold rounded-full">ACTIVE</span></td>
+<td class="py-4 px-6 text-on-surface-variant">B.S. Computer Science 2026</td>
+<td class="py-4 px-6 text-on-surface-variant">j.doe@campx.edu</td>
+<td class="py-4 px-6"><span class="inline-flex items-center gap-1 text-primary font-medium text-body-sm"><span class="material-symbols-outlined text-[16px]">link</span>Linked</span></td>
+<td class="py-4 px-6 text-right">
+<button class="px-3 py-1.5 bg-surface border border-outline-variant text-on-surface hover:bg-primary hover:text-on-primary hover:border-primary rounded-lg text-label-md transition-all">View Detail</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low/50 transition-colors">
+<td class="py-4 px-6 font-medium text-primary">STU-88214</td>
+<td class="py-4 px-6 font-semibold">Marcus Vance</td>
+<td class="py-4 px-6"><span class="px-2.5 py-1 bg-primary-fixed text-on-primary-fixed text-label-sm font-semibold rounded-full">ACTIVE</span></td>
+<td class="py-4 px-6 text-on-surface-variant">B.A. Economics 2025</td>
+<td class="py-4 px-6 text-on-surface-variant">m.vance@campx.edu</td>
+<td class="py-4 px-6"><span class="inline-flex items-center gap-1 text-primary font-medium text-body-sm"><span class="material-symbols-outlined text-[16px]">link</span>Linked</span></td>
+<td class="py-4 px-6 text-right">
+<button class="px-3 py-1.5 bg-surface border border-outline-variant text-on-surface hover:bg-primary hover:text-on-primary hover:border-primary rounded-lg text-label-md transition-all">View Detail</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-4 px-6 font-medium text-primary">STU-77319</td>
+<td class="py-4 px-6 font-semibold">Aaliyah Chen</td>
+<td class="py-4 px-6"><span class="px-2.5 py-1 bg-primary-fixed text-on-primary-fixed text-label-sm font-semibold rounded-full">ACTIVE</span></td>
+<td class="py-4 px-6 text-on-surface-variant">B.S. Data Science 2027</td>
+<td class="py-4 px-6 text-on-surface-variant">a.chen@campx.edu</td>
+<td class="py-4 px-6"><span class="inline-flex items-center gap-1 text-primary font-medium text-body-sm"><span class="material-symbols-outlined text-[16px]">link</span>Linked</span></td>
+<td class="py-4 px-6 text-right">
+<button class="px-3 py-1.5 bg-surface border border-outline-variant text-on-surface hover:bg-primary hover:text-on-primary hover:border-primary rounded-lg text-label-md transition-all">View Detail</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low/50 transition-colors">
+<td class="py-4 px-6 font-medium text-primary">STU-65402</td>
+<td class="py-4 px-6 font-semibold">Liam O'Connor</td>
+<td class="py-4 px-6"><span class="px-2.5 py-1 bg-primary-fixed text-on-primary-fixed text-label-sm font-semibold rounded-full">ACTIVE</span></td>
+<td class="py-4 px-6 text-on-surface-variant">B.F.A. Fine Arts 2025</td>
+<td class="py-4 px-6 text-on-surface-variant">l.oconnor@campx.edu</td>
+<td class="py-4 px-6"><span class="inline-flex items-center gap-1 text-on-surface-variant font-medium text-body-sm"><span class="material-symbols-outlined text-[16px]">link_off</span>Pending</span></td>
+<td class="py-4 px-6 text-right">
+<button class="px-3 py-1.5 bg-surface border border-outline-variant text-on-surface hover:bg-primary hover:text-on-primary hover:border-primary rounded-lg text-label-md transition-all">View Detail</button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-4 px-6 font-medium text-primary">STU-55190</td>
+<td class="py-4 px-6 font-semibold">Elena Rostova</td>
+<td class="py-4 px-6"><span class="px-2.5 py-1 bg-primary-fixed text-on-primary-fixed text-label-sm font-semibold rounded-full">ACTIVE</span></td>
+<td class="py-4 px-6 text-on-surface-variant">M.S. Molecular Biology 2026</td>
+<td class="py-4 px-6 text-on-surface-variant">e.rostova@campx.edu</td>
+<td class="py-4 px-6"><span class="inline-flex items-center gap-1 text-primary font-medium text-body-sm"><span class="material-symbols-outlined text-[16px]">link</span>Linked</span></td>
+<td class="py-4 px-6 text-right">
+<button class="px-3 py-1.5 bg-surface border border-outline-variant text-on-surface hover:bg-primary hover:text-on-primary hover:border-primary rounded-lg text-label-md transition-all">View Detail</button>
+</td>
+</tr>
+<!-- Row 6 -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low/50 transition-colors">
+<td class="py-4 px-6 font-medium text-primary">STU-44021</td>
+<td class="py-4 px-6 font-semibold">Jordan Taylor</td>
+<td class="py-4 px-6"><span class="px-2.5 py-1 bg-primary-fixed text-on-primary-fixed text-label-sm font-semibold rounded-full">ACTIVE</span></td>
+<td class="py-4 px-6 text-on-surface-variant">B.B.A. Finance 2024</td>
+<td class="py-4 px-6 text-on-surface-variant">j.taylor@campx.edu</td>
+<td class="py-4 px-6"><span class="inline-flex items-center gap-1 text-primary font-medium text-body-sm"><span class="material-symbols-outlined text-[16px]">link</span>Linked</span></td>
+<td class="py-4 px-6 text-right">
+<button class="px-3 py-1.5 bg-surface border border-outline-variant text-on-surface hover:bg-primary hover:text-on-primary hover:border-primary rounded-lg text-label-md transition-all">View Detail</button>
+</td>
+</tr>
+<!-- Row 7 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-4 px-6 font-medium text-primary">STU-33892</td>
+<td class="py-4 px-6 font-semibold">Sophia Martinez</td>
+<td class="py-4 px-6"><span class="px-2.5 py-1 bg-primary-fixed text-on-primary-fixed text-label-sm font-semibold rounded-full">ACTIVE</span></td>
+<td class="py-4 px-6 text-on-surface-variant">B.S. Mechanical Eng 2026</td>
+<td class="py-4 px-6 text-on-surface-variant">s.martinez@campx.edu</td>
+<td class="py-4 px-6"><span class="inline-flex items-center gap-1 text-primary font-medium text-body-sm"><span class="material-symbols-outlined text-[16px]">link</span>Linked</span></td>
+<td class="py-4 px-6 text-right">
+<button class="px-3 py-1.5 bg-surface border border-outline-variant text-on-surface hover:bg-primary hover:text-on-primary hover:border-primary rounded-lg text-label-md transition-all">View Detail</button>
+</td>
+</tr>
+<!-- Row 8 -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low/50 transition-colors">
+<td class="py-4 px-6 font-medium text-primary">STU-22105</td>
+<td class="py-4 px-6 font-semibold">Devon Brooks</td>
+<td class="py-4 px-6"><span class="px-2.5 py-1 bg-primary-fixed text-on-primary-fixed text-label-sm font-semibold rounded-full">ACTIVE</span></td>
+<td class="py-4 px-6 text-on-surface-variant">B.A. Political Science 2025</td>
+<td class="py-4 px-6 text-on-surface-variant">d.brooks@campx.edu</td>
+<td class="py-4 px-6"><span class="inline-flex items-center gap-1 text-primary font-medium text-body-sm"><span class="material-symbols-outlined text-[16px]">link</span>Linked</span></td>
+<td class="py-4 px-6 text-right">
+<button class="px-3 py-1.5 bg-surface border border-outline-variant text-on-surface hover:bg-primary hover:text-on-primary hover:border-primary rounded-lg text-label-md transition-all">View Detail</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="px-6 py-4 bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-4">
+<span class="text-body-sm text-on-surface-variant">Showing 1-8 of 2,485 active records</span>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 bg-surface-container text-outline rounded-lg text-label-md cursor-not-allowed opacity-50" disabled="">Previous</button>
+<button class="px-3 py-1.5 bg-primary text-on-primary rounded-lg text-label-md font-semibold">1</button>
+<button class="px-3 py-1.5 bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-high rounded-lg text-label-md">2</button>
+<button class="px-3 py-1.5 bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-high rounded-lg text-label-md">3</button>
+<span class="text-outline">...</span>
+<button class="px-3 py-1.5 bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-high rounded-lg text-label-md">311</button>
+<button class="px-3 py-1.5 bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-high rounded-lg text-label-md">Next</button>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

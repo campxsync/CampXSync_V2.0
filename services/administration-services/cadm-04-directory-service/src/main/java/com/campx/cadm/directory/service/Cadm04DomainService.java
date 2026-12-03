@@ -2,25 +2,36 @@ package com.campx.cadm.directory.service;
 
 import com.campx.cadm.directory.adapter.HodScopeAdapter;
 import com.campx.cadm.directory.adapter.HrmSourceAdapter;
+import com.campx.cadm.directory.adapter.SourceAdapterException;
 import com.campx.cadm.directory.adapter.StudentSourceAdapter;
 import com.campx.cadm.directory.allowlist.FirstReleaseAllowlist;
+import com.campx.cadm.directory.audit.DurableAuditWriter;
 import com.campx.cadm.directory.config.DatabaseConnectionManager;
 import com.campx.cadm.directory.security.Cadm04PermissionDeniedException;
 import com.campx.cadm.directory.security.Cadm04PermissionMatrix;
 import com.campx.cadm.directory.security.CollegeScopeGuard;
 import com.campx.cadm.directory.security.GatewayHmacVerifier;
 import com.campx.cadm.directory.security.UserSecurityContext;
+import com.campx.cadm.directory.tier.FieldTierFilter;
+import com.campx.cadm.directory.util.SimpleJsonParser;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
- * CADM-04 Domain Service — orchestrates scope, allowlist, field tiers, and fail-closed source adapters.
+ * CADM-04 Domain Service — orchestrates scope, allowlist, field tiers, fail-closed adapters, and audit.
  */
 public class Cadm04DomainService {
+
+    public static final int DEFAULT_PAGE_SIZE = 25;
+    public static final int MAX_PAGE_SIZE = 100;
 
     private final DatabaseConnectionManager db;
     private final StudentSourceAdapter studentAdapter;
@@ -70,6 +81,22 @@ public class Cadm04DomainService {
         }
     }
 
+    public void auditAction(
+            CollegeScopeGuard.Scope scope,
+            String action,
+            String entityRef,
+            String outcome,
+            String summaryNote) {
+        UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+        ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<Void>() {
+            @Override
+            public Void execute(Connection conn) throws SQLException {
+                DurableAuditWriter.append(conn, ctx, scope.tenantId, action, entityRef, outcome, summaryNote);
+                return null;
+            }
+        });
+    }
+
     public Map<String, Object> overview(CollegeScopeGuard.Scope scope) {
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("service", "CADM-04");
@@ -81,6 +108,159 @@ public class Cadm04DomainService {
         out.put("bulkMaintenanceEnabled", Boolean.FALSE);
         out.put("exportEnabled", Boolean.FALSE);
         return out;
+    }
+
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> searchStudents(
+            CollegeScopeGuard.Scope scope,
+            String search,
+            String cursor,
+            Integer requestedLimit) {
+        String trimmed = search == null ? "" : search.trim();
+        if (trimmed.length() < 2 || "*".equals(trimmed) || "%".equals(trimmed)) {
+            throw new SourceAdapterException("CADM04_SEARCH_CRITERION_REQUIRED", 400,
+                    "Enter at least 2 characters to search the directory. Wildcard full-directory scans are not permitted.");
+        }
+        int limit = requestedLimit == null ? DEFAULT_PAGE_SIZE : Math.max(1, Math.min(requestedLimit.intValue(), MAX_PAGE_SIZE));
+
+        // US-013 / US-014: HOD scope reuses CADM-02 D-02 endpoint and fails closed
+        List<UUID> hodDepartments = null;
+        if ("R08".equals(scope.roleCode)) {
+            hodDepartments = hodScopeAdapter.resolveHodDepartments(scope);
+        }
+
+        // US-015: Faculty has no general student browse; requires assigned-class contract
+        if ("R10".equals(scope.roleCode)) {
+            Map<String, Object> heldOut = new LinkedHashMap<String, Object>();
+            heldOut.put("items", Collections.emptyList());
+            heldOut.put("hasMore", Boolean.FALSE);
+            heldOut.put("nextCursor", null);
+            heldOut.put("limit", Integer.valueOf(limit));
+            heldOut.put("sourceLabel", "Student Module");
+            heldOut.put("lastRefreshedAt", Instant.now().toString());
+            heldOut.put("scopeNotice", "Faculty general student browse is restricted; assigned-classes Academic contract is HELD.");
+            return heldOut;
+        }
+
+        String rawJson = studentAdapter.searchActiveStudentsRaw(scope, trimmed, cursor, limit);
+        Map<String, Object> parsed = SimpleJsonParser.parseObject(rawJson);
+        Object rawItemsObj = parsed.get("items");
+        List<Map<String, Object>> filteredItems = new ArrayList<Map<String, Object>>();
+        String refreshedAt = Instant.now().toString();
+
+        if (rawItemsObj instanceof List<?>) {
+            for (Object obj : (List<?>) rawItemsObj) {
+                if (!(obj instanceof Map<?, ?>)) continue;
+                Map<String, Object> rawItem = (Map<String, Object>) obj;
+                // US-020: Active students only
+                String status = rawItem.get("status") == null ? "" : String.valueOf(rawItem.get("status"));
+                if (!"ACTIVE".equalsIgnoreCase(status)) {
+                    continue;
+                }
+                // College isolation double-check
+                Object itemCollege = rawItem.get("collegeId");
+                if (itemCollege != null && !scope.collegeId.toString().equalsIgnoreCase(String.valueOf(itemCollege))) {
+                    continue;
+                }
+                // Map student-service fields to CADM-04 canonical field names
+                Map<String, Object> normalized = normalizeStudentMap(rawItem, refreshedAt);
+                if (hodDepartments != null) {
+                    Object deptObj = normalized.get("departmentId");
+                    if (deptObj == null || !containsUuid(hodDepartments, String.valueOf(deptObj))) {
+                        continue;
+                    }
+                }
+                filteredItems.add(FieldTierFilter.filterStudent(normalized, scope.roleCode, false));
+            }
+        }
+
+        // Request-level summary audit (never log PII search query)
+        auditAction(scope, DurableAuditWriter.ACTION_LIST, scope.collegeId.toString(), "SUCCESS",
+                "student_search count=" + filteredItems.size() + " limit=" + limit);
+
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("items", filteredItems);
+        out.put("hasMore", parsed.get("hasMore") != null ? parsed.get("hasMore") : Boolean.FALSE);
+        out.put("nextCursor", parsed.get("nextCursor"));
+        out.put("limit", Integer.valueOf(limit));
+        out.put("sourceLabel", "Student Module");
+        out.put("lastRefreshedAt", refreshedAt);
+        out.put("readOnly", Boolean.TRUE);
+        out.put("exportEnabled", Boolean.FALSE);
+        return out;
+    }
+
+    public Map<String, Object> getStudentDetail(CollegeScopeGuard.Scope scope, UUID studentId) {
+        if ("R10".equals(scope.roleCode)) {
+            throw new Cadm04PermissionDeniedException(Cadm04PermissionMatrix.DETAIL_VIEW);
+        }
+        List<UUID> hodDepartments = null;
+        if ("R08".equals(scope.roleCode)) {
+            hodDepartments = hodScopeAdapter.resolveHodDepartments(scope);
+        }
+
+        // US-007 / US-029: Fail-closed audit BEFORE returning detail
+        auditAction(scope, DurableAuditWriter.ACTION_DETAIL, studentId.toString(), "SUCCESS", "student_detail_view");
+
+        String rawJson = studentAdapter.getStudentDetailRaw(scope, studentId);
+        Map<String, Object> rawItem = SimpleJsonParser.parseObject(rawJson);
+        String status = rawItem.get("status") == null ? "" : String.valueOf(rawItem.get("status"));
+        if (!"ACTIVE".equalsIgnoreCase(status)) {
+            throw new SourceAdapterException("CADM04_INACTIVE_EXCLUDED", 404,
+                    "Only active students are visible in the V1 directory.");
+        }
+        Object itemCollege = rawItem.get("collegeId");
+        if (itemCollege != null && !scope.collegeId.toString().equalsIgnoreCase(String.valueOf(itemCollege))) {
+            throw new SourceAdapterException("CADM04_SCOPE_VIOLATION", 403,
+                    "Cross-college student detail access is not permitted.");
+        }
+        String refreshedAt = Instant.now().toString();
+        Map<String, Object> normalized = normalizeStudentMap(rawItem, refreshedAt);
+        if (hodDepartments != null) {
+            Object deptObj = normalized.get("departmentId");
+            if (deptObj == null || !containsUuid(hodDepartments, String.valueOf(deptObj))) {
+                throw new SourceAdapterException("CADM04_HOD_SCOPE_DENIED", 403,
+                        "Student is outside your authorized department scope.");
+            }
+        }
+        Map<String, Object> filtered = FieldTierFilter.filterStudent(normalized, scope.roleCode, true);
+        filtered.put("readOnly", Boolean.TRUE);
+        filtered.put("t3T4Suppressed", Boolean.TRUE);
+        return filtered;
+    }
+
+    public Map<String, Object> searchFaculty(CollegeScopeGuard.Scope scope, String search, int limit) {
+        hrmAdapter.searchActiveFacultyRaw(scope, search, limit);
+        return Collections.emptyMap();
+    }
+
+    public Map<String, Object> getFacultyDetail(CollegeScopeGuard.Scope scope, UUID employeeId) {
+        hrmAdapter.getFacultyDetailRaw(scope, employeeId);
+        return Collections.emptyMap();
+    }
+
+    private static Map<String, Object> normalizeStudentMap(Map<String, Object> raw, String refreshedAt) {
+        Map<String, Object> m = new LinkedHashMap<String, Object>(raw);
+        if (raw.containsKey("primaryEmail") && !raw.containsKey("institutionalEmail")) {
+            m.put("institutionalEmail", raw.get("primaryEmail"));
+        }
+        if (raw.containsKey("iamUserId") && !raw.containsKey("personAccountLinkRef")) {
+            Object iamId = raw.get("iamUserId");
+            m.put("personAccountLinkRef", iamId);
+            m.put("linkStatus", iamId != null ? "LINKED" : "UNLINKED");
+        } else if (!raw.containsKey("linkStatus")) {
+            m.put("linkStatus", "UNLINKED");
+        }
+        m.put("sourceLabel", "Student Module");
+        m.put("lastRefreshedAt", refreshedAt);
+        return m;
+    }
+
+    private static boolean containsUuid(List<UUID> ids, String candidate) {
+        for (UUID id : ids) {
+            if (id.toString().equalsIgnoreCase(candidate)) return true;
+        }
+        return false;
     }
 
     public StudentSourceAdapter getStudentAdapter() { return studentAdapter; }

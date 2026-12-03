@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary-container": "#d5e3fc", "surface": "#f7fafe", "surface-tint": "#0059c8", "on-primary-fixed": "#001944", "on-tertiary-container": "#fcfcff", "on-primary-fixed-variant": "#004299", "on-error-container": "#93000a", "on-error": "#ffffff", "on-tertiary-fixed": "#001e2f", "error-container": "#ffdad6", "primary-container": "#1f6feb", "tertiary-fixed-dim": "#89ceff", "on-tertiary-fixed-variant": "#004c6e", "on-secondary-fixed-variant": "#3a485b", "surface-container-high": "#e5e8ec", "primary-fixed-dim": "#afc6ff", "background": "#f7fafe", "on-background": "#181c1f", "surface-dim": "#d7dade", "inverse-primary": "#afc6ff", "on-secondary-container": "#57657a", "secondary-fixed": "#d5e3fc", "primary": "#0057c3", "surface-bright": "#f7fafe", "secondary": "#515f74", "inverse-on-surface": "#eef1f5", "outline": "#727786", "tertiary": "#00628d", "inverse-surface": "#2d3134", "on-surface-variant": "#424754", "surface-container-low": "#f1f4f8", "on-tertiary": "#ffffff", "on-surface": "#181c1f", "on-secondary": "#ffffff", "surface-container-highest": "#e0e3e7", "outline-variant": "#c2c6d6", "error": "#ba1a1a", "tertiary-container": "#007cb1", "primary-fixed": "#d9e2ff", "on-primary-container": "#fffcff", "surface-container": "#ebeef2", "surface-variant": "#e0e3e7", "on-secondary-fixed": "#0d1c2e", "tertiary-fixed": "#c9e6ff", "secondary-fixed-dim": "#b9c7df", "on-primary": "#ffffff", "surface-container-lowest": "#ffffff" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-xl": "2.5rem", "gutter": "1.5rem", "margin": "2rem", "space-md": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-lg": "1.5rem" }, "fontFamily": { "headline-lg-mobile": ["Inter"], "headline-xl-mobile": ["Inter"], "body-sm": ["Inter"], "label-md": ["Inter"], "headline-lg": ["Inter"], "headline-sm": ["Inter"], "label-sm": ["Inter"], "headline-xl": ["Inter"], "headline-md": ["Inter"], "body-md": ["Inter"], "body-lg": ["Inter"] }, "fontSize": { "headline-lg-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "headline-xl-mobile": ["26px", { "lineHeight": "32px", "fontWeight": "600" }], "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }] } } } }</script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/></head><body class="bg-surface font-body text-on-surface"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low z-50 flex flex-col pt-6 pb-8"><div class="px-8 mb-8 flex items-center justify-between"><span class="text-headline-sm font-headline text-primary font-bold">CampXSync</span><span class="px-2 py-1 bg-primary-container text-on-primary-container text-label-sm font-label-md rounded-full">CADM-04</span></div><nav class="flex-1 px-4 space-y-1" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded-lg"><a aria-current="page" class="flex items-center px-4 py-3 transition-all bg-primary-container text-on-primary-container font-semibold rounded-lg" data-path="overview" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">dashboard</span>Overview</a><a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md" data-path="student-directory" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">school</span>Student Directory</a><a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md" data-path="faculty-directory" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">badge</span>Faculty Directory</a><a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md" data-path="data-quality-queue" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">rule</span>Data Quality Queue</a><a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md" data-path="correction-referrals" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">swap_horiz</span>Correction Referrals</a><a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md" data-path="account-links" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">link</span>Account Links</a><a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md" data-path="person-history" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">history</span>Person History</a></nav></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-margin"><div class="flex items-center gap-4"><div class="flex items-center gap-2 px-3 py-1 bg-surface-container-high rounded-full text-on-surface text-label-md"><span class="material-symbols-outlined text-[16px] text-primary">apartment</span><span>College of Arts &amp; Sciences</span></div></div><div class="flex items-center gap-4"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">search</span><input class="w-64 pl-9 pr-4 py-1.5 bg-surface border border-outline-variant rounded-lg text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="Search directory..." type="text"/></div><button class="p-2 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface min-h-[calc(100vh-4rem)] p-margin"><div class="flex flex-col w-full">
+<!-- Top decorative or contextual accent banner / welcome -->
+<div class="flex flex-col md:flex-row md:items-center justify-between mb-space-lg gap-4">
+<div>
+<h1 class="font-headline text-headline-xl text-on-surface">CampXSync Control Center</h1>
+<p class="font-body text-body-md text-on-surface-variant mt-1">Cross-system administrative synchronization dashboard for institutional data governance.</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="px-4 py-2 bg-primary text-on-primary font-label-md rounded-lg flex items-center gap-2 hover:bg-primary/90 transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+        Force Global Sync
+      </button>
+<button class="px-4 py-2 bg-surface-container-high text-on-surface font-label-md rounded-lg flex items-center gap-2 hover:bg-surface-container-highest transition-all">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+        Sync Policies
+      </button>
+</div>
+</div>
+<!-- KPI Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-lg">
+<!-- Card 1: Active Students -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-4 -bottom-4 w-24 h-24 bg-primary/5 rounded-full pointer-events-none"></div>
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-md text-on-surface-variant uppercase tracking-wider">Active Students</span>
+<span class="p-2 bg-primary-fixed text-on-primary-fixed rounded-lg">
+<span class="material-symbols-outlined text-[20px]">school</span>
+</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline text-headline-xl text-on-surface">24,850</span>
+<span class="text-emerald-600 font-label-md flex items-center">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span>+1.4%
+          </span>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm border-t border-surface-container flex items-center justify-between text-body-sm text-on-surface-variant">
+<span>Student Module</span>
+<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full text-label-sm font-semibold">Sync Normal</span>
+</div>
+</div>
+<!-- Card 2: Faculty Directory -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-4 -bottom-4 w-24 h-24 bg-error/5 rounded-full pointer-events-none"></div>
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-md text-on-surface-variant uppercase tracking-wider">Faculty Directory</span>
+<span class="p-2 bg-error-container text-on-error-container rounded-lg">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline text-headline-xl text-on-surface">1,420</span>
+<span class="text-error font-label-md">Status HELD</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm border-t border-surface-container flex items-center justify-between text-body-sm text-on-surface-variant">
+<span>HRM-01 Module</span>
+<span class="px-2 py-0.5 bg-error-container text-on-error-container rounded-full text-label-sm font-semibold">Fail-Closed Active</span>
+</div>
+</div>
+<!-- Card 3: Open Quality Findings -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-4 -bottom-4 w-24 h-24 bg-amber-500/5 rounded-full pointer-events-none"></div>
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-md text-on-surface-variant uppercase tracking-wider">Open Quality Findings</span>
+<span class="p-2 bg-amber-100 text-amber-800 rounded-lg">
+<span class="material-symbols-outlined text-[20px]">rule</span>
+</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline text-headline-xl text-on-surface">142</span>
+<span class="text-amber-700 font-label-md">Needs Review</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm border-t border-surface-container flex items-center justify-between text-body-sm text-on-surface-variant">
+<span>Queue Health</span>
+<span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full text-label-sm font-semibold">12 Urgent</span>
+</div>
+</div>
+<!-- Card 4: Pending Account Link Requests -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-4 -bottom-4 w-24 h-24 bg-primary/5 rounded-full pointer-events-none"></div>
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-md text-on-surface-variant uppercase tracking-wider">Account Links</span>
+<span class="p-2 bg-primary-fixed text-on-primary-fixed rounded-lg">
+<span class="material-symbols-outlined text-[20px]">link</span>
+</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline text-headline-xl text-on-surface">38</span>
+<span class="text-primary font-label-md">Awaiting Validation</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm border-t border-surface-container flex items-center justify-between text-body-sm text-on-surface-variant">
+<span>Linker Engine</span>
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-fixed-variant rounded-full text-label-sm font-semibold">Ready</span>
+</div>
+</div>
+</div>
+<!-- Quick Search Bar Section -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm mb-space-lg">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+<div>
+<h2 class="font-headline text-headline-sm text-on-surface">Directory Quick Search</h2>
+<p class="font-body text-body-sm text-on-surface-variant">Query unified student, faculty, and enterprise identity registries.</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-label-sm text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-md">Min. 3 characters</span>
+<span class="text-label-sm text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-md">No wildcard scan</span>
+</div>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-3.5 text-outline text-[20px]">search</span>
+<input class="w-full pl-12 pr-28 py-3 bg-surface border border-outline-variant rounded-lg text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Search student ID, name, or enterprise UID (e.g. STU-99420 or Jane Doe)..." type="text"/>
+<button class="absolute right-2 top-2 px-4 py-1.5 bg-primary text-on-primary font-label-md rounded-lg hover:bg-primary/90 transition-all">
+        Search Records
+      </button>
+</div>
+</div>
+<!-- Source Authority & Freshness Panel -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
+<div class="flex items-center justify-between mb-space-md pb-space-sm border-b border-surface-container">
+<div class="flex items-center gap-3">
+<div class="p-2 bg-primary-fixed text-on-primary-fixed rounded-lg">
+<span class="material-symbols-outlined text-[20px]">hub</span>
+</div>
+<div>
+<h2 class="font-headline text-headline-sm text-on-surface">Source Authority &amp; Freshness Panel</h2>
+<p class="font-body text-body-sm text-on-surface-variant">Real-time sync monitor for upstream institutional datastores.</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-surface-container text-on-surface text-label-md rounded-full">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Telemetry Live
+        </span>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md">
+<!-- Student Module Status -->
+<div class="bg-surface p-space-md rounded-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">database</span>
+<span class="font-headline text-headline-sm text-on-surface">Student Module (SIS-01)</span>
+</div>
+<span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-full text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Healthy
+            </span>
+</div>
+<p class="font-body text-body-sm text-on-surface-variant mb-4">Primary student record repository serving active enrollment profiles and academic standing metrics.</p>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-outline-variant/30 text-body-sm text-on-surface-variant">
+<span>Last synced: <strong>4 mins ago</strong></span>
+<span class="text-primary font-semibold hover:underline cursor-pointer flex items-center gap-1">View Logs <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+</div>
+</div>
+<!-- HRM-01 Faculty Module Status -->
+<div class="bg-surface p-space-md rounded-lg flex flex-col justify-between border-l-4 border-error">
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-error text-[20px]">error</span>
+<span class="font-headline text-headline-sm text-on-surface">HRM-01 (Faculty Directory)</span>
+</div>
+<span class="px-2.5 py-1 bg-error-container text-on-error-container rounded-full text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">warning</span> Unavailable / Fail-Closed
+            </span>
+</div>
+<p class="font-body text-body-sm text-on-surface-variant mb-4">Human Resources master sync interrupted. Safeguards engaged to prevent partial payload ingestion.</p>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-outline-variant/30 text-body-sm text-on-surface-variant">
+<span>Last heartbeat: <strong class="text-error">3 hours ago</strong> (Upstream timeout)</span>
+<button class="px-3 py-1 bg-surface-container-high hover:bg-surface-container-highest text-on-surface rounded font-label-md transition-all">
+            Retry Connection
+          </button>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

@@ -1,6 +1,7 @@
 package com.campx.cadm.directory.controller;
 
 import com.campx.cadm.directory.adapter.SourceAdapterException;
+import com.campx.cadm.directory.audit.DurableAuditWriter;
 import com.campx.cadm.directory.security.Cadm04PermissionDeniedException;
 import com.campx.cadm.directory.security.Cadm04PermissionMatrix;
 import com.campx.cadm.directory.security.Cadm04SafeErrors;
@@ -72,9 +73,72 @@ public class Cadm04Controller implements HttpHandler {
             }
             CollegeScopeGuard.Scope scope = service.requireScope(auth, clientCollege);
 
+            // US-026 & US-050: No export, bulk download, or bulk maintenance in V1
+            if (path.endsWith("/export") || path.endsWith("/download") || path.endsWith("/print-all")) {
+                sendSafeError(exchange, 403, "CADM04_EXPORT_DISABLED",
+                        "Directory export and bulk download are disabled in V1.", method, path, traceId);
+                return;
+            }
+            if (path.contains("/bulk") || path.endsWith("/import")) {
+                sendSafeError(exchange, 403, "CADM04_BULK_DISABLED",
+                        "Bulk directory maintenance is deferred and disabled in V1.", method, path, traceId);
+                return;
+            }
+
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/overview")) {
                 service.requireDbPermission(scope, Cadm04PermissionMatrix.DIRECTORY_VIEW);
                 sendJson(exchange, 200, SimpleJsonWriter.toJson(service.overview(scope)));
+                return;
+            }
+
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/students")) {
+                service.requireDbPermission(scope, Cadm04PermissionMatrix.DIRECTORY_VIEW);
+                String search = queryParam(exchange, "search");
+                String cursor = queryParam(exchange, "cursor");
+                Integer limit = parseIntOrNull(queryParam(exchange, "limit"));
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.searchStudents(scope, search, cursor, limit)));
+                return;
+            }
+
+            if ("GET".equalsIgnoreCase(method) && path.contains("/students/")) {
+                service.requireDbPermission(scope, Cadm04PermissionMatrix.DETAIL_VIEW);
+                UUID studentId = extractTrailingUuid(path);
+                if (studentId == null) {
+                    sendSafeError(exchange, 400, "CADM04_BAD_REQUEST", "Invalid student identifier.", method, path, traceId);
+                    return;
+                }
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.getStudentDetail(scope, studentId)));
+                return;
+            }
+
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/faculty")) {
+                service.requireDbPermission(scope, Cadm04PermissionMatrix.DIRECTORY_VIEW);
+                String search = queryParam(exchange, "search");
+                Integer limit = parseIntOrNull(queryParam(exchange, "limit"));
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(
+                        service.searchFaculty(scope, search, limit == null ? 25 : limit.intValue())));
+                return;
+            }
+
+            if ("GET".equalsIgnoreCase(method) && path.contains("/faculty/")) {
+                service.requireDbPermission(scope, Cadm04PermissionMatrix.DETAIL_VIEW);
+                UUID empId = extractTrailingUuid(path);
+                if (empId == null) {
+                    sendSafeError(exchange, 400, "CADM04_BAD_REQUEST", "Invalid faculty identifier.", method, path, traceId);
+                    return;
+                }
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.getFacultyDetail(scope, empId)));
+                return;
+            }
+
+            // US-031 / US-032: Master record edits on students or faculty are always refused
+            if (("PUT".equalsIgnoreCase(method) || "PATCH".equalsIgnoreCase(method) || "POST".equalsIgnoreCase(method))
+                    && (path.contains("/students") || path.contains("/faculty"))) {
+                service.auditAction(scope, DurableAuditWriter.ACTION_DENIED, scope.collegeId.toString(),
+                        "DENIED", "master_record_edit_refused");
+                sendSafeError(exchange, 403, "CADM04_READ_ONLY_MASTER_RECORD",
+                        "CADM-04 cannot edit Student Module or HRM-01 master fields. Raise a correction referral instead.",
+                        method, path, traceId);
                 return;
             }
 
@@ -86,6 +150,10 @@ public class Cadm04Controller implements HttpHandler {
             logger.warn("CADM-04 permission denied path={} key={} traceId={}", path, permEx.getPermissionCode(), traceId);
             sendSafeError(exchange, 403, "CADM04_FORBIDDEN",
                     "You do not have permission for this directory action.", method, path, traceId);
+        } catch (DurableAuditWriter.AuditUnavailableException auditEx) {
+            sendSafeError(exchange, 503, "CADM04_AUDIT_UNAVAILABLE",
+                    "Shared audit is unavailable; audited directory detail reads and mutations are blocked.",
+                    method, path, traceId);
         } catch (SourceAdapterException srcEx) {
             sendSafeError(exchange, srcEx.getHttpStatus(), srcEx.getErrorCode(), srcEx.getMessage(), method, path, traceId);
         } catch (Exception ex) {
@@ -95,6 +163,25 @@ public class Cadm04Controller implements HttpHandler {
                     "Directory request could not be completed.", method, path, traceId);
         } finally {
             LogContext.clear();
+        }
+    }
+
+    private static UUID extractTrailingUuid(String path) {
+        String[] parts = path.split("/");
+        if (parts.length == 0) return null;
+        try {
+            return UUID.fromString(parts[parts.length - 1]);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static Integer parseIntOrNull(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return null;
+        try {
+            return Integer.valueOf(Integer.parseInt(raw.trim()));
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 
