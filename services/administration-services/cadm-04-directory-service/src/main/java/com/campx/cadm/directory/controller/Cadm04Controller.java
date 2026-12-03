@@ -4,6 +4,7 @@ import com.campx.cadm.directory.adapter.SourceAdapterException;
 import com.campx.cadm.directory.audit.DurableAuditWriter;
 import com.campx.cadm.directory.security.Cadm04PermissionDeniedException;
 import com.campx.cadm.directory.security.Cadm04PermissionMatrix;
+import com.campx.cadm.directory.security.Cadm04RateLimiter;
 import com.campx.cadm.directory.security.Cadm04SafeErrors;
 import com.campx.cadm.directory.security.CollegeScopeGuard;
 import com.campx.cadm.directory.security.GatewayHmacVerifier;
@@ -30,6 +31,7 @@ public class Cadm04Controller implements HttpHandler {
 
     private final Cadm04DomainService service;
     private final GatewayHmacVerifier hmacVerifier;
+    private final Cadm04RateLimiter rateLimiter = new Cadm04RateLimiter();
 
     public Cadm04Controller(Cadm04DomainService service) {
         this(service, new GatewayHmacVerifier());
@@ -93,6 +95,13 @@ public class Cadm04Controller implements HttpHandler {
 
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/students")) {
                 service.requireDbPermission(scope, Cadm04PermissionMatrix.DIRECTORY_VIEW);
+                if (!rateLimiter.tryAcquire(scope.collegeId, scope.userId)) {
+                    service.auditAction(scope, DurableAuditWriter.ACTION_DENIED, scope.collegeId.toString(),
+                            "DENIED", "rate_limit_exceeded");
+                    sendSafeError(exchange, 429, "CADM04_RATE_LIMITED",
+                            "Too many directory searches. Please wait before trying again.", method, path, traceId);
+                    return;
+                }
                 String search = queryParam(exchange, "search");
                 String cursor = queryParam(exchange, "cursor");
                 Integer limit = parseIntOrNull(queryParam(exchange, "limit"));
