@@ -99,7 +99,12 @@ For each implementation task, the workhorse must report how exception handling, 
 | `NEXT_TASK.md` (tool-neutral name; earlier discussion used `NEXT_ANTIGRAVITY_TASK.md`. If the repository still uses the old name, report it; renaming requires owner approval) | Always (the current approved task) | No: the next task is set only by the owner through an approved prompt |
 | Authoritative architecture, RBAC matrix, database, API and module documents (listed in Section 5.1) | The parts relevant to the task | Only where the implementation changes documented behavior, as Section 3.2C requires |
 | Task-specific API, service, data-contract and configuration documentation | The parts relevant to the task | Yes: create or update per Section 3.2C |
+| `docs/MODULE_STATUS_REGISTRY.csv` | Before claiming any dependency on another module | Yes: update at the end of every module or story pass |
 | Other documents the owner adds to this register: ______ | ______ | ______ |
+
+**D. Module Dependency Verification Rule (Owner-added 03-12-2026)**
+
+Before any story, report, or carry-over item says it depends on another module, the workhorse MUST read `docs/MODULE_STATUS_REGISTRY.csv` and check the actual code (services, routes, tables, UI). If the registry and the code disagree, fix `docs/MODULE_STATUS_REGISTRY.csv` and tell the owner. Update `docs/MODULE_STATUS_REGISTRY.csv` at the end of every module or story pass.
 
 **C. Update rules after each task**
 

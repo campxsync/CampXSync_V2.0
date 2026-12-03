@@ -26,6 +26,14 @@ type DetailPayload = {
     wording?: string | null;
     validFrom?: string | null;
     validTo?: string | null;
+    history?: Array<{
+      id?: string;
+      fromStatus?: string | null;
+      toStatus?: string | null;
+      actorUserId?: string | null;
+      note?: string | null;
+      createdAt?: string | null;
+    }>;
   } | null;
   detail?: string;
   errorCode?: string;
@@ -72,8 +80,10 @@ export default function CollegeAccessAssignmentDetailPage() {
 
   const item = payload?.item;
   const status = String(item?.status || '').toUpperCase();
-  const pending = status === 'PENDING';
+  const pending = status === 'PENDING' || status === 'SUBMITTED' || status === 'VALIDATED' || status === 'AWAITING_APPROVAL' || status === 'APPROVED' || status === 'APPLYING';
   const active = status === 'ACTIVE';
+  const expired = status === 'EXPIRED';
+  const history = Array.isArray(item?.history) ? item.history : [];
 
   return (
     <AccessDeskChrome deskKey="access-assignment-detail" collegeId={payload?.collegeId}>
@@ -114,10 +124,12 @@ export default function CollegeAccessAssignmentDetailPage() {
                       ? 'rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-950'
                       : active
                         ? 'rounded bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-950'
-                        : 'rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-700'
+                        : expired
+                          ? 'rounded bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-900'
+                          : 'rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-700'
                   }
                 >
-                  {status || '—'}
+                  {expired ? 'Expired' : status || '—'}
                 </span>
               </dd>
             </div>
@@ -157,8 +169,35 @@ export default function CollegeAccessAssignmentDetailPage() {
             ) : null}
           </dl>
         )}
-        <div data-testid="cadm03-assignment-history" className="text-xs text-slate-500">
-          History timeline is not available in Release 1 read screens.
+        <div data-testid="cadm03-assignment-history" className="border-t border-slate-100 pt-4 space-y-3">
+          <h3 className="text-sm font-medium text-slate-900">Status history</h3>
+          {history.length === 0 ? (
+            <p className="text-xs text-slate-500">No status transitions recorded yet.</p>
+          ) : (
+            <ol className="relative border-l border-slate-200 ml-2 space-y-3">
+              {history.map((h, idx) => (
+                <li
+                  key={h.id || `${h.toStatus}-${idx}`}
+                  data-testid={`cadm03-history-step-${idx}`}
+                  className="ml-4"
+                >
+                  <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border border-white bg-[#1F6FEB]" />
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-mono font-medium text-slate-900">
+                      {h.fromStatus ? `${h.fromStatus} → ` : ''}
+                      {h.toStatus || '—'}
+                    </span>
+                    <span className="text-slate-400">•</span>
+                    <span className="text-slate-500">{h.createdAt || '—'}</span>
+                  </div>
+                  {h.note ? <p className="mt-0.5 text-xs text-slate-700">{h.note}</p> : null}
+                  {h.actorUserId ? (
+                    <p className="mt-0.5 font-mono text-[11px] text-slate-400">Actor: {h.actorUserId}</p>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
       </section>
     </AccessDeskChrome>

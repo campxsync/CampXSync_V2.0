@@ -2568,3 +2568,16 @@ Carry-over listed in close-out report. **Do not push.**
 - Updated `JdbcIdentityResolver.java` `CACHE_TTL_MS` from `300s` (`5 * 60 * 1000L`) to `15s` (`15 * 1000L`), and updated disclosure copy to `"up to about 15 seconds"` / `"up to about 15s"`.
 - `mvn clean test -pl services/administration-services/cadm-03-roles-access-service` (exit `0`, 35/35); `mvn clean test -pl api-gateway` (183 run, 2 pre-existing live-downstream failures, 2 skipped, `LiveDatabaseIdentityResolutionTest` 3/3 passed); `npx tsc --noEmit` (exit `0`, 0 errors).
 - Re-ran `node scripts/demo/cadm03_fix_us030_measure_lag.mjs` (`lag_measurement_15s.json`, exit `0`): `fe=0s`, `gw=0s` for both assign and revoke (within `<=15s` bound). `CADM-03-US-030` -> `Demo-verified`; `CADM-02-US-042` -> `completed` (off `HOLD`). CADM-03 CSV: **36 Demo-verified / 6 Partial = 42**. Option 4 cross-service invalidation recorded in `CARRY_OVER_REGISTER.md` for Release 2.
+
+---
+
+## CADM-03 Final Partial Closure Pass (2026-12-03)
+
+- **Scope:** Step 0 (`docs/MODULE_STATUS_REGISTRY.csv` + `docs/AGREEMENT_V2.1.md` dependency rule) and the 6 remaining CADM-03 Partial stories (`US-008`, `US-013`, `US-033`, `US-028`, `US-009`, `US-041`). DEV Supabase only; zero DDL; no push.
+- **US-008 (Demo-verified):** Verified `IADM-08` (`OpsDomainService.searchAudit`) queries `audit.events` directly; headed proof of `/platform/operations` Audit tab (`50` `CADM03_*` rows) and `/college/access/audit` (`docs/cadm/cadm-03/evidence/final_partial/DEMO.md`).
+- **US-013 (Demo-verified):** Replaced Release 1 placeholder in `/college/access/assignments/[id]` with ordered status history timeline (`5` steps headed PASS).
+- **US-033 (Demo-verified):** Enforced `[validFrom, validTo]` across `Cadm03MutationService`, `PostgresCadm03Repository`, and `resolve-role.ts` (matching Gateway `JdbcIdentityResolver` 15s cache); displays `Expired` without scheduler or DB status mutation; `Cadm03ValidityWindowTest` (`3/3`) + headed PASS.
+- **US-028 (Test-verified):** `Cadm03UnconfirmedTimeoutTest` (`1/1`) injects `SQLException` in `callAssignRole` after `APPLYING` and before confirmation; proves `503 CADM03_UNCONFIRMED` and `UNCONFIRMED` status (never `ACTIVE`) with no product hook or DB change. Live external IAM timeout not exercised.
+- **US-009 (awaiting owner sign-off):** Reworked all 8 live screens (`s01`..`s08`) + `access-shell.tsx` to match Stitch designs; captured 8/8 new side-by-side images (`docs/cadm/cadm-03/evidence/proof_pass/us009/SIDE_BY_SIDE.html`).
+- **US-041 (Partial):** Updated; awaits `US-009` owner sign-off.
+- **Verification:** `mvn clean test -pl services/administration-services/cadm-03-roles-access-service` (39/39 PASS), `mvn test -pl api-gateway -Dtest=GatewayIdentityResolutionTest` (32/32 PASS), `cd frontend; npx tsc --noEmit` (0 errors).

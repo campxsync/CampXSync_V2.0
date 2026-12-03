@@ -16,6 +16,9 @@ import com.campx.cadm.access.workflow.Cadm03WorkflowException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +58,11 @@ public class Cadm03MutationService {
     String idempotencyKey = fields.get("idempotencyKey");
     UUID departmentId = Cadm03JsonBody.parseUuid(fields, "departmentId");
     Boolean approvalRequired = Cadm03JsonBody.parseBoolean(bodyBytes, "approvalRequired");
+    Timestamp validFrom = parseValidityTimestamp(fields.get("validFrom"), "validFrom");
+    Timestamp validTo = parseValidityTimestamp(fields.get("validTo"), "validTo");
+    if (validFrom != null && validTo != null && validTo.before(validFrom)) {
+      throw new Cadm03WorkflowException("CADM03_BAD_REQUEST", "validTo must not be before validFrom.", 400);
+    }
 
     if (subject == null || roleCode == null || roleCode.trim().isEmpty()) {
       throw new Cadm03WorkflowException("CADM03_BAD_REQUEST", "subjectUserId and roleCode are required.", 400);
@@ -99,13 +107,14 @@ public class Cadm03MutationService {
           auditDeny(conn, ctx, scope.tenantId, refusal.code, refusal.message, traceId);
           throw new Cadm03WorkflowException(refusal.code, refusal.message, 409);
         }
-        UUID auditId = auditOk(conn, ctx, scope.tenantId, ACTION_SUBMIT, "submit", traceId, "subject,role");
+        UUID auditId = auditOk(conn, ctx, scope.tenantId, ACTION_SUBMIT, "submit", traceId,
+            "subject,role,validFrom,validTo");
 
         boolean needsApproval = approvalRequired != null && approvalRequired.booleanValue();
         boolean targetActive = repository.isSubjectSignInActive(conn, scope.tenantId, scope.collegeId, subject);
         UUID requestId = repository.insertRequest(conn, scope.tenantId, scope.collegeId, scope.userId,
             subject, roleCode, departmentId, departmentId == null ? "COLLEGE" : "DEPARTMENT",
-            reason, needsApproval, idempotencyKey, delegationId);
+            reason, needsApproval, idempotencyKey, delegationId, validFrom, validTo);
 
         repository.transitionStatus(conn, requestId, "SUBMITTED", "VALIDATED", scope.userId, "validated", auditId);
         String status = "VALIDATED";
@@ -306,8 +315,11 @@ public class Cadm03MutationService {
       dept = UUID.fromString(String.valueOf(deptObj));
     }
     try {
+      Timestamp rowValidFrom = parseStoredTimestamp(row.get("validFrom"));
+      if (rowValidFrom == null) rowValidFrom = new Timestamp(System.currentTimeMillis());
+      Timestamp rowValidTo = parseStoredTimestamp(row.get("validTo"));
       UUID iamId = repository.callAssignRole(conn, subject, roleCode, scope.tenantId, scope.collegeId,
-          dept, new Timestamp(System.currentTimeMillis()), null, requestId.toString());
+          dept, rowValidFrom, rowValidTo, requestId.toString());
       repository.setIamAssignmentId(conn, requestId, iamId);
       boolean targetActive = repository.isSubjectSignInActive(conn, scope.tenantId, scope.collegeId, subject);
       String activeNote = targetActive
@@ -360,6 +372,39 @@ public class Cadm03MutationService {
     }
     out.put("auditEventId", auditId == null ? null : auditId.toString());
     return out;
+  }
+
+  private static Timestamp parseValidityTimestamp(String raw, String field) {
+    if (raw == null || raw.trim().isEmpty()) return null;
+    String s = raw.trim();
+    try {
+      if (s.length() == 10 && s.charAt(4) == '-' && s.charAt(7) == '-') {
+        return Timestamp.from(LocalDate.parse(s).atStartOfDay(ZoneOffset.UTC).toInstant());
+      }
+      return Timestamp.from(Instant.parse(s));
+    } catch (Exception ex) {
+      throw new Cadm03WorkflowException("CADM03_BAD_REQUEST", "Invalid " + field + " date/timestamp.", 400);
+    }
+  }
+
+  private static Timestamp parseStoredTimestamp(Object raw) {
+    if (raw == null) return null;
+    String s = String.valueOf(raw).trim();
+    if (s.isEmpty() || "null".equalsIgnoreCase(s)) return null;
+    try {
+      if (s.length() >= 10 && s.charAt(4) == '-' && s.charAt(7) == '-') {
+        if (s.length() == 10) {
+          return Timestamp.from(LocalDate.parse(s).atStartOfDay(ZoneOffset.UTC).toInstant());
+        }
+        String normalized = s.replace(' ', 'T');
+        if (!normalized.endsWith("Z") && !normalized.contains("+") && normalized.length() >= 19) {
+          return Timestamp.from(LocalDate.parse(s.substring(0, 10)).atStartOfDay(ZoneOffset.UTC).toInstant());
+        }
+        return Timestamp.from(Instant.parse(normalized));
+      }
+    } catch (Exception ignored) {
+    }
+    return null;
   }
 
   public static String validateRejectReason(String raw) {

@@ -1,7 +1,23 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-03 (CADM-03 Defect Fix Pass; local commit only; not pushed)
+**Updated:** 2026-12-03 (CADM-03 Final Partial Closure Pass; local commit only; not pushed)
+
+## CADM-03 Final Partial Closure Pass (03-12-2026)
+
+**Authorized by:** owner `CADM-03 Partial` closure prompt (`IMPLEMENT`, DEV `azulbaxszsqxymqmlwfe` only, no DDL, no new infrastructure, no push).
+
+| Item | Result |
+|---|---|
+| Step 0 (`MODULE_STATUS_REGISTRY.csv` & `AGREEMENT_V2.1.md`) | Created `docs/MODULE_STATUS_REGISTRY.csv` by scanning services, controllers, tables, frontend pages, and tests; added dependency-verification rule to `docs/AGREEMENT_V2.1.md`. |
+| `CADM-03-US-008` (audit events) | **Demo-verified** (`docs/cadm/cadm-03/evidence/final_partial/DEMO.md`) — Confirmed `IADM-08` (`OpsDomainService.searchAudit`) already queries `audit.events` directly; headed proof of both `/platform/operations` Audit tab (`50` `CADM03_*` rows) and `/college/access/audit`. |
+| `CADM-03-US-013` (history timeline) | **Demo-verified** (`docs/cadm/cadm-03/evidence/final_partial/DEMO.md`) — Replaced Release 1 placeholder in `/college/access/assignments/[id]` with ordered `cadm03-history-step-*` timeline from detail API `item.history` (`5` steps headed PASS). |
+| `CADM-03-US-033` (validity window) | **Demo-verified** (`docs/cadm/cadm-03/evidence/final_partial/DEMO.md`) — Enforced `[validFrom, validTo]` in `PostgresCadm03Repository`, `Cadm03MutationService`, and normalized `Date`/string comparison in `frontend/src/lib/auth/resolve-role.ts` to match Gateway `JdbcIdentityResolver` (`15s` cache); no scheduler, no DB status mutation; displays `Expired` and grants no access (`3` unit tests + headed PASS). |
+| `CADM-03-US-028` (unconfirmed timeout) | **Test-verified** (`Cadm03UnconfirmedTimeoutTest`) — Automated service-level test injects `SQLException` in `callAssignRole` after `APPLYING` and before confirmation (`503 CADM03_UNCONFIRMED`, `UNCONFIRMED`, never `ACTIVE`); no product hook, no DB function change. Live external IAM timeout not exercised (shared DB tx). |
+| `CADM-03-US-009` (Stitch vs live) | **awaiting owner sign-off** (`docs/cadm/cadm-03/evidence/proof_pass/us009/DEMO.md`, `SIDE_BY_SIDE.html`) — Reworked all 8 live screens (`s01`..`s08`) + `access-shell.tsx` to match Stitch designs; preserved all `data-testid` contracts and behaviour; captured 8/8 new side-by-side images. |
+| `CADM-03-US-041` (close-out umbrella) | **Partial** — Updated; remains `Partial` solely pending owner sign-off on `US-009`. |
+| Builds & suites | Maven `cadm-03-roles-access-service`: **39/39** PASS; `api-gateway` `GatewayIdentityResolutionTest`: **32/32** PASS; Frontend `npx tsc --noEmit`: `0` errors. |
+| CADM-03 CSV counts | **Demo-verified 39** / **Test-verified 1** (`US-028`) / **awaiting owner sign-off 1** (`US-009`) / **Partial 1** (`US-041`) (total 42). |
 
 ## CADM-03 Defect Fix Pass (03-12-2026)
 

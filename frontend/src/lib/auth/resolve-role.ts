@@ -406,11 +406,19 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
       return { success: false, reason: 'no_role_assigned' };
     }
 
-    // Filter valid dates
+    // Filter valid dates (normalize Date or ISO timestamp to YYYY-MM-DD to match Gateway LocalDate.now())
+    const toDateOnly = (v: unknown): string | null => {
+      if (!v) return null;
+      if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v.toISOString().split('T')[0];
+      const s = String(v).trim();
+      return s.length >= 10 ? s.slice(0, 10) : null;
+    };
     const today = new Date().toISOString().split('T')[0];
     const activeAssignments = assignments.filter((a: any) => {
-      if (a.valid_from && a.valid_from > today) return false;
-      if (a.valid_to && a.valid_to < today) return false;
+      const vf = toDateOnly(a.valid_from);
+      const vt = toDateOnly(a.valid_to);
+      if (vf && vf > today) return false;
+      if (vt && vt < today) return false;
       return true;
     });
 

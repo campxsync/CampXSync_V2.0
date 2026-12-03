@@ -14,4 +14,4 @@
 | S07 Effective Access | `docs/design/stitch/cadm-03/s07_effective_access/screen.png` | `/college/access/effective?subjectUserId=619b460b-d7f9-46b6-b11a-56045a130a52` | `side_by_side_07_effective_access.png` |
 | S08 Access Review | `docs/design/stitch/cadm-03/s08_access_review/screen.png` | `/college/access/review` | `side_by_side_08_access_review.png` |
 
-Generated: 2026-12-02T12:15:19.787Z
+Generated: 2026-12-03T10:32:00.531Z

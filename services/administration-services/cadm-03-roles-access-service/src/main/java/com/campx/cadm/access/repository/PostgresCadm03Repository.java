@@ -8,6 +8,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.sql.Types;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -97,15 +98,22 @@ public class PostgresCadm03Repository {
         List<Object> params = new ArrayList<Object>();
         params.add(collegeId);
         if (statusFilter != null && !statusFilter.trim().isEmpty()) {
-            sql.append("AND upper(status) = ? ");
-            params.add(statusFilter.trim().toUpperCase(Locale.ROOT));
+            String normalizedFilter = statusFilter.trim().toUpperCase(Locale.ROOT);
+            if ("EXPIRED".equals(normalizedFilter)) {
+                sql.append("AND (upper(status) = 'EXPIRED' OR (upper(status) = 'ACTIVE' AND valid_to IS NOT NULL AND valid_to::date < CURRENT_DATE)) ");
+            } else if ("ACTIVE".equals(normalizedFilter)) {
+                sql.append("AND upper(status) = 'ACTIVE' AND (valid_to IS NULL OR valid_to::date >= CURRENT_DATE) ");
+            } else {
+                sql.append("AND upper(status) = ? ");
+                params.add(normalizedFilter);
+            }
         }
         if (roleFilter != null && !roleFilter.trim().isEmpty()) {
             sql.append("AND upper(target_role_code) = ? ");
             params.add(normalizeRole(roleFilter));
         }
         if (expiredOnly != null && expiredOnly.booleanValue()) {
-            sql.append("AND valid_to IS NOT NULL AND valid_to < now() ");
+            sql.append("AND valid_to IS NOT NULL AND valid_to::date < CURRENT_DATE ");
         }
         sql.append("ORDER BY created_at DESC NULLS LAST LIMIT 200");
         List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
@@ -196,8 +204,21 @@ public class PostgresCadm03Repository {
                     row.put("departmentId", dept == null ? null : dept.toString());
                     row.put("scopeType", rs.getString("scope_type"));
                     String status = rs.getString("status");
+                    String vf = rs.getString("valid_from");
+                    String vt = rs.getString("valid_to");
                     if ("ACTIVE".equals(status)) {
-                        if (targetActive) {
+                        if (isPastValidTo(vt)) {
+                            // Expired assignments grant no access and are excluded from activeAssignments.
+                            row.put("status", "EXPIRED");
+                            row.put("rawStatus", "ACTIVE");
+                            row.put("isExpired", Boolean.TRUE);
+                            row.put("takesEffectAtNextSignInRefresh", Boolean.FALSE);
+                            row.put("wording", "Expired — validity window ended; grants no access.");
+                        } else if (isBeforeValidFrom(vf)) {
+                            row.put("takesEffectAtNextSignInRefresh", Boolean.FALSE);
+                            row.put("wording", "Scheduled — validity window has not started yet.");
+                            pending.add(row);
+                        } else if (targetActive) {
                             row.put("takesEffectAtNextSignInRefresh", Boolean.TRUE);
                             row.put("wording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to about 15 seconds.");
                             active.add(row);
@@ -232,15 +253,17 @@ public class PostgresCadm03Repository {
         counts.put("SUBMITTED", Integer.valueOf(0));
         counts.put("AWAITING_APPROVAL", Integer.valueOf(0));
         counts.put("ACTIVE", Integer.valueOf(0));
+        counts.put("EXPIRED", Integer.valueOf(0));
         counts.put("PENDING", Integer.valueOf(0));
-        String sql = "SELECT status, COUNT(*) AS c FROM cadm03.assignment_requests "
-                + "WHERE college_id = ? GROUP BY status";
+        String sql = "SELECT CASE WHEN upper(status) = 'ACTIVE' AND valid_to IS NOT NULL AND valid_to::date < CURRENT_DATE "
+                + "THEN 'EXPIRED' ELSE upper(status) END AS eff_status, COUNT(*) AS c "
+                + "FROM cadm03.assignment_requests WHERE college_id = ? GROUP BY 1";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setObject(1, collegeId);
             try (ResultSet rs = ps.executeQuery()) {
                 int pending = 0;
                 while (rs.next()) {
-                    String status = rs.getString("status");
+                    String status = rs.getString("eff_status");
                     int c = rs.getInt("c");
                     counts.put(status, Integer.valueOf(c));
                     if (!"ACTIVE".equals(status) && !"REJECTED".equals(status)
@@ -316,13 +339,54 @@ public class PostgresCadm03Repository {
             // optional on some selects
         }
         String status = rs.getString("status");
-        row.put("isPending", Boolean.valueOf(!"ACTIVE".equals(status) && !"REVOKED".equals(status)
-                && !"REJECTED".equals(status) && !"CANCELLED".equals(status) && !"EXPIRED".equals(status)));
-        row.put("isActive", Boolean.valueOf("ACTIVE".equals(status)));
-        if ("ACTIVE".equals(status)) {
-            row.put("wording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to about 15 seconds.");
+        boolean expired = "EXPIRED".equalsIgnoreCase(status)
+                || ("ACTIVE".equalsIgnoreCase(status) && isPastValidTo(rs.getString("valid_to")));
+        if (expired) {
+            row.put("status", "EXPIRED");
+            row.put("rawStatus", status);
+            row.put("isExpired", Boolean.TRUE);
+            row.put("isPending", Boolean.FALSE);
+            row.put("isActive", Boolean.FALSE);
+            row.put("wording", "Expired — validity window ended; grants no access.");
+        } else {
+            row.put("isExpired", Boolean.FALSE);
+            row.put("isPending", Boolean.valueOf(!"ACTIVE".equals(status) && !"REVOKED".equals(status)
+                    && !"REJECTED".equals(status) && !"CANCELLED".equals(status) && !"EXPIRED".equals(status)));
+            row.put("isActive", Boolean.valueOf("ACTIVE".equals(status)));
+            if ("ACTIVE".equals(status)) {
+                row.put("wording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to about 15 seconds.");
+            }
         }
         return row;
+    }
+
+    public static boolean isPastValidTo(String validToRaw) {
+        return isPastValidTo(validToRaw, LocalDate.now());
+    }
+
+    public static boolean isPastValidTo(String validToRaw, LocalDate today) {
+        LocalDate d = parseLocalDate(validToRaw);
+        return d != null && today != null && d.isBefore(today);
+    }
+
+    public static boolean isBeforeValidFrom(String validFromRaw) {
+        return isBeforeValidFrom(validFromRaw, LocalDate.now());
+    }
+
+    public static boolean isBeforeValidFrom(String validFromRaw, LocalDate today) {
+        LocalDate d = parseLocalDate(validFromRaw);
+        return d != null && today != null && d.isAfter(today);
+    }
+
+    private static LocalDate parseLocalDate(String raw) {
+        if (raw == null) return null;
+        String s = raw.trim();
+        if (s.length() < 10) return null;
+        try {
+            return LocalDate.parse(s.substring(0, 10));
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private static boolean isMissingRelation(SQLException ex) {
@@ -356,10 +420,20 @@ public class PostgresCadm03Repository {
                               UUID subjectUserId, String roleCode, UUID departmentId, String scopeType,
                               String reason, boolean approvalRequired, String idempotencyKey, UUID delegationId)
             throws SQLException {
+        return insertRequest(conn, tenantId, collegeId, requesterId, subjectUserId, roleCode, departmentId,
+                scopeType, reason, approvalRequired, idempotencyKey, delegationId, null, null);
+    }
+
+    public UUID insertRequest(Connection conn, UUID tenantId, UUID collegeId, UUID requesterId,
+                              UUID subjectUserId, String roleCode, UUID departmentId, String scopeType,
+                              String reason, boolean approvalRequired, String idempotencyKey, UUID delegationId,
+                              Timestamp validFrom, Timestamp validTo)
+            throws SQLException {
         String sql = "INSERT INTO cadm03.assignment_requests ("
                 + "tenant_id, college_id, requester_user_id, subject_user_id, target_role_code, "
-                + "department_id, scope_type, reason, status, approval_required, idempotency_key, delegation_id) "
-                + "VALUES (?,?,?,?,?,?,?,?, 'SUBMITTED', ?, ?, ?) RETURNING id";
+                + "department_id, scope_type, reason, status, approval_required, idempotency_key, delegation_id, "
+                + "valid_from, valid_to) "
+                + "VALUES (?,?,?,?,?,?,?,?, 'SUBMITTED', ?, ?, ?, COALESCE(?, now()), ?) RETURNING id";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             int i = 1;
             ps.setObject(i++, tenantId);
@@ -374,8 +448,12 @@ public class PostgresCadm03Repository {
             ps.setBoolean(i++, approvalRequired);
             if (idempotencyKey == null || idempotencyKey.trim().isEmpty()) ps.setNull(i++, Types.VARCHAR);
             else ps.setString(i++, idempotencyKey.trim());
-            if (delegationId == null) ps.setNull(i, Types.OTHER);
-            else ps.setObject(i, delegationId);
+            if (delegationId == null) ps.setNull(i++, Types.OTHER);
+            else ps.setObject(i++, delegationId);
+            if (validFrom == null) ps.setNull(i++, Types.TIMESTAMP);
+            else ps.setTimestamp(i++, validFrom);
+            if (validTo == null) ps.setNull(i, Types.TIMESTAMP);
+            else ps.setTimestamp(i, validTo);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return (UUID) rs.getObject(1);
