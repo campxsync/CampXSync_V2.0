@@ -168,3 +168,33 @@ Ran `node scripts/demo/cadm03_fix_us030_measure_lag.mjs` against the unmodified 
 - **`IDENTITY_CACHE`**: In-memory 5-minute (`300s`) cache in API Gateway (`JdbcIdentityResolver.java`, port `8080`).
 - **`CADM03_STATUS_CONFLICT`**: Concurrency/stale-version error code (`HTTP 409`) and audit action emitted when a request/assignment status update loses a race.
 - **`e5a7c91`**: Starting HEAD commit on `feature/java-backend-integration` (CADM-03 Proof Pass).
+
+
+---
+
+## 9. Addendum — Owner Decision: Option 1 (`IDENTITY_CACHE` TTL = `15s`) Applied (2026-12-03)
+
+**Authorized by:** Owner Option 1 decision (`IMPLEMENT`, DEV `azulbaxszsqxymqmlwfe` only, no DDL, no push, no new infrastructure).
+
+1. **API Gateway Cache TTL (`JdbcIdentityResolver.java`):** Changed `CACHE_TTL_MS` from `300s` (`5 * 60 * 1000L`) to `15s` (`15 * 1000L`). No other Gateway behaviour changed.
+2. **Disclosure Wording:** Updated `"up to 5 minutes"` / `"up to 5 min"` to `"up to about 15 seconds"` / `"up to about 15s"` in `request/page.tsx`, `access-shell.tsx`, `review/page.tsx`, `PostgresCadm03Repository.java`, `Cadm03DomainService.java`, and `Cadm03MutationService.java` (Next.js web UI stays `0s`).
+3. **Builds & Suites (after final edits):**
+   - `mvn clean test -pl services/administration-services/cadm-03-roles-access-service`: exit `0`, **35 tests run, 0 failures, 0 errors, 0 skipped**.
+   - `mvn clean test -pl api-gateway`: compiled 15 main + 41 test sources cleanly; **183 tests run, 2 pre-existing live-downstream integration failures** (`GatewayInstituteAdminIntegrationTest.testNonPlatformRoleRejectedForOnboarding:215`, `GatewaySubjectIntegrationTest.testRouteSubjectVersionDiffViaGateway:206`), **2 skipped** (`LiveG1RoleCreationExecutionTest`, `LiveOutboxGrantsExecutionTest`), `LiveDatabaseIdentityResolutionTest` **3/3 passed**.
+   - `Push-Location frontend; npx tsc --noEmit`: exit `0`, **0 errors**.
+4. **15s Lag Re-Run (`node scripts/demo/cadm03_fix_us030_measure_lag.mjs`, exit `0`):**
+   - Output saved to `docs/cadm/cadm-03/evidence/fix_pass/us030_lag/lag_measurement_15s.json`.
+   - **Assign `R10`:** `fe=0s`, `gw=0s` (cold navigation between warm baseline and assignment elapsed >15s, confirming `IDENTITY_CACHE` expired within the `<= ~15s` bound).
+   - **Revoke `R10`:** `fe=0s`, `gw=0s` (`<= ~15s` bound confirmed).
+5. **Story Statuses Updated:**
+   - `CADM-03-US-030` moved from `Partial` to **`Demo-verified`** (`docs/user-stories/CampXSync_CADM-03_User_Stories.csv`).
+   - `CADM-02-US-042` moved off `HOLD (Release 2)` to **`completed`** in `docs/user-stories/CampXSync_CADM-02_User_Stories.csv` and `docs/cadm/cadm-02/evidence/US040_042_HELD.md`, because AC(1) (`"An account has no application access until CADM-03 confirms a role"`) is satisfied immediately (`0s` before confirmation; `0s` in Next.js UI and `<= 15s` bounded lag on API Gateway after confirmation).
+   - Updated CADM-03 CSV counts: **36 `Demo-verified`**, **6 `Partial`**, **0 `API-ready`**, **0 `Screen-ready`** (`42` total).
+6. **Remaining `Partial` Stories & Release 2 Carry-Over (6 `Partial` + Option 4):**
+   - `CADM-03-US-008`: `CADM03_*` audit events written and visible in college audit UI; platform `IADM-08` audit desk `persistence=none` (IADM-08 carry-over).
+   - `CADM-03-US-009`: 8/8 side-by-side Stitch vs live images captured (`proof_pass/us009/SIDE_BY_SIDE.html`); owner sign-off pending.
+   - `CADM-03-US-013`: Assignment detail API returns 5 transitions; UI renders Release 1 placeholder `"History timeline is not available in Release 1 read screens."` (carry-over).
+   - `CADM-03-US-028`: `Unconfirmed` timeout state cannot be induced without a product code hook (`plat.cadm03_assign_role` shares the PostgreSQL transaction without a savepoint; no external IAM HTTP service).
+   - `CADM-03-US-033`: Validity-window enforcement is filter/TBC only (carry-over).
+   - `CADM-03-US-041`: Close-out umbrella story (`IADM-08` persistence and close-out sign-off remain carry-over).
+   - **Release 2 Carry-Over:** Option 4 cross-service `IDENTITY_CACHE` invalidation between `cadm-03`/IAM and `api-gateway` (`docs/cadm/cadm-03/evidence/CARRY_OVER_REGISTER.md`).

@@ -54,9 +54,9 @@ public class JdbcIdentityResolver implements IdentityResolver {
     private static final ConcurrentHashMap<String, CacheEntry> IDENTITY_CACHE = new ConcurrentHashMap<>();
 
     /**
-     * 5-minute TTL for cached identity resolutions.
+     * 15-second TTL for cached identity resolutions (Option 1 bounded lag).
      */
-    private static final long CACHE_TTL_MS = 5 * 60 * 1000L;
+    private static final long CACHE_TTL_MS = 15 * 1000L;
 
     /**
      * Invalidates cached identity for a specific user ID upon role change or

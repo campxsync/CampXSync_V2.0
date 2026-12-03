@@ -66,7 +66,7 @@ export default function CollegeAccessNewRequestPage() {
       } else {
         setMessage(
           st === 'ACTIVE'
-            ? `Request applied (${st}). Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.`
+            ? `Request applied (${st}). Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to about 15 seconds.`
             : `Request recorded (${st}).`
         );
       }

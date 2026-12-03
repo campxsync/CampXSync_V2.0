@@ -1,0 +1,92 @@
+{
+  "startedAt": "2026-12-03T09:31:32.214Z",
+  "targetUserId": "bdf7a805-ff27-4ecd-862e-4c0c7b7090ae",
+  "warmBaseline": {
+    "warmFe": {
+      "status": 200,
+      "role": "student",
+      "allowed": null
+    },
+    "warmGw": {
+      "status": 200,
+      "businessRole": "STUDENT",
+      "normalizedRole": "student",
+      "roles": [
+        "STUDENT"
+      ],
+      "userStatus": "ACTIVE",
+      "errorCode": null
+    },
+    "warmFac": {
+      "url": "http://localhost:3000/access-denied?reason=forbidden",
+      "denied": true
+    },
+    "warmedAt": "2026-12-03T09:32:05.663Z"
+  },
+  "assignment": {
+    "assignedAt": "2026-12-03T09:32:25.187Z",
+    "immediateAfterRelogin": null,
+    "frontendObservedSec": 0,
+    "gatewayObservedSec": 0,
+    "facultyPageAllowedAt": {
+      "elapsedSec": 0,
+      "url": "http://localhost:3000/faculty",
+      "denied": false
+    },
+    "polls": [
+      {
+        "elapsedSec": 0,
+        "fe": {
+          "status": 200,
+          "role": "faculty",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "FACULTY",
+          "normalizedRole": "faculty",
+          "roles": [
+            "FACULTY",
+            "STUDENT"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      }
+    ],
+    "requestId": "6306189b-9171-4a20-8114-fdc4e77971ca"
+  },
+  "revocation": {
+    "revokedAt": "2026-12-03T09:32:52.368Z",
+    "immediateAfterRelogin": null,
+    "frontendObservedSec": 0,
+    "gatewayObservedSec": 0,
+    "facultyPageDeniedAt": {
+      "elapsedSec": 0,
+      "url": "http://localhost:3000/access-denied?reason=forbidden",
+      "denied": true
+    },
+    "polls": [
+      {
+        "elapsedSec": 0,
+        "fe": {
+          "status": 200,
+          "role": "student",
+          "allowed": null
+        },
+        "gw": {
+          "status": 200,
+          "businessRole": "STUDENT",
+          "normalizedRole": "student",
+          "roles": [
+            "STUDENT"
+          ],
+          "userStatus": "ACTIVE",
+          "errorCode": null
+        }
+      }
+    ]
+  },
+  "timeline": [],
+  "finishedAt": "2026-12-03T09:32:59.958Z"
+}

@@ -199,7 +199,7 @@ public class PostgresCadm03Repository {
                     if ("ACTIVE".equals(status)) {
                         if (targetActive) {
                             row.put("takesEffectAtNextSignInRefresh", Boolean.TRUE);
-                            row.put("wording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.");
+                            row.put("wording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to about 15 seconds.");
                             active.add(row);
                         } else {
                             row.put("takesEffectAtNextSignInRefresh", Boolean.FALSE);
@@ -291,7 +291,7 @@ public class PostgresCadm03Repository {
         out.put("activeAssignments", new ArrayList<Map<String, Object>>());
         out.put("pendingRequests", new ArrayList<Map<String, Object>>());
         out.put("schemaReady", Boolean.valueOf(schemaReady));
-        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.");
+        out.put("takesEffectWording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to about 15 seconds.");
         return out;
     }
 
@@ -320,7 +320,7 @@ public class PostgresCadm03Repository {
                 && !"REJECTED".equals(status) && !"CANCELLED".equals(status) && !"EXPIRED".equals(status)));
         row.put("isActive", Boolean.valueOf("ACTIVE".equals(status)));
         if ("ACTIVE".equals(status)) {
-            row.put("wording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes.");
+            row.put("wording", "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to about 15 seconds.");
         }
         return row;
     }

@@ -13,6 +13,7 @@ Recorded for owner; **no product code fixing in this pass**.
 | US-030 role/identity cache TTL on sign-in | `ROLE_RESOLUTION_CACHE` (`resolve-role.ts`) and `IDENTITY_CACHE` (`JdbcIdentityResolver.java`) use 5-minute TTLs not invalidated on logout/login/assign, so immediate post-sign-in access stays denied within 5 min (`proof_pass/us030/DEMO.md`) |
 | US-009 Stitch owner sign-off | 8 side-by-side Stitch vs live images + `SIDE_BY_SIDE.html` captured (`proof_pass/us009/DEMO.md`); awaiting owner review |
 | Validity-window enforcement (US-033) | Filter/TBC only |
+| Option 4 cross-service `IDENTITY_CACHE` invalidation | Release 2 carry-over — `IDENTITY_CACHE` uses `15s` TTL (Option 1); signed cross-service invalidation hook from `cadm-03`/IAM to `api-gateway` deferred to Release 2 |
 | Campus scope TBC | Unchanged |
 | Retention TBC | Unchanged |
 
@@ -22,4 +23,4 @@ Recorded for owner; **no product code fixing in this pass**.
 |---|---|---|---|
 | US-040 Request a role | College can request role assignment | **Yes** | `docs/cadm/cadm-03/evidence/s2/DEMO.md`, `docs/cadm/cadm-03/evidence/live/DEMO.md`, `docs/cadm/cadm-03/evidence/live/LIVE_DB_READBACK.md` |
 | US-041 Role outside ceiling rejected | Above-ceiling refused | **Yes** | `docs/cadm/cadm-03/evidence/negatives/DEMO.md`, `docs/cadm/cadm-03/evidence/negatives/02_above_ceiling.png` |
-| US-042 Access only after role confirmed | No access from request alone; after Active + refresh | **HELD / Partial** | `docs/cadm/cadm-03/evidence/proof_pass/us030/DEMO.md` — stays HELD until 5-min cache eviction / token-refresh behavior is fixed and re-tested. |
+| US-042 Access only after role confirmed | No access from request alone; after Active + refresh | **Yes (Option 1)** | `docs/cadm/cadm-03/evidence/fix_pass/us030/DEMO.md`, `docs/cadm/cadm-03/evidence/fix_pass/us030_lag/lag_measurement_15s.json` (`0s` Next.js UI + `<=15s` bounded Gateway TTL). |

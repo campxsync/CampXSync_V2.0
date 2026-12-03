@@ -119,7 +119,7 @@ export default function CollegeAccessReviewPage() {
                     {row.status}
                     {row.status === 'ACTIVE' ? (
                       <span className="ml-2 block text-xs text-slate-500">
-                        takes effect at next sign-in/refresh (web pages; gateway cache up to 5 min)
+                        takes effect at next sign-in/refresh (web pages; gateway cache up to about 15s)
                       </span>
                     ) : null}
                   </td>

@@ -311,7 +311,7 @@ public class Cadm03MutationService {
       repository.setIamAssignmentId(conn, requestId, iamId);
       boolean targetActive = repository.isSubjectSignInActive(conn, scope.tenantId, scope.collegeId, subject);
       String activeNote = targetActive
-          ? "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to 5 minutes."
+          ? "Assigned — takes effect at next sign-in/refresh for web pages; API gateway identity cache may lag up to about 15 seconds."
           : "Role assignment recorded — waits for account activation";
       repository.transitionStatus(conn, requestId, "APPLYING", "ACTIVE", scope.userId, activeNote, auditId);
       return "ACTIVE";

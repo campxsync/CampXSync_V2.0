@@ -2563,3 +2563,8 @@ Carry-over listed in close-out report. **Do not push.**
 - **Item 4 (`US-023` inactive account wording):** Added read-only `isSubjectSignInActive` check on `iam.user_profiles` (`status` + `cadm02Invite` + `last_seen_at`) and `"waits for account activation"` wording on request, detail, and effective screens (`cadm03_proof_us023_inactive_headed.mjs`, 5/5 PASS).
 - **Build & Checks:** `mvn clean test -pl services/administration-services/cadm-03-roles-access-service` (exit `0`, 35/35 passed, 0 skipped); `npx tsc --noEmit` (exit `0`, 0 errors). CSV updated (`35 Demo-verified / 7 Partial = 42`).
 - **Section 3.2E:** Exception handling (`409` concurrency, `400` reject reason), safe `CADM03_STATUS_CONFLICT` logging/audit without secrets, and documentation updated accurately.
+
+### Option 1 Addendum — `IDENTITY_CACHE` TTL = 15s (2026-12-03)
+- Updated `JdbcIdentityResolver.java` `CACHE_TTL_MS` from `300s` (`5 * 60 * 1000L`) to `15s` (`15 * 1000L`), and updated disclosure copy to `"up to about 15 seconds"` / `"up to about 15s"`.
+- `mvn clean test -pl services/administration-services/cadm-03-roles-access-service` (exit `0`, 35/35); `mvn clean test -pl api-gateway` (183 run, 2 pre-existing live-downstream failures, 2 skipped, `LiveDatabaseIdentityResolutionTest` 3/3 passed); `npx tsc --noEmit` (exit `0`, 0 errors).
+- Re-ran `node scripts/demo/cadm03_fix_us030_measure_lag.mjs` (`lag_measurement_15s.json`, exit `0`): `fe=0s`, `gw=0s` for both assign and revoke (within `<=15s` bound). `CADM-03-US-030` -> `Demo-verified`; `CADM-02-US-042` -> `completed` (off `HOLD`). CADM-03 CSV: **36 Demo-verified / 6 Partial = 42**. Option 4 cross-service invalidation recorded in `CARRY_OVER_REGISTER.md` for Release 2.

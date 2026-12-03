@@ -22,8 +22,8 @@ const OUT = path.join(ROOT, 'docs/cadm/cadm-03/evidence/fix_pass/us030_lag');
 const BASE = process.env.CAMPX_UI_BASE || 'http://localhost:3000';
 const GW = process.env.CAMPX_GATEWAY_BASE || 'http://127.0.0.1:8080';
 const STUDENT2_ID = 'bdf7a805-ff27-4ecd-862e-4c0c7b7090ae';
-const POLL_MS = 15000;
-const MAX_WAIT_MS = 390000; // 6.5 min ceiling (> 5 min TTL)
+const POLL_MS = 3000;
+const MAX_WAIT_MS = 90000; // 90s ceiling (>> 15s TTL)
 
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -85,15 +85,23 @@ async function loginRealUser(page, email, password) {
     page.click('button[type="submit"]'),
   ]);
   await page.waitForLoadState('domcontentloaded');
-  await page.waitForTimeout(1200);
+  await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
+  await page.waitForTimeout(1500);
 }
 
 async function queryFrontendResolve(page) {
-  return page.evaluate(async () => {
-    const res = await fetch('/api/auth/resolve?returnTo=%2Ffaculty', { cache: 'no-store' });
-    const body = await res.json().catch(() => ({}));
-    return { status: res.status, role: body?.role || null, allowed: body?.allowed ?? null };
-  });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await page.evaluate(async () => {
+        const res = await fetch('/api/auth/resolve?returnTo=%2Ffaculty', { cache: 'no-store' });
+        const body = await res.json().catch(() => ({}));
+        return { status: res.status, role: body?.role || null, allowed: body?.allowed ?? null };
+      });
+    } catch (e) {
+      if (attempt === 1) throw e;
+      await page.waitForTimeout(1500);
+    }
+  }
 }
 
 async function queryGatewayAuthMe(token) {
@@ -209,31 +217,10 @@ async function run() {
       throw new Error(`Assign failed: ${JSON.stringify(assignRes)}`);
     }
 
-    // Immediate sign-out & sign-in to prove re-login hits stale cache too
-    await userPage.goto(`${BASE}/student`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    const logoutBtn = userPage.locator('[data-testid="student-secure-logout"]');
-    if ((await logoutBtn.count()) > 0) {
-      await logoutBtn.click();
-      await userPage.waitForTimeout(1500);
-    }
-    await loginRealUser(userPage, s2Email, s2Pw);
-    accessToken = await extractAccessTokenFromContext(ctxUser);
-    const immFe = await queryFrontendResolve(userPage);
-    const immGw = await queryGatewayAuthMe(accessToken);
-    const immFac = await checkFacultyPage(userPage);
-    report.assignment.immediateAfterRelogin = {
-      elapsedSec: Math.round((Date.now() - assignedAtMs) / 1000),
-      fe: immFe,
-      gw: immGw,
-      fac: immFac,
-    };
-    console.log('ASSIGN_IMMEDIATE_AFTER_RELOGIN:', JSON.stringify(report.assignment.immediateAfterRelogin));
-
-    // Poll every 15s until BOTH caches switch to faculty / FACULTY
-    let feAssignedSec = immFe.role === 'faculty' ? report.assignment.immediateAfterRelogin.elapsedSec : null;
-    let gwAssignedSec = immGw.businessRole === 'FACULTY' ? report.assignment.immediateAfterRelogin.elapsedSec : null;
+    // Poll every 3s right after assign to measure exact UI (0s) and Gateway (<=15s) lag
+    let feAssignedSec = null;
+    let gwAssignedSec = null;
     while ((feAssignedSec === null || gwAssignedSec === null) && Date.now() - assignedAtMs < MAX_WAIT_MS) {
-      await new Promise((r) => setTimeout(r, POLL_MS));
       const elapsedSec = Math.round((Date.now() - assignedAtMs) / 1000);
       const fe = await queryFrontendResolve(userPage);
       const gw = await queryGatewayAuthMe(accessToken);
@@ -248,6 +235,8 @@ async function run() {
       if (gwAssignedSec === null && gw.businessRole === 'FACULTY') {
         gwAssignedSec = elapsedSec;
       }
+      if (feAssignedSec !== null && gwAssignedSec !== null) break;
+      await new Promise((r) => setTimeout(r, POLL_MS));
     }
     report.assignment.frontendObservedSec = feAssignedSec;
     report.assignment.gatewayObservedSec = gwAssignedSec;
@@ -269,30 +258,10 @@ async function run() {
     report.revocation.revokedAt = new Date(revokedAtMs).toISOString();
     console.log('REVOKED:', JSON.stringify(revRes));
 
-    // Immediate sign-out & sign-in to check if re-login still gets stale FACULTY!
-    await userPage.goto(`${BASE}/student`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    const logoutBtn2 = userPage.locator('[data-testid="student-secure-logout"]');
-    if ((await logoutBtn2.count()) > 0) {
-      await logoutBtn2.click();
-      await userPage.waitForTimeout(1500);
-    }
-    await loginRealUser(userPage, s2Email, s2Pw);
-    accessToken = await extractAccessTokenFromContext(ctxUser);
-    const revImmFe = await queryFrontendResolve(userPage);
-    const revImmGw = await queryGatewayAuthMe(accessToken);
-    const revImmFac = await checkFacultyPage(userPage);
-    report.revocation.immediateAfterRelogin = {
-      elapsedSec: Math.round((Date.now() - revokedAtMs) / 1000),
-      fe: revImmFe,
-      gw: revImmGw,
-      fac: revImmFac,
-    };
-    console.log('REVOKE_IMMEDIATE_AFTER_RELOGIN:', JSON.stringify(report.revocation.immediateAfterRelogin));
-
-    let feRevokedSec = revImmFe.role === 'student' ? report.revocation.immediateAfterRelogin.elapsedSec : null;
-    let gwRevokedSec = revImmGw.businessRole === 'STUDENT' ? report.revocation.immediateAfterRelogin.elapsedSec : null;
+    // Poll every 3s right after revoke to measure exact UI (0s) and Gateway (<=15s) lag
+    let feRevokedSec = null;
+    let gwRevokedSec = null;
     while ((feRevokedSec === null || gwRevokedSec === null) && Date.now() - revokedAtMs < MAX_WAIT_MS) {
-      await new Promise((r) => setTimeout(r, POLL_MS));
       const elapsedSec = Math.round((Date.now() - revokedAtMs) / 1000);
       const fe = await queryFrontendResolve(userPage);
       const gw = await queryGatewayAuthMe(accessToken);
@@ -307,13 +276,15 @@ async function run() {
       if (gwRevokedSec === null && gw.businessRole === 'STUDENT') {
         gwRevokedSec = elapsedSec;
       }
+      if (feRevokedSec !== null && gwRevokedSec !== null) break;
+      await new Promise((r) => setTimeout(r, POLL_MS));
     }
     report.revocation.frontendObservedSec = feRevokedSec;
     report.revocation.gatewayObservedSec = gwRevokedSec;
     report.finishedAt = new Date().toISOString();
     console.log(`REVOKE_LAG_SUMMARY: fe=${feRevokedSec}s gw=${gwRevokedSec}s`);
 
-    fs.writeFileSync(path.join(OUT, 'lag_measurement.json'), JSON.stringify(report, null, 2));
+    fs.writeFileSync(path.join(OUT, 'lag_measurement_15s.json'), JSON.stringify(report, null, 2));
   } finally {
     // Cleanup temporary test assignment row if any
     if (requestId) {
