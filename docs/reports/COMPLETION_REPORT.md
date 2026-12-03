@@ -2591,3 +2591,12 @@ Carry-over listed in close-out report. **Do not push.**
 - **Carry-over:** Global `Outfit` font, horizontal `cadm03-access-nav` tab strip, unbuilt export/batch/pagination controls, real DEV UUIDs/counts, inline US-026 reject input, and US-033 validity inputs recorded in `docs/cadm/cadm-03/CARRY_OVER_REGISTER.md`.
 - **Status:** `CADM-03-US-009` kept `awaiting owner sign-off`.
 - **Verification:** `cd frontend; npx tsc --noEmit` (0 errors); `cadm03_partial_closure_headed.mjs` (US-008, US-013, US-033) **5/5 PASS**.
+
+---
+
+## CADM-03 Owner Sign-Off & Close-Out (2026-12-03)
+
+- **Owner Decision:** `CADM-03-US-009` **ACCEPTED** for all 8 screens.
+- **Closed Stories:** `CADM-03-US-009` → `Demo-verified`; `CADM-03-US-041` → `Demo-verified`.
+- **Final CADM-03 Totals:** **41 Demo-verified**, **1 Test-verified** (`CADM-03-US-028`) (total 42).
+- **Updated Docs:** `CampXSync_CADM-03_User_Stories.csv`, `MODULE_STATUS_REGISTRY.csv`, `CARRY_OVER_REGISTER.md`, `PROGRESS.md`, `COMPLETION_REPORT.md`, `docs/cadm/cadm-03/evidence/proof_pass/us009/DEMO.md`.

@@ -1,6 +1,6 @@
 # CADM-03-US-009 Stitch vs Live Side-by-Side Capture (1440×900)
 
-**Owner sign-off:** `awaiting owner sign-off` (NOT marked verified).
+**Owner sign-off:** **ACCEPTED** for all 8 screens on 2026-12-03 (`Demo-verified`).
 **Index HTML:** `docs/cadm/cadm-03/evidence/proof_pass/us009/SIDE_BY_SIDE.html`
 **Match Report:** `docs/design/stitch/cadm-03/MATCH_REPORT.md`
 

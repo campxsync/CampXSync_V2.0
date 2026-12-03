@@ -1,7 +1,19 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-03 (CADM-03 Final Partial Closure Pass; local commit only; not pushed)
+**Updated:** 2026-12-03 (CADM-03 Owner Sign-Off & Close-Out: 41 Demo-verified, 1 Test-verified)
+
+## CADM-03 Owner Sign-Off & Module Close-Out (03-12-2026)
+
+**Authorized by:** owner `US-009` **ACCEPTED** decision for all 8 screens (DEV `azulbaxszsqxymqmlwfe`).
+
+| Item | Result |
+|---|---|
+| `CADM-03-US-009` (Stitch vs live) | **Demo-verified** — Owner reviewed `1440×900` side-by-side images (`SIDE_BY_SIDE.html`) and `MATCH_REPORT.md` and signed off **ACCEPTED** for all 8 screens. |
+| `CADM-03-US-041` (close-out umbrella) | **Demo-verified** — Closed following `US-009` owner sign-off. |
+| `CADM-03-US-028` (unconfirmed timeout) | **Test-verified** (unchanged; `Cadm03UnconfirmedTimeoutTest`). |
+| CADM-03 final totals | **41 Demo-verified** / **1 Test-verified** (`US-028`) (total 42). |
+| `MODULE_STATUS_REGISTRY.csv` | `CADM-03` updated to `Demo-verified` (`2026-12-03`). |
 
 ## CADM-03 US-009 Stitch vs Live Measured Rework (03-12-2026)
 
