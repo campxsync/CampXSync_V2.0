@@ -76,9 +76,14 @@ export default function CollegeAccessApprovalsPage() {
   }
 
   return (
-    <AccessDeskChrome deskKey="access-approvals" eyebrow="PRINCIPAL R05 · LIMITED APPROVALS">
+    <AccessDeskChrome
+      deskKey="access-approvals"
+      eyebrow="PRINCIPAL R05 · LIMITED APPROVALS"
+      titleOverride="Approval queue"
+      subtitleOverride="Only roles marked approval required by the ceiling."
+    >
       <section data-testid="cadm03-approvals" className="space-y-6">
-        {loading && <p className="text-sm text-slate-600">{CADM03_STATE_COPY.loading}</p>}
+        {loading && <p className="text-sm text-[#4A5568]">{CADM03_STATE_COPY.loading}</p>}
         {forbidden && <Cadm03StateBanner state="forbidden" testId="cadm03-approvals-forbidden" message={error || ''} />}
         {!loading && !forbidden && error && (
           <Cadm03StateBanner state="unavailable" testId="cadm03-approvals-error" message={error} />
@@ -88,30 +93,30 @@ export default function CollegeAccessApprovalsPage() {
         )}
 
         {!loading && !forbidden && !error && (
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+          <div className="grid gap-6 sm:grid-cols-3">
+            <div className="rounded-2xl bg-white p-6 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Pending review</p>
-                <CheckSquare className="h-4 w-4 text-slate-400" />
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#4A5568]">Pending review</p>
+                <CheckSquare className="h-5 w-5 text-[#4A5568]" />
               </div>
-              <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{items.length}</p>
-              <p className="mt-1 text-xs text-slate-500">Requires R05 sign-off</p>
+              <p className="mt-2 text-3xl font-bold tracking-tight text-[#1A202C]">{items.length}</p>
+              <p className="mt-1 text-xs text-[#4A5568]">Requires R05 sign-off</p>
             </div>
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            <div className="rounded-2xl bg-white p-6 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Ceiling guard</p>
-                <ShieldAlert className="h-4 w-4 text-amber-600" />
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#4A5568]">Ceiling guard</p>
+                <ShieldAlert className="h-5 w-5 text-amber-600" />
               </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">Enforced</p>
-              <p className="mt-1 text-xs text-slate-500">Requester, approver &amp; target distinct</p>
+              <p className="mt-2 text-2xl font-bold tracking-tight text-[#1A202C]">Enforced</p>
+              <p className="mt-1 text-xs text-[#4A5568]">Requester, approver &amp; target distinct</p>
             </div>
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            <div className="rounded-2xl bg-white p-6 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
               <div className="flex items-center justify-between">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Rejection policy</p>
-                <Clock className="h-4 w-4 text-slate-400" />
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#4A5568]">Rejection policy</p>
+                <Clock className="h-5 w-5 text-[#1F6FEB]" />
               </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">3–500 chars</p>
-              <p className="mt-1 text-xs text-slate-500">Mandatory reason on reject</p>
+              <p className="mt-2 text-2xl font-bold tracking-tight text-[#1A202C]">3–500 chars</p>
+              <p className="mt-1 text-xs text-[#4A5568]">Mandatory reason on reject</p>
             </div>
           </div>
         )}
@@ -121,25 +126,25 @@ export default function CollegeAccessApprovalsPage() {
         )}
 
         {!loading && !forbidden && items.length > 0 && (
-          <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+          <div className="rounded-2xl bg-white shadow-[0_2px_8px_rgba(0,0,0,0.02)] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    <th className="px-6 py-3">Subject user</th>
-                    <th className="px-6 py-3">Role &amp; ceiling</th>
-                    <th className="px-6 py-3">Rejection reason (required for Reject)</th>
-                    <th className="px-6 py-3 text-right">Actions</th>
+                  <tr className="border-b border-[#E2E8F0] text-xs font-semibold uppercase tracking-wider text-[#4A5568]">
+                    <th className="px-6 py-3.5">Person</th>
+                    <th className="px-6 py-3.5">Role &amp; ceiling</th>
+                    <th className="px-6 py-3.5">Rejection reason (required for Reject)</th>
+                    <th className="px-6 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#E2E8F0]/40">
                   {items.map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-50/60">
-                      <td className="px-6 py-4 font-mono text-xs text-slate-700">{row.subjectUserId}</td>
+                    <tr key={row.id} className="hover:bg-[#F4F7FB]/60">
+                      <td className="px-6 py-4 font-mono text-xs text-[#1A202C]">{row.subjectUserId}</td>
                       <td className="px-6 py-4">
-                        <div className="font-mono font-semibold text-slate-900">{row.roleCode}</div>
-                        <span className="mt-1 inline-block rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
-                          Awaiting R05 approval
+                        <div className="font-mono font-semibold text-[#1A202C]">{row.roleCode}</div>
+                        <span className="mt-1 inline-block rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                          Ceiling R05 Limit
                         </span>
                       </td>
                       <td className="px-6 py-4">
@@ -156,7 +161,7 @@ export default function CollegeAccessApprovalsPage() {
                             }
                           }}
                           placeholder="Required when rejecting (3–500 chars)"
-                          className="w-full min-w-[14rem] rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-slate-400 focus:outline-none"
+                          className="w-full min-w-[14rem] rounded-xl bg-[#F4F7FB] px-3 py-2 text-xs text-[#1A202C] focus:outline-none"
                         />
                       </td>
                       <td className="px-6 py-4 text-right space-x-2">
@@ -165,7 +170,7 @@ export default function CollegeAccessApprovalsPage() {
                           data-testid={`cadm03-approve-${row.id}`}
                           disabled={busyId === row.id}
                           onClick={() => row.id && void decide(row.id, 'approve')}
-                          className="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-900 shadow-sm hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-900 disabled:opacity-50"
+                          className="rounded-xl bg-[#1F6FEB] px-4 py-1.5 text-xs font-semibold text-white shadow-[0_2px_6px_rgba(31,111,235,0.2)] hover:bg-[#1F6FEB]/90 disabled:opacity-50"
                         >
                           Approve
                         </button>
@@ -174,7 +179,7 @@ export default function CollegeAccessApprovalsPage() {
                           data-testid={`cadm03-reject-${row.id}`}
                           disabled={busyId === row.id}
                           onClick={() => row.id && void decide(row.id, 'reject')}
-                          className="rounded-xl bg-rose-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+                          className="rounded-xl border border-rose-200 bg-white px-4 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
                         >
                           Reject
                         </button>

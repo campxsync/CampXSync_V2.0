@@ -2581,3 +2581,13 @@ Carry-over listed in close-out report. **Do not push.**
 - **US-009 (awaiting owner sign-off):** Reworked all 8 live screens (`s01`..`s08`) + `access-shell.tsx` to match Stitch designs; captured 8/8 new side-by-side images (`docs/cadm/cadm-03/evidence/proof_pass/us009/SIDE_BY_SIDE.html`).
 - **US-041 (Partial):** Updated; awaits `US-009` owner sign-off.
 - **Verification:** `mvn clean test -pl services/administration-services/cadm-03-roles-access-service` (39/39 PASS), `mvn test -pl api-gateway -Dtest=GatewayIdentityResolutionTest` (32/32 PASS), `cd frontend; npx tsc --noEmit` (0 errors).
+
+---
+
+## CADM-03 US-009 Stitch vs Live Measured Rework (2026-12-03)
+
+- **Scope:** Frontend styling & layout only across `access-shell.tsx` and all 8 `/college/access*` screens at `1440×900`; all behaviour and `data-testid`s preserved.
+- **Measurement & Capture:** `docs/design/stitch/cadm-03/MATCH_REPORT.md` (computed styles & DOM table per screen) and `docs/cadm/cadm-03/evidence/proof_pass/us009/SIDE_BY_SIDE.html` (8/8 `1440×900` side-by-side PNGs with data notes & one-line remaining differences).
+- **Carry-over:** Global `Outfit` font, horizontal `cadm03-access-nav` tab strip, unbuilt export/batch/pagination controls, real DEV UUIDs/counts, inline US-026 reject input, and US-033 validity inputs recorded in `docs/cadm/cadm-03/CARRY_OVER_REGISTER.md`.
+- **Status:** `CADM-03-US-009` kept `awaiting owner sign-off`.
+- **Verification:** `cd frontend; npx tsc --noEmit` (0 errors); `cadm03_partial_closure_headed.mjs` (US-008, US-013, US-033) **5/5 PASS**.

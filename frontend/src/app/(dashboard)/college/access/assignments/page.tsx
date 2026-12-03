@@ -10,6 +10,7 @@ type AssignmentRow = {
   id?: string;
   subjectUserId?: string;
   roleCode?: string;
+  scopeType?: string;
   status?: string;
   validFrom?: string | null;
   validTo?: string | null;
@@ -38,22 +39,22 @@ function statusBadge(status: string | undefined) {
       data-cadm03-assignment-status={s || 'UNKNOWN'}
       className={
         pending
-          ? 'inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800'
+          ? 'inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800'
           : active
-            ? 'inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800'
+            ? 'inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800'
             : expired
-              ? 'inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-800'
-              : 'inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700'
+              ? 'inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-800'
+              : 'inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700'
       }
     >
       {(pending || active || expired) && (
         <span
           className={
             pending
-              ? 'h-1.5 w-1.5 rounded-full bg-amber-500'
+              ? 'h-1.5 w-1.5 rounded-full bg-amber-600'
               : active
-                ? 'h-1.5 w-1.5 rounded-full bg-emerald-500'
-                : 'h-1.5 w-1.5 rounded-full bg-rose-500'
+                ? 'h-1.5 w-1.5 rounded-full bg-emerald-600'
+                : 'h-1.5 w-1.5 rounded-full bg-rose-600'
           }
         />
       )}
@@ -133,18 +134,19 @@ export default function CollegeAccessAssignmentsPage() {
       deskKey="access-assignments"
       collegeId={payload?.collegeId}
       eyebrow="CADM-03 / ACCESS ADMIN"
+      titleOverride="Assignments"
       actions={
         <Link
           href="/college/access/request"
-          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-900 shadow-sm hover:bg-slate-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#1F6FEB] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(31,111,235,0.25)] hover:bg-[#1F6FEB]/90 transition-all"
         >
           <Plus className="h-4 w-4" />
           New assignment
         </Link>
       }
     >
-      <section data-testid="cadm03-assignments" className="space-y-4">
-        {loading && <p className="text-sm text-slate-600">{CADM03_STATE_COPY.loading}</p>}
+      <section data-testid="cadm03-assignments" className="space-y-6">
+        {loading && <p className="text-sm text-[#4A5568]">{CADM03_STATE_COPY.loading}</p>}
         {forbidden && <Cadm03StateBanner state="forbidden" testId="cadm03-forbidden" message={error || ''} />}
         {!loading && !forbidden && error && (
           <Cadm03StateBanner state="unavailable" testId="cadm03-state-unavailable" message={error} />
@@ -158,21 +160,21 @@ export default function CollegeAccessAssignmentsPage() {
         )}
         {!loading && !forbidden && !error && items.length > 0 && (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                  <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#4A5568]" />
                   <input
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Filter assignments..."
-                    className="w-60 rounded-xl border border-slate-200 bg-slate-50/60 py-1.5 pl-9 pr-3 text-sm text-slate-800 focus:border-slate-400 focus:outline-none"
+                    className="w-60 rounded-xl bg-[#F4F7FB] py-2 pl-9 pr-3 text-sm text-[#1A202C] focus:outline-none"
                   />
                 </div>
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700"
+                  className="rounded-xl bg-[#F4F7FB] px-3 py-2 text-sm text-[#1A202C]"
                 >
                   <option value="">All Statuses</option>
                   <option value="ACTIVE">Active</option>
@@ -182,53 +184,50 @@ export default function CollegeAccessAssignmentsPage() {
                   <option value="REVOKED">Revoked</option>
                 </select>
               </div>
-              <span className="text-xs text-slate-500">Showing {filtered.length} entries</span>
+              <span className="text-xs text-[#4A5568]">Showing {filtered.length} entries</span>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+            <div className="rounded-2xl bg-white shadow-[0_4px_20px_rgba(0,0,0,0.03)] overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-100 bg-slate-50/50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                      <th className="px-6 py-3">Subject user</th>
-                      <th className="px-6 py-3">Role</th>
-                      <th className="px-6 py-3">Status</th>
-                      <th className="px-6 py-3">Validity</th>
-                      <th className="px-6 py-3">Detail</th>
-                      <th className="px-6 py-3 text-right">Actions</th>
+                    <tr className="border-b border-[#E2E8F0] text-xs font-semibold uppercase tracking-wider text-[#4A5568]">
+                      <th className="px-6 py-3.5">Person</th>
+                      <th className="px-6 py-3.5">Role</th>
+                      <th className="px-6 py-3.5">Scope</th>
+                      <th className="px-6 py-3.5">Status</th>
+                      <th className="px-6 py-3.5">Validity</th>
+                      <th className="px-6 py-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#E2E8F0]/40">
                     {filtered.map((row) => (
-                      <tr key={row.id} className="hover:bg-slate-50/60">
-                        <td className="px-6 py-3.5 break-all font-mono text-xs text-slate-700">{row.subjectUserId || '—'}</td>
-                        <td className="px-6 py-3.5 font-mono font-semibold text-slate-900">{row.roleCode || '—'}</td>
-                        <td className="px-6 py-3.5">{statusBadge(row.status)}</td>
-                        <td className="px-6 py-3.5 text-xs text-slate-600">
+                      <tr key={row.id} className="hover:bg-[#F4F7FB]/60">
+                        <td className="px-6 py-4 break-all font-mono text-xs text-[#1A202C]">{row.subjectUserId || '—'}</td>
+                        <td className="px-6 py-4 font-mono font-semibold text-[#1A202C]">{row.roleCode || '—'}</td>
+                        <td className="px-6 py-4 text-xs text-[#4A5568]">{row.scopeType || 'COLLEGE'}</td>
+                        <td className="px-6 py-4">{statusBadge(row.status)}</td>
+                        <td className="px-6 py-4 text-xs text-[#4A5568]">
                           {row.validFrom ? row.validFrom.slice(0, 10) : '—'} → {row.validTo ? row.validTo.slice(0, 10) : 'No end'}
                         </td>
-                        <td className="px-6 py-3.5">
+                        <td className="px-6 py-4 text-right space-x-2">
                           {row.id ? (
                             <Link
                               href={`/college/access/assignments/${encodeURIComponent(row.id)}`}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1F6FEB] hover:underline"
+                              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#1F6FEB] hover:bg-[#E8F0FE]"
                               data-testid={`cadm03-assignment-link-${row.id}`}
                             >
                               Open
                               <ChevronRight className="h-3.5 w-3.5" />
                             </Link>
-                          ) : (
-                            '—'
-                          )}
-                        </td>
-                        <td className="px-6 py-3.5 text-right space-x-2">
+                          ) : null}
                           {row.status === 'APPROVED' && row.id ? (
                             <button
                               type="button"
                               data-testid={`cadm03-apply-${row.id}`}
                               disabled={busyId === row.id}
                               onClick={() => void mutate(row.id!, 'apply')}
-                              className="rounded-lg bg-[#1F6FEB] px-3 py-1 text-xs font-medium text-white hover:bg-blue-700"
+                              className="rounded-xl bg-[#1F6FEB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1F6FEB]/90"
                             >
                               Apply
                             </button>
@@ -239,7 +238,7 @@ export default function CollegeAccessAssignmentsPage() {
                               data-testid={`cadm03-revoke-${row.id}`}
                               disabled={busyId === row.id}
                               onClick={() => void mutate(row.id!, 'revoke')}
-                              className="rounded-lg bg-rose-700 px-3 py-1 text-xs font-medium text-white hover:bg-rose-800"
+                              className="rounded-xl bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-800"
                             >
                               Revoke
                             </button>

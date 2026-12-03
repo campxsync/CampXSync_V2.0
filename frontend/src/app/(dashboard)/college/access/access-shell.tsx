@@ -29,6 +29,8 @@ export function AccessDeskChrome({
   collegeId,
   actorRole,
   eyebrow,
+  titleOverride,
+  subtitleOverride,
   actions,
 }: {
   deskKey: CadmDeskKey;
@@ -37,24 +39,31 @@ export function AccessDeskChrome({
   collegeId?: string | null;
   actorRole?: string | null;
   eyebrow?: string;
+  titleOverride?: string;
+  subtitleOverride?: string;
   actions?: React.ReactNode;
 }) {
   const desk = getCadmDeskMeta(deskKey);
   const pathname = usePathname();
+  const displayTitle = titleOverride || desk.title;
+  const displayDesc = subtitleOverride || desk.description;
 
   return (
-    <CollegeDeskShell data-testid="cadm03-access-desk" className="mx-auto max-w-[1280px] space-y-6 p-6 md:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200/80 pb-5">
-        <div className="space-y-1.5">
+    <CollegeDeskShell
+      data-testid="cadm03-access-desk"
+      className="min-h-screen bg-[#F4F7FB] text-[#1A202C] mx-auto max-w-[1440px] space-y-6 px-8 pt-8 pb-16"
+    >
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="space-y-1">
           <div
             data-testid="cadm03-college-context"
-            className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500"
+            className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#4A5568]"
           >
             <span>{eyebrow || 'OWN COLLEGE ONLY'}</span>
             {actorRole ? (
               <span
                 data-testid="cadm03-viewer-role"
-                className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700"
+                className="rounded-full bg-[#E8F0FE] px-2.5 py-0.5 text-[10px] font-semibold text-[#0D3A82]"
               >
                 {actorRole}
               </span>
@@ -63,13 +72,13 @@ export function AccessDeskChrome({
               <span className="font-mono text-[10px] font-normal text-slate-400">· {collegeId}</span>
             ) : null}
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{desk.title}</h1>
-          <p className="text-sm text-slate-600">{desk.description}</p>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-[#1A202C]">{displayTitle}</h1>
+          <p className="text-sm text-[#4A5568]">{displayDesc}</p>
         </div>
-        {actions ? <div className="flex flex-wrap items-center gap-2.5">{actions}</div> : null}
+        {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
       </div>
 
-      <nav data-testid="cadm03-access-nav" className="flex flex-wrap items-center gap-1.5">
+      <nav data-testid="cadm03-access-nav" className="flex flex-wrap items-center gap-1.5 border-b border-[#E2E8F0]/80 pb-3">
         {S1_LINKS.map((l) => {
           const isActive =
             l.href === '/college/access'
@@ -82,8 +91,8 @@ export function AccessDeskChrome({
               data-testid={`cadm03-nav-${l.slug}`}
               className={
                 isActive
-                  ? 'rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm'
-                  : 'rounded-xl border border-slate-200/80 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                  ? 'rounded-xl bg-[#E8F0FE] px-3.5 py-1.5 text-xs font-semibold text-[#0D3A82]'
+                  : 'rounded-xl px-3.5 py-1.5 text-xs font-medium text-[#4A5568] hover:bg-[#E2E8F0]/60 hover:text-[#1A202C]'
               }
             >
               {l.label}
@@ -97,9 +106,9 @@ export function AccessDeskChrome({
 
       <footer
         data-testid="cadm03-takes-effect-note"
-        className="flex items-center gap-2 border-t border-slate-200/80 pt-4 text-xs text-slate-500"
+        className="flex items-center gap-2 border-t border-[#E2E8F0] pt-4 text-xs text-[#4A5568]"
       >
-        <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-slate-300 text-[10px] font-semibold text-slate-500">
+        <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-slate-300 text-[10px] font-semibold text-[#4A5568]">
           i
         </span>
         <span>

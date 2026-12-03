@@ -69,10 +69,12 @@ export default function CollegeAccessOverviewPage() {
       collegeId={data?.collegeId}
       actorRole={data?.actorRole}
       eyebrow="OWN COLLEGE ONLY"
+      titleOverride="Access overview"
+      subtitleOverride="Summary of college role requests, pending approvals, and active assignments."
       actions={
         <Link
           href="/college/access/request"
-          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-900 shadow-sm hover:bg-slate-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#1F6FEB] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(31,111,235,0.25)] hover:bg-[#1F6FEB]/90 transition-all"
         >
           <Plus className="h-4 w-4" />
           New request
@@ -88,8 +90,8 @@ export default function CollegeAccessOverviewPage() {
         ) : null
       }
     >
-      <section data-testid="cadm03-overview" className="space-y-6">
-        {state === 'loading' && <p data-testid="cadm03-state-loading" className="text-sm text-slate-600">{CADM03_STATE_COPY.loading}</p>}
+      <section data-testid="cadm03-overview" className="space-y-8">
+        {state === 'loading' && <p data-testid="cadm03-state-loading" className="text-sm text-[#4A5568]">{CADM03_STATE_COPY.loading}</p>}
         {state === 'unavailable' && (
           <Cadm03StateBanner state="unavailable" testId="cadm03-state-unavailable" message={detail} />
         )}
@@ -98,43 +100,45 @@ export default function CollegeAccessOverviewPage() {
         )}
         {state === 'loaded' && data && (
           <>
-            {/* Top KPI row matching Stitch S01 */}
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Pending requests</p>
-                  <Hourglass className="h-4 w-4 text-slate-400" />
+            {/* Summary Metrics Strip matching Stitch S01 (border-y strip, no enclosing boxes) */}
+            <div className="border-y border-[#E2E8F0]/60 bg-white/40 py-6 px-2">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div className="flex flex-col">
+                  <div className="mb-1 flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#4A5568]">Pending requests</span>
+                    <Hourglass className="h-5 w-5 text-[#4A5568]" />
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-4xl font-bold text-[#1A202C]">{pending}</span>
+                    <span className="text-xs font-medium text-[#4A5568]">open in workflow</span>
+                  </div>
                 </div>
-                <div className="mt-2 flex items-baseline gap-2.5">
-                  <span className="text-3xl font-bold tracking-tight text-slate-900">{pending}</span>
-                  <span className="text-xs text-slate-500">open in workflow</span>
+                <div className="flex flex-col">
+                  <div className="mb-1 flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#4A5568]">Awaiting approval</span>
+                    <Clock className="h-5 w-5 text-[#4A5568]" />
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-4xl font-bold text-[#1A202C]">{awaiting}</span>
+                    <span className="text-xs font-medium text-[#4A5568]">Requires R05 review</span>
+                  </div>
                 </div>
-              </div>
-              <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Awaiting approval</p>
-                  <Clock className="h-4 w-4 text-slate-400" />
-                </div>
-                <div className="mt-2 flex items-baseline gap-2.5">
-                  <span className="text-3xl font-bold tracking-tight text-slate-900">{awaiting}</span>
-                  <span className="text-xs text-slate-500">Requires R05 review</span>
-                </div>
-              </div>
-              <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Active assignments</p>
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                </div>
-                <div className="mt-2 flex items-baseline gap-2.5">
-                  <span className="text-3xl font-bold tracking-tight text-slate-900">{active}</span>
-                  <span className="text-xs font-medium text-emerald-700">College-scoped</span>
+                <div className="flex flex-col">
+                  <div className="mb-1 flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#4A5568]">Active assignments</span>
+                    <CheckCircle2 className="h-5 w-5 text-[#1F6FEB]" />
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-4xl font-bold text-[#1A202C]">{active}</span>
+                    <span className="text-xs font-semibold text-[#1F6FEB]">College-scoped</span>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* 2-column Stitch S01 body */}
-            <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-              <div className="space-y-6">
+            <div className="grid gap-8 lg:grid-cols-3">
+              <div className="lg:col-span-2 space-y-6">
                 <OverviewNotifications awaiting={awaiting} pending={pending} active={active} />
 
                 <OverviewListPanel
@@ -151,54 +155,54 @@ export default function CollegeAccessOverviewPage() {
                 />
 
                 {data.message ? (
-                  <p className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3 text-xs text-slate-600">
+                  <p className="rounded-2xl bg-white p-4 text-xs text-[#4A5568] shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
                     {data.message}
                   </p>
                 ) : null}
                 {data.assignmentApplyAvailable === false && (
-                  <p className="text-xs text-slate-500">Apply-to-token is not available in this release (read only).</p>
+                  <p className="text-xs text-[#4A5568]">Apply-to-token is not available in this release (read only).</p>
                 )}
               </div>
 
-              <aside className="space-y-5">
+              <aside className="space-y-6">
                 {/* College Scope Guard card */}
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
-                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-800">
+                <div className="rounded-2xl bg-white p-6 shadow-[0_1px_4px_rgba(0,0,0,0.02)] space-y-4">
+                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8F0FE] text-[#1F6FEB]">
                     <Shield className="h-5 w-5" />
                   </div>
                   <div className="space-y-1.5">
-                    <h2 className="text-base font-bold text-slate-900">College Scope Guard</h2>
-                    <p className="text-xs leading-relaxed text-slate-600">
+                    <h2 className="text-xl font-bold text-[#1A202C]">College Scope Guard</h2>
+                    <p className="text-sm leading-relaxed text-[#4A5568]">
                       You are currently managing permissions restricted strictly to your assigned college scope. All role grants undergo verification against institutional ceiling policy.
                     </p>
                   </div>
-                  <div className="space-y-2 border-t border-slate-100 pt-3 text-xs">
+                  <div className="space-y-2 border-t border-[#E2E8F0]/60 pt-4 text-xs">
                     <div data-testid="cadm03-overview-college" className="flex items-center justify-between gap-2">
-                      <span className="font-semibold uppercase tracking-wider text-slate-400">College</span>
-                      <span className="truncate font-mono text-slate-700 max-w-[170px]">{data.collegeId || '—'}</span>
+                      <span className="font-semibold uppercase tracking-wider text-[#4A5568]">College</span>
+                      <span className="truncate font-mono text-[#1A202C] max-w-[170px]">{data.collegeId || '—'}</span>
                     </div>
                     <div data-testid="cadm03-overview-actor" className="flex items-center justify-between gap-2">
-                      <span className="font-semibold uppercase tracking-wider text-slate-400">Your role</span>
-                      <span className="font-semibold text-slate-900">{data.actorRole || '—'}</span>
+                      <span className="font-semibold uppercase tracking-wider text-[#4A5568]">Your role</span>
+                      <span className="font-semibold text-[#1A202C]">{data.actorRole || '—'}</span>
                     </div>
                     <div data-testid="cadm03-overview-ceiling" className="pt-1">
-                      <span className="block font-semibold uppercase tracking-wider text-slate-400">Ceiling</span>
-                      <span className="mt-0.5 block text-slate-700">{ceilingNote}</span>
+                      <span className="block font-semibold uppercase tracking-wider text-[#4A5568]">Ceiling</span>
+                      <span className="mt-0.5 block text-[#1A202C]">{ceilingNote}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Quick Navigation card */}
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-3">
-                  <h3 className="text-sm font-bold text-slate-900">Quick Navigation</h3>
+                <div className="rounded-2xl bg-white p-6 shadow-[0_1px_4px_rgba(0,0,0,0.02)] space-y-3">
+                  <h3 className="text-base font-bold text-[#1A202C]">Quick Navigation</h3>
                   <div className="space-y-1">
                     <Link
                       data-testid="cadm03-overview-link-catalogue"
                       href="/college/access/catalogue"
-                      className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                      className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-[#4A5568] hover:bg-[#F4F7FB] hover:text-[#1A202C]"
                     >
                       <span className="flex items-center gap-2.5">
-                        <BookOpen className="h-4 w-4 text-slate-500" />
+                        <BookOpen className="h-4 w-4 text-[#1F6FEB]" />
                         Role Catalogue
                       </span>
                       <ChevronRight className="h-4 w-4 text-slate-400" />
@@ -206,10 +210,10 @@ export default function CollegeAccessOverviewPage() {
                     <Link
                       data-testid="cadm03-overview-link-assignments"
                       href="/college/access/assignments"
-                      className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                      className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-[#4A5568] hover:bg-[#F4F7FB] hover:text-[#1A202C]"
                     >
                       <span className="flex items-center gap-2.5">
-                        <CheckCircle2 className="h-4 w-4 text-slate-500" />
+                        <CheckCircle2 className="h-4 w-4 text-[#1F6FEB]" />
                         View Assignments
                       </span>
                       <ChevronRight className="h-4 w-4 text-slate-400" />
@@ -228,42 +232,42 @@ export default function CollegeAccessOverviewPage() {
 function OverviewNotifications({ awaiting, pending, active }: { awaiting: number; pending: number; active: number }) {
   if (awaiting === 0 && pending === 0 && active === 0) return null;
   return (
-    <div data-testid="cadm03-notification-queue" className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+    <div data-testid="cadm03-notification-queue" className="rounded-2xl bg-white p-6 shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
+      <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Recent activity &amp; queue</h2>
-          <p className="text-xs text-slate-500">Live role assignment counts within your college.</p>
+          <h2 className="text-xl font-bold text-[#1A202C]">Recent activity</h2>
+          <p className="text-sm text-[#4A5568]">Latest role assignment updates and pending approvals within your college.</p>
         </div>
-        <Link href="/college/access/assignments" className="text-xs font-semibold text-slate-700 hover:text-slate-900">
-          View all assignments
+        <Link href="/college/access/assignments" className="text-xs font-semibold text-[#1F6FEB] hover:underline">
+          View all history
         </Link>
       </div>
-      <ul className="mt-4 divide-y divide-slate-100 text-sm">
+      <ul className="divide-y divide-[#E2E8F0]/40 text-sm">
         {awaiting > 0 && (
-          <li data-testid="cadm03-notify-awaiting" className="flex items-center justify-between py-2.5">
-            <span className="inline-flex items-center gap-2 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+          <li data-testid="cadm03-notify-awaiting" className="flex items-center justify-between py-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-600" />
               Awaiting approval
             </span>
-            <span className="font-semibold text-slate-900">{awaiting}</span>
+            <span className="font-semibold text-[#1A202C]">{awaiting}</span>
           </li>
         )}
         {pending > 0 && (
-          <li data-testid="cadm03-notify-pending" className="flex items-center justify-between py-2.5">
-            <span className="inline-flex items-center gap-2 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+          <li data-testid="cadm03-notify-pending" className="flex items-center justify-between py-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-600" />
               Open requests
             </span>
-            <span className="font-semibold text-slate-900">{pending}</span>
+            <span className="font-semibold text-[#1A202C]">{pending}</span>
           </li>
         )}
         {active > 0 && (
-          <li data-testid="cadm03-notify-active" className="flex items-center justify-between py-2.5">
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <li data-testid="cadm03-notify-active" className="flex items-center justify-between py-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
               Active assignments
             </span>
-            <span className="font-semibold text-slate-900">{active}</span>
+            <span className="font-semibold text-[#1A202C]">{active}</span>
           </li>
         )}
       </ul>
@@ -284,18 +288,18 @@ function OverviewListPanel({
 }) {
   const list = Array.isArray(items) ? items : [];
   return (
-    <div data-testid={testId} className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+    <div data-testid={testId} className="rounded-2xl bg-white p-6 shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
+      <p className="text-xs font-semibold uppercase tracking-wider text-[#4A5568]">{label}</p>
       {empty ? (
         <p className="mt-2 text-sm text-amber-900">{CADM03_STATE_COPY.allowlistEmpty}</p>
       ) : list.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-600">—</p>
+        <p className="mt-2 text-sm text-[#4A5568]">—</p>
       ) : (
         <div className="mt-3 flex flex-wrap gap-2">
           {list.map((k) => (
             <span
               key={k}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-800"
+              className="rounded-lg bg-[#F4F7FB] px-2.5 py-1 font-mono text-xs font-medium text-[#1A202C]"
             >
               {k}
             </span>

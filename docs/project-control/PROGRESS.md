@@ -3,6 +3,19 @@
 **Branch:** `feature/java-backend-integration`  
 **Updated:** 2026-12-03 (CADM-03 Final Partial Closure Pass; local commit only; not pushed)
 
+## CADM-03 US-009 Stitch vs Live Measured Rework (03-12-2026)
+
+**Authorized by:** owner `US-009` Stitch measurement & alignment prompt (frontend styling & layout only, DEV `azulbaxszsqxymqmlwfe`, no push).
+
+| Item | Result |
+|---|---|
+| Measurement (`1440×900`) | Measured Stitch `s01..s08/code.html` vs live `/college/access*` via Playwright `getComputedStyle` & DOM inspection; documented in [`MATCH_REPORT.md`](../../design/stitch/cadm-03/MATCH_REPORT.md). |
+| Shared shell & 8 screens | Aligned `access-shell.tsx` + all 8 screens to Stitch `#F4F7FB` surface, borderless `rounded-2xl` white cards, `#1F6FEB` primary CTAs (`12px` radius), exact `h1` titles, S01 `border-y` metrics strip, S02 5-col table + amber banner, S06 6-col `Delegation Registry` table, and S08 6-col table. Kept all `data-testid`s and behaviour unchanged. |
+| Side-by-side capture | Re-captured 8/8 `1440×900` side-by-side PNGs + [`SIDE_BY_SIDE.html`](../../cadm/cadm-03/evidence/proof_pass/us009/SIDE_BY_SIDE.html) with data-difference banners and one-line remaining differences. |
+| Remaining unmatchable items | Recorded in [`CARRY_OVER_REGISTER.md`](../../cadm/cadm-03/CARRY_OVER_REGISTER.md) (global `Outfit` font, `cadm03-access-nav` tab strip, unbuilt export/batch/pagination controls, real DEV UUIDs/counts, inline US-026 reject input, US-033 validity inputs). |
+| Regression checks | `cd frontend; npx tsc --noEmit`: `0` errors; `cadm03_partial_closure_headed.mjs` (US-008, US-013, US-033): **5/5 PASS**. |
+| `CADM-03-US-009` status | Kept `awaiting owner sign-off` (not marked verified). |
+
 ## CADM-03 Final Partial Closure Pass (03-12-2026)
 
 **Authorized by:** owner `CADM-03 Partial` closure prompt (`IMPLEMENT`, DEV `azulbaxszsqxymqmlwfe` only, no DDL, no new infrastructure, no push).

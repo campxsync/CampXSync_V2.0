@@ -1,13 +1,70 @@
-<!doctype html><html><head><meta charset="utf-8"><title>CADM-03 US-009 Side-by-Side Review</title>
-<style>body{font-family:system-ui,sans-serif;margin:24px;background:#f8fafc;color:#0f172a}img{max-width:100%;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:28px}</style></head><body>
-<h1>CADM-03 US-009 — Stitch Design vs Live Page (8 Screens)</h1>
-<p><strong>Owner review pending</strong> — captured for owner sign-off; sign-off NOT marked done.</p>
-<h2>S01 Access Overview</h2><img src="side_by_side_01_access_overview.png" />
-<h2>S02 Role Catalogue</h2><img src="side_by_side_02_role_catalogue.png" />
-<h2>S03 Assignments List</h2><img src="side_by_side_03_assignments.png" />
-<h2>S04 New Request</h2><img src="side_by_side_04_new_request.png" />
-<h2>S05 Approval Queue (R05 Principal)</h2><img src="side_by_side_05_approval_queue.png" />
-<h2>S06 Delegations</h2><img src="side_by_side_06_delegations.png" />
-<h2>S07 Effective Access</h2><img src="side_by_side_07_effective_access.png" />
-<h2>S08 Access Review</h2><img src="side_by_side_08_access_review.png" />
-</body></html>
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>CADM-03 US-009 Stitch vs Live Side-by-Side (1440×900)</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; background: #f8fafc; color: #0f172a; }
+      h1 { margin: 0 0 8px 0; }
+      .meta { color: #475569; margin-bottom: 24px; font-size: 14px; }
+      .item { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 24px; }
+      .item h2 { margin: 0 0 6px 0; font-size: 16px; }
+      .item .data-note { font-size: 12px; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 6px 10px; margin-bottom: 8px; }
+      .item .diff { font-size: 13px; color: #334155; margin: 8px 0 0 0; }
+      .item img { width: 100%; border-radius: 6px; border: 1px solid #cbd5e1; margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>CADM-03 US-009 — Stitch vs Live Side-by-Side (1440×900)</h1>
+    <p class="meta">Status: <strong>awaiting owner sign-off</strong> (do not mark verified). Generated: 2026-12-03T10:55:47.081Z</p>
+    
+      <div class="item">
+        <h2>S01 Access Overview — <code>/college/access</code></h2>
+        <div class="data-note">Data differs: Stitch shows sample counts (14/6/342) and mock activity rows; Live shows real DEV counts & college allowlist/permission keys.</div>
+        <img src="side_by_side_01_access_overview.png" alt="S01 Access Overview" />
+        <p class="diff"><strong>Remaining differences:</strong> Live uses global app font (Outfit) and includes horizontal CADM-03 tab strip + College Scope context; real DEV counts/UUIDs differ from Stitch mock data.</p>
+      </div>
+      <div class="item">
+        <h2>S02 Role Catalogue — <code>/college/access/catalogue</code></h2>
+        <div class="data-note">Data differs: Stitch shows 248 mock roles; Live shows the 9 governed Release 1 allowlist roles.</div>
+        <img src="side_by_side_02_role_catalogue.png" alt="S02 Role Catalogue" />
+        <p class="diff"><strong>Remaining differences:</strong> Live uses global app font (Outfit) and omits unbuilt Export Schema / pagination controls; real DEV role list (9 rows) differs from Stitch mock (248).</p>
+      </div>
+      <div class="item">
+        <h2>S03 Assignments List — <code>/college/access/assignments</code></h2>
+        <div class="data-note">Data differs: Stitch shows mock names/emails; Live shows real DEV assignment UUIDs and statuses.</div>
+        <img src="side_by_side_03_assignments.png" alt="S03 Assignments List" />
+        <p class="diff"><strong>Remaining differences:</strong> Live displays subject UUIDs (no PII lookup) and omits unbuilt Export CSV button; global font (Outfit) and horizontal sub-nav differ from Stitch sidebar.</p>
+      </div>
+      <div class="item">
+        <h2>S04 New Request — <code>/college/access/request</code></h2>
+        <div class="data-note">Data differs: Stitch shows pre-filled mock form; Live shows interactive form with optional Valid from/Valid to (US-033).</div>
+        <img src="side_by_side_04_new_request.png" alt="S04 New Request" />
+        <p class="diff"><strong>Remaining differences:</strong> Live includes optional Valid from / Valid to date inputs (US-033) and UUID subject input instead of LDAP directory picker.</p>
+      </div>
+      <div class="item">
+        <h2>S05 Approval Queue (R05 Principal) — <code>/college/access/approvals</code></h2>
+        <div class="data-note">Data differs: Stitch shows 3 mock pending items; Live shows real DEV AWAITING_APPROVAL queue (empty if none pending).</div>
+        <img src="side_by_side_05_approval_queue.png" alt="S05 Approval Queue (R05 Principal)" />
+        <p class="diff"><strong>Remaining differences:</strong> Live shows inline rejection-reason input per row (US-026) instead of modal, and omits unbuilt Batch Review / Toggle Empty State controls.</p>
+      </div>
+      <div class="item">
+        <h2>S06 Delegations — <code>/college/access/delegations</code></h2>
+        <div class="data-note">Data differs: Stitch shows 3 mock delegations; Live shows real DEV cadm03.delegations rows.</div>
+        <img src="side_by_side_06_delegations.png" alt="S06 Delegations" />
+        <p class="diff"><strong>Remaining differences:</strong> Live uses UUID inputs for Registrar/role subset and omits Stitch persona-preview toggle buttons; real DEV rows differ from mock.</p>
+      </div>
+      <div class="item">
+        <h2>S07 Effective Access — <code>/college/access/effective?subjectUserId=619b460b-d7f9-46b6-b11a-56045a130a52</code></h2>
+        <div class="data-note">Data differs: Stitch shows mock Dr. Evelyn Vance grants; Live shows real DEV evaluated grants for sample subject UUID.</div>
+        <img src="side_by_side_07_effective_access.png" alt="S07 Effective Access" />
+        <p class="diff"><strong>Remaining differences:</strong> Live uses UUID subject input bar instead of persona dropdown and omits unbuilt Directory Metadata card.</p>
+      </div>
+      <div class="item">
+        <h2>S08 Access Review — <code>/college/access/review</code></h2>
+        <div class="data-note">Data differs: Stitch shows 1,428 mock grants; Live shows real DEV college assignments with Expired validity status.</div>
+        <img src="side_by_side_08_access_review.png" alt="S08 Access Review" />
+        <p class="diff"><strong>Remaining differences:</strong> Live omits unbuilt Export report / Batch actions / pagination controls and displays subject UUIDs.</p>
+      </div>
+  </body>
+</html>

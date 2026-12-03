@@ -114,14 +114,19 @@ async function main() {
     // --- US-013: Assignment Detail History Timeline (R04) ---
     await safeGoto(page, `${BASE}/college/access/assignments`);
     await page.getByTestId('cadm03-assignments').waitFor({ timeout: 20000 });
-    await page.waitForTimeout(1500);
+    await page.waitForFunction(() => {
+      const link = document.querySelector('[data-testid^="cadm03-assignment-link-"]');
+      const empty = document.querySelector('[data-testid="cadm03-state-unavailable"]');
+      return !!link || !!empty;
+    }, null, { timeout: 15000 }).catch(() => {});
     const firstLink = page.locator('[data-testid^="cadm03-assignment-link-"]').first();
     let us013Ok = false;
     let us013Detail = 'no assignments found';
     if ((await firstLink.count()) > 0) {
       await firstLink.click();
       await page.getByTestId('cadm03-assignment-detail').waitFor({ timeout: 20000 });
-      await page.waitForTimeout(1500);
+      await page.getByTestId('cadm03-assignment-detail').getByText('Assignment ID').waitFor({ timeout: 20000 });
+      await page.waitForTimeout(400);
       const stepCount = await page.locator('[data-testid^="cadm03-history-step-"]').count();
       const histText = await page.getByTestId('cadm03-assignment-history').textContent().catch(() => '');
       const hasPlaceholder = /not available in Release 1/i.test(histText || '');

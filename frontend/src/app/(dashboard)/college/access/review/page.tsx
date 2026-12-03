@@ -9,6 +9,7 @@ type Row = {
   id?: string;
   roleCode?: string;
   subjectUserId?: string;
+  scopeType?: string;
   status?: string;
   validFrom?: string | null;
   validTo?: string | null;
@@ -73,53 +74,58 @@ export default function CollegeAccessReviewPage() {
   ).length;
 
   return (
-    <AccessDeskChrome deskKey="access-review" eyebrow="COMPLIANCE & AUDIT">
+    <AccessDeskChrome
+      deskKey="access-review"
+      eyebrow="COMPLIANCE & AUDIT"
+      titleOverride="Access review"
+      subtitleOverride="Review and manage active, expired, or invalidated college access grants."
+    >
       <section data-testid="cadm03-access-review" className="space-y-6">
         {/* Top 4 KPI cards matching Stitch S08 */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-2xl bg-white p-6 shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Active grants</p>
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#4A5568]">Active grants</p>
+              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
             </div>
-            <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{activeCount}</p>
-            <p className="mt-1 text-xs text-slate-500">Currently in validity window</p>
+            <h2 className="mt-2 text-2xl font-bold text-[#1A202C]">{activeCount}</h2>
+            <p className="mt-1 text-xs text-[#4A5568]">Currently in validity window</p>
           </div>
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl bg-white p-6 shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Pending review</p>
-              <Clock className="h-4 w-4 text-amber-600" />
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#4A5568]">Pending review</p>
+              <Clock className="h-5 w-5 text-amber-600" />
             </div>
-            <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{pendingCount}</p>
+            <h2 className="mt-2 text-2xl font-bold text-[#1A202C]">{pendingCount}</h2>
             <p className="mt-1 text-xs text-amber-700">In workflow</p>
           </div>
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl bg-white p-6 shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Expired / invalid</p>
-              <Ban className="h-4 w-4 text-rose-600" />
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#4A5568]">Expired / invalid</p>
+              <Ban className="h-5 w-5 text-rose-600" />
             </div>
-            <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{expiredCount}</p>
-            <p className="mt-1 text-xs text-slate-500">Grants no access</p>
+            <h2 className="mt-2 text-2xl font-bold text-[#1A202C]">{expiredCount}</h2>
+            <p className="mt-1 text-xs text-[#4A5568]">Grants no access</p>
           </div>
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl bg-white p-6 shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total in view</p>
-              <ShieldCheck className="h-4 w-4 text-slate-400" />
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#4A5568]">Total in view</p>
+              <ShieldCheck className="h-5 w-5 text-[#1F6FEB]" />
             </div>
-            <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{items.length}</p>
-            <p className="mt-1 text-xs text-slate-500">College-scoped records</p>
+            <h2 className="mt-2 text-2xl font-bold text-[#1A202C]">{items.length}</h2>
+            <p className="mt-1 text-xs text-[#4A5568]">College-scoped records</p>
           </div>
         </div>
 
         {/* Filter bar */}
-        <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200/80 bg-white px-5 py-3.5 shadow-sm text-sm">
-          <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+        <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-white px-6 py-4 shadow-[0_1px_4px_rgba(0,0,0,0.02)] text-sm">
+          <label className="flex items-center gap-2 text-xs font-semibold text-[#4A5568]">
             Status
             <select
               data-testid="cadm03-review-filter-status"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-sm font-normal text-slate-900"
+              className="rounded-xl bg-[#F4F7FB] px-3 py-1.5 text-sm font-normal text-[#1A202C]"
             >
               <option value="">All</option>
               <option value="ACTIVE">ACTIVE</option>
@@ -127,17 +133,17 @@ export default function CollegeAccessReviewPage() {
               <option value="REVOKED">REVOKED</option>
             </select>
           </label>
-          <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+          <label className="flex items-center gap-2 text-xs font-semibold text-[#4A5568]">
             Role
             <input
               data-testid="cadm03-review-filter-role"
               value={role}
               onChange={(e) => setRole(e.target.value)}
               placeholder="R10"
-              className="w-28 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 font-mono text-xs font-normal text-slate-900"
+              className="w-28 rounded-xl bg-[#F4F7FB] px-3 py-1.5 font-mono text-xs font-normal text-[#1A202C]"
             />
           </label>
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+          <label className="flex items-center gap-2 text-xs font-medium text-[#1A202C]">
             <input
               type="checkbox"
               data-testid="cadm03-review-filter-expired"
@@ -149,35 +155,37 @@ export default function CollegeAccessReviewPage() {
           </label>
         </div>
 
-        {loading && <p className="text-sm text-slate-600">{CADM03_STATE_COPY.loading}</p>}
+        {loading && <p className="text-sm text-[#4A5568]">{CADM03_STATE_COPY.loading}</p>}
         {error && <Cadm03StateBanner state="unavailable" testId="cadm03-review-error" message={error} />}
         {!loading && !error && items.length === 0 && (
           <Cadm03StateBanner state="empty" testId="cadm03-review-empty" message="No assignments match these filters." />
         )}
 
         {!loading && !error && items.length > 0 && (
-          <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+          <div className="rounded-2xl bg-white shadow-[0_1px_4px_rgba(0,0,0,0.02)] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    <th className="px-6 py-3">Subject user</th>
-                    <th className="px-6 py-3">Role</th>
-                    <th className="px-6 py-3">Valid until</th>
-                    <th className="px-6 py-3">Status</th>
-                    <th className="px-6 py-3 text-right">Actions</th>
+                  <tr className="border-b border-[#E2E8F0] text-xs font-semibold uppercase tracking-wider text-[#4A5568]">
+                    <th className="px-6 py-3.5">Person</th>
+                    <th className="px-6 py-3.5">Role</th>
+                    <th className="px-6 py-3.5">Department / Scope</th>
+                    <th className="px-6 py-3.5">Valid Until / Assigned Date</th>
+                    <th className="px-6 py-3.5">Status</th>
+                    <th className="px-6 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#E2E8F0]/40">
                   {items.map((row) => {
                     const s = String(row.status || '').toUpperCase();
                     const isExpired = s === 'EXPIRED';
                     const isActive = s === 'ACTIVE';
                     return (
-                      <tr key={row.id} className="hover:bg-slate-50/60">
-                        <td className="px-6 py-3.5 font-mono text-xs text-slate-700">{row.subjectUserId}</td>
-                        <td className="px-6 py-3.5 font-mono font-semibold text-slate-900">{row.roleCode}</td>
-                        <td className="px-6 py-3.5 text-xs text-slate-600">
+                      <tr key={row.id} className="hover:bg-[#F4F7FB]/60">
+                        <td className="px-6 py-4 font-mono text-xs text-[#1A202C]">{row.subjectUserId}</td>
+                        <td className="px-6 py-4 font-mono font-semibold text-[#1A202C]">{row.roleCode}</td>
+                        <td className="px-6 py-4 text-xs text-[#4A5568]">{row.scopeType || 'COLLEGE'}</td>
+                        <td className="px-6 py-4 text-xs text-[#4A5568]">
                           {row.validTo ? (
                             <span className={isExpired ? 'font-medium text-rose-700' : ''}>
                               {isExpired ? `Expired: ${row.validTo.slice(0, 10)}` : `Valid until: ${row.validTo.slice(0, 10)}`}
@@ -186,25 +194,25 @@ export default function CollegeAccessReviewPage() {
                             'No end date'
                           )}
                         </td>
-                        <td className="px-6 py-3.5">
+                        <td className="px-6 py-4">
                           <span
                             className={
                               isActive
-                                ? 'inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800'
+                                ? 'inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700'
                                 : isExpired
-                                  ? 'inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-800'
-                                  : 'inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700'
+                                  ? 'inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700'
+                                  : 'inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700'
                             }
                           >
                             {isExpired ? 'Expired' : row.status}
                           </span>
                           {isActive ? (
-                            <span className="mt-1 block text-[11px] text-slate-500">
+                            <span className="mt-1 block text-[11px] text-[#4A5568]">
                               takes effect at next sign-in/refresh (gateway cache up to about 15s)
                             </span>
                           ) : null}
                         </td>
-                        <td className="px-6 py-3.5 text-right">
+                        <td className="px-6 py-4 text-right">
                           {isActive && row.id ? (
                             <button
                               type="button"
@@ -216,7 +224,7 @@ export default function CollegeAccessReviewPage() {
                               Manual revoke
                             </button>
                           ) : (
-                            <span className="text-xs text-slate-400">—</span>
+                            <span className="text-xs text-[#4A5568]">—</span>
                           )}
                         </td>
                       </tr>
