@@ -1,4 +1,4 @@
-﻿# scripts/dev/stop_stack.ps1
+# scripts/dev/stop_stack.ps1
 $ErrorActionPreference = "SilentlyContinue"
 
 Write-Host "Stopping CampXSync stack services..." -ForegroundColor Yellow
@@ -15,7 +15,7 @@ if ($stackSupervisors.Count -gt 0) {
 }
 
 # 2) Kill listeners on stack ports (gateway, frontend, IADM/CADM/STM/ACD peers).
-$targetPorts = @(8080, 8098, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 8107, 8108, 8109, 3000) + (8081..8097)
+$targetPorts = @(8080, 8098, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 8107, 8108, 8109, 8110, 3000) + (8081..8097)
 
 foreach ($port in $targetPorts) {
     $conns = Get-NetTCPConnection -LocalPort $port -ErrorAction SilentlyContinue

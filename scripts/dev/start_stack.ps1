@@ -1,4 +1,4 @@
-﻿# scripts/dev/start_stack.ps1
+# scripts/dev/start_stack.ps1
 $ErrorActionPreference = "Stop"
 
 $baseDir = "D:\CampXSync\CampXSync_V2.0"
@@ -28,7 +28,8 @@ try {
             Write-Host "CRITICAL: Free RAM ($freeRamGbAfter GB) is still below 3.0 GB. Please close high-memory applications." -ForegroundColor Red
         }
     }
-} catch {
+}
+catch {
     Write-Host "System Check: Free RAM detection unavailable, proceeding..." -ForegroundColor DarkGray
 }
 
@@ -97,7 +98,8 @@ if (Test-Path "$iadm01Dir\classpath.txt") {
         "8099"
     ) -WorkingDirectory $iadm01Dir -RedirectStandardOutput "$logDir\iadm-01.log" -RedirectStandardError "$logDir\iadm-01.err" -WindowStyle Minimized -PassThru
     Write-Host "IADM-01 launched with PID $($iadm01Proc.Id)" -ForegroundColor DarkGray
-} else {
+}
+else {
     Write-Host "IADM-01 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
@@ -117,7 +119,8 @@ if (Test-Path "$iadm02Dir\classpath.txt") {
         "8100"
     ) -WorkingDirectory $iadm02Dir -RedirectStandardOutput "$logDir\iadm-02.log" -RedirectStandardError "$logDir\iadm-02.err" -WindowStyle Minimized -PassThru
     Write-Host "IADM-02 launched with PID $($iadm02Proc.Id)" -ForegroundColor DarkGray
-} else {
+}
+else {
     Write-Host "IADM-02 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
@@ -137,7 +140,8 @@ if (Test-Path "$iadm03Dir\classpath.txt") {
         "8101"
     ) -WorkingDirectory $iadm03Dir -RedirectStandardOutput "$logDir\iadm-03.log" -RedirectStandardError "$logDir\iadm-03.err" -WindowStyle Minimized -PassThru
     Write-Host "IADM-03 launched with PID $($iadm03Proc.Id)" -ForegroundColor DarkGray
-} else {
+}
+else {
     Write-Host "IADM-03 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
@@ -157,7 +161,8 @@ if (Test-Path "$iadm04Dir\classpath.txt") {
         "8102"
     ) -WorkingDirectory $iadm04Dir -RedirectStandardOutput "$logDir\iadm-04.log" -RedirectStandardError "$logDir\iadm-04.err" -WindowStyle Minimized -PassThru
     Write-Host "IADM-04 launched with PID $($iadm04Proc.Id)" -ForegroundColor DarkGray
-} else {
+}
+else {
     Write-Host "IADM-04 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
@@ -177,7 +182,8 @@ if (Test-Path "$iadm05Dir\classpath.txt") {
         "8103"
     ) -WorkingDirectory $iadm05Dir -RedirectStandardOutput "$logDir\iadm-05.log" -RedirectStandardError "$logDir\iadm-05.err" -WindowStyle Minimized -PassThru
     Write-Host "IADM-05 launched with PID $($iadm05Proc.Id)" -ForegroundColor DarkGray
-} else {
+}
+else {
     Write-Host "IADM-05 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
@@ -197,7 +203,8 @@ if (Test-Path "$iadm06Dir\classpath.txt") {
         "8104"
     ) -WorkingDirectory $iadm06Dir -RedirectStandardOutput "$logDir\iadm-06.log" -RedirectStandardError "$logDir\iadm-06.err" -WindowStyle Minimized -PassThru
     Write-Host "IADM-06 launched with PID $($iadm06Proc.Id)" -ForegroundColor DarkGray
-} else {
+}
+else {
     Write-Host "IADM-06 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
@@ -217,7 +224,8 @@ if (Test-Path "$iadm07Dir\classpath.txt") {
         "8105"
     ) -WorkingDirectory $iadm07Dir -RedirectStandardOutput "$logDir\iadm-07.log" -RedirectStandardError "$logDir\iadm-07.err" -WindowStyle Minimized -PassThru
     Write-Host "IADM-07 launched with PID $($iadm07Proc.Id)" -ForegroundColor DarkGray
-} else {
+}
+else {
     Write-Host "IADM-07 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
@@ -237,7 +245,8 @@ if (Test-Path "$iadm08Dir\classpath.txt") {
         "8106"
     ) -WorkingDirectory $iadm08Dir -RedirectStandardOutput "$logDir\iadm-08.log" -RedirectStandardError "$logDir\iadm-08.err" -WindowStyle Minimized -PassThru
     Write-Host "IADM-08 launched with PID $($iadm08Proc.Id)" -ForegroundColor DarkGray
-} else {
+}
+else {
     Write-Host "IADM-08 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
@@ -258,7 +267,8 @@ if (Test-Path "$cadm01Dir\classpath.txt") {
         "8107"
     ) -WorkingDirectory $cadm01Dir -RedirectStandardOutput "$logDir\cadm-01.log" -RedirectStandardError "$logDir\cadm-01.err" -WindowStyle Minimized -PassThru
     Write-Host "CADM-01 launched with PID $($cadm01Proc.Id) (IADM-02 lookup base=$($env:CAMPX_IADM02_BASE_URL))" -ForegroundColor DarkGray
-} else {
+}
+else {
     Write-Host "CADM-01 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
@@ -278,7 +288,8 @@ if (Test-Path "$cadm02Dir\classpath.txt") {
         "8108"
     ) -WorkingDirectory $cadm02Dir -RedirectStandardOutput "$logDir\cadm-02.log" -RedirectStandardError "$logDir\cadm-02.err" -WindowStyle Minimized -PassThru
     Write-Host "CADM-02 launched with PID $($cadm02Proc.Id)" -ForegroundColor DarkGray
-} else {
+}
+else {
     Write-Host "CADM-02 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
@@ -303,8 +314,35 @@ if (Test-Path "$cadm03Dir\classpath.txt") {
         "8109"
     ) -WorkingDirectory $cadm03Dir -RedirectStandardOutput "$logDir\cadm-03.log" -RedirectStandardError "$logDir\cadm-03.err" -WindowStyle Minimized -PassThru
     Write-Host "CADM-03 launched with PID $($cadm03Proc.Id)" -ForegroundColor DarkGray
-} else {
+}
+else {
     Write-Host "CADM-03 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+}
+
+# 3a1l. Launch CADM-04 Student & Faculty Directory on port 8110
+Write-Host "Starting CADM-04 Directory Service on port 8110 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$cadm04Dir = "$baseDir\services\administration-services\cadm-04-directory-service"
+if (Test-Path "$cadm04Dir\classpath.txt") {
+    $cadm04Cp = (Get-Content "$cadm04Dir\classpath.txt" -Raw).Trim()
+    if (-not $env:CAMPX_CADM04_ALLOWLIST) {
+        $env:CAMPX_CADM04_ALLOWLIST = "R04,R05,R08,R10,R31"
+    }
+    $cadm04Allowlist = $env:CAMPX_CADM04_ALLOWLIST
+    $cadm04Proc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-Dcampx.cadm04.allowlist=$cadm04Allowlist",
+        "-cp",
+        "target\classes;$cadm04Cp",
+        "com.campx.cadm.directory.Cadm04Application",
+        "8110"
+    ) -WorkingDirectory $cadm04Dir -RedirectStandardOutput "$logDir\cadm-04.log" -RedirectStandardError "$logDir\cadm-04.err" -WindowStyle Minimized -PassThru
+    Write-Host "CADM-04 launched with PID $($cadm04Proc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "CADM-04 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # Path C + STM-07 IAM role port client base (student-service)
@@ -467,7 +505,8 @@ while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or 
                 $stuReady = $true
                 Write-Host "[+] Student Service (8093) is HEALTHY" -ForegroundColor Green
             }
-        } catch {
+        }
+        catch {
             $code = $null
             if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
             if ($code -eq 401 -or $code -eq 403) {
@@ -484,7 +523,8 @@ while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or 
                 $docReady = $true
                 Write-Host "[+] Document Service (8098) is HEALTHY" -ForegroundColor Green
             }
-        } catch {}
+        }
+        catch {}
     }
 
     if (-not $lifeReady) {
@@ -494,7 +534,8 @@ while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or 
                 $lifeReady = $true
                 Write-Host "[+] Lifecycle Service (8096) is HEALTHY" -ForegroundColor Green
             }
-        } catch {}
+        }
+        catch {}
     }
 
     if (-not $subjReady) {
@@ -504,7 +545,8 @@ while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or 
                 $subjReady = $true
                 Write-Host "[+] Subject Service (8085) is HEALTHY" -ForegroundColor Green
             }
-        } catch {}
+        }
+        catch {}
     }
 
     if (-not $attReady) {
@@ -514,7 +556,8 @@ while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or 
                 $attReady = $true
                 Write-Host "[+] Attendance Service (8088) is HEALTHY" -ForegroundColor Green
             }
-        } catch {}
+        }
+        catch {}
     }
 
     if (-not $anlReady) {
@@ -524,7 +567,8 @@ while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or 
                 $anlReady = $true
                 Write-Host "[+] Analytics Service (8092) is HEALTHY" -ForegroundColor Green
             }
-        } catch {}
+        }
+        catch {}
     }
 
     if (-not $gwReady) {
@@ -534,7 +578,8 @@ while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or 
                 $gwReady = $true
                 Write-Host "[+] API Gateway (8080) is HEALTHY" -ForegroundColor Green
             }
-        } catch {}
+        }
+        catch {}
     }
 
     if (-not $feReady) {
@@ -544,13 +589,15 @@ while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or 
                 $feReady = $true
                 Write-Host "[+] Frontend (3000) is HEALTHY" -ForegroundColor Green
             }
-        } catch {}
+        }
+        catch {}
     }
 }
 
 if (-not $docReady -or -not $iamReady -or -not $stuReady -or -not $lifeReady -or -not $subjReady -or -not $attReady -or -not $anlReady -or -not $gwReady -or -not $feReady) {
     Write-Host "WARNING: Stack may still be initializing (doc=$docReady, iam=$iamReady, stu=$stuReady, life=$lifeReady, subj=$subjReady, att=$attReady, anl=$anlReady, gw=$gwReady, fe=$feReady)" -ForegroundColor Yellow
-} else {
+}
+else {
     Write-Host "ALL REQUIRED SERVICES READY!" -ForegroundColor Green
 }
 

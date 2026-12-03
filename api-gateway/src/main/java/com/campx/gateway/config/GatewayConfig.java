@@ -73,6 +73,8 @@ public class GatewayConfig {
         routeTable.put("/api/v1/cadm/02", "http://localhost:8108/api/v1/cadm/02");
         // CADM-03 Roles & Access (port 8109) — separate service; mutations scaffolded as 501
         routeTable.put("/api/v1/cadm/03", "http://localhost:8109/api/v1/cadm/03");
+        // CADM-04 Student & Faculty Administrative Directory (port 8110) — separate service
+        routeTable.put("/api/v1/cadm/04", "http://localhost:8110/api/v1/cadm/04");
         routeTable.put("/api/v1/admin/internal/delegations",
                 "http://localhost:8081/api/v1/admin/internal/delegations");
         routeTable.put("/api/v1/admin/internal/roles",
