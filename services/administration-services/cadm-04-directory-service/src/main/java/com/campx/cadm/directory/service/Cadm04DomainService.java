@@ -7,6 +7,7 @@ import com.campx.cadm.directory.adapter.StudentSourceAdapter;
 import com.campx.cadm.directory.allowlist.FirstReleaseAllowlist;
 import com.campx.cadm.directory.audit.DurableAuditWriter;
 import com.campx.cadm.directory.config.DatabaseConnectionManager;
+import com.campx.cadm.directory.repository.PostgresCadm04Repository;
 import com.campx.cadm.directory.security.Cadm04PermissionDeniedException;
 import com.campx.cadm.directory.security.Cadm04PermissionMatrix;
 import com.campx.cadm.directory.security.CollegeScopeGuard;
@@ -37,6 +38,7 @@ public class Cadm04DomainService {
     private final StudentSourceAdapter studentAdapter;
     private final HrmSourceAdapter hrmAdapter;
     private final HodScopeAdapter hodScopeAdapter;
+    private final PostgresCadm04Repository repository;
 
     public Cadm04DomainService() {
         this(DatabaseConnectionManager.getInstance(),
@@ -54,6 +56,7 @@ public class Cadm04DomainService {
         this.studentAdapter = studentAdapter;
         this.hrmAdapter = hrmAdapter;
         this.hodScopeAdapter = hodScopeAdapter;
+        this.repository = new PostgresCadm04Repository(db);
     }
 
     public CollegeScopeGuard.Scope requireScope(
@@ -237,6 +240,132 @@ public class Cadm04DomainService {
     public Map<String, Object> getFacultyDetail(CollegeScopeGuard.Scope scope, UUID employeeId) {
         hrmAdapter.getFacultyDetailRaw(scope, employeeId);
         return Collections.emptyMap();
+    }
+
+    // --- Slice S3: Quality findings, correction referrals, account-link requests, person history ---
+
+    public Map<String, Object> listFindings(CollegeScopeGuard.Scope scope, String statusFilter) {
+        List<UUID> hodDepts = "R08".equals(scope.roleCode) ? hodScopeAdapter.resolveHodDepartments(scope) : null;
+        List<Map<String, Object>> all = repository.listFindings(scope, statusFilter);
+        List<Map<String, Object>> filtered = new ArrayList<Map<String, Object>>();
+        for (Map<String, Object> row : all) {
+            if (hodDepts != null) {
+                Object d = row.get("departmentId");
+                if (d == null || !containsUuid(hodDepts, String.valueOf(d))) continue;
+            }
+            filtered.add(row);
+        }
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("items", filtered);
+        out.put("autoMergeEnabled", Boolean.FALSE);
+        return out;
+    }
+
+    public Map<String, Object> createFinding(
+            CollegeScopeGuard.Scope scope,
+            UUID departmentId,
+            String subjectType,
+            String subjectRefId,
+            String subjectDisplayLabel,
+            String findingType,
+            String confidence,
+            String summary) {
+        if ("R08".equals(scope.roleCode)) {
+            List<UUID> hodDepts = hodScopeAdapter.resolveHodDepartments(scope);
+            if (departmentId == null || !containsUuid(hodDepts, departmentId.toString())) {
+                throw new SourceAdapterException("CADM04_HOD_SCOPE_DENIED", 403,
+                        "HOD may only raise findings for their authorized department.");
+            }
+        }
+        if (findingType == null || !PostgresCadm04Repository.VALID_FINDING_TYPES.contains(findingType)) {
+            throw new SourceAdapterException("CADM04_BAD_REQUEST", 400, "Invalid findingType.");
+        }
+        if (subjectRefId == null || subjectRefId.trim().isEmpty()) {
+            throw new SourceAdapterException("CADM04_BAD_REQUEST", 400, "subjectRefId is required.");
+        }
+        return repository.createFinding(scope, departmentId,
+                subjectType == null ? "STUDENT" : subjectType,
+                subjectRefId.trim(), subjectDisplayLabel, findingType, confidence, summary);
+    }
+
+    public Map<String, Object> transitionFinding(
+            CollegeScopeGuard.Scope scope,
+            UUID findingId,
+            String nextStatus,
+            String routedTo,
+            String dismissReason) {
+        if ("R08".equals(scope.roleCode)) {
+            throw new Cadm04PermissionDeniedException(Cadm04PermissionMatrix.QUALITY_MANAGE);
+        }
+        return repository.transitionFinding(scope, findingId, nextStatus, routedTo, dismissReason);
+    }
+
+    public Map<String, Object> listCorrections(CollegeScopeGuard.Scope scope) {
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("items", repository.listCorrectionReferrals(scope));
+        out.put("sourceIntakeStatus", "HELD_CO_03");
+        return out;
+    }
+
+    public Map<String, Object> createCorrectionReferral(
+            CollegeScopeGuard.Scope scope,
+            UUID departmentId,
+            String subjectType,
+            String sourceRecordRef,
+            String sourceOwner,
+            String fieldCategory,
+            String reason,
+            String evidenceRef) {
+        if (sourceRecordRef == null || sourceRecordRef.trim().isEmpty() || fieldCategory == null || reason == null) {
+            throw new SourceAdapterException("CADM04_BAD_REQUEST", 400,
+                    "sourceRecordRef, fieldCategory, and reason are required.");
+        }
+        return repository.createCorrectionReferral(scope, departmentId,
+                subjectType == null ? "STUDENT" : subjectType,
+                sourceRecordRef.trim(),
+                sourceOwner == null ? "STUDENT_MODULE" : sourceOwner,
+                fieldCategory.trim(), reason.trim(), evidenceRef);
+    }
+
+    public Map<String, Object> listAccountLinks(CollegeScopeGuard.Scope scope) {
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("items", repository.listLinkRequests(scope));
+        return out;
+    }
+
+    public Map<String, Object> createLinkRequest(
+            CollegeScopeGuard.Scope scope,
+            UUID departmentId,
+            String subjectType,
+            String personRecordRef,
+            String targetAccountRef,
+            String reason) {
+        if (personRecordRef == null || personRecordRef.trim().isEmpty() || reason == null || reason.trim().isEmpty()) {
+            throw new SourceAdapterException("CADM04_BAD_REQUEST", 400, "personRecordRef and reason are required.");
+        }
+        return repository.createLinkRequest(scope, departmentId,
+                subjectType == null ? "STUDENT" : subjectType,
+                personRecordRef.trim(), targetAccountRef, reason.trim());
+    }
+
+    public Map<String, Object> reviewLinkRequest(
+            CollegeScopeGuard.Scope scope,
+            UUID requestId,
+            String decisionStatus,
+            String reviewNote) {
+        if (!"APPROVED_FOR_LINK".equals(decisionStatus)
+                && !"LINKED_REF_RECORDED".equals(decisionStatus)
+                && !"REJECTED".equals(decisionStatus)) {
+            throw new SourceAdapterException("CADM04_BAD_REQUEST", 400, "Invalid review decisionStatus.");
+        }
+        return repository.reviewLinkRequest(scope, requestId, decisionStatus, reviewNote);
+    }
+
+    public Map<String, Object> listPersonHistory(CollegeScopeGuard.Scope scope, String subjectRefId) {
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("items", repository.listPersonHistory(scope, subjectRefId));
+        out.put("sharedAuditStore", "audit.events");
+        return out;
     }
 
     private static Map<String, Object> normalizeStudentMap(Map<String, Object> raw, String refreshedAt) {

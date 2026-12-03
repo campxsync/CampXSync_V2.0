@@ -9,6 +9,7 @@ import com.campx.cadm.directory.security.Cadm04SafeErrors;
 import com.campx.cadm.directory.security.CollegeScopeGuard;
 import com.campx.cadm.directory.security.GatewayHmacVerifier;
 import com.campx.cadm.directory.service.Cadm04DomainService;
+import com.campx.cadm.directory.util.Cadm04JsonBody;
 import com.campx.cadm.directory.util.SimpleJsonWriter;
 import com.campx.logger.CampXLogger;
 import com.campx.logger.CampXLoggerFactory;
@@ -140,6 +141,95 @@ public class Cadm04Controller implements HttpHandler {
                 return;
             }
 
+            // --- Slice S3: Findings, Correction Referrals, Account Links, Person History ---
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/findings")) {
+                service.requireDbPermission(scope, Cadm04PermissionMatrix.QUALITY_MANAGE);
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.listFindings(scope, queryParam(exchange, "status"))));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/findings")) {
+                service.requireDbPermission(scope, Cadm04PermissionMatrix.QUALITY_MANAGE);
+                Map<String, String> fields = Cadm04JsonBody.parseStrings(bodyBytes);
+                sendJson(exchange, 201, SimpleJsonWriter.toJson(service.createFinding(
+                        scope,
+                        Cadm04JsonBody.parseUuid(fields, "departmentId"),
+                        fields.get("subjectType"),
+                        fields.get("subjectRefId"),
+                        fields.get("subjectDisplayLabel"),
+                        fields.get("findingType"),
+                        fields.get("confidence"),
+                        fields.get("summary"))));
+                return;
+            }
+            if ("PATCH".equalsIgnoreCase(method) && path.contains("/findings/") && path.endsWith("/status")) {
+                service.requireDbPermission(scope, Cadm04PermissionMatrix.QUALITY_MANAGE);
+                String[] parts = path.split("/");
+                UUID findingId = parts.length >= 2 ? parseUuidOrNull(parts[parts.length - 2]) : null;
+                if (findingId == null) {
+                    sendSafeError(exchange, 400, "CADM04_BAD_REQUEST", "Invalid finding id.", method, path, traceId);
+                    return;
+                }
+                Map<String, String> fields = Cadm04JsonBody.parseStrings(bodyBytes);
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.transitionFinding(
+                        scope, findingId, fields.get("status"), fields.get("routedTo"), fields.get("dismissReason"))));
+                return;
+            }
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/corrections")) {
+                service.requireDbPermission(scope, Cadm04PermissionMatrix.QUALITY_MANAGE);
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.listCorrections(scope)));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/corrections")) {
+                service.requireDbPermission(scope, Cadm04PermissionMatrix.QUALITY_MANAGE);
+                Map<String, String> fields = Cadm04JsonBody.parseStrings(bodyBytes);
+                sendJson(exchange, 201, SimpleJsonWriter.toJson(service.createCorrectionReferral(
+                        scope,
+                        Cadm04JsonBody.parseUuid(fields, "departmentId"),
+                        fields.get("subjectType"),
+                        fields.get("sourceRecordRef"),
+                        fields.get("sourceOwner"),
+                        fields.get("fieldCategory"),
+                        fields.get("reason"),
+                        fields.get("evidenceRef"))));
+                return;
+            }
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/account-links")) {
+                service.requireDbPermission(scope, Cadm04PermissionMatrix.LINK_REQUEST);
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.listAccountLinks(scope)));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/account-links")) {
+                service.requireDbPermission(scope, Cadm04PermissionMatrix.LINK_REQUEST);
+                Map<String, String> fields = Cadm04JsonBody.parseStrings(bodyBytes);
+                sendJson(exchange, 201, SimpleJsonWriter.toJson(service.createLinkRequest(
+                        scope,
+                        Cadm04JsonBody.parseUuid(fields, "departmentId"),
+                        fields.get("subjectType"),
+                        fields.get("personRecordRef"),
+                        fields.get("targetAccountRef"),
+                        fields.get("reason"))));
+                return;
+            }
+            if ("PATCH".equalsIgnoreCase(method) && path.contains("/account-links/") && path.endsWith("/review")) {
+                service.requireDbPermission(scope, Cadm04PermissionMatrix.LINK_REVIEW);
+                String[] parts = path.split("/");
+                UUID reqId = parts.length >= 2 ? parseUuidOrNull(parts[parts.length - 2]) : null;
+                if (reqId == null) {
+                    sendSafeError(exchange, 400, "CADM04_BAD_REQUEST", "Invalid account link request id.", method, path, traceId);
+                    return;
+                }
+                Map<String, String> fields = Cadm04JsonBody.parseStrings(bodyBytes);
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.reviewLinkRequest(
+                        scope, reqId, fields.get("decisionStatus"), fields.get("reviewNote"))));
+                return;
+            }
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/history")) {
+                service.requireDbPermission(scope, Cadm04PermissionMatrix.DIRECTORY_VIEW);
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(
+                        service.listPersonHistory(scope, queryParam(exchange, "subjectRefId"))));
+                return;
+            }
+
             // US-031 / US-032: Master record edits on students or faculty are always refused
             if (("PUT".equalsIgnoreCase(method) || "PATCH".equalsIgnoreCase(method) || "POST".equalsIgnoreCase(method))
                     && (path.contains("/students") || path.contains("/faculty"))) {
@@ -165,6 +255,12 @@ public class Cadm04Controller implements HttpHandler {
                     method, path, traceId);
         } catch (SourceAdapterException srcEx) {
             sendSafeError(exchange, srcEx.getHttpStatus(), srcEx.getErrorCode(), srcEx.getMessage(), method, path, traceId);
+        } catch (SecurityException secEx) {
+            sendSafeError(exchange, 403, "CADM04_SOD_VIOLATION", secEx.getMessage(), method, path, traceId);
+        } catch (IllegalArgumentException argEx) {
+            sendSafeError(exchange, 400, "CADM04_BAD_REQUEST", argEx.getMessage(), method, path, traceId);
+        } catch (IllegalStateException stateEx) {
+            sendSafeError(exchange, 409, "CADM04_CONFLICT", stateEx.getMessage(), method, path, traceId);
         } catch (Exception ex) {
             logger.error("CADM-04 unhandled error path={} traceId={} msg={}",
                     path, traceId, Cadm04SafeErrors.scrubForLog(ex.getMessage()));
@@ -172,6 +268,15 @@ public class Cadm04Controller implements HttpHandler {
                     "Directory request could not be completed.", method, path, traceId);
         } finally {
             LogContext.clear();
+        }
+    }
+
+    private static UUID parseUuidOrNull(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return null;
+        try {
+            return UUID.fromString(raw.trim());
+        } catch (IllegalArgumentException e) {
+            return null;
         }
     }
 
