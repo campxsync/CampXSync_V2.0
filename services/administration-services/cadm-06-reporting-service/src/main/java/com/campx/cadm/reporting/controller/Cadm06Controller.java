@@ -81,6 +81,14 @@ public class Cadm06Controller implements HttpHandler {
                 sendJson(exchange, 200, SimpleJsonWriter.toJson(service.overview(scope)));
                 return;
             }
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/available")) {
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.listAvailableReports(scope)));
+                return;
+            }
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/synthetic/definition")) {
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.syntheticDefinition(scope)));
+                return;
+            }
 
             sendSafeError(exchange, 404, "CADM06_NOT_FOUND", "Reporting endpoint not found.", method, path, traceId);
         } catch (CollegeScopeGuard.ScopeException ex) {
