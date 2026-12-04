@@ -38,7 +38,8 @@ export type CadmDeskKey =
   | 'access-request'
   | 'access-approvals'
   | 'access-review'
-  | 'access-audit';
+  | 'access-audit'
+  | 'reports';
 
 export interface CadmDeskMeta {
   eyebrow: string;
@@ -246,6 +247,12 @@ export const CADM_DESK_META: Record<CadmDeskKey, CadmDeskMeta> = {
     eyebrow: 'CADM-03',
     title: 'Audit Trail',
     description: 'College-scoped CADM03_* events from shared audit.',
+  },
+  reports: {
+    eyebrow: 'CADM-06',
+    title: 'College Reporting & Analytics',
+    description:
+      'Constrained college-scoped reporting framework. Real catalogue ships empty until owner-approved report definitions and source contracts are published.',
   },
 };
 

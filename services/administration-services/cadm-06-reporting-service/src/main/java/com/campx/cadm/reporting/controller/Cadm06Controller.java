@@ -94,6 +94,47 @@ public class Cadm06Controller implements HttpHandler {
                 sendJson(exchange, 200, SimpleJsonWriter.toJson(service.listAvailableReports(scope)));
                 return;
             }
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/catalogue")) {
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.getCatalogue(scope)));
+                return;
+            }
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/dashboard")) {
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.getDashboard(scope)));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/dashboard/arrangement/reset")) {
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.updateArrangement(scope, null, 0, true)));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/dashboard/arrangement")) {
+                Map<String, Object> bodyMap = SimpleJsonParser.parseObject(new String(bodyBytes, StandardCharsets.UTF_8));
+                String code = bodyMap.get("reportCode") == null ? "" : String.valueOf(bodyMap.get("reportCode"));
+                int pos = bodyMap.get("cardPosition") instanceof Number ? ((Number) bodyMap.get("cardPosition")).intValue() : 0;
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.updateArrangement(scope, code, pos, false)));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.contains("/catalogue/") && path.endsWith("/enable")) {
+                String code = extractMiddleCode(path, "/catalogue/", "/enable");
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.setReportEnabled(scope, code, true, false)));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.contains("/catalogue/") && path.endsWith("/disable")) {
+                String code = extractMiddleCode(path, "/catalogue/", "/disable");
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.setReportEnabled(scope, code, false, false)));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/synthetic/settings")) {
+                Map<String, Object> bodyMap = SimpleJsonParser.parseObject(new String(bodyBytes, StandardCharsets.UTF_8));
+                boolean enabled = Boolean.TRUE.equals(bodyMap.get("enabled"));
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.setReportEnabled(
+                        scope, com.campx.cadm.reporting.fixture.SyntheticStubSource.REPORT_CODE, enabled, true)));
+                return;
+            }
+            if ("GET".equalsIgnoreCase(method) && path.contains("/reports/") && !path.endsWith("/run") && !path.endsWith("/export")) {
+                String code = extractReportCode(path, "");
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.getReportDetail(scope, code)));
+                return;
+            }
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/synthetic/definition")) {
                 sendJson(exchange, 200, SimpleJsonWriter.toJson(service.syntheticDefinition(scope)));
                 return;
@@ -208,6 +249,16 @@ public class Cadm06Controller implements HttpHandler {
 
     private static String header(HttpExchange exchange, String name) {
         return exchange.getRequestHeaders().getFirst(name);
+    }
+
+    private static String extractMiddleCode(String path, String prefix, String suffix) {
+        int idx = path.indexOf(prefix);
+        if (idx < 0) return "";
+        String tail = path.substring(idx + prefix.length());
+        if (tail.endsWith(suffix)) {
+            return tail.substring(0, tail.length() - suffix.length());
+        }
+        return tail;
     }
 
     private static String extractReportCode(String path, String suffix) {

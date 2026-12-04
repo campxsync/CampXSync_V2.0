@@ -309,6 +309,161 @@ public class Cadm06DomainService {
         return out;
     }
 
+    public Map<String, Object> getCatalogue(final CollegeScopeGuard.Scope scope) {
+        requireDbPermission(scope, Cadm06PermissionMatrix.MANAGE_COLLEGE_SETTINGS);
+        List<Map<String, Object>> settingsRows = loadSettings(scope);
+        Map<String, Map<String, Object>> byCode = indexByCode(settingsRows);
+        List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
+        for (ReportDefinition def : registry.listAll()) {
+            if (SyntheticStubSource.REPORT_CODE.equals(def.code)) continue;
+            Map<String, Object> row = def.toMetadataMap();
+            Map<String, Object> s = byCode.get(def.code);
+            // D-04: disabled by default until College Admin enables it
+            row.put("enabledForCollege", s == null ? Boolean.FALSE : (Boolean) s.get("enabled"));
+            row.put("cardPosition", s == null ? Integer.valueOf(0) : (Integer) s.get("cardPosition"));
+            items.add(row);
+        }
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("collegeId", scope.collegeId.toString());
+        out.put("items", items);
+        out.put("emptyMessage", items.isEmpty() ? EMPTY_CATALOGUE_MESSAGE : null);
+        return out;
+    }
+
+    public Map<String, Object> getDashboard(final CollegeScopeGuard.Scope scope) {
+        requireDbPermission(scope, Cadm06PermissionMatrix.VIEW);
+        List<Map<String, Object>> settingsRows = loadSettings(scope);
+        Map<String, Map<String, Object>> byCode = indexByCode(settingsRows);
+        List<Map<String, Object>> cards = new ArrayList<Map<String, Object>>();
+        for (ReportDefinition def : registry.listAll()) {
+            if (SyntheticStubSource.REPORT_CODE.equals(def.code)) continue;
+            if (!def.published || def.ownerDisabled) continue;
+            if (!def.audienceRoles.contains(scope.roleCode)) continue;
+            if ("R08".equals(scope.roleCode) && !def.supportsDepartmentScope) continue;
+            Map<String, Object> s = byCode.get(def.code);
+            boolean enabled = s != null && Boolean.TRUE.equals(s.get("enabled"));
+            if (!enabled) continue;
+            Map<String, Object> card = def.toMetadataMap();
+            card.put("cardPosition", s.get("cardPosition"));
+            cards.add(card);
+        }
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("collegeId", scope.collegeId.toString());
+        out.put("roleCode", scope.roleCode);
+        out.put("cards", cards);
+        out.put("emptyMessage", cards.isEmpty() ? EMPTY_CATALOGUE_MESSAGE : null);
+        return out;
+    }
+
+    public Map<String, Object> getReportDetail(final CollegeScopeGuard.Scope scope, String reportCode) {
+        requireDbPermission(scope, Cadm06PermissionMatrix.VIEW);
+        ReportDefinition def = registry.findByCode(reportCode);
+        if (def == null || SyntheticStubSource.REPORT_CODE.equals(def.code) || !def.published || def.ownerDisabled) {
+            throw new IllegalArgumentException("CADM06_REPORT_NOT_PUBLISHED:Report is not published for this scope.");
+        }
+        if (!def.audienceRoles.contains(scope.roleCode) || ("R08".equals(scope.roleCode) && !def.supportsDepartmentScope)) {
+            throw new CollegeScopeGuard.ScopeException("CADM06_ROLE_NOT_ALLOWLISTED",
+                    "Report is outside your authorized role or department scope.");
+        }
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("definition", def.toMetadataMap());
+        out.put("parameters", def.parameters.keySet());
+        return out;
+    }
+
+    public Map<String, Object> setReportEnabled(
+            final CollegeScopeGuard.Scope scope,
+            final String reportCode,
+            final boolean enabled,
+            final boolean allowSynthetic) {
+        requireDbPermission(scope, Cadm06PermissionMatrix.MANAGE_COLLEGE_SETTINGS);
+        boolean isSynthetic = SyntheticStubSource.REPORT_CODE.equals(reportCode);
+        if (isSynthetic) {
+            if (!allowSynthetic || !SyntheticStubSource.isEnabled()) {
+                throw new IllegalArgumentException("CADM06_REPORT_NOT_PUBLISHED:Report is not published for this scope.");
+            }
+        } else {
+            ReportDefinition def = registry.findByCode(reportCode);
+            if (def == null || !def.published || def.ownerDisabled) {
+                throw new IllegalArgumentException("CADM06_REPORT_NOT_PUBLISHED:Cannot enable an unpublished or owner-disabled report.");
+            }
+        }
+        List<Map<String, Object>> current = loadSettings(scope);
+        Map<String, Object> existing = indexByCode(current).get(reportCode);
+        final int pos = existing != null && existing.get("cardPosition") instanceof Number
+                ? ((Number) existing.get("cardPosition")).intValue() : 0;
+
+        runWithOptionalDb(scope, new DbWork<Void>() {
+            @Override
+            public Void apply(Connection conn) throws SQLException {
+                repository.upsertCollegeSetting(conn, scope.tenantId, scope.collegeId, reportCode, enabled, pos, scope.userId);
+                if (dbPermissionCheckEnabled && conn != null) {
+                    UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+                    DurableAuditWriter.append(conn, ctx, scope.tenantId,
+                            DurableAuditWriter.ACTION_SETTINGS_UPDATED, null, "SUCCESS",
+                            "report=" + reportCode + " enabled=" + enabled);
+                }
+                return null;
+            }
+        });
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("collegeId", scope.collegeId.toString());
+        out.put("reportCode", reportCode);
+        out.put("enabled", Boolean.valueOf(enabled));
+        out.put("cardPosition", Integer.valueOf(pos));
+        return out;
+    }
+
+    public Map<String, Object> updateArrangement(
+            final CollegeScopeGuard.Scope scope,
+            final String reportCode,
+            final int cardPosition,
+            final boolean reset) {
+        requireDbPermission(scope, Cadm06PermissionMatrix.MANAGE_COLLEGE_SETTINGS);
+        runWithOptionalDb(scope, new DbWork<Void>() {
+            @Override
+            public Void apply(Connection conn) throws SQLException {
+                if (reset) {
+                    repository.resetArrangement(conn, scope.tenantId, scope.collegeId, scope.userId);
+                } else {
+                    List<Map<String, Object>> current = repository.listCollegeSettings(conn, scope.tenantId, scope.collegeId);
+                    Map<String, Object> existing = indexByCode(current).get(reportCode);
+                    boolean enabled = existing != null && Boolean.TRUE.equals(existing.get("enabled"));
+                    repository.upsertCollegeSetting(conn, scope.tenantId, scope.collegeId, reportCode, enabled, cardPosition, scope.userId);
+                }
+                if (dbPermissionCheckEnabled && conn != null) {
+                    UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+                    DurableAuditWriter.append(conn, ctx, scope.tenantId,
+                            DurableAuditWriter.ACTION_ARRANGEMENT_UPDATED, null, "SUCCESS",
+                            reset ? "arrangement_reset" : ("report=" + reportCode + " pos=" + cardPosition));
+                }
+                return null;
+            }
+        });
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("collegeId", scope.collegeId.toString());
+        out.put("reset", Boolean.valueOf(reset));
+        out.put("settings", loadSettings(scope));
+        return out;
+    }
+
+    private List<Map<String, Object>> loadSettings(final CollegeScopeGuard.Scope scope) {
+        return runWithOptionalDb(scope, new DbWork<List<Map<String, Object>>>() {
+            @Override
+            public List<Map<String, Object>> apply(Connection conn) throws SQLException {
+                return repository.listCollegeSettings(conn, scope.tenantId, scope.collegeId);
+            }
+        });
+    }
+
+    private static Map<String, Map<String, Object>> indexByCode(List<Map<String, Object>> rows) {
+        Map<String, Map<String, Object>> map = new LinkedHashMap<String, Map<String, Object>>();
+        for (Map<String, Object> r : rows) {
+            map.put(String.valueOf(r.get("reportCode")), r);
+        }
+        return map;
+    }
+
     private interface DbWork<T> {
         T apply(Connection conn) throws SQLException;
     }
