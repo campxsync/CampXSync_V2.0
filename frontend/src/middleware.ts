@@ -377,6 +377,35 @@ export async function middleware(request: NextRequest) {
         callerCadm04Code !== '' &&
         (cadm04AllowedCodes.has(callerCadm04Code) ||
           cadm04AllowedCodes.has(rawRole));
+      // CADM-05 /college/resources — V1 allowlisted roles from CAMPX_CADM05_ALLOWLIST only (empty = deny all, incl. R04).
+      const isCadm05ResourcesPath =
+        pathname === '/college/resources' || pathname.startsWith('/college/resources/');
+      const cadm05AllowlistRaw = (process.env.CAMPX_CADM05_ALLOWLIST || '').trim();
+      const cadm05AllowedCodes = new Set(
+        cadm05AllowlistRaw
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+      );
+      const callerCadm05Code = isCollegeAdminUser
+        ? 'R04'
+        : isPrincipalUser
+          ? 'R05'
+          : isHodUser
+            ? 'R08'
+            : isRegistrarUser
+              ? 'R31'
+              : '';
+      const cadm05ResourcesOk =
+        isCadm05ResourcesPath &&
+        !isInstitutionAdminUser &&
+        !isAuditorUser &&
+        callerCadm05Code !== '' &&
+        (cadm05AllowedCodes.has(callerCadm05Code) ||
+          cadm05AllowedCodes.has(rawRole));
+      if (isCadm05ResourcesPath && !cadm05ResourcesOk) {
+        return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+      }
       // STM-07-US-003 / B3-D5 — R01 platform admin may open staff account-link desk
       const platformAccountDeskOk =
         isPlatformUser &&
@@ -390,6 +419,7 @@ export async function middleware(request: NextRequest) {
         !principalOk &&
         !hodOk &&
         !cadm04DirectoryOk &&
+        !cadm05ResourcesOk &&
         !platformAccountDeskOk
       ) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));

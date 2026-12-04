@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CampXSync — Campus Resources (CADM-05)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary": "#442100",
+            "outline-variant": "#c5c5d3",
+            "primary-fixed": "#dce1ff",
+            "on-error": "#ffffff",
+            "on-secondary-container": "#fefcff",
+            "secondary-fixed": "#dbe1ff",
+            "on-error-container": "#93000a",
+            "inverse-primary": "#b6c4ff",
+            "surface-container-low": "#eff4ff",
+            "on-secondary": "#ffffff",
+            "on-surface": "#0b1c30",
+            "on-tertiary-container": "#fc922b",
+            "primary-container": "#1e3a8a",
+            "tertiary-fixed-dim": "#ffb77d",
+            "inverse-surface": "#213145",
+            "on-secondary-fixed-variant": "#003ea8",
+            "surface-container": "#e5eeff",
+            "error-container": "#ffdad6",
+            "on-tertiary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "primary-fixed-dim": "#b6c4ff",
+            "on-primary-container": "#90a8ff",
+            "surface-bright": "#f8f9ff",
+            "surface-variant": "#d3e4fe",
+            "surface-container-high": "#dce9ff",
+            "secondary-fixed-dim": "#b4c5ff",
+            "on-primary-fixed": "#00164e",
+            "primary": "#00236f",
+            "outline": "#757682",
+            "surface": "#f8f9ff",
+            "on-secondary-fixed": "#00174b",
+            "on-tertiary-fixed": "#2f1500",
+            "on-primary-fixed-variant": "#264191",
+            "secondary": "#0051d5",
+            "background": "#f8f9ff",
+            "on-surface-variant": "#444651",
+            "surface-container-highest": "#d3e4fe",
+            "secondary-container": "#316bf3",
+            "tertiary-fixed": "#ffdcc3",
+            "surface-tint": "#4059aa",
+            "on-background": "#0b1c30",
+            "tertiary-container": "#653400",
+            "inverse-on-surface": "#eaf1ff",
+            "on-primary": "#ffffff",
+            "error": "#ba1a1a",
+            "surface-dim": "#cbdbf5",
+            "on-tertiary-fixed-variant": "#6e3900"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "title-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "title-md": ["Inter"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- SideNavBar (Fixed Left Rail) -->
+<aside class="fixed left-0 top-0 h-full w-60 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between py-6 px-3 z-30">
+<div>
+<!-- Brand / Institution Header -->
+<div class="flex items-center gap-3 px-3 pb-6 mb-4 border-b border-outline-variant">
+<div aria-label="CampXSync institution emblem" class="w-9 h-9 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">school</span>
+</div>
+<div class="min-w-0">
+<div class="font-title-lg text-title-lg text-primary truncate">CampXSync</div>
+<div class="font-label-md text-label-md text-on-surface-variant truncate">College Admin</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Primary Navigation" class="space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">account_tree</span>
+<span>Academic Structure</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-label-md text-label-md text-primary font-semibold border-l-2 border-primary bg-surface-container-low transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">domain</span>
+<span>Campus Resources</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">groups</span>
+<span>Faculty &amp; Staff</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+<span>Governance &amp; Audit</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Governance Status -->
+<div class="px-3 pt-4 border-t border-outline-variant">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>CADM-05</span>
+<span class="tabular-nums">V1.0-RO</span>
+</div>
+</div>
+</aside>
+<!-- Main Shell Wrapper -->
+<div class="pl-60 min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center w-full px-6 h-16">
+<!-- Breadcrumb -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
+<span class="hover:text-on-surface transition-colors duration-150 cursor-pointer">College</span>
+<span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+<span class="hover:text-on-surface transition-colors duration-150 cursor-pointer">Campus Resources</span>
+<span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+<span class="text-on-surface font-semibold">Dependency &amp; Decommissioned States</span>
+</nav>
+<!-- Right Controls: Governance Badges & Profile -->
+<div class="flex items-center gap-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant font-label-sm text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+          Read-Only V1
+        </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant font-label-sm text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">file_download_off</span>
+          No Export
+        </span>
+<div class="h-5 w-px bg-outline-variant mx-1"></div>
+<button aria-label="College Admin profile avatar" class="flex items-center gap-2.5 rounded-lg p-1 hover:bg-surface-container-low transition-colors duration-150" type="button">
+<div class="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-label-md text-label-md font-semibold">
+            CA
+          </div>
+</button>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 p-6 max-w-7xl w-full mx-auto">
+<!-- Page Header -->
+<div class="mb-6">
+<h1 class="font-headline-md text-headline-md text-on-surface">
+          Campus Resources — Dependency &amp; Decommissioned States
+        </h1>
+<p class="mt-1.5 font-body-md text-body-md text-on-surface-variant max-w-3xl">
+          Operational boundary view for institutional facilities under Read-Only V1 governance. Unverified service dependencies and unsupported schema states are surfaced explicitly without fallback fabrication or mutating actions.
+        </p>
+</div>
+<!-- 2-Column Balanced State Cards Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+<!-- Card 1: Room Directory & Search -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between">
+<div>
+<!-- Card Header -->
+<div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-outline-variant">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">meeting_room</span>
+</div>
+<h2 class="font-title-md text-title-md text-on-surface">
+                  Room Directory &amp; Search
+                </h2>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-tertiary-fixed border border-tertiary-fixed-dim font-label-sm text-label-sm text-on-tertiary-fixed-variant">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                Dependency Not Available (HTTP 503)
+              </span>
+</div>
+<!-- Disabled Search Bar -->
+<div class="mt-5">
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="room-search-disabled">
+                Room Lookup
+              </label>
+<div class="relative">
+<span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                  search
+                </span>
+<input aria-disabled="true" class="w-full pl-9 pr-10 py-2 bg-surface-container-low border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface-variant placeholder:text-outline cursor-not-allowed opacity-75 focus:outline-none" disabled="" id="room-search-disabled" placeholder="Search rooms by building, floor, or room code..." type="text"/>
+<span class="material-symbols-outlined text-[16px] text-outline absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" title="Input disabled">
+                  lock
+                </span>
+</div>
+</div>
+<!-- Structured Explanation Block -->
+<div class="mt-5 p-4 rounded-xl bg-tertiary-fixed/40 border border-tertiary-fixed-dim flex items-start gap-3">
+<span class="material-symbols-outlined text-[20px] text-on-tertiary-fixed-variant shrink-0 mt-0.5">
+                cloud_off
+              </span>
+<div class="font-body-md text-body-md text-on-tertiary-fixed">
+                No verified room-owning service contract exists (Step 0 D-3). Direct database bypasses are prohibited and no fabricated rooms are shown under Read-Only V1 governance.
+              </div>
+</div>
+</div>
+<!-- Subtle Metadata Footer -->
+<div class="mt-6 pt-4 border-t border-outline-variant flex items-center justify-between font-label-md text-label-md text-on-surface-variant tabular-nums">
+<span>Contract Status: Unverified • HTTP 503 Service Unavailable</span>
+<span class="material-symbols-outlined text-[16px] text-outline">link_off</span>
+</div>
+</section>
+<!-- Card 2: Decommissioned Resources -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between">
+<div>
+<!-- Card Header -->
+<div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-outline-variant">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+</div>
+<h2 class="font-title-md text-title-md text-on-surface">
+                  Decommissioned Resources
+                </h2>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant font-label-sm text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">pause_circle</span>
+                HELD
+              </span>
+</div>
+<!-- Structured Explanation Block -->
+<div class="mt-5 p-4 rounded-xl bg-surface-container-low border border-outline-variant flex items-start gap-3">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant shrink-0 mt-0.5">
+                info
+              </span>
+<div class="font-body-md text-body-md text-on-surface">
+                Source schemas do not provide a decommissioned status. No restoration or edit actions exist in V1.
+              </div>
+</div>
+<!-- Empty / Held State Visual Indicator -->
+<div class="mt-5 py-8 px-4 rounded-xl border border-dashed border-outline-variant bg-surface flex flex-col items-center justify-center text-center">
+<div class="w-11 h-11 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-outline mb-3">
+<span class="material-symbols-outlined text-[22px]">archive</span>
+</div>
+<div class="font-title-sm text-title-sm text-on-surface tabular-nums">
+                0 decommissioned records surfaced
+              </div>
+<div class="mt-1 font-body-sm text-body-sm text-on-surface-variant">
+                Read-Only V1 Held State
+              </div>
+</div>
+</div>
+<!-- Subtle Metadata Footer -->
+<div class="mt-6 pt-4 border-t border-outline-variant flex items-center justify-between font-label-md text-label-md text-on-surface-variant">
+<span>Schema Support: Not Provided • Actions: Disabled (Read-Only V1)</span>
+<span class="material-symbols-outlined text-[16px] text-outline">block</span>
+</div>
+</section>
+</div>
+</main>
+</div>
+</body></html>
