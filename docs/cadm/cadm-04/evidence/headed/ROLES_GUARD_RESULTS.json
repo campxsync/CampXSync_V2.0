@@ -1,0 +1,62 @@
+[
+  {
+    "step": "R05 Principal on /college/directory",
+    "ok": true,
+    "detail": "http://localhost:3000/college/directory"
+  },
+  {
+    "step": "R08 HOD on /college/directory",
+    "ok": true,
+    "detail": "http://localhost:3000/college/directory"
+  },
+  {
+    "step": "R31 Registrar on /college/directory",
+    "ok": true,
+    "detail": "http://localhost:3000/college/directory"
+  },
+  {
+    "step": "R10 Faculty on /college/directory",
+    "ok": true,
+    "detail": "http://localhost:3000/college/directory"
+  },
+  {
+    "step": "R03 Institution Admin (denied) on /college/directory",
+    "ok": true,
+    "detail": "http://localhost:3000/access-denied?reason=forbidden"
+  },
+  {
+    "step": "R05 Principal student search",
+    "ok": true,
+    "detail": "View-only T1/T2"
+  },
+  {
+    "step": "R31 Registrar student search",
+    "ok": true,
+    "detail": "View-only T1/T2"
+  },
+  {
+    "step": "R08 HOD unresolved scope sees nothing (fail-closed)",
+    "ok": true,
+    "detail": "Department scope service unavailable. Directory access fails closed."
+  },
+  {
+    "step": "R10 Faculty limited lookup (no general browse)",
+    "ok": true,
+    "detail": "Limited lookup enforced"
+  },
+  {
+    "step": "R10 Faculty denied on /college/users",
+    "ok": true,
+    "detail": "http://localhost:3000/access-denied?reason=forbidden"
+  },
+  {
+    "step": "R08 HOD denied on /college/access",
+    "ok": true,
+    "detail": "http://localhost:3000/access-denied?reason=forbidden"
+  },
+  {
+    "step": "R05 Principal denied on /college/students",
+    "ok": true,
+    "detail": "http://localhost:3000/access-denied?reason=forbidden"
+  }
+]

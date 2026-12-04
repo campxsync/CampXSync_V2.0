@@ -351,6 +351,32 @@ export async function middleware(request: NextRequest) {
       const principalOk = isPrincipalUser && principalCanAccessCollegePath(pathname);
       // CADM-02 R08 — HOD may open User Administration only (limited view; Java enforces dept scope).
       const hodOk = isHodUser && hodCanAccessCollegePath(pathname);
+      // CADM-04 /college/directory — V1 allowlisted roles from CAMPX_CADM04_ALLOWLIST only (no second hard-coded list).
+      const isCadm04DirectoryPath =
+        pathname === '/college/directory' || pathname.startsWith('/college/directory/');
+      const cadm04AllowlistRaw = (process.env.CAMPX_CADM04_ALLOWLIST || '').trim();
+      const cadm04AllowedCodes = new Set(
+        cadm04AllowlistRaw
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+      );
+      const callerCadm04Code = isPrincipalUser
+        ? 'R05'
+        : isHodUser
+          ? 'R08'
+          : isRegistrarUser
+            ? 'R31'
+            : isFacultyUser && rawRole !== 'DEAN'
+              ? 'R10'
+              : '';
+      const cadm04DirectoryOk =
+        isCadm04DirectoryPath &&
+        !isInstitutionAdminUser &&
+        !isAuditorUser &&
+        callerCadm04Code !== '' &&
+        (cadm04AllowedCodes.has(callerCadm04Code) ||
+          cadm04AllowedCodes.has(rawRole));
       // STM-07-US-003 / B3-D5 — R01 platform admin may open staff account-link desk
       const platformAccountDeskOk =
         isPlatformUser &&
@@ -363,6 +389,7 @@ export async function middleware(request: NextRequest) {
         !institutionProfileOk &&
         !principalOk &&
         !hodOk &&
+        !cadm04DirectoryOk &&
         !platformAccountDeskOk
       ) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));

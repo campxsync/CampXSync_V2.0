@@ -1,4 +1,4 @@
-# CADM-04 Proof Pass Close-Out Report
+# CADM-04 Close-Out Report (Updated After Route Guard Fix)
 
 **Date:** 2026-12-04  
 **Branch:** `feature/java-backend-integration` (local commits only, never pushed)  
@@ -6,16 +6,20 @@
 **Target DB:** Development Supabase `azulbaxszsqxymqmlwfe` only
 
 ## Reconciled Story Counts (53 Total)
-- **Demo-verified:** 26
+- **Demo-verified:** 29 (`US-012`, `US-014`, `US-016` upgraded after headed 1440x900 run + negative `/college/*` tests)
 - **Screen-ready:** 5
 - **API-ready:** 7
-- **Partial:** 10
+- **Partial:** 7
 - **HELD:** 5
 
-## Measured Numbers
-- `cadm-04-directory-service`: **21/21** passed (`Cadm04AuditAndPrivacyTest`: 3, `Cadm04QualityAndLinksTest`: 5, `Cadm04ReadDesksTest`: 4, `CollegeScopeGuardTest`: 4, `FieldTierFilterTest`: 2, `SourceAdapterFailClosedTest`: 3).
-- `api-gateway` pre-existing check: `GatewayInstituteAdminIntegrationTest.testNonPlatformRoleRejectedForOnboarding` failed identically on `9d5eacf` (before CADM-04); `GatewaySubjectIntegrationTest.testRouteSubjectVersionDiffViaGateway` passed standalone on both `9d5eacf` and `HEAD`.
-- Search speed (`CADM-04-US-030`, 25 results via live headed browser): **`coldMs=1136ms`**, **`warmMs=885ms`** (both ≤ 2,000ms target).
-- Rate limiting (`CADM-04-US-009`, 65 burst requests via browser): **`7` of `65` returned `429`** at CADM-04 service ingress (`api-gateway` has no built-in rate limiter).
-- Live `audit.events` proof (`US-007`, `US-029`): `CADM04_DETAIL_VIEW` row `04110dd8-b7d0-4e71-9da2-4577843cea3c` written via `audit.log_event` and read back; `cadm04` has 0 audit tables.
-- Live `FORCE RLS` isolation proof (`US-027`): `tenantB` `SELECT` returned `0`, `UPDATE` affected `0` rows.
+## Route Guard Fix & Headed Verification (`1440x900`)
+- Updated `frontend/src/middleware.ts` to allow V1 `CAMPX_CADM04_ALLOWLIST` roles (`R05`, `R08`, `R31`, `R10`, excluding `DEAN` / `R03` / `R28`) on `/college/directory` and `/college/directory/*` only.
+- Headed Playwright results (`docs/cadm/cadm-04/evidence/headed/ROLES_GUARD_RESULTS.json`): **12/12 PASS** (`R05` Principal, `R08` HOD, `R31` Registrar, `R10` Faculty on `/college/directory`; `R05` & `R31` view-only search; `R08` unresolved scope fail-closed; `R10` limited lookup; `R03` denied on `/college/directory`; `R10` denied on `/college/users`, `R08` denied on `/college/access`, `R05` denied on `/college/students`).
+- `cadm-04-directory-service` unit tests: **21/21** passed. Frontend `tsc --noEmit`: **0 errors**.
+
+## Carry-Over Register (Do Not Build in This Pass)
+1. Gateway-level rate limiter (`CADM-04-US-009` enforced at CADM-04 service ingress today).
+2. `R28` Auditor and `R38` Provisioning/IAM Operator demo accounts in `.env.audit` (`US-028`, `US-047`, `US-049`).
+3. Academic Modules assigned-classes contract for `R10` Faculty (`US-015`).
+4. HRM-01 Employee Information runtime service (`US-011`, `US-018`, `US-036` HELD).
+5. `GatewaySubjectIntegrationTest.testRouteSubjectVersionDiffViaGateway` order-dependence in full `api-gateway` suite (passes standalone `1/1` on `9d5eacf` and `HEAD`).

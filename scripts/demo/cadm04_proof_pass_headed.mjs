@@ -173,7 +173,7 @@ async function run() {
     await makeSideBySide(page, 'docs/design/stitch/cadm-04/s07_account_links/screen.png', s07Live, path.join(OUT, 'sidebyside_s07_links.png'));
     await makeSideBySide(page, 'docs/design/stitch/cadm-04/s08_person_history/screen.png', s08Live, path.join(OUT, 'sidebyside_s08_history.png'));
 
-    // 7. Other V1 allowlisted roles + denied role R03
+    // 7. V1 allowlisted roles on /college/directory + denied role R03 + negative checks on other /college/* pages
     for (const [role, label] of [
       ['principal', 'R05 Principal'],
       ['hod', 'R08 HOD'],
@@ -185,10 +185,43 @@ async function run() {
       await page.waitForTimeout(1000);
       await page.screenshot({ path: path.join(OUT, `09_role_${role}.png`), fullPage: true });
       const text = await page.locator('body').innerText();
+      const url = page.url();
       const ok = role === 'institution_admin'
-        ? /do not have access|forbidden|No access/i.test(text)
-        : /Administrative Directory/i.test(text);
-      record(`${label} posture`, ok, page.url());
+        ? url.includes('/access-denied') || /do not have access|forbidden|No access/i.test(text)
+        : !url.includes('/access-denied') && /Administrative Directory/i.test(text);
+      record(`${label} posture on /college/directory`, ok, url);
+    }
+
+    // 7b. Verify HOD unresolved scope sees nothing + Faculty limited lookup on /college/directory/students
+    await loginAs(page, 'hod', '/college/directory/students');
+    await page.waitForSelector('[data-testid="cadm04-student-search-input"]', { timeout: 30000 });
+    await page.fill('[data-testid="cadm04-student-search-input"]', 'stu');
+    await page.click('[data-testid="cadm04-student-search-btn"]');
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: path.join(OUT, '10_r08_hod_unresolved_failclosed.png'), fullPage: true });
+    const hodErr = await page.locator('[data-testid="cadm04-student-search-error"]').innerText().catch(() => '');
+    record('R08 HOD unresolved scope sees nothing (fail-closed)', /scope|unavailable|fails closed/i.test(hodErr), hodErr);
+
+    await loginAs(page, 'faculty', '/college/directory/students');
+    await page.waitForSelector('[data-testid="cadm04-student-search-input"]', { timeout: 30000 });
+    await page.fill('[data-testid="cadm04-student-search-input"]', 'stu');
+    await page.click('[data-testid="cadm04-student-search-btn"]');
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: path.join(OUT, '11_r10_faculty_limited_lookup.png'), fullPage: true });
+    const facText = await page.locator('main').last().innerText();
+    record('R10 Faculty limited lookup (no general browse)', /restricted|HELD|No active students/i.test(facText), 'Limited lookup enforced');
+
+    // 7c. Negative tests: other /college/* pages still deny R05, R08, R10
+    for (const [role, pathTarget, label] of [
+      ['faculty', '/college/users', 'R10 Faculty denied on /college/users'],
+      ['hod', '/college/access', 'R08 HOD denied on /college/access'],
+      ['principal', '/college/students', 'R05 Principal denied on /college/students'],
+    ]) {
+      await loginAs(page, role, pathTarget);
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: path.join(OUT, `12_neg_${role}_${pathTarget.split('/').pop()}.png`), fullPage: true });
+      const url = page.url();
+      record(label, url.includes('/access-denied'), url);
     }
   } finally {
     fs.writeFileSync(path.join(OUT, 'RESULTS.json'), JSON.stringify(results, null, 2));
