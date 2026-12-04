@@ -19,8 +19,8 @@ public class Cadm06Server {
     }
 
     public Cadm06Server(Cadm06Controller controller, int port) throws IOException {
-        this.port = port;
         this.server = HttpServer.create(new InetSocketAddress("0.0.0.0", port), 0);
+        this.port = this.server.getAddress().getPort();
         server.createContext(CONTEXT_PREFIX, controller);
         server.createContext("/health", controller);
         server.setExecutor(Executors.newFixedThreadPool(8));

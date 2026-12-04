@@ -5,7 +5,11 @@ import com.campx.cadm.reporting.audit.DurableAuditWriter;
 import com.campx.cadm.reporting.config.DatabaseConnectionManager;
 import com.campx.cadm.reporting.fixture.SyntheticStubSource;
 import com.campx.cadm.reporting.registry.ApprovedReportRegistry;
+import com.campx.cadm.reporting.registry.ParameterValidator;
 import com.campx.cadm.reporting.registry.ReportDefinition;
+import com.campx.cadm.reporting.repository.Cadm06Repository;
+import com.campx.cadm.reporting.repository.InMemoryCadm06Repository;
+import com.campx.cadm.reporting.repository.PostgresCadm06Repository;
 import com.campx.cadm.reporting.security.Cadm06PermissionMatrix;
 import com.campx.cadm.reporting.security.CollegeScopeGuard;
 import com.campx.cadm.reporting.security.UserSecurityContext;
@@ -13,29 +17,39 @@ import com.campx.cadm.reporting.security.UserSecurityContext;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public class Cadm06DomainService {
 
     public static final String EMPTY_CATALOGUE_MESSAGE = "No reports published for this scope.";
+    public static final int DEFAULT_PAGE_SIZE = 25;
+    public static final int MAX_PAGE_SIZE = 100;
 
     private final DatabaseConnectionManager db;
     private final ApprovedReportRegistry registry;
+    private final Cadm06Repository repository;
     private volatile boolean dbPermissionCheckEnabled = true;
 
     public Cadm06DomainService() {
-        this(DatabaseConnectionManager.getInstance(), new ApprovedReportRegistry());
+        this(DatabaseConnectionManager.getInstance(), new ApprovedReportRegistry(), new PostgresCadm06Repository());
     }
 
     public Cadm06DomainService(DatabaseConnectionManager db) {
-        this(db, new ApprovedReportRegistry());
+        this(db, new ApprovedReportRegistry(), db == null ? new InMemoryCadm06Repository() : new PostgresCadm06Repository());
     }
 
     public Cadm06DomainService(DatabaseConnectionManager db, ApprovedReportRegistry registry) {
+        this(db, registry, db == null ? new InMemoryCadm06Repository() : new PostgresCadm06Repository());
+    }
+
+    public Cadm06DomainService(DatabaseConnectionManager db, ApprovedReportRegistry registry, Cadm06Repository repository) {
         this.db = db;
         this.registry = registry;
+        this.repository = repository;
     }
 
     public ApprovedReportRegistry getRegistry() {
@@ -130,5 +144,189 @@ public class Cadm06DomainService {
         out.put("banner", SyntheticStubSource.BANNER);
         out.put("definition", SyntheticStubSource.definition().toMetadataMap());
         return out;
+    }
+
+    public Map<String, Object> runApprovedReport(
+            CollegeScopeGuard.Scope scope,
+            String reportCode,
+            Map<String, Object> params,
+            Integer requestedPage,
+            Integer requestedPageSize,
+            String clientDepartmentId,
+            String correlationId) {
+        requireDbPermission(scope, Cadm06PermissionMatrix.RUN);
+        ReportDefinition def = registry.findByCode(reportCode);
+        if (def == null || !def.published || def.ownerDisabled) {
+            throw new IllegalArgumentException("CADM06_REPORT_NOT_PUBLISHED:Report is not published for this scope.");
+        }
+        ParameterValidator.validate(def, params);
+        if ("R08".equals(scope.roleCode)) {
+            throw new CollegeScopeGuard.ScopeException("CADM06_DEPARTMENT_SCOPE_UNAVAILABLE",
+                    "Department scope contract is unavailable in live DEV; report withheld.");
+        }
+        throw new IllegalStateException("CADM06_NO_SOURCE_CONTRACT:No approved source contract is configured.");
+    }
+
+    public Map<String, Object> runSyntheticReport(
+            final CollegeScopeGuard.Scope scope,
+            final Map<String, Object> rawParams,
+            Integer requestedPage,
+            Integer requestedPageSize,
+            final String clientDepartmentId,
+            final UUID trustedTestDepartmentId,
+            final String correlationId) {
+        requireDbPermission(scope, Cadm06PermissionMatrix.RUN);
+        if (!SyntheticStubSource.isEnabled()) {
+            throw new IllegalStateException("CADM06_FIXTURE_DISABLED:Synthetic verification profile is not enabled.");
+        }
+        ReportDefinition def = SyntheticStubSource.definition();
+        Map<String, Object> validated = ParameterValidator.validate(def, rawParams);
+
+        UUID effectiveDeptId = null;
+        String scopeType = "COLLEGE";
+        if ("R08".equals(scope.roleCode)) {
+            if (trustedTestDepartmentId == null) {
+                throw new CollegeScopeGuard.ScopeException("CADM06_DEPARTMENT_SCOPE_UNAVAILABLE",
+                        "Trusted department scope is not available for Head of Department; report withheld.");
+            }
+            if (clientDepartmentId != null && !clientDepartmentId.trim().isEmpty()) {
+                UUID claimedDept;
+                try {
+                    claimedDept = UUID.fromString(clientDepartmentId.trim());
+                } catch (IllegalArgumentException e) {
+                    throw new CollegeScopeGuard.ScopeException("CADM06_DEPARTMENT_SCOPE_DENIED",
+                            "Client-supplied department identifier is invalid.");
+                }
+                if (!trustedTestDepartmentId.equals(claimedDept)) {
+                    throw new CollegeScopeGuard.ScopeException("CADM06_DEPARTMENT_SCOPE_DENIED",
+                            "Client-supplied department identifier does not match trusted Head of Department scope.");
+                }
+            }
+            effectiveDeptId = trustedTestDepartmentId;
+            scopeType = "DEPARTMENT";
+        }
+
+        final String scenario = validated.get("scenario") == null ? "SUCCESS" : String.valueOf(validated.get("scenario"));
+        final Integer maxRows = validated.get("maxRows") instanceof Integer ? (Integer) validated.get("maxRows") : null;
+        final long startNanos = System.nanoTime();
+        final UUID deptForHistory = effectiveDeptId;
+        final String scopeTypeFinal = scopeType;
+
+        final UUID runId = runWithOptionalDb(scope, new DbWork<UUID>() {
+            @Override
+            public UUID apply(Connection conn) throws SQLException {
+                return repository.insertRunStarted(
+                        conn, scope.tenantId, scope.collegeId, deptForHistory,
+                        def.code, def.version, scope.userId, scope.roleCode, scopeTypeFinal, correlationId);
+            }
+        });
+
+        SyntheticStubSource.StubResult result = SyntheticStubSource.execute(
+                scope.collegeId, scope.roleCode, effectiveDeptId, scenario, maxRows);
+        final long durationMs = Math.max(1L, (System.nanoTime() - startNanos) / 1_000_000L);
+        final String errorCode = "COMPLETED".equals(result.runState) ? null
+                : ("TIMED_OUT".equals(result.runState) ? "CADM06_TIMED_OUT" : "CADM06_RUN_FAILED");
+
+        runWithOptionalDb(scope, new DbWork<Void>() {
+            @Override
+            public Void apply(Connection conn) throws SQLException {
+                repository.updateRunOutcome(
+                        conn, runId, result.runState, result.sourceStatus,
+                        Integer.valueOf(result.rows.size()), durationMs, errorCode);
+                if (dbPermissionCheckEnabled && conn != null) {
+                    UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+                    DurableAuditWriter.append(conn, ctx, scope.tenantId,
+                            DurableAuditWriter.ACTION_REPORT_RUN, runId.toString(),
+                            "COMPLETED".equals(result.runState) ? "SUCCESS" : "FAILED",
+                            "report=" + def.code + " state=" + result.runState);
+                }
+                return null;
+            }
+        });
+
+        int page = requestedPage == null || requestedPage.intValue() < 1 ? 1 : requestedPage.intValue();
+        int pageSize = requestedPageSize == null || requestedPageSize.intValue() < 1
+                ? DEFAULT_PAGE_SIZE : Math.min(requestedPageSize.intValue(), MAX_PAGE_SIZE);
+        int totalRows = result.rows.size();
+        int fromIdx = Math.min((page - 1) * pageSize, totalRows);
+        int toIdx = Math.min(fromIdx + pageSize, totalRows);
+        List<Map<String, Object>> pageRows = result.rows.subList(fromIdx, toIdx);
+
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("banner", SyntheticStubSource.BANNER);
+        out.put("runId", runId.toString());
+        out.put("reportCode", def.code);
+        out.put("definitionVersion", def.version);
+        out.put("scopeType", scopeType);
+        out.put("collegeId", scope.collegeId.toString());
+        out.put("departmentId", effectiveDeptId == null ? null : effectiveDeptId.toString());
+        out.put("runState", result.runState);
+        out.put("sourceStatus", result.sourceStatus);
+        out.put("partial", Boolean.valueOf(result.partial));
+        out.put("message", result.message);
+        out.put("lastRefreshedAt", result.lastRefreshedAt);
+        out.put("durationMs", Long.valueOf(durationMs));
+        out.put("page", Integer.valueOf(page));
+        out.put("pageSize", Integer.valueOf(pageSize));
+        out.put("totalRows", Integer.valueOf(totalRows));
+        out.put("rows", pageRows);
+        out.put("resultsPersisted", Boolean.FALSE);
+        return out;
+    }
+
+    public Map<String, Object> listHistory(
+            final CollegeScopeGuard.Scope scope,
+            final String reportCodeFilter,
+            final String runStateFilter,
+            Integer requestedPage,
+            Integer requestedPageSize) {
+        boolean canViewAll = "R04".equals(scope.roleCode);
+        requireDbPermission(scope, canViewAll ? Cadm06PermissionMatrix.VIEW_HISTORY_ALL : Cadm06PermissionMatrix.VIEW_HISTORY_OWN);
+
+        final int page = requestedPage == null || requestedPage.intValue() < 1 ? 1 : requestedPage.intValue();
+        final int pageSize = requestedPageSize == null || requestedPageSize.intValue() < 1
+                ? DEFAULT_PAGE_SIZE : Math.min(requestedPageSize.intValue(), MAX_PAGE_SIZE);
+        final int offset = (page - 1) * pageSize;
+        final UUID ownActor = canViewAll ? null : scope.userId;
+        final boolean deptOnly = "R08".equals(scope.roleCode);
+
+        List<Map<String, Object>> items = runWithOptionalDb(scope, new DbWork<List<Map<String, Object>>>() {
+            @Override
+            public List<Map<String, Object>> apply(Connection conn) throws SQLException {
+                return repository.listRunHistory(
+                        conn, scope.tenantId, scope.collegeId, ownActor, deptOnly,
+                        reportCodeFilter, runStateFilter, pageSize, offset);
+            }
+        });
+
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("collegeId", scope.collegeId.toString());
+        out.put("visibility", canViewAll ? "ALL_COLLEGE_RUNS" : "OWN_RUNS_ONLY");
+        out.put("page", Integer.valueOf(page));
+        out.put("pageSize", Integer.valueOf(pageSize));
+        out.put("items", items);
+        out.put("metadataOnly", Boolean.TRUE);
+        return out;
+    }
+
+    private interface DbWork<T> {
+        T apply(Connection conn) throws SQLException;
+    }
+
+    private <T> T runWithOptionalDb(CollegeScopeGuard.Scope scope, final DbWork<T> work) {
+        if (db == null) {
+            try {
+                return work.apply(null);
+            } catch (SQLException ex) {
+                throw new IllegalStateException(ex.getMessage(), ex);
+            }
+        }
+        UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
+        return ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<T>() {
+            @Override
+            public T execute(Connection conn) throws SQLException {
+                return work.apply(conn);
+            }
+        });
     }
 }

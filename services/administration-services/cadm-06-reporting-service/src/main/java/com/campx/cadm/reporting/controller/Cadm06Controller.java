@@ -1,11 +1,14 @@
 package com.campx.cadm.reporting.controller;
 
 import com.campx.cadm.reporting.audit.DurableAuditWriter;
+import com.campx.cadm.reporting.registry.ParameterValidator;
 import com.campx.cadm.reporting.security.Cadm06PermissionDeniedException;
+import com.campx.cadm.reporting.security.Cadm06RateLimiter;
 import com.campx.cadm.reporting.security.Cadm06SafeErrors;
 import com.campx.cadm.reporting.security.CollegeScopeGuard;
 import com.campx.cadm.reporting.security.GatewayHmacVerifier;
 import com.campx.cadm.reporting.service.Cadm06DomainService;
+import com.campx.cadm.reporting.util.SimpleJsonParser;
 import com.campx.cadm.reporting.util.SimpleJsonWriter;
 import com.campx.logger.CampXLogger;
 import com.campx.logger.CampXLoggerFactory;
@@ -29,14 +32,20 @@ public class Cadm06Controller implements HttpHandler {
 
     private final Cadm06DomainService service;
     private final GatewayHmacVerifier hmacVerifier;
+    private final Cadm06RateLimiter rateLimiter;
 
     public Cadm06Controller(Cadm06DomainService service) {
-        this(service, new GatewayHmacVerifier());
+        this(service, new GatewayHmacVerifier(), new Cadm06RateLimiter());
     }
 
     public Cadm06Controller(Cadm06DomainService service, GatewayHmacVerifier hmacVerifier) {
+        this(service, hmacVerifier, new Cadm06RateLimiter());
+    }
+
+    public Cadm06Controller(Cadm06DomainService service, GatewayHmacVerifier hmacVerifier, Cadm06RateLimiter rateLimiter) {
         this.service = service;
         this.hmacVerifier = hmacVerifier;
+        this.rateLimiter = rateLimiter;
     }
 
     @Override
@@ -89,8 +98,66 @@ public class Cadm06Controller implements HttpHandler {
                 sendJson(exchange, 200, SimpleJsonWriter.toJson(service.syntheticDefinition(scope)));
                 return;
             }
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/synthetic/run")) {
+                if (!rateLimiter.tryAcquire(scope.collegeId, scope.userId)) {
+                    service.auditAction(scope, DurableAuditWriter.ACTION_DENIED, scope.collegeId.toString(),
+                            "DENIED", "rate_limit_exceeded");
+                    sendSafeError(exchange, 429, "CADM06_RATE_LIMITED",
+                            "Too many report requests. Please wait before trying again.", method, path, traceId);
+                    return;
+                }
+                Map<String, Object> bodyMap = SimpleJsonParser.parseObject(new String(bodyBytes, StandardCharsets.UTF_8));
+                @SuppressWarnings("unchecked")
+                Map<String, Object> params = bodyMap.get("parameters") instanceof Map<?, ?>
+                        ? (Map<String, Object>) bodyMap.get("parameters") : bodyMap;
+                Integer page = parseIntOrNull(queryParam(exchange, "page"));
+                Integer pageSize = parseIntOrNull(queryParam(exchange, "pageSize"));
+                String clientDept = queryParam(exchange, "departmentId");
+                if (clientDept == null && bodyMap.get("departmentId") != null) {
+                    clientDept = String.valueOf(bodyMap.get("departmentId"));
+                }
+                UUID trustedTestDept = parseUuidOrNull(header(exchange, "X-Test-Department-Id"));
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.runSyntheticReport(
+                        scope, params, page, pageSize, clientDept, trustedTestDept, traceId)));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.contains("/reports/") && path.endsWith("/run")) {
+                if (!rateLimiter.tryAcquire(scope.collegeId, scope.userId)) {
+                    sendSafeError(exchange, 429, "CADM06_RATE_LIMITED",
+                            "Too many report requests. Please wait before trying again.", method, path, traceId);
+                    return;
+                }
+                String code = extractReportCode(path, "/run");
+                Map<String, Object> bodyMap = SimpleJsonParser.parseObject(new String(bodyBytes, StandardCharsets.UTF_8));
+                Integer page = parseIntOrNull(queryParam(exchange, "page"));
+                Integer pageSize = parseIntOrNull(queryParam(exchange, "pageSize"));
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.runApprovedReport(
+                        scope, code, bodyMap, page, pageSize, queryParam(exchange, "departmentId"), traceId)));
+                return;
+            }
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/history")) {
+                if (!rateLimiter.tryAcquire(scope.collegeId, scope.userId)) {
+                    sendSafeError(exchange, 429, "CADM06_RATE_LIMITED",
+                            "Too many history requests. Please wait before trying again.", method, path, traceId);
+                    return;
+                }
+                Integer page = parseIntOrNull(queryParam(exchange, "page"));
+                Integer pageSize = parseIntOrNull(queryParam(exchange, "pageSize"));
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.listHistory(
+                        scope, queryParam(exchange, "reportCode"), queryParam(exchange, "runState"), page, pageSize)));
+                return;
+            }
 
             sendSafeError(exchange, 404, "CADM06_NOT_FOUND", "Reporting endpoint not found.", method, path, traceId);
+        } catch (ParameterValidator.ValidationException ex) {
+            sendSafeError(exchange, 400, "CADM06_INVALID_PARAMETER", ex.getMessage(), method, path, traceId);
+        } catch (IllegalArgumentException ex) {
+            String msg = ex.getMessage() == null ? "" : ex.getMessage();
+            if (msg.startsWith("CADM06_REPORT_NOT_PUBLISHED:")) {
+                sendSafeError(exchange, 404, "CADM06_REPORT_NOT_PUBLISHED", msg.substring("CADM06_REPORT_NOT_PUBLISHED:".length()), method, path, traceId);
+            } else {
+                sendSafeError(exchange, 400, "CADM06_BAD_REQUEST", msg, method, path, traceId);
+            }
         } catch (CollegeScopeGuard.ScopeException ex) {
             sendSafeError(exchange, 403, ex.getErrorCode(), ex.getMessage(), method, path, traceId);
         } catch (Cadm06PermissionDeniedException ex) {
@@ -141,6 +208,34 @@ public class Cadm06Controller implements HttpHandler {
 
     private static String header(HttpExchange exchange, String name) {
         return exchange.getRequestHeaders().getFirst(name);
+    }
+
+    private static String extractReportCode(String path, String suffix) {
+        int idx = path.indexOf("/reports/");
+        if (idx < 0) return "";
+        String tail = path.substring(idx + "/reports/".length());
+        if (tail.endsWith(suffix)) {
+            return tail.substring(0, tail.length() - suffix.length());
+        }
+        return tail;
+    }
+
+    private static Integer parseIntOrNull(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return null;
+        try {
+            return Integer.valueOf(Integer.parseInt(raw.trim()));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static UUID parseUuidOrNull(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return null;
+        try {
+            return UUID.fromString(raw.trim());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private static String queryParam(HttpExchange exchange, String key) {

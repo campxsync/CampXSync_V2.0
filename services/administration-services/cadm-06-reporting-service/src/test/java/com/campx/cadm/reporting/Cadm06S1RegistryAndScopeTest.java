@@ -45,7 +45,8 @@ public class Cadm06S1RegistryAndScopeTest {
         Cadm06DomainService svc = new Cadm06DomainService(null);
         svc.setDbPermissionCheckEnabled(false);
         Cadm06Controller ctrl = new Cadm06Controller(svc, new GatewayHmacVerifier());
-        server = new Cadm06Server(ctrl, port);
+        server = new Cadm06Server(ctrl, 0);
+        port = server.getPort();
         server.start();
     }
 
