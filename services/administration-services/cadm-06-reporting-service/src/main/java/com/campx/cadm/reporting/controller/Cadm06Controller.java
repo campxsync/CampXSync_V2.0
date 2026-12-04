@@ -130,6 +130,22 @@ public class Cadm06Controller implements HttpHandler {
                         scope, com.campx.cadm.reporting.fixture.SyntheticStubSource.REPORT_CODE, enabled, true)));
                 return;
             }
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/schedules")) {
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.getScheduleStatus(scope)));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/schedules")) {
+                service.auditAction(scope, DurableAuditWriter.ACTION_DENIED, scope.collegeId.toString(),
+                        "DENIED", "schedule_disabled_v1");
+                sendSafeError(exchange, 403, "CADM06_SCHEDULING_DISABLED",
+                        "Scheduled reports are not enabled.", method, path, traceId);
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.contains("/reports/") && path.endsWith("/export")) {
+                String code = extractReportCode(path, "/export");
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.requestExport(scope, code, false)));
+                return;
+            }
             if ("GET".equalsIgnoreCase(method) && path.contains("/reports/") && !path.endsWith("/run") && !path.endsWith("/export")) {
                 String code = extractReportCode(path, "");
                 sendJson(exchange, 200, SimpleJsonWriter.toJson(service.getReportDetail(scope, code)));

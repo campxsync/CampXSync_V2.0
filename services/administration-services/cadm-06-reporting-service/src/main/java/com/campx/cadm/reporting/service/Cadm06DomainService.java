@@ -464,6 +464,48 @@ public class Cadm06DomainService {
         return map;
     }
 
+    /**
+     * S4 Export Gate (US-039, US-040):
+     * Fixed check order:
+     * 1) Explicit cadm06.export permission
+     * 2) IADM-05 Data Governance & Privacy policy (no EXPORT policy path in V1 -> fail closed)
+     * 3) Source-domain export contract & approved format/size
+     * Real outcome in V1 is always denied with a plain reason; no export payload stored.
+     */
+    public Map<String, Object> requestExport(
+            final CollegeScopeGuard.Scope scope,
+            final String reportCode,
+            final boolean testOnlyPolicyPermitted) {
+        // 1. Explicit Export permission
+        requireDbPermission(scope, Cadm06PermissionMatrix.EXPORT);
+
+        // 2. IADM-05 policy check & 3. Source-domain export contract (disabled by default in V1)
+        final boolean isSynthetic = SyntheticStubSource.REPORT_CODE.equals(reportCode);
+        if (!(isSynthetic && SyntheticStubSource.isEnabled() && testOnlyPolicyPermitted)) {
+            auditAction(scope, DurableAuditWriter.ACTION_EXPORT_DENIED, null, "DENIED",
+                    "report=" + reportCode + " reason=export_disabled_v1");
+            throw new CollegeScopeGuard.ScopeException("CADM06_EXPORT_DISABLED",
+                    "Export is not permitted in V1: no IADM-05 export policy, file format, or size limit is approved.");
+        }
+
+        auditAction(scope, DurableAuditWriter.ACTION_EXPORT_REQUEST, null, "SUCCESS",
+                "report=" + reportCode + " testOnlyPolicy=true");
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("reportCode", reportCode);
+        out.put("exportPermitted", Boolean.TRUE);
+        out.put("testOnly", Boolean.TRUE);
+        out.put("payloadPersisted", Boolean.FALSE);
+        return out;
+    }
+
+    public Map<String, Object> getScheduleStatus(CollegeScopeGuard.Scope scope) {
+        requireDbPermission(scope, Cadm06PermissionMatrix.VIEW);
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("schedulingEnabled", Boolean.FALSE);
+        out.put("message", "Scheduled reports are not enabled.");
+        return out;
+    }
+
     private interface DbWork<T> {
         T apply(Connection conn) throws SQLException;
     }

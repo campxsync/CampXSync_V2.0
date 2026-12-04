@@ -1,0 +1,85 @@
+{
+  "results": [
+    {
+      "step": "01_r03_denied",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "step": "02_r10_denied",
+      "ok": true,
+      "detail": "http://localhost:3000/college/reports"
+    },
+    {
+      "step": "03_empty_catalogue",
+      "ok": true,
+      "detail": "No reports published for this scope."
+    },
+    {
+      "step": "04_r04_catalogue_and_arrangement",
+      "ok": true,
+      "detail": "Catalogue empty + restore default arrangement"
+    },
+    {
+      "step": "05_synthetic_banner",
+      "ok": true,
+      "detail": "TEST FIXTURE - SYNTHETIC DATA (DEV / Non-Production Only — Excluded from Real Catalogue)"
+    },
+    {
+      "step": "06_synthetic_success_run",
+      "ok": true,
+      "detail": "25 synthetic rows rendered"
+    },
+    {
+      "step": "07_synthetic_no_data",
+      "ok": true,
+      "detail": "No-data state"
+    },
+    {
+      "step": "08_synthetic_unavailable",
+      "ok": true,
+      "detail": "Source unavailable state"
+    },
+    {
+      "step": "09_r04_enable_toggle",
+      "ok": true,
+      "detail": "Toggled synthetic setting"
+    },
+    {
+      "step": "10_export_denial",
+      "ok": true,
+      "detail": "Export is not permitted in V1: no IADM-05 export policy, file format, or size limit is approved."
+    },
+    {
+      "step": "11_schedule_not_enabled",
+      "ok": true,
+      "detail": "Scheduled reports are not enabled."
+    },
+    {
+      "step": "12_r04_history_all",
+      "ok": true,
+      "detail": "ALL_COLLEGE_RUNS"
+    },
+    {
+      "step": "13_live_p95_25_rows",
+      "ok": true,
+      "detail": "p95=1898ms (samples=625,634,645,651,654,672,718,961,1442,1898)"
+    },
+    {
+      "step": "14_r05_viewer_and_own_history",
+      "ok": true,
+      "detail": "vis=OWN_RUNS_ONLY"
+    },
+    {
+      "step": "15_r08_hod_withheld_live",
+      "ok": true,
+      "detail": "Run State: CADM06_DEPARTMENT_SCOPE_UNAVAILABLEScope: —Source Status: —Persisted: falseTrusted department scope is not available for Head of Department; report withheld."
+    },
+    {
+      "step": "16_r31_registrar_desk",
+      "ok": true,
+      "detail": "Registrar opened /college/reports"
+    }
+  ],
+  "p95": 1898
+}
