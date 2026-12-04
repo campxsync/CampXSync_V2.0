@@ -1,0 +1,75 @@
+{
+  "results": [
+    {
+      "step": "R04 overview active campuses, isolation, read-only, room unavailable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "R04 search active campuses (NORTH)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "R04 campus detail verbatim status + unknown availability + read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "R04 decommissioned HELD + room dependency unavailable banners",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "Live 25-row search p95 <= 2000ms (US-030)",
+      "ok": true,
+      "detail": "p95=469ms min=393ms max=593ms"
+    },
+    {
+      "step": "R05 Principal on /college/resources",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "R08 HOD on /college/resources (no dept filter)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "R31 Registrar on /college/resources",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "R05 Principal denied on /college/students",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "step": "R08 HOD denied on /college/access",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "step": "R31 Registrar denied on /college/batches",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "step": "R03 Institution Admin denied on /college/resources",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "step": "R10 Faculty denied on /college/resources",
+      "ok": true,
+      "detail": "http://localhost:3000/college/resources"
+    },
+    {
+      "step": "Side-by-side Stitch vs Live PNGs generated",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "p95Ms": 469
+}

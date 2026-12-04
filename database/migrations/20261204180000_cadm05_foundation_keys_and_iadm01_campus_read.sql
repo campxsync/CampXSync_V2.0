@@ -90,8 +90,8 @@ BEGIN
   END IF;
 
   v_allowed := iam.is_platform_admin()
-    OR iam.has_permission('cadm05.resources.view', p_college_id)
-    OR iam.has_permission('adm02.view', p_college_id)
+    OR iam.has_permission('cadm05.resources.view')
+    OR iam.has_permission('adm02.view')
     OR EXISTS (
       SELECT 1 FROM iam.role_assignments ra
       JOIN iam.roles r ON r.id = ra.role_id AND r.deleted_at IS NULL
@@ -157,8 +157,8 @@ BEGIN
   END IF;
 
   v_allowed := iam.is_platform_admin()
-    OR iam.has_permission('cadm05.detail.view', p_college_id)
-    OR iam.has_permission('adm02.view', p_college_id)
+    OR iam.has_permission('cadm05.detail.view')
+    OR iam.has_permission('adm02.view')
     OR EXISTS (
       SELECT 1 FROM iam.role_assignments ra
       JOIN iam.roles r ON r.id = ra.role_id AND r.deleted_at IS NULL
