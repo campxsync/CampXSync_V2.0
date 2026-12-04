@@ -1,0 +1,72 @@
+[
+  {
+    "step": "R04 Overview loaded",
+    "ok": true,
+    "detail": "roleCode=R04"
+  },
+  {
+    "step": "R04 Student search (25 rows) speed",
+    "ok": true,
+    "detail": "coldMs=1136ms warmMs=885ms"
+  },
+  {
+    "step": "Rate limit (US-009 CADM-04 ingress)",
+    "ok": true,
+    "detail": "total=65 status429=7"
+  },
+  {
+    "step": "R04 Student detail T3/T4 suppressed",
+    "ok": true,
+    "detail": "Banner visible"
+  },
+  {
+    "step": "Faculty directory HELD fail-closed",
+    "ok": true,
+    "detail": "HRM-01 HELD banner shown"
+  },
+  {
+    "step": "R04 Quality finding raised",
+    "ok": true,
+    "detail": "DEMO-STU-001"
+  },
+  {
+    "step": "R04 Correction referral recorded",
+    "ok": true,
+    "detail": "REFERRAL_RECORDED"
+  },
+  {
+    "step": "R04 Account link SoD refusal",
+    "ok": true,
+    "detail": "Self-approval blocked"
+  },
+  {
+    "step": "R04 Person History loaded",
+    "ok": true,
+    "detail": "DEMO-STU-001"
+  },
+  {
+    "step": "R05 Principal posture",
+    "ok": false,
+    "detail": "http://localhost:3000/access-denied?reason=forbidden"
+  },
+  {
+    "step": "R08 HOD posture",
+    "ok": false,
+    "detail": "http://localhost:3000/access-denied?reason=forbidden"
+  },
+  {
+    "step": "R31 Registrar posture",
+    "ok": false,
+    "detail": "http://localhost:3000/access-denied?reason=forbidden"
+  },
+  {
+    "step": "R10 Faculty posture",
+    "ok": false,
+    "detail": "http://localhost:3000/access-denied?reason=forbidden"
+  },
+  {
+    "step": "R03 Institution Admin (denied) posture",
+    "ok": false,
+    "detail": "http://localhost:3000/access-denied?reason=forbidden"
+  }
+]
