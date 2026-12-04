@@ -297,6 +297,51 @@ public class Iadm01Controller implements HttpHandler {
                 sendJson(exchange, 200, toJson(hist));
                 return;
             }
+            if ("GET".equalsIgnoreCase(method) && path.matches(".*/campuses/?$")) {
+                String q = exchange.getRequestURI().getQuery();
+                String collegeParam = queryParam(q, "collegeId");
+                String effectiveCollege = (auth.getCollegeId() != null && !auth.getCollegeId().trim().isEmpty())
+                        ? auth.getCollegeId().trim()
+                        : collegeParam;
+                if (effectiveCollege == null || effectiveCollege.trim().isEmpty()) {
+                    sendJson(exchange, 400, problem("IADM01_VALIDATION", "collegeId is required"));
+                    return;
+                }
+                if (collegeParam != null && !collegeParam.trim().isEmpty()
+                        && !effectiveCollege.equalsIgnoreCase(collegeParam.trim())) {
+                    sendJson(exchange, 403, problem("IADM01_FORBIDDEN", "Cross-college campus read denied"));
+                    return;
+                }
+                UUID collegeId = UUID.fromString(effectiveCollege);
+                String status = queryParam(q, "status");
+                String search = queryParam(q, "search");
+                String limitRaw = queryParam(q, "limit");
+                String offsetRaw = queryParam(q, "offset");
+                Integer limit = (limitRaw != null && !limitRaw.trim().isEmpty()) ? Integer.valueOf(Integer.parseInt(limitRaw.trim())) : null;
+                Integer offset = (offsetRaw != null && !offsetRaw.trim().isEmpty()) ? Integer.valueOf(Integer.parseInt(offsetRaw.trim())) : null;
+                sendJson(exchange, 200, toJson(service.listCampuses(ctx, collegeId, status, search, limit, offset)));
+                return;
+            }
+            if ("GET".equalsIgnoreCase(method) && path.matches(".*/campuses/[^/]+/?$")) {
+                String q = exchange.getRequestURI().getQuery();
+                String collegeParam = queryParam(q, "collegeId");
+                String effectiveCollege = (auth.getCollegeId() != null && !auth.getCollegeId().trim().isEmpty())
+                        ? auth.getCollegeId().trim()
+                        : collegeParam;
+                if (effectiveCollege == null || effectiveCollege.trim().isEmpty()) {
+                    sendJson(exchange, 400, problem("IADM01_VALIDATION", "collegeId is required"));
+                    return;
+                }
+                if (collegeParam != null && !collegeParam.trim().isEmpty()
+                        && !effectiveCollege.equalsIgnoreCase(collegeParam.trim())) {
+                    sendJson(exchange, 403, problem("IADM01_FORBIDDEN", "Cross-college campus read denied"));
+                    return;
+                }
+                UUID collegeId = UUID.fromString(effectiveCollege);
+                UUID campusId = UUID.fromString(path.substring(path.lastIndexOf("/campuses/") + 10).replaceAll("/$", ""));
+                sendJson(exchange, 200, toJson(service.getCampus(ctx, collegeId, campusId)));
+                return;
+            }
             sendJson(exchange, 404, problem("IADM01_NOT_FOUND", "Route not found: " + path));
         } catch (UserProfileAccessDeniedException e) {
             tracker.markFailed(e);

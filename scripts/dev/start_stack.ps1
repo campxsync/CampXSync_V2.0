@@ -1,4 +1,4 @@
-# scripts/dev/start_stack.ps1
+﻿# scripts/dev/start_stack.ps1
 $ErrorActionPreference = "Stop"
 
 $baseDir = "D:\CampXSync\CampXSync_V2.0"
@@ -343,6 +343,32 @@ if (Test-Path "$cadm04Dir\classpath.txt") {
 }
 else {
     Write-Host "CADM-04 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+}
+
+# 3a1m. Launch CADM-05 Campus Resources & Operations on port 8111
+Write-Host "Starting CADM-05 Campus Resources Service on port 8111 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$cadm05Dir = "$baseDir\services\administration-services\cadm-05-campus-resources-service"
+if (Test-Path "$cadm05Dir\classpath.txt") {
+    $cadm05Cp = (Get-Content "$cadm05Dir\classpath.txt" -Raw).Trim()
+    if (-not $env:CAMPX_CADM05_ALLOWLIST) {
+        $env:CAMPX_CADM05_ALLOWLIST = "R04,R05,R08,R31"
+    }
+    $cadm05Allowlist = $env:CAMPX_CADM05_ALLOWLIST
+    $cadm05Proc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-Dcampx.cadm05.allowlist=$cadm05Allowlist",
+        "-cp",
+        "target\classes;$cadm05Cp",
+        "com.campx.cadm.resources.Cadm05Application",
+        "8111"
+    ) -WorkingDirectory $cadm05Dir -RedirectStandardOutput "$logDir\cadm-05.log" -RedirectStandardError "$logDir\cadm-05.err" -WindowStyle Minimized -PassThru
+    Write-Host "CADM-05 launched with PID $($cadm05Proc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "CADM-05 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # Path C + STM-07 IAM role port client base (student-service)

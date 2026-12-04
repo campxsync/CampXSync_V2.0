@@ -2493,6 +2493,106 @@ public class TenantLifecycleService {
         return s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
+    /**
+     * CADM-05 D-2: additive read-only campus list through IADM-01 owning contract.
+     * Calls SECURITY DEFINER plat.iadm01_list_campuses under SET LOCAL ROLE authenticated.
+     */
+    public Map<String, Object> listCampuses(UserSecurityContext ctx, UUID collegeId, String statusFilter,
+                                            String search, Integer limit, Integer offset) {
+        if (ctx == null || ctx.getTenantId() == null) {
+            throw new InstituteAdminException(401, "IADM01_SCOPE_REQUIRED", "Verified tenantId is required");
+        }
+        if (collegeId == null) {
+            throw new InstituteAdminException(400, "IADM01_VALIDATION", "collegeId is required");
+        }
+        int safeLimit = limit == null ? 25 : Math.max(1, Math.min(limit.intValue(), 100));
+        int safeOffset = offset == null ? 0 : Math.max(0, offset.intValue());
+        String statusArg = (statusFilter == null || statusFilter.trim().isEmpty()) ? "ACTIVE" : statusFilter.trim();
+        String searchArg = (search == null || search.trim().isEmpty()) ? null : search.trim();
+
+        return ctx.executeInTransaction(db, conn -> {
+            List<Map<String, Object>> items = new ArrayList<>();
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT id, tenant_id, college_id, code, name, address_id, is_primary, status, created_at, updated_at "
+                            + "FROM plat.iadm01_list_campuses(?, ?, ?, ?, ?, ?)")) {
+                ps.setObject(1, ctx.getTenantId());
+                ps.setObject(2, collegeId);
+                ps.setString(3, statusArg);
+                ps.setString(4, searchArg);
+                ps.setInt(5, safeLimit);
+                ps.setInt(6, safeOffset);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        items.add(mapCampusRow(rs));
+                    }
+                }
+            } catch (SQLException e) {
+                if (e.getMessage() != null && e.getMessage().contains("IADM01_FORBIDDEN")) {
+                    throw new UserProfileAccessDeniedException("IADM01_FORBIDDEN", "Not authorized to view campuses");
+                }
+                throw e;
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("tenantId", ctx.getTenantId().toString());
+            out.put("collegeId", collegeId.toString());
+            out.put("campuses", items);
+            out.put("count", Integer.valueOf(items.size()));
+            out.put("limit", Integer.valueOf(safeLimit));
+            out.put("offset", Integer.valueOf(safeOffset));
+            return out;
+        });
+    }
+
+    /**
+     * CADM-05 D-2: additive read-only single campus detail through IADM-01 owning contract.
+     */
+    public Map<String, Object> getCampus(UserSecurityContext ctx, UUID collegeId, UUID campusId) {
+        if (ctx == null || ctx.getTenantId() == null) {
+            throw new InstituteAdminException(401, "IADM01_SCOPE_REQUIRED", "Verified tenantId is required");
+        }
+        if (collegeId == null || campusId == null) {
+            throw new InstituteAdminException(400, "IADM01_VALIDATION", "collegeId and campusId are required");
+        }
+        return ctx.executeInTransaction(db, conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT id, tenant_id, college_id, code, name, address_id, is_primary, status, created_at, updated_at "
+                            + "FROM plat.iadm01_get_campus(?, ?, ?)")) {
+                ps.setObject(1, ctx.getTenantId());
+                ps.setObject(2, collegeId);
+                ps.setObject(3, campusId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return mapCampusRow(rs);
+                    }
+                }
+            } catch (SQLException e) {
+                if (e.getMessage() != null && e.getMessage().contains("IADM01_FORBIDDEN")) {
+                    throw new UserProfileAccessDeniedException("IADM01_FORBIDDEN", "Not authorized to view campus");
+                }
+                throw e;
+            }
+            throw new InstituteAdminException(404, "IADM01_CAMPUS_NOT_FOUND", "Campus not found in college scope");
+        });
+    }
+
+    private static Map<String, Object> mapCampusRow(ResultSet rs) throws SQLException {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", rs.getObject("id").toString());
+        m.put("tenantId", rs.getObject("tenant_id").toString());
+        m.put("collegeId", rs.getObject("college_id").toString());
+        m.put("code", rs.getString("code"));
+        m.put("name", rs.getString("name"));
+        Object addr = rs.getObject("address_id");
+        m.put("addressId", addr == null ? null : addr.toString());
+        m.put("isPrimary", Boolean.valueOf(rs.getBoolean("is_primary")));
+        m.put("status", rs.getString("status"));
+        Timestamp cat = rs.getTimestamp("created_at");
+        Timestamp uat = rs.getTimestamp("updated_at");
+        m.put("createdAt", cat == null ? null : cat.toInstant().toString());
+        m.put("updatedAt", uat == null ? null : uat.toInstant().toString());
+        return m;
+    }
+
     private void auditMutation(UserSecurityContext ctx, String action, String resourceType, String resourceId) {
         String tenant = ctx.getTenantId() == null ? null : ctx.getTenantId().toString();
         String user = ctx.getUserId() == null ? null : ctx.getUserId().toString();
