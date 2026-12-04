@@ -371,6 +371,34 @@ else {
     Write-Host "CADM-05 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
+# 3a1n. Launch CADM-06 Reporting & Analytics on port 8112
+Write-Host "Starting CADM-06 Reporting & Analytics Service on port 8112 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$cadm06Dir = "$baseDir\services\administration-services\cadm-06-reporting-service"
+if (Test-Path "$cadm06Dir\classpath.txt") {
+    $cadm06Cp = (Get-Content "$cadm06Dir\classpath.txt" -Raw).Trim()
+    if (-not $env:CAMPX_CADM06_ALLOWLIST) {
+        $env:CAMPX_CADM06_ALLOWLIST = "R04,R05,R08,R31"
+    }
+    $cadm06Allowlist = $env:CAMPX_CADM06_ALLOWLIST
+    $cadm06TestFixture = if ($env:CAMPX_CADM06_TEST_FIXTURE) { $env:CAMPX_CADM06_TEST_FIXTURE } else { "true" }
+    $cadm06Proc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-Dcampx.cadm06.allowlist=$cadm06Allowlist",
+        "-Dcampx.cadm06.testFixture=$cadm06TestFixture",
+        "-cp",
+        "target\classes;$cadm06Cp",
+        "com.campx.cadm.reporting.Cadm06Application",
+        "8112"
+    ) -WorkingDirectory $cadm06Dir -RedirectStandardOutput "$logDir\cadm-06.log" -RedirectStandardError "$logDir\cadm-06.err" -WindowStyle Minimized -PassThru
+    Write-Host "CADM-06 launched with PID $($cadm06Proc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "CADM-06 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+}
+
 # Path C + STM-07 IAM role port client base (student-service)
 $env:CAMPX_IAM_DELEGATION_BASE_URL = "http://127.0.0.1:8081"
 

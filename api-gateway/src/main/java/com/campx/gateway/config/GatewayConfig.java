@@ -77,6 +77,8 @@ public class GatewayConfig {
         routeTable.put("/api/v1/cadm/04", "http://localhost:8110/api/v1/cadm/04");
         // CADM-05 Campus Resources & Operations (port 8111) — read-only V1 window
         routeTable.put("/api/v1/cadm/05", "http://localhost:8111/api/v1/cadm/05");
+        // CADM-06 Reporting & Analytics (port 8112) — constrained V1 reporting framework
+        routeTable.put("/api/v1/cadm/06", "http://localhost:8112/api/v1/cadm/06");
         routeTable.put("/api/v1/admin/internal/delegations",
                 "http://localhost:8081/api/v1/admin/internal/delegations");
         routeTable.put("/api/v1/admin/internal/roles",

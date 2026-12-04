@@ -27,6 +27,7 @@
         <module>cadm-03-roles-access-service</module>
         <module>cadm-04-directory-service</module>
         <module>cadm-05-campus-resources-service</module>
+        <module>cadm-06-reporting-service</module>
         <module>iadm-01-tenant-lifecycle-service</module>
         <module>iadm-02-platform-config-service</module>
         <module>iadm-03-identity-access-service</module>
