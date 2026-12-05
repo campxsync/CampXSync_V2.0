@@ -1,11 +1,14 @@
 package com.campx.academic.subject.security;
 
 import com.campx.academic.subject.config.DatabaseConnectionManager;
+import com.campx.academic.subject.exception.SubjectForbiddenException;
+import com.campx.academic.subject.exception.SubjectUnauthorizedException;
 import com.campx.logger.CampXLogger;
 import com.campx.logger.CampXLoggerFactory;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.UUID;
@@ -21,15 +24,18 @@ public class UserSecurityContext {
 
     private final UUID userId;
     private final UUID tenantId;
+    private final String userRole;
     private final boolean platformScope;
 
-    public static final String DEFAULT_ADMIN_ID = "00000000-0000-0000-0000-000000000001";
-
     public UserSecurityContext(UUID userId, UUID tenantId) {
-        this(userId, tenantId, false);
+        this(userId, tenantId, null, false);
     }
 
-    public UserSecurityContext(UUID userId, UUID tenantId, boolean platformScope) {
+    public UserSecurityContext(UUID userId, UUID tenantId, String userRole) {
+        this(userId, tenantId, userRole, false);
+    }
+
+    public UserSecurityContext(UUID userId, UUID tenantId, String userRole, boolean platformScope) {
         if (userId == null) {
             throw new IllegalArgumentException("Missing or null authenticated user ID");
         }
@@ -38,36 +44,43 @@ public class UserSecurityContext {
         }
         this.userId = userId;
         this.tenantId = tenantId;
+        this.userRole = userRole != null && !userRole.trim().isEmpty() ? userRole.trim() : null;
         this.platformScope = platformScope;
     }
 
     public UUID getUserId() { return userId; }
     public UUID getTenantId() { return tenantId; }
+    public String getUserRole() { return userRole; }
     public boolean isPlatformScope() { return platformScope; }
 
     public static UserSecurityContext fromHeaders(String userIdHeader, String tenantIdHeader) {
-        String effectiveUserId = userIdHeader;
-        if (effectiveUserId == null || effectiveUserId.trim().isEmpty()) {
-            effectiveUserId = DEFAULT_ADMIN_ID;
+        return fromHeaders(userIdHeader, tenantIdHeader, null);
+    }
+
+    public static UserSecurityContext fromHeaders(String userIdHeader, String tenantIdHeader, String roleHeader) {
+        if (userIdHeader == null || userIdHeader.trim().isEmpty()) {
+            throw new SubjectUnauthorizedException("Missing required X-User-Id header for subject operations");
         }
 
         UUID userUuid;
         try {
-            userUuid = UUID.fromString(effectiveUserId.trim());
+            userUuid = UUID.fromString(userIdHeader.trim());
         } catch (IllegalArgumentException e) {
-            userUuid = UUID.fromString(DEFAULT_ADMIN_ID);
+            throw new SubjectUnauthorizedException("Invalid X-User-Id format: " + userIdHeader);
         }
 
-        UUID tenantUuid = null;
-        if (tenantIdHeader != null && !tenantIdHeader.trim().isEmpty()) {
-            try {
-                tenantUuid = UUID.fromString(tenantIdHeader.trim());
-            } catch (IllegalArgumentException e) {
-                // invalid tenant uuid
-            }
+        if (tenantIdHeader == null || tenantIdHeader.trim().isEmpty()) {
+            throw new SubjectForbiddenException("Missing required X-Tenant-Id header for subject operations");
         }
 
-        return new UserSecurityContext(userUuid, tenantUuid, tenantUuid == null);
+        UUID tenantUuid;
+        try {
+            tenantUuid = UUID.fromString(tenantIdHeader.trim());
+        } catch (IllegalArgumentException e) {
+            throw new SubjectForbiddenException("Invalid X-Tenant-Id format: " + tenantIdHeader);
+        }
+
+        return new UserSecurityContext(userUuid, tenantUuid, roleHeader, false);
     }
 
     public void applyClaimsAndRole(Connection conn) throws SQLException {
@@ -77,20 +90,39 @@ public class UserSecurityContext {
 
         String claimsJson;
         if (tenantId != null) {
-            claimsJson = String.format(
-                    "{\"sub\":\"%s\",\"role\":\"authenticated\",\"tenant_id\":\"%s\",\"user_role\":\"COLLEGE_ADMIN\",\"app_metadata\":{\"tenant_id\":\"%s\"}}",
-                    userId, tenantId, tenantId
-            );
+            if (userRole != null) {
+                claimsJson = String.format(
+                        "{\"sub\":\"%s\",\"role\":\"authenticated\",\"tenant_id\":\"%s\",\"user_role\":\"%s\",\"app_metadata\":{\"tenant_id\":\"%s\"}}",
+                        userId, tenantId, escapeJson(userRole), tenantId
+                );
+            } else {
+                claimsJson = String.format(
+                        "{\"sub\":\"%s\",\"role\":\"authenticated\",\"tenant_id\":\"%s\",\"app_metadata\":{\"tenant_id\":\"%s\"}}",
+                        userId, tenantId, tenantId
+                );
+            }
         } else {
-            claimsJson = String.format(
-                    "{\"sub\":\"%s\",\"role\":\"authenticated\"}",
-                    userId
-            );
+            claimsJson = String.format("{\"sub\":\"%s\",\"role\":\"authenticated\"}", userId);
         }
 
         try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('request.jwt.claims', ?, true)")) {
             ps.setString(1, claimsJson);
             ps.execute();
+        }
+    }
+
+    public boolean hasPermission(Connection conn, String permissionCode) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT iam.has_permission(?)")) {
+            ps.setString(1, permissionCode);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getBoolean(1);
+            }
+        }
+    }
+
+    public void requirePermission(Connection conn, String permissionCode) throws SQLException {
+        if (!hasPermission(conn, permissionCode)) {
+            throw new SubjectForbiddenException("Permission denied: " + permissionCode);
         }
     }
 
@@ -125,5 +157,12 @@ public class UserSecurityContext {
         } catch (SQLException e) {
             throw new RuntimeException("Database connection error: " + e.getMessage(), e);
         }
+    }
+
+    private static String escapeJson(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 }

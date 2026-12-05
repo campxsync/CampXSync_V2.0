@@ -2,6 +2,9 @@ package com.campx.academic.assessment.service;
 
 import com.campx.academic.assessment.exception.*;
 import com.campx.academic.assessment.model.AssessmentModels.*;
+import com.campx.academic.assessment.repository.AssessmentRepository;
+import com.campx.academic.assessment.repository.PostgresAssessmentRepository;
+import com.campx.academic.assessment.security.UserSecurityContext;
 import com.campx.logger.CampXLogger;
 import com.campx.logger.CampXLoggerFactory;
 
@@ -16,7 +19,10 @@ public class AssessmentDomainService {
 
     private static final CampXLogger log = CampXLoggerFactory.getLogger(AssessmentDomainService.class);
 
-    // 7 MongoDB Collections (in-memory persistent collections)
+    private final AssessmentRepository assessmentRepository;
+    private UserSecurityContext securityContext;
+
+    // 7 MongoDB Collections (in-memory persistent collections) — unit-test path
     private final Map<String, AssessmentStructure> structures = new ConcurrentHashMap<>();
     private final Map<String, AssessmentComponent> components = new ConcurrentHashMap<>();
     private final Map<String, OutcomeMapping> mappings = new ConcurrentHashMap<>();
@@ -37,7 +43,47 @@ public class AssessmentDomainService {
     private final RateLimiter rateLimiter = new RateLimiter(600); // 600 req/min
 
     public AssessmentDomainService() {
+        this(resolveRepository());
+    }
+
+    public AssessmentDomainService(AssessmentRepository assessmentRepository) {
+        this.assessmentRepository = assessmentRepository;
         this.queryService = new AssessmentQueryService(structures, components, mappings, auditAdapter);
+    }
+
+    private static AssessmentRepository resolveRepository() {
+        if (isPostgresMode()) {
+            try {
+                return new PostgresAssessmentRepository();
+            } catch (Exception e) {
+                log.error("Failed to initialize PostgresAssessmentRepository: {}", e.getMessage(), e);
+            }
+        }
+        return null;
+    }
+
+    private static boolean isPostgresMode() {
+        String mode = System.getProperty("campx.persistence.mode");
+        if (mode == null || mode.trim().isEmpty()) {
+            mode = System.getenv("CAMPX_PERSISTENCE_MODE");
+        }
+        return mode != null && "postgres".equalsIgnoreCase(mode.trim());
+    }
+
+    private boolean usePostgres() {
+        return assessmentRepository != null
+                && (isPostgresMode() || assessmentRepository instanceof PostgresAssessmentRepository);
+    }
+
+    public void setSecurityContext(UserSecurityContext securityContext) {
+        this.securityContext = securityContext;
+    }
+
+    private UserSecurityContext requireSecurityContext() {
+        if (securityContext == null) {
+            throw AssessmentSecurityException.unauthorized("Missing trusted security context for assessment operation");
+        }
+        return securityContext;
     }
 
     // ==========================================
@@ -48,6 +94,20 @@ public class AssessmentDomainService {
                                                String userId, String userRole,
                                                String idempotencyKey, String correlationId) {
         long start = System.currentTimeMillis();
+        if (usePostgres()) {
+            AssessmentStructure payload = new AssessmentStructure();
+            payload.setAssessmentCode(req.assessmentCode);
+            payload.setAssessmentName(req.assessmentName);
+            payload.setSubjectId(req.subjectId);
+            payload.setCourseId(req.courseId);
+            payload.setCurriculumId(req.curriculumId);
+            payload.setAcademicYear(req.academicYear);
+            payload.setTermId(req.termId);
+            payload.setTotalMarks(req.totalMarks != null ? req.totalMarks.doubleValue() : 100.0);
+            payload.setTenantId(tenantId);
+            payload.setCreatedBy(userId);
+            return assessmentRepository.createStructure(requireSecurityContext(), payload);
+        }
         checkRbac(userRole, "ACADEMIC_ADMIN", "FACULTY", "DEPT_HEAD");
 
         // Idempotency check (US-043)
@@ -622,6 +682,11 @@ public class AssessmentDomainService {
     }
 
     public AssessmentStructure getStructureOrThrow(String assessmentId, String tenantId) {
+        if (usePostgres()) {
+            return assessmentRepository.findById(requireSecurityContext(), assessmentId)
+                    .orElseThrow(() -> new AssessmentNotFoundException(
+                            "Assessment structure not found: " + assessmentId));
+        }
         AssessmentStructure s = structures.get(assessmentId);
         if (s == null) {
             throw new AssessmentNotFoundException("Assessment structure not found: " + assessmentId);
@@ -630,6 +695,13 @@ public class AssessmentDomainService {
             throw new AssessmentForbiddenException("Access denied: Tenant mismatch.");
         }
         return s;
+    }
+
+    public List<AssessmentStructure> listStructures(String statusFilter, int limit) {
+        if (usePostgres()) {
+            return assessmentRepository.listByTenant(requireSecurityContext(), statusFilter, limit);
+        }
+        return new ArrayList<>(structures.values());
     }
 
     // Getters for subsystems

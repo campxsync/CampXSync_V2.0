@@ -3,6 +3,7 @@ package com.campx.academic.curriculum.controller;
 import com.campx.academic.curriculum.exception.*;
 import com.campx.academic.curriculum.model.CurriculumModels.*;
 import com.campx.academic.curriculum.model.ErrorResponse;
+import com.campx.academic.curriculum.security.UserSecurityContext;
 import com.campx.academic.curriculum.service.CurriculumDomainService;
 import com.campx.academic.curriculum.service.MetricsCollector;
 import com.campx.academic.curriculum.service.StructuredLogEntry;
@@ -55,31 +56,15 @@ public class CurriculumController implements HttpHandler {
         }
 
         String tenantId = exchange.getRequestHeaders().getFirst("X-Tenant-Id");
-        if (tenantId != null && !tenantId.trim().isEmpty()) {
-            LogContext.setTenantId(tenantId);
-        } else {
-            tenantId = "TENANT-001";
-        }
-
         String userId = exchange.getRequestHeaders().getFirst("X-User-Id");
-        if (userId != null && !userId.trim().isEmpty()) {
-            LogContext.setUserId(userId);
-        }
-
         String userRole = exchange.getRequestHeaders().getFirst("X-User-Role");
-        if (userRole != null && !userRole.trim().isEmpty()) {
-            LogContext.setUserRole(userRole);
-        } else {
-            userRole = "ACADEMIC_ADMIN";
-        }
 
-        exchange.setAttribute("traceId", traceId);
-        exchange.setAttribute("tenantId", tenantId);
-        exchange.setAttribute("userId", userId != null ? userId : "anonymous");
-
-        // External API Key Authentication (Story 63)
+        // External API Key Authentication (Story 63) — before identity fail-closed
         String apiKey = exchange.getRequestHeaders().getFirst("X-API-Key");
         if (apiKey != null && !apiKey.trim().isEmpty()) {
+            if (tenantId == null || tenantId.trim().isEmpty()) {
+                tenantId = "TENANT-001";
+            }
             ApiKeyRecord keyRecord = domainService.validateApiKey(apiKey.trim(), tenantId);
             if (keyRecord == null) {
                 sendError(exchange, 401, "Unauthorized", "ACD2_UNAUTHORIZED", "Invalid, revoked, or expired API Key", fullPath);
@@ -87,21 +72,62 @@ public class CurriculumController implements HttpHandler {
             }
             userRole = "EXTERNAL_API";
             userId = "api-consumer-" + keyRecord.getKeyId();
-            LogContext.setUserRole(userRole);
-            LogContext.setUserId(userId);
-            exchange.setAttribute("userId", userId);
             if (keyRecord.getTenantId() != null) {
                 tenantId = keyRecord.getTenantId();
-                LogContext.setTenantId(tenantId);
-                exchange.setAttribute("tenantId", tenantId);
             }
-
-            // External API consumers have strict read-only access (Story 63)
             if ("POST".equalsIgnoreCase(method) || "PUT".equalsIgnoreCase(method) || "DELETE".equalsIgnoreCase(method)) {
                 sendError(exchange, 403, "Forbidden", "ACD2_FORBIDDEN", "External API consumers have read-only access", fullPath);
                 return;
             }
+        } else if (isPostgresPersistence()) {
+            // G-ID-01 (postgres): fail closed — UUID identity required; role header is not auth authority
+            try {
+                UserSecurityContext ctx = UserSecurityContext.fromHeaders(userId, tenantId, userRole);
+                domainService.setSecurityContext(ctx);
+                userId = ctx.getUserId().toString();
+                tenantId = ctx.getTenantId().toString();
+                LogContext.setUserId(userId);
+                LogContext.setTenantId(tenantId);
+                if (userRole != null && !userRole.trim().isEmpty()) {
+                    LogContext.setUserRole(userRole.trim());
+                }
+            } catch (CurriculumSecurityException se) {
+                sendError(exchange, se.getStatus(), "Unauthorized", se.getErrorCode(), se.getMessage(), fullPath);
+                return;
+            } catch (IllegalArgumentException iae) {
+                sendError(exchange, 401, "Unauthorized", "ACD2_UNAUTHORIZED", iae.getMessage(), fullPath);
+                return;
+            }
+        } else {
+            // In-memory unit/demo path retains legacy defaults; role still is not DB auth authority
+            if (tenantId == null || tenantId.trim().isEmpty()) {
+                tenantId = "TENANT-001";
+            }
+            if (userRole == null || userRole.trim().isEmpty()) {
+                userRole = "ACADEMIC_ADMIN";
+            }
+            LogContext.setTenantId(tenantId);
+            if (userId != null && !userId.trim().isEmpty()) {
+                LogContext.setUserId(userId);
+            }
+            LogContext.setUserRole(userRole);
         }
+
+        if (tenantId != null && !tenantId.trim().isEmpty()) {
+            LogContext.setTenantId(tenantId);
+        }
+        if (userId != null && !userId.trim().isEmpty()) {
+            LogContext.setUserId(userId);
+        }
+        if (userRole == null || userRole.trim().isEmpty()) {
+            userRole = "UNKNOWN";
+        } else {
+            LogContext.setUserRole(userRole);
+        }
+
+        exchange.setAttribute("traceId", traceId);
+        exchange.setAttribute("tenantId", tenantId);
+        exchange.setAttribute("userId", userId != null ? userId : "anonymous");
 
         String departmentId = exchange.getRequestHeaders().getFirst("X-Department-Id");
 
@@ -396,8 +422,11 @@ public class CurriculumController implements HttpHandler {
 
     private void handleCreateCurriculum(HttpExchange exchange, String tenantId, String userId, String userRole) throws IOException {
         String body = readBody(exchange);
-        String courseId = extract(body, "courseId", null);
-        String academicPattern = extract(body, "academicPattern", "CBCS");
+        // Postgres path: programId (UUID). Legacy in-memory path: courseId (ACD-01 ref).
+        String programId = extract(body, "programId", null);
+        String courseId = extract(body, "courseId", programId);
+        String code = extract(body, "code", null);
+        String academicPattern = extract(body, "academicPattern", code != null ? code : "CBCS");
         String academicYear = extract(body, "academicYear", "2026-2027");
         String departmentId = extract(body, "departmentId", "DEPT-CA");
         String campusId = extract(body, "campusId", "MAIN");
@@ -407,8 +436,13 @@ public class CurriculumController implements HttpHandler {
         Curriculum curr = domainService.createCurriculum(courseId, academicPattern, academicYear,
                 departmentId, campusId, name, tenantId, institutionId, userId, userRole);
 
-        String dataJson = String.format("{\"curriculumId\":\"%s\",\"id\":\"%s\",\"courseId\":\"%s\",\"version\":%d,\"status\":\"%s\",\"academicPattern\":\"%s\",\"name\":\"%s\"}",
-                curr.getId(), curr.getId(), curr.getCourseId(), curr.getCurrentVersion(), curr.getStatus(), curr.getAcademicPattern(), escape(curr.getName()));
+        String dataJson = String.format(
+                "{\"curriculumId\":\"%s\",\"id\":\"%s\",\"programId\":\"%s\",\"courseId\":\"%s\",\"code\":\"%s\",\"version\":%d,\"status\":\"%s\",\"academicPattern\":\"%s\",\"name\":\"%s\"}",
+                curr.getId(), curr.getId(), curr.getCourseId(), curr.getCourseId(),
+                curr.getAcademicPattern() != null ? curr.getAcademicPattern() : "",
+                curr.getCurrentVersion(), curr.getStatus(),
+                curr.getAcademicPattern() != null ? curr.getAcademicPattern() : "",
+                escape(curr.getName()));
 
         sendStandardResponse(exchange, 201, dataJson);
     }
@@ -1022,6 +1056,14 @@ public class CurriculumController implements HttpHandler {
         } catch (Exception ex) {
             logger.warn("Failed to record audit log and metrics: {}", ex.getMessage());
         }
+    }
+
+    private static boolean isPostgresPersistence() {
+        String mode = System.getProperty("campx.persistence.mode");
+        if (mode == null || mode.trim().isEmpty()) {
+            mode = System.getenv("CAMPX_PERSISTENCE_MODE");
+        }
+        return mode != null && "postgres".equalsIgnoreCase(mode.trim());
     }
 
     private String getStatusReason(int status) {

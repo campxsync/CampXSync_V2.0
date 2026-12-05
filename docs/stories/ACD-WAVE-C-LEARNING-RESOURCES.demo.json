@@ -1,0 +1,82 @@
+{
+  "storyId": "ACD-WAVE-C-LEARNING-RESOURCES",
+  "title": "College Learning Resources desk — Wave C headed demo",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate College Admin",
+      "description": "College Admin opens a development test session and lands on the Learning Resources desk",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=college_admin&returnTo=/college/learning-resources",
+      "highlight": null
+    },
+    {
+      "title": "Learning Resources Desk Loaded",
+      "description": "Learning Resources heading renders",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-learning-resources-heading\"]",
+      "highlight": "[data-testid=\"college-learning-resources-heading\"]",
+      "timeout": 20000
+    },
+    {
+      "title": "Manager Visible",
+      "description": "Learning resources manager surface is present",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-learning-resources-manager\"]",
+      "highlight": "[data-testid=\"college-learning-resources-manager\"]"
+    },
+    {
+      "title": "Table Visible",
+      "description": "Resources table is visible",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-learning-resources-table\"]",
+      "highlight": "[data-testid=\"college-learning-resources-table\"]"
+    },
+    {
+      "title": "Search Interaction",
+      "description": "Operator types into the resources search field",
+      "action": "fill",
+      "selector": "[data-testid=\"college-learning-resources-search\"]",
+      "value": "WAV",
+      "highlight": "[data-testid=\"college-learning-resources-search\"]"
+    },
+    {
+      "title": "Open Create Form",
+      "description": "Operator opens the create-resource form",
+      "action": "click",
+      "selector": "[data-testid=\"college-learning-resources-create\"]",
+      "highlight": "[data-testid=\"college-learning-resources-create\"]"
+    },
+    {
+      "title": "Fill Resource Title",
+      "description": "Enter a resource title",
+      "action": "fill",
+      "selector": "[data-testid=\"college-learning-resources-create-title\"]",
+      "value": "Wave C UI Demo Resource {{DEMO_TAG}}",
+      "highlight": "[data-testid=\"college-learning-resources-create-title\"]"
+    },
+    {
+      "title": "Fill External URL",
+      "description": "Enter an external URL satisfying document_id OR external_url CHECK",
+      "action": "fill",
+      "selector": "[data-testid=\"college-learning-resources-create-url\"]",
+      "value": "https://example.edu/wave-c/{{DEMO_TAG}}",
+      "highlight": "[data-testid=\"college-learning-resources-create-url\"]"
+    },
+    {
+      "title": "Submit Create",
+      "description": "Submit create; may succeed or show denied/error",
+      "action": "click",
+      "selector": "button:has-text(\"Save\")",
+      "highlight": null
+    },
+    {
+      "title": "Post-Create UI State",
+      "description": "After create, table or denied/error state remains visible",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-learning-resources-table\"]",
+      "highlight": "[data-testid=\"college-learning-resources-table\"]",
+      "timeout": 10000
+    }
+  ]
+}

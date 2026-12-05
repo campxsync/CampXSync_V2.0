@@ -1,0 +1,82 @@
+{
+  "storyId": "ACD-WAVE-C-CALENDAR",
+  "title": "College Academic Calendar desk — Wave C headed demo",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate College Admin",
+      "description": "College Admin opens a development test session and lands on the Academic Calendar desk",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=college_admin&returnTo=/college/academic-calendar",
+      "highlight": null
+    },
+    {
+      "title": "Academic Calendar Desk Loaded",
+      "description": "Academic Calendar heading renders",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-academic-calendar-heading\"]",
+      "highlight": "[data-testid=\"college-academic-calendar-heading\"]",
+      "timeout": 20000
+    },
+    {
+      "title": "Manager Visible",
+      "description": "Calendar manager surface is present",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-academic-calendar-manager\"]",
+      "highlight": "[data-testid=\"college-academic-calendar-manager\"]"
+    },
+    {
+      "title": "Table Visible",
+      "description": "Calendars table is visible",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-academic-calendar-table\"]",
+      "highlight": "[data-testid=\"college-academic-calendar-table\"]"
+    },
+    {
+      "title": "Search Interaction",
+      "description": "Operator types into the calendar search field",
+      "action": "fill",
+      "selector": "[data-testid=\"college-academic-calendar-search\"]",
+      "value": "CAL",
+      "highlight": "[data-testid=\"college-academic-calendar-search\"]"
+    },
+    {
+      "title": "Open Create Form",
+      "description": "Operator opens the create-calendar form",
+      "action": "click",
+      "selector": "[data-testid=\"college-academic-calendar-create\"]",
+      "highlight": "[data-testid=\"college-academic-calendar-create\"]"
+    },
+    {
+      "title": "Fill Calendar Code",
+      "description": "Enter a calendar code",
+      "action": "fill",
+      "selector": "[data-testid=\"college-academic-calendar-create-code\"]",
+      "value": "WAV-C-CAL-{{DEMO_TAG}}",
+      "highlight": "[data-testid=\"college-academic-calendar-create-code\"]"
+    },
+    {
+      "title": "Fill Calendar Name",
+      "description": "Enter a calendar name",
+      "action": "fill",
+      "selector": "[data-testid=\"college-academic-calendar-create-name\"]",
+      "value": "Wave C UI Demo Calendar",
+      "highlight": "[data-testid=\"college-academic-calendar-create-name\"]"
+    },
+    {
+      "title": "Submit Create",
+      "description": "Submit create; may succeed or show denied/error",
+      "action": "click",
+      "selector": "button:has-text(\"Save\")",
+      "highlight": null
+    },
+    {
+      "title": "Post-Create UI State",
+      "description": "After create, table or denied/error state remains visible",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-academic-calendar-table\"]",
+      "highlight": "[data-testid=\"college-academic-calendar-table\"]",
+      "timeout": 10000
+    }
+  ]
+}

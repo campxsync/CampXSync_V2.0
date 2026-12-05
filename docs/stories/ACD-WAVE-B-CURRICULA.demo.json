@@ -1,0 +1,82 @@
+{
+  "storyId": "ACD-WAVE-B-CURRICULA",
+  "title": "College Curricula desk — Wave B headed demo",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate College Admin",
+      "description": "College Admin opens a development test session and lands on the Curricula desk",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=college_admin&returnTo=/college/curricula",
+      "highlight": null
+    },
+    {
+      "title": "Curricula Desk Loaded",
+      "description": "Curricula heading renders for the college desk",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-curricula-heading\"]",
+      "highlight": "[data-testid=\"college-curricula-heading\"]",
+      "timeout": 20000
+    },
+    {
+      "title": "Manager Visible",
+      "description": "Curricula manager surface is present",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-curricula-manager\"]",
+      "highlight": "[data-testid=\"college-curricula-manager\"]"
+    },
+    {
+      "title": "Table Visible",
+      "description": "Curricula table is visible (seeded or empty state)",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-curricula-table\"]",
+      "highlight": "[data-testid=\"college-curricula-table\"]"
+    },
+    {
+      "title": "Search Interaction",
+      "description": "Operator types into the curricula search field",
+      "action": "fill",
+      "selector": "[data-testid=\"college-curricula-search\"]",
+      "value": "CURR",
+      "highlight": "[data-testid=\"college-curricula-search\"]"
+    },
+    {
+      "title": "Open Create Form",
+      "description": "Operator opens the create-curriculum form",
+      "action": "click",
+      "selector": "[data-testid=\"college-curricula-create\"]",
+      "highlight": "[data-testid=\"college-curricula-create\"]"
+    },
+    {
+      "title": "Fill Curriculum Code",
+      "description": "Enter a curriculum code",
+      "action": "fill",
+      "selector": "[data-testid=\"college-curricula-create-code\"]",
+      "value": "WAV-B-CUR-{{DEMO_TAG}}",
+      "highlight": "[data-testid=\"college-curricula-create-code\"]"
+    },
+    {
+      "title": "Fill Curriculum Name",
+      "description": "Enter a curriculum name",
+      "action": "fill",
+      "selector": "[data-testid=\"college-curricula-create-name\"]",
+      "value": "Wave B UI Demo Curriculum",
+      "highlight": "[data-testid=\"college-curricula-create-name\"]"
+    },
+    {
+      "title": "Submit Create",
+      "description": "Submit create; may succeed or show denied/error depending on R04 write path",
+      "action": "click",
+      "selector": "button:has-text(\"Save\")",
+      "highlight": null
+    },
+    {
+      "title": "Post-Create UI State",
+      "description": "After create, denied banner, error alert, or table remains visible",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-curricula-table\"]",
+      "highlight": "[data-testid=\"college-curricula-table\"]",
+      "timeout": 10000
+    }
+  ]
+}

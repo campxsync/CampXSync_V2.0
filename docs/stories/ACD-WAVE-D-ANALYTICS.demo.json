@@ -1,0 +1,73 @@
+{
+  "storyId": "ACD-WAVE-D-ANALYTICS",
+  "title": "College Academic Analytics desk — Wave D headed demo",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate College Admin",
+      "description": "College Admin opens a development test session and lands on Academic Analytics",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=college_admin&returnTo=/college/academic-analytics",
+      "highlight": null
+    },
+    {
+      "title": "Analytics Desk Loaded",
+      "description": "Academic Analytics heading renders",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-academic-analytics-heading\"]",
+      "highlight": "[data-testid=\"college-academic-analytics-heading\"]",
+      "timeout": 20000
+    },
+    {
+      "title": "Manager Visible",
+      "description": "Analytics manager surface is present",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-academic-analytics-manager\"]",
+      "highlight": "[data-testid=\"college-academic-analytics-manager\"]"
+    },
+    {
+      "title": "KPI Row Visible",
+      "description": "KPI cards render",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-academic-analytics-kpi-row\"]",
+      "highlight": "[data-testid=\"college-academic-analytics-kpi-row\"]"
+    },
+    {
+      "title": "Table Visible",
+      "description": "Shortage / analytics table is visible",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-academic-analytics-table\"]",
+      "highlight": "[data-testid=\"college-academic-analytics-table\"]"
+    },
+    {
+      "title": "Set Period Filter",
+      "description": "Operator adjusts academic period filter",
+      "action": "fill",
+      "selector": "[data-testid=\"college-academic-analytics-period\"]",
+      "value": "2026-27",
+      "highlight": "[data-testid=\"college-academic-analytics-period\"]"
+    },
+    {
+      "title": "Apply Filters",
+      "description": "Refresh dashboard with filters",
+      "action": "click",
+      "selector": "[data-testid=\"college-academic-analytics-refresh\"]",
+      "highlight": "[data-testid=\"college-academic-analytics-refresh\"]"
+    },
+    {
+      "title": "Export Fail-Closed",
+      "description": "Operator requests export; G-EXP-01 must deny",
+      "action": "click",
+      "selector": "[data-testid=\"college-academic-analytics-export\"]",
+      "highlight": "[data-testid=\"college-academic-analytics-export\"]"
+    },
+    {
+      "title": "Export Denied Banner",
+      "description": "Fail-closed export message is shown",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-academic-analytics-export-denied\"]",
+      "highlight": "[data-testid=\"college-academic-analytics-export-denied\"]",
+      "timeout": 10000
+    }
+  ]
+}

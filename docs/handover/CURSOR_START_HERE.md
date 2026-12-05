@@ -2,15 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-05 (DEV demo personas seeded; owner defaults recorded; IADM-02 delegation closed; local commits; not pushed)
+**Last current-state refresh:** 2026-12-05 (Wave D COMPLETE / PASS — G-RAM-01 + supervisor verified; no commit/push)
 
 ---
 
 ## What to do next
 
-1. Review `docs/reports/DEMO_PERSONAS_PROOF.md` and denial evidence `docs/reports/evidence/demo_personas_denial/`.
-2. Carry-over stays in `PENDING_RECONCILIATION_REPORT.md` (HRM, rooms, report defs, CADM-04-US-009/049, live AV).
-3. Push **not** authorized unless the owner says so.
+1. Review `docs/reports/ACD_WAVE_D_IMPLEMENTATION_CLOSURE_REPORT.md` + `ACD_WAVE_D_G_RAM_01_CAPACITY.md` + demo `docs/demos/ACD-WAVE-D-ANALYTICS/`.
+2. Owner reply `APPROVED ACD-WAVE-D` or `APPROVED ACD-WAVE-D COMMIT` (or `CHANGES`).
+3. Wave E **not** started. Push **not** authorized unless the owner says so.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 

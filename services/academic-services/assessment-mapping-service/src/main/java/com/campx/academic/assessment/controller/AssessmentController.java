@@ -3,6 +3,7 @@ package com.campx.academic.assessment.controller;
 import com.campx.academic.assessment.exception.*;
 import com.campx.academic.assessment.model.AssessmentModels.*;
 import com.campx.academic.assessment.model.ErrorResponse;
+import com.campx.academic.assessment.security.UserSecurityContext;
 import com.campx.academic.assessment.service.AssessmentDomainService;
 import com.campx.academic.assessment.service.StructuredLogEntry;
 import com.campx.logger.CampXLogger;
@@ -80,22 +81,33 @@ public class AssessmentController implements HttpHandler {
             LogContext.setTraceId(traceId);
 
             String tenantId = exchange.getRequestHeaders().getFirst("X-Tenant-Id");
-            if (tenantId != null && !tenantId.trim().isEmpty()) {
-                LogContext.setTenantId(tenantId);
+            String userId = exchange.getRequestHeaders().getFirst("X-User-Id");
+            String userRole = exchange.getRequestHeaders().getFirst("X-User-Role");
+
+            if (isPostgresPersistence()) {
+                // G-ID-01: fail closed for postgres path
+                try {
+                    UserSecurityContext ctx = UserSecurityContext.fromHeaders(userId, tenantId, userRole);
+                    domainService.setSecurityContext(ctx);
+                    tenantId = ctx.getTenantId().toString();
+                    userId = ctx.getUserId().toString();
+                } catch (AssessmentSecurityException se) {
+                    sendErrorResponse(exchange, se.getStatusCode(), se.getErrorCode(), se.getMessage(), path);
+                    return;
+                } catch (IllegalArgumentException iae) {
+                    sendErrorResponse(exchange, 401, "ACD9_UNAUTHORIZED", iae.getMessage(), path);
+                    return;
+                }
             } else {
-                tenantId = "TENANT-001";
+                if (tenantId == null || tenantId.trim().isEmpty()) tenantId = "TENANT-001";
+                if (userId == null || userId.trim().isEmpty()) userId = "admin-1";
+                if (userRole == null || userRole.trim().isEmpty()) userRole = "ACADEMIC_ADMIN";
             }
             currentTenantId = tenantId;
-
-            String userId = exchange.getRequestHeaders().getFirst("X-User-Id");
-            if (userId != null && !userId.trim().isEmpty()) {
-                LogContext.setUserId(userId);
-            } else {
-                userId = "admin-1";
-            }
             currentUserId = userId;
+            LogContext.setTenantId(tenantId);
+            LogContext.setUserId(userId);
 
-            String userRole = exchange.getRequestHeaders().getFirst("X-User-Role");
             if (userRole != null && !userRole.trim().isEmpty()) {
                 LogContext.setUserRole(userRole);
             } else {
@@ -157,7 +169,12 @@ public class AssessmentController implements HttpHandler {
                     sendJsonResponse(exchange, 201, created.toJson());
                 } else if (method.equals("GET")) {
                     AssessmentQueryFilter filter = parseQueryFilter(exchange.getRequestURI().getRawQuery());
-                    List<AssessmentStructure> list = domainService.getQueryService().queryAssessments(filter, tenantId);
+                    List<AssessmentStructure> list;
+                    if (isPostgresPersistence()) {
+                        list = domainService.listStructures(filter != null ? filter.status : null, 100);
+                    } else {
+                        list = domainService.getQueryService().queryAssessments(filter, tenantId);
+                    }
                     StringBuilder sb = new StringBuilder("{\"assessments\":[");
                     for (int i = 0; i < list.size(); i++) {
                         if (i > 0) sb.append(",");
@@ -352,6 +369,14 @@ public class AssessmentController implements HttpHandler {
         } else {
             exchange.getResponseBody().close();
         }
+    }
+
+    private static boolean isPostgresPersistence() {
+        String mode = System.getProperty("campx.persistence.mode");
+        if (mode == null || mode.trim().isEmpty()) {
+            mode = System.getenv("CAMPX_PERSISTENCE_MODE");
+        }
+        return mode != null && "postgres".equalsIgnoreCase(mode.trim());
     }
 
     private void sendErrorResponse(HttpExchange exchange, int status, String errorCode, String detail, String path) throws IOException {

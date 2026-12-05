@@ -3,6 +3,7 @@ package com.campx.academic.calendar.controller;
 import com.campx.academic.calendar.exception.*;
 import com.campx.academic.calendar.model.CalendarModels.*;
 import com.campx.academic.calendar.model.ErrorResponse;
+import com.campx.academic.calendar.security.UserSecurityContext;
 import com.campx.academic.calendar.service.CalendarDomainService;
 import com.campx.academic.calendar.service.MetricsCollector;
 import com.campx.academic.calendar.service.RateLimiter;
@@ -85,27 +86,73 @@ public class CalendarController implements HttpHandler {
         try {
             LogContext.setTraceId(traceId);
 
+            // Health/metrics must not require identity (ops probes)
+            if ("/actuator/health".equals(fullPath) || fullPath.endsWith("/health")) {
+                sendJson(exchange, 200, "{\"status\":\"UP\",\"service\":\"ACD-07-AcademicCalendarService\"}");
+                return;
+            }
+            if ("/metrics".equals(fullPath) || fullPath.endsWith("/metrics")) {
+                String prom = metricsCollector.toPrometheusFormat(domainService);
+                byte[] bytes = prom.getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "text/plain; version=0.0.4; charset=UTF-8");
+                exchange.sendResponseHeaders(200, bytes.length);
+                try (OutputStream os = exchange.getResponseBody()) {
+                    os.write(bytes);
+                }
+                return;
+            }
+
             String tenantId = exchange.getRequestHeaders().getFirst("X-Tenant-Id");
-            if (tenantId != null && !tenantId.trim().isEmpty()) {
-                LogContext.setTenantId(tenantId);
+            String userId = exchange.getRequestHeaders().getFirst("X-User-Id");
+            String userRole = exchange.getRequestHeaders().getFirst("X-User-Role");
+
+            if (isPostgresPersistence()) {
+                try {
+                    UserSecurityContext ctx = UserSecurityContext.fromHeaders(userId, tenantId, userRole);
+                    domainService.setSecurityContext(ctx);
+                    tenantId = ctx.getTenantId().toString();
+                    userId = ctx.getUserId().toString();
+                } catch (CalendarSecurityException se) {
+                    finalOutcome = "UNAUTHORIZED";
+                    finalResponseCode = se.getStatusCode();
+                    sendError(exchange, se.getStatusCode(), se.getErrorCode(), se.getMessage(), null, fullPath);
+                    return;
+                } catch (IllegalArgumentException iae) {
+                    finalOutcome = "UNAUTHORIZED";
+                    finalResponseCode = 401;
+                    sendError(exchange, 401, "ACD7_UNAUTHORIZED", iae.getMessage(), null, fullPath);
+                    return;
+                }
+                String collegeIdHeader = exchange.getRequestHeaders().getFirst("X-College-Id");
+                if (collegeIdHeader != null && !collegeIdHeader.trim().isEmpty()) {
+                    domainService.setCollegeIdHint(collegeIdHeader.trim());
+                }
             } else {
-                tenantId = "TENANT-001";
+                if (tenantId != null && !tenantId.trim().isEmpty()) {
+                    LogContext.setTenantId(tenantId);
+                } else {
+                    tenantId = "TENANT-001";
+                }
+                if (userId != null && !userId.trim().isEmpty()) {
+                    LogContext.setUserId(userId);
+                } else {
+                    userId = "admin-1";
+                }
+                if (userRole != null && !userRole.trim().isEmpty()) {
+                    LogContext.setUserRole(userRole);
+                } else {
+                    userRole = "ACADEMIC_ADMIN";
+                }
             }
             currentTenantId = tenantId;
-
-            String userId = exchange.getRequestHeaders().getFirst("X-User-Id");
-            if (userId != null && !userId.trim().isEmpty()) {
-                LogContext.setUserId(userId);
-            } else {
-                userId = "admin-1";
-            }
             currentUserId = userId;
-
-            String userRole = exchange.getRequestHeaders().getFirst("X-User-Role");
+            LogContext.setTenantId(tenantId);
+            LogContext.setUserId(userId);
             if (userRole != null && !userRole.trim().isEmpty()) {
                 LogContext.setUserRole(userRole);
             } else {
                 userRole = "ACADEMIC_ADMIN";
+                LogContext.setUserRole(userRole);
             }
 
             // External API Key check (US-036, US-037)
@@ -166,8 +213,8 @@ public class CalendarController implements HttpHandler {
                 return;
             }
 
-            // RBAC Check (US-037)
-            if (!isAuthorized(method, path, userRole, userId)) {
+            // RBAC Check (US-037) — in-memory path only; postgres uses IAM permission checks in repository
+            if (!isPostgresPersistence() && !isAuthorized(method, path, userRole, userId)) {
                 finalOutcome = "FORBIDDEN";
                 finalResponseCode = 403;
                 metricsCollector.recordError("ACD_CALENDAR_FORBIDDEN");
@@ -418,6 +465,14 @@ public class CalendarController implements HttpHandler {
     // RBAC Authorization Matrix (US-037)
     // =========================================================================
 
+    private static boolean isPostgresPersistence() {
+        String mode = System.getProperty("campx.persistence.mode");
+        if (mode == null || mode.trim().isEmpty()) {
+            mode = System.getenv("CAMPX_PERSISTENCE_MODE");
+        }
+        return mode != null && "postgres".equalsIgnoreCase(mode.trim());
+    }
+
     private boolean isAuthorized(String method, String path, String userRole, String userId) {
         if (userRole == null || userRole.trim().isEmpty()) {
             return false;
@@ -455,6 +510,8 @@ public class CalendarController implements HttpHandler {
         req.description = m.get("description");
         req.timezone = m.get("timezone");
         req.academicYear = m.get("academicYear");
+        req.academicYearId = m.get("academicYearId");
+        req.collegeId = m.get("collegeId");
         req.campusId = m.get("campusId");
         req.institutionId = m.get("institutionId");
         req.effectiveFrom = m.get("effectiveFrom");

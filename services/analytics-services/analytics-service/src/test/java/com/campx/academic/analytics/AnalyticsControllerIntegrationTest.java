@@ -25,6 +25,8 @@ public class AnalyticsControllerIntegrationTest {
 
     @BeforeClass
     public static void setUp() throws Exception {
+        // Unit/integration HTTP tests run without gateway HMAC (AGENTS.md).
+        System.setProperty("campx.internal.auth.enabled", "false");
         AnalyticsDomainService domainService = new AnalyticsDomainService();
         server = new AnalyticsServer(port, domainService);
         server.start();
@@ -132,8 +134,7 @@ public class AnalyticsControllerIntegrationTest {
     }
 
     @Test
-    public void testExportLifecycleViaHttp() throws Exception {
-        // 1. Submit POST export
+    public void testExportFailClosedViaHttp_GExp01() throws Exception {
         String exportPayload = "{\"reportType\":\"ATTENDANCE_SUMMARY\",\"format\":\"CSV\",\"filters\":{\"batchId\":\"BAT-CSE-3A\"}}";
         HttpURLConnection postConn = (HttpURLConnection) new URL(baseUrl + "/api/v1/academics/analytics/export").openConnection();
         postConn.setRequestMethod("POST");
@@ -146,40 +147,9 @@ public class AnalyticsControllerIntegrationTest {
             os.write(exportPayload.getBytes(StandardCharsets.UTF_8));
         }
 
-        assertEquals(202, postConn.getResponseCode());
-        String postResp = readResponse(postConn);
-        assertTrue(postResp.contains("jobId"));
-        assertTrue(postResp.contains("pollUri"));
-
-        // Extract jobId
-        String jobId = extractJsonValue(postResp, "jobId");
-        assertNotNull(jobId);
-
-        // 2. Wait and Poll status
-        Thread.sleep(150);
-
-        HttpURLConnection statusConn = (HttpURLConnection) new URL(baseUrl + "/api/v1/academics/analytics/export/" + jobId).openConnection();
-        statusConn.setRequestMethod("GET");
-        statusConn.setRequestProperty("X-Tenant-Id", "INST-001");
-        statusConn.setRequestProperty("X-User-Id", "admin-1");
-        statusConn.setRequestProperty("X-User-Role", "ACADEMIC_ADMIN");
-
-        assertEquals(200, statusConn.getResponseCode());
-        String statusResp = readResponse(statusConn);
-        assertTrue(statusResp.contains("COMPLETED"));
-        assertTrue(statusResp.contains("outputRef"));
-
-        // 3. Download artifact
-        HttpURLConnection dlConn = (HttpURLConnection) new URL(baseUrl + "/api/v1/academics/analytics/export/" + jobId + "/download").openConnection();
-        dlConn.setRequestMethod("GET");
-        dlConn.setRequestProperty("X-Tenant-Id", "INST-001");
-        dlConn.setRequestProperty("X-User-Id", "admin-1");
-        dlConn.setRequestProperty("X-User-Role", "ACADEMIC_ADMIN");
-
-        assertEquals(200, dlConn.getResponseCode());
-        String dlContent = readResponse(dlConn);
-        assertNotNull(dlContent);
-        assertTrue(dlContent.length() > 0);
+        assertEquals(403, postConn.getResponseCode());
+        String postResp = readError(postConn);
+        assertTrue(postResp.contains("ACD10_ANALYTICS_EXPORT_DISABLED") || postResp.contains("fail-closed") || postResp.contains("EXPORT"));
     }
 
     @Test

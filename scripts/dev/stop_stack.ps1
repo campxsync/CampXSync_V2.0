@@ -1,4 +1,4 @@
-﻿# scripts/dev/stop_stack.ps1
+# scripts/dev/stop_stack.ps1
 $ErrorActionPreference = "SilentlyContinue"
 
 Write-Host "Stopping CampXSync stack services..." -ForegroundColor Yellow

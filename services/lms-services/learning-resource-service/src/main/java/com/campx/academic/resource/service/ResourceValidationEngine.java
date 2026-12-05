@@ -57,9 +57,14 @@ public class ResourceValidationEngine {
         }
         validateResourceType(req.resourceType);
 
-        // Validate content reference if supplied in creation
+        // Validate binary content metadata only for object-storage refs.
+        // HTTP(S) refs are external links (BFF externalUrl → storageObjectRef); no mime/checksum.
         if (req.storageObjectRef != null && !req.storageObjectRef.trim().isEmpty()) {
-            validateContentMetadata(req.mimeType, req.fileSize, req.checksum);
+            String ref = req.storageObjectRef.trim();
+            boolean externalLink = ref.startsWith("http://") || ref.startsWith("https://");
+            if (!externalLink) {
+                validateContentMetadata(req.mimeType, req.fileSize, req.checksum);
+            }
         }
     }
 

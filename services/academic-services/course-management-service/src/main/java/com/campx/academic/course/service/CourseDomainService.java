@@ -44,14 +44,39 @@ public class CourseDomainService {
     private final List<CourseArchiveRecord> archiveRecords = Collections.synchronizedList(new ArrayList<>());
 
     private final com.campx.academic.course.repository.CourseRepository courseRepository;
+    private final com.campx.academic.course.repository.CourseSatelliteRepository satelliteRepository;
 
     public CourseDomainService() {
-        this(resolveDefaultCourseRepository());
+        this(resolveDefaultCourseRepository(), resolveDefaultSatelliteRepository());
     }
 
     public CourseDomainService(com.campx.academic.course.repository.CourseRepository courseRepository) {
+        this(courseRepository, resolveDefaultSatelliteRepository());
+    }
+
+    public CourseDomainService(com.campx.academic.course.repository.CourseRepository courseRepository,
+                               com.campx.academic.course.repository.CourseSatelliteRepository satelliteRepository) {
         this.courseRepository = courseRepository != null ? courseRepository : resolveDefaultCourseRepository();
+        this.satelliteRepository = satelliteRepository;
         seedInitialData();
+    }
+
+    private boolean usePostgresSatellites() {
+        return satelliteRepository != null;
+    }
+
+    private static com.campx.academic.course.repository.CourseSatelliteRepository resolveDefaultSatelliteRepository() {
+        if (isPostgresMode()) {
+            try {
+                return new com.campx.academic.course.repository.PostgresCourseSatelliteRepository();
+            } catch (Exception e) {
+                logger.error("Failed to initialize PostgresCourseSatelliteRepository: {}", e.getMessage(), e);
+                throw new IllegalStateException(
+                        "PostgreSQL persistence mode requested but satellite repository failed to initialize: "
+                                + e.getMessage(), e);
+            }
+        }
+        return null;
     }
 
     /**
@@ -468,10 +493,21 @@ public class CourseDomainService {
      * @throws CourseValidationException if the effective date conflicts with an existing version
      */
     public CourseVersion createNewVersion(String courseId, String changeSummary, long effectiveFrom) {
-        try (FlowTracker flow = logger.flow("CourseVersion", "createNewVersion")) {
-            Course course = getCourse(courseId);
+        return createNewVersion(null, courseId, changeSummary, effectiveFrom);
+    }
 
-            int nextVersion = course.getCurrentVersion() + 1;
+    public CourseVersion createNewVersion(com.campx.academic.course.security.UserSecurityContext context,
+                                          String courseId, String changeSummary, long effectiveFrom) {
+        try (FlowTracker flow = logger.flow("CourseVersion", "createNewVersion")) {
+            Course course = getCourse(context, courseId);
+
+            int nextVersion;
+            if (usePostgresSatellites() && context != null) {
+                nextVersion = satelliteRepository.maxVersionNo(context, course.getId()) + 1;
+            } else {
+                nextVersion = course.getCurrentVersion() + 1;
+            }
+
             CourseVersion version = new CourseVersion();
             version.setId("VER_" + course.getCourseCode() + "_" + nextVersion);
             version.setCourseId(course.getId());
@@ -484,15 +520,22 @@ public class CourseDomainService {
                     + course.getTotalCredits() + ",\"version\":" + nextVersion + "}");
             version.setChecksum("CHK-" + course.getCourseCode() + "-V" + nextVersion);
 
-            // Validate non-overlapping effective dates with existing versions (BR-07)
-            for (CourseVersion v : courseVersions.values()) {
-                if (v.getCourseId().equals(course.getId()) && v.getEffectiveFrom() == version.getEffectiveFrom()) {
+            List<CourseVersion> existingVersions = usePostgresSatellites() && context != null
+                    ? satelliteRepository.listVersionsByCourse(context, course.getId())
+                    : getInMemoryVersionsForCourse(course.getId());
+            for (CourseVersion v : existingVersions) {
+                if (v.getEffectiveFrom() == version.getEffectiveFrom()) {
                     throw new CourseValidationException("ACD_VERSION_CONFLICT",
                             "Effective date conflicts with existing version " + v.getVersionNo());
                 }
             }
 
-            courseVersions.put(version.getId(), version);
+            if (usePostgresSatellites() && context != null) {
+                version = satelliteRepository.insertVersion(context, version);
+            } else {
+                courseVersions.put(version.getId(), version);
+            }
+
             course.setCurrentVersion(nextVersion);
             course.setUpdatedAt(System.currentTimeMillis());
 
@@ -506,6 +549,16 @@ public class CourseDomainService {
         }
     }
 
+    private List<CourseVersion> getInMemoryVersionsForCourse(String courseId) {
+        List<CourseVersion> list = new ArrayList<>();
+        for (CourseVersion v : courseVersions.values()) {
+            if (v.getCourseId().equals(courseId)) {
+                list.add(v);
+            }
+        }
+        return list;
+    }
+
     /**
      * Returns all historical and current versions registered for a given course.
      *
@@ -513,12 +566,17 @@ public class CourseDomainService {
      * @return ordered list of course version snapshots
      */
     public List<CourseVersion> getCourseVersions(String courseId) {
-        getCourse(courseId); // Ensure course exists
-        List<CourseVersion> list = new ArrayList<>();
-        for (CourseVersion v : courseVersions.values()) {
-            if (v.getCourseId().equals(courseId)) {
-                list.add(v);
-            }
+        return getCourseVersions(null, courseId);
+    }
+
+    public List<CourseVersion> getCourseVersions(com.campx.academic.course.security.UserSecurityContext context,
+                                                 String courseId) {
+        getCourse(context, courseId);
+        List<CourseVersion> list;
+        if (usePostgresSatellites() && context != null) {
+            list = new ArrayList<>(satelliteRepository.listVersionsByCourse(context, courseId));
+        } else {
+            list = getInMemoryVersionsForCourse(courseId);
         }
         list.sort(Comparator.comparingInt(CourseVersion::getVersionNo));
         return list;
@@ -627,11 +685,29 @@ public class CourseDomainService {
             c.setUpdatedAt(System.currentTimeMillis());
 
             // Mark current version EFFECTIVE
-            for (CourseVersion v : courseVersions.values()) {
-                if (v.getCourseId().equals(c.getId()) && v.getVersionNo() == c.getCurrentVersion()) {
-                    v.setStatus("EFFECTIVE");
-                    v.setPublishedAt(System.currentTimeMillis());
-                    v.setPublishedBy(LogContext.getUserId() != null ? LogContext.getUserId() : "admin");
+            String publisher = LogContext.getUserId() != null ? LogContext.getUserId() : "admin";
+            if (usePostgresSatellites() && context != null) {
+                int publishVersionNo = satelliteRepository.maxVersionNo(context, c.getId());
+                if (publishVersionNo <= 0) {
+                    publishVersionNo = c.getCurrentVersion();
+                }
+                for (CourseVersion v : satelliteRepository.listVersionsByCourse(context, c.getId())) {
+                    if (v.getVersionNo() == publishVersionNo) {
+                        v.setStatus("EFFECTIVE");
+                        v.setPublishedAt(System.currentTimeMillis());
+                        v.setPublishedBy(publisher);
+                        satelliteRepository.updateVersion(context, v);
+                        c.setCurrentVersion(publishVersionNo);
+                        break;
+                    }
+                }
+            } else {
+                for (CourseVersion v : courseVersions.values()) {
+                    if (v.getCourseId().equals(c.getId()) && v.getVersionNo() == c.getCurrentVersion()) {
+                        v.setStatus("EFFECTIVE");
+                        v.setPublishedAt(System.currentTimeMillis());
+                        v.setPublishedBy(publisher);
+                    }
                 }
             }
 
@@ -729,11 +805,17 @@ public class CourseDomainService {
             Course c = getCourse(context, courseId);
 
             // Block course deactivation while active batch offerings exist (BR-08, User Story 44, 83)
-            int activeBatches = 0;
-            for (CourseBatchOffering offering : batchOfferings.values()) {
-                if (offering.getCourseId().equals(c.getId())
-                        && ("ACTIVE".equalsIgnoreCase(offering.getStatus()) || "UPCOMING".equalsIgnoreCase(offering.getStatus()))) {
-                    activeBatches++;
+            int activeBatches;
+            if (usePostgresSatellites() && context != null) {
+                activeBatches = satelliteRepository.countActiveOrUpcomingOfferingsByCourse(context, c.getId());
+            } else {
+                activeBatches = 0;
+                for (CourseBatchOffering offering : batchOfferings.values()) {
+                    if (offering.getCourseId().equals(c.getId())
+                            && ("ACTIVE".equalsIgnoreCase(offering.getStatus())
+                            || "UPCOMING".equalsIgnoreCase(offering.getStatus()))) {
+                        activeBatches++;
+                    }
                 }
             }
             if (activeBatches > 0) {
@@ -793,9 +875,15 @@ public class CourseDomainService {
 
     public CoursePrerequisite addPrerequisite(String courseId, String prerequisiteCourseId,
                                               String relationshipType, String minimumGrade) {
+        return addPrerequisite(null, courseId, prerequisiteCourseId, relationshipType, minimumGrade);
+    }
+
+    public CoursePrerequisite addPrerequisite(com.campx.academic.course.security.UserSecurityContext context,
+                                              String courseId, String prerequisiteCourseId,
+                                              String relationshipType, String minimumGrade) {
         try (FlowTracker flow = logger.flow("CoursePrerequisite", "addPrerequisite")) {
-            Course targetCourse = getCourse(courseId);
-            Course prereqCourse = getCourse(prerequisiteCourseId);
+            Course targetCourse = getCourse(context, courseId);
+            Course prereqCourse = getCourse(context, prerequisiteCourseId);
 
             // Self dependency check
             if (targetCourse.getId().equals(prereqCourse.getId())) {
@@ -808,17 +896,15 @@ public class CourseDomainService {
             }
 
             // Duplicate relationship check
-            for (CoursePrerequisite existing : prerequisites.values()) {
-                if (existing.getCourseId().equals(targetCourse.getId())
-                        && existing.getPrerequisiteCourseId().equals(prereqCourse.getId())
-                        && "ACTIVE".equalsIgnoreCase(existing.getStatus())) {
+            for (CoursePrerequisite existing : listActivePrerequisites(context, targetCourse.getId())) {
+                if (existing.getPrerequisiteCourseId().equals(prereqCourse.getId())) {
                     return existing;
                 }
             }
 
             // DAG Cycle Detection using Depth-First Search (DFS)
             // Adding edge targetCourse -> prereqCourse creates a cycle if there is already a path from prereqCourse -> targetCourse
-            if (hasPathInPrerequisiteGraph(prereqCourse.getId(), targetCourse.getId())) {
+            if (hasPathInPrerequisiteGraph(context, prereqCourse.getId(), targetCourse.getId())) {
                 throw new PrerequisiteCycleException(targetCourse.getCourseCode(), prereqCourse.getCourseCode());
             }
 
@@ -832,7 +918,11 @@ public class CourseDomainService {
             cp.setStatus("ACTIVE");
             cp.setCreatedBy(LogContext.getUserId() != null ? LogContext.getUserId() : "admin");
 
-            prerequisites.put(cp.getId(), cp);
+            if (usePostgresSatellites() && context != null) {
+                cp = satelliteRepository.insertPrerequisite(context, cp);
+            } else {
+                prerequisites.put(cp.getId(), cp);
+            }
 
             recordHistory(targetCourse.getId(), "PREREQUISITE_ADD", targetCourse.getStatus(), targetCourse.getStatus(),
                     "Added prerequisite: " + prereqCourse.getCourseCode());
@@ -844,19 +934,19 @@ public class CourseDomainService {
     }
 
     public void removePrerequisite(String courseId, String prerequisiteId) {
-        CoursePrerequisite cp = prerequisites.get(prerequisiteId);
-        if (cp == null || !cp.getCourseId().equals(courseId)) {
-            // Find by prerequisiteCourseId
-            for (CoursePrerequisite p : prerequisites.values()) {
-                if (p.getCourseId().equals(courseId) && p.getPrerequisiteCourseId().equals(prerequisiteId)) {
-                    cp = p;
-                    break;
-                }
-            }
-        }
+        removePrerequisite(null, courseId, prerequisiteId);
+    }
+
+    public void removePrerequisite(com.campx.academic.course.security.UserSecurityContext context,
+                                   String courseId, String prerequisiteId) {
+        CoursePrerequisite cp = resolvePrerequisiteRow(context, courseId, prerequisiteId);
         if (cp != null) {
-            cp.setStatus("INACTIVE");
-            prerequisites.remove(cp.getId());
+            if (usePostgresSatellites() && context != null) {
+                satelliteRepository.softDeletePrerequisite(context, cp.getId());
+            } else {
+                cp.setStatus("INACTIVE");
+                prerequisites.remove(cp.getId());
+            }
             recordHistory(courseId, "PREREQUISITE_REMOVE", null, null, "Removed prerequisite");
             emitOutboxEvent("CoursePrerequisiteRemoved", courseId, cp.getTenantId(),
                     "{\"courseId\":\"" + courseId + "\",\"prerequisiteId\":\"" + cp.getPrerequisiteCourseId() + "\"}");
@@ -864,10 +954,58 @@ public class CourseDomainService {
     }
 
     public List<CoursePrerequisite> getPrerequisites(String courseId) {
-        getCourse(courseId); // validate existence
+        return getPrerequisites(null, courseId);
+    }
+
+    public List<CoursePrerequisite> getPrerequisites(com.campx.academic.course.security.UserSecurityContext context,
+                                                     String courseId) {
+        getCourse(context, courseId);
+        if (usePostgresSatellites() && context != null) {
+            return satelliteRepository.listPrerequisitesByCourse(context, courseId);
+        }
+        return listActivePrerequisites(context, courseId);
+    }
+
+    private CoursePrerequisite resolvePrerequisiteRow(
+            com.campx.academic.course.security.UserSecurityContext context, String courseId, String prerequisiteId) {
+        if (usePostgresSatellites() && context != null) {
+            Optional<CoursePrerequisite> byId = satelliteRepository.findPrerequisiteById(context, prerequisiteId);
+            if (byId.isPresent() && byId.get().getCourseId().equals(courseId)) {
+                return byId.get();
+            }
+            for (CoursePrerequisite p : satelliteRepository.listPrerequisitesByCourse(context, courseId)) {
+                if (p.getPrerequisiteCourseId().equals(prerequisiteId)) {
+                    return p;
+                }
+            }
+            return null;
+        }
+        CoursePrerequisite cp = prerequisites.get(prerequisiteId);
+        if (cp == null || !cp.getCourseId().equals(courseId)) {
+            for (CoursePrerequisite p : prerequisites.values()) {
+                if (p.getCourseId().equals(courseId) && p.getPrerequisiteCourseId().equals(prerequisiteId)) {
+                    cp = p;
+                    break;
+                }
+            }
+        }
+        return cp;
+    }
+
+    private List<CoursePrerequisite> listActivePrerequisites(
+            com.campx.academic.course.security.UserSecurityContext context, String courseId) {
         List<CoursePrerequisite> list = new ArrayList<>();
+        if (usePostgresSatellites() && context != null && courseId != null) {
+            return satelliteRepository.listPrerequisitesByCourse(context, courseId);
+        }
+        if (usePostgresSatellites() && context != null) {
+            return satelliteRepository.listActivePrerequisites(context);
+        }
         for (CoursePrerequisite cp : prerequisites.values()) {
-            if (cp.getCourseId().equals(courseId) && "ACTIVE".equalsIgnoreCase(cp.getStatus())) {
+            if (!"ACTIVE".equalsIgnoreCase(cp.getStatus())) {
+                continue;
+            }
+            if (courseId == null || cp.getCourseId().equals(courseId)) {
                 list.add(cp);
             }
         }
@@ -877,20 +1015,22 @@ public class CourseDomainService {
     /**
      * Depth-First Search (DFS) to determine if a directed path exists from startCourseId to targetCourseId.
      */
-    private boolean hasPathInPrerequisiteGraph(String startCourseId, String targetCourseId) {
+    private boolean hasPathInPrerequisiteGraph(com.campx.academic.course.security.UserSecurityContext context,
+                                             String startCourseId, String targetCourseId) {
         Set<String> visited = new HashSet<>();
-        return dfsGraph(startCourseId, targetCourseId, visited);
+        return dfsGraph(context, startCourseId, targetCourseId, visited);
     }
 
-    private boolean dfsGraph(String current, String target, Set<String> visited) {
+    private boolean dfsGraph(com.campx.academic.course.security.UserSecurityContext context,
+                             String current, String target, Set<String> visited) {
         if (current.equals(target)) return true;
         visited.add(current);
 
-        for (CoursePrerequisite cp : prerequisites.values()) {
-            if (cp.getCourseId().equals(current) && "ACTIVE".equalsIgnoreCase(cp.getStatus())) {
+        for (CoursePrerequisite cp : listActivePrerequisites(context, null)) {
+            if (cp.getCourseId().equals(current)) {
                 String next = cp.getPrerequisiteCourseId();
                 if (!visited.contains(next)) {
-                    if (dfsGraph(next, target, visited)) {
+                    if (dfsGraph(context, next, target, visited)) {
                         return true;
                     }
                 }
@@ -908,30 +1048,71 @@ public class CourseDomainService {
     }
 
     public CourseBatchOffering addBatchOffering(String courseId, String batchId, String term, String initialStatus) {
-        Course c = getCourse(courseId); // validate existence
-        CourseBatchOffering offering = new CourseBatchOffering();
-        offering.setId("BO_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
-        offering.setCourseId(c.getId());
-        offering.setBatchId(batchId);
-        offering.setTerm(term != null ? term : "FALL_2026");
+        return addBatchOffering(null, null, courseId, batchId, term, initialStatus);
+    }
+
+    public CourseBatchOffering addBatchOffering(com.campx.academic.course.security.UserSecurityContext context,
+                                                UUID collegeId, String courseId, String batchId, String term,
+                                                String initialStatus) {
+        if (context == null && LogContext.getTenantId() != null) {
+            context = com.campx.academic.course.security.UserSecurityContext.fromHeaders(
+                    LogContext.getUserId(), LogContext.getTenantId());
+        }
+        Course c = getCourse(context, courseId);
 
         String status = (initialStatus != null && !initialStatus.trim().isEmpty())
                 ? initialStatus.trim().toUpperCase() : "UPCOMING";
         if (!"UPCOMING".equals(status) && !"ACTIVE".equals(status)) {
             throw new InvalidCourseStateException("Initial offering status must be UPCOMING or ACTIVE: received " + status);
         }
-        offering.setStatus(status);
-        batchOfferings.put(offering.getId(), offering);
+
+        CourseBatchOffering offering = new CourseBatchOffering();
+        offering.setCourseId(c.getId());
+        offering.setBatchId(batchId);
+        if (usePostgresSatellites() && context != null) {
+            if (term == null || term.trim().isEmpty()) {
+                throw new CourseValidationException("term must be a calendar term UUID in PostgreSQL offering mode");
+            }
+            try {
+                UUID.fromString(term.trim());
+            } catch (IllegalArgumentException e) {
+                throw new CourseValidationException("term must be a calendar term UUID in PostgreSQL offering mode");
+            }
+            offering.setTerm(term.trim());
+            UUID resolvedCollege = collegeId;
+            if (resolvedCollege == null) {
+                resolvedCollege = satelliteRepository.resolveUserCollegeId(context).orElse(null);
+            }
+            if (resolvedCollege == null) {
+                throw new CourseValidationException("collegeId is required for course offerings in PostgreSQL mode");
+            }
+            offering.setStatus(status);
+            offering = satelliteRepository.insertOffering(context, resolvedCollege, offering);
+        } else {
+            offering.setId("BO_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
+            offering.setTerm(term != null ? term : "FALL_2026");
+            offering.setStatus(status);
+            batchOfferings.put(offering.getId(), offering);
+        }
 
         emitOutboxEvent("CourseOfferingCreated", c.getId(), c.getTenantId(),
                 "{\"offeringId\":\"" + offering.getId() + "\",\"courseId\":\"" + c.getId()
-                + "\",\"batchId\":\"" + batchId + "\",\"status\":\"" + status + "\"}");
+                + "\",\"batchId\":\"" + (batchId != null ? batchId : "") + "\",\"status\":\"" + status + "\"}");
         recordAudit("CREATE", "COURSE_OFFERING", offering.getId(), "SUCCESS",
                 "Created course offering for course " + c.getCourseCode() + " in status " + status);
         return offering;
     }
 
     public CourseBatchOffering getBatchOffering(String offeringId) {
+        return getBatchOffering(null, offeringId);
+    }
+
+    public CourseBatchOffering getBatchOffering(com.campx.academic.course.security.UserSecurityContext context,
+                                                String offeringId) {
+        if (usePostgresSatellites() && context != null) {
+            return satelliteRepository.findOfferingById(context, offeringId)
+                    .orElseThrow(() -> new CourseNotFoundException("Course offering not found: " + offeringId));
+        }
         CourseBatchOffering offering = batchOfferings.get(offeringId);
         if (offering == null) {
             throw new CourseNotFoundException("Course offering not found: " + offeringId);
@@ -960,7 +1141,12 @@ public class CourseDomainService {
      * @return updated CourseBatchOffering
      */
     public CourseBatchOffering updateOfferingStatus(String offeringId, String targetStatus) {
-        CourseBatchOffering offering = getBatchOffering(offeringId);
+        return updateOfferingStatus(null, offeringId, targetStatus);
+    }
+
+    public CourseBatchOffering updateOfferingStatus(com.campx.academic.course.security.UserSecurityContext context,
+                                                    String offeringId, String targetStatus) {
+        CourseBatchOffering offering = getBatchOffering(context, offeringId);
         if (targetStatus == null || targetStatus.trim().isEmpty()) {
             throw new InvalidCourseStateException("Target offering status cannot be null or empty");
         }
@@ -993,7 +1179,12 @@ public class CourseDomainService {
                     "Illegal course offering transition: " + current + " -> " + target);
         }
 
-        offering.setStatus(target);
+        if (usePostgresSatellites() && context != null) {
+            offering = satelliteRepository.updateOfferingStatus(context, offeringId, target);
+        } else {
+            offering.setStatus(target);
+            batchOfferings.put(offering.getId(), offering);
+        }
         emitOutboxEvent("CourseOfferingStatusChanged", offering.getCourseId(), "BATCH",
                 "{\"offeringId\":\"" + offering.getId() + "\",\"fromStatus\":\"" + current
                 + "\",\"toStatus\":\"" + target + "\"}");
@@ -1022,6 +1213,15 @@ public class CourseDomainService {
     }
 
     public List<CourseBatchOffering> getBatchOfferings(String courseId) {
+        return getBatchOfferings(null, courseId);
+    }
+
+    public List<CourseBatchOffering> getBatchOfferings(com.campx.academic.course.security.UserSecurityContext context,
+                                                     String courseId) {
+        getCourse(context, courseId);
+        if (usePostgresSatellites() && context != null) {
+            return satelliteRepository.listOfferingsByCourse(context, courseId);
+        }
         List<CourseBatchOffering> list = new ArrayList<>();
         for (CourseBatchOffering b : batchOfferings.values()) {
             if (b.getCourseId().equals(courseId)) {
@@ -1065,38 +1265,74 @@ public class CourseDomainService {
     // =========================================================================
 
     public CourseAttendancePolicy setAttendancePolicy(String courseId, double minPercent) {
-        Course c = getCourse(courseId);
-        CourseAttendancePolicy p = attendancePolicies.computeIfAbsent(c.getId(), k -> {
-            CourseAttendancePolicy newP = new CourseAttendancePolicy();
-            newP.setId("POL_ATT_" + c.getId());
-            newP.setCourseId(c.getId());
-            return newP;
-        });
+        return setAttendancePolicy(null, courseId, minPercent);
+    }
+
+    public CourseAttendancePolicy setAttendancePolicy(com.campx.academic.course.security.UserSecurityContext context,
+                                                    String courseId, double minPercent) {
+        if (context == null && LogContext.getTenantId() != null) {
+            context = com.campx.academic.course.security.UserSecurityContext.fromHeaders(
+                    LogContext.getUserId(), LogContext.getTenantId());
+        }
+        Course c = getCourse(context, courseId);
+        CourseAttendancePolicy p = new CourseAttendancePolicy();
+        p.setId("POL_ATT_" + c.getId());
+        p.setCourseId(c.getId());
         p.setMinAttendancePercent(minPercent);
+        if (usePostgresSatellites() && context != null) {
+            return satelliteRepository.saveAttendancePolicy(context, p);
+        }
+        attendancePolicies.put(c.getId(), p);
         return p;
     }
 
     public CourseAttendancePolicy getAttendancePolicy(String courseId) {
-        getCourse(courseId);
+        return getAttendancePolicy(null, courseId);
+    }
+
+    public CourseAttendancePolicy getAttendancePolicy(com.campx.academic.course.security.UserSecurityContext context,
+                                                      String courseId) {
+        getCourse(context, courseId);
+        if (usePostgresSatellites() && context != null) {
+            return satelliteRepository.getAttendancePolicy(context, courseId).orElse(null);
+        }
         return attendancePolicies.get(courseId);
     }
 
     public CourseEvaluationPolicy setEvaluationPolicy(String courseId, double internal, double external) {
-        Course c = getCourse(courseId);
-        CourseEvaluationPolicy p = evaluationPolicies.computeIfAbsent(c.getId(), k -> {
-            CourseEvaluationPolicy newP = new CourseEvaluationPolicy();
-            newP.setId("POL_EVAL_" + c.getId());
-            newP.setCourseId(c.getId());
-            newP.setTotalCredits(c.getTotalCredits());
-            return newP;
-        });
+        return setEvaluationPolicy(null, courseId, internal, external);
+    }
+
+    public CourseEvaluationPolicy setEvaluationPolicy(com.campx.academic.course.security.UserSecurityContext context,
+                                                      String courseId, double internal, double external) {
+        if (context == null && LogContext.getTenantId() != null) {
+            context = com.campx.academic.course.security.UserSecurityContext.fromHeaders(
+                    LogContext.getUserId(), LogContext.getTenantId());
+        }
+        Course c = getCourse(context, courseId);
+        CourseEvaluationPolicy p = new CourseEvaluationPolicy();
+        p.setId("POL_EVAL_" + c.getId());
+        p.setCourseId(c.getId());
+        p.setTotalCredits(c.getTotalCredits());
         p.setInternalWeightage(internal);
         p.setExternalWeightage(external);
+        if (usePostgresSatellites() && context != null) {
+            return satelliteRepository.saveEvaluationPolicy(context, p);
+        }
+        evaluationPolicies.put(c.getId(), p);
         return p;
     }
 
     public CourseEvaluationPolicy getEvaluationPolicy(String courseId) {
-        getCourse(courseId);
+        return getEvaluationPolicy(null, courseId);
+    }
+
+    public CourseEvaluationPolicy getEvaluationPolicy(com.campx.academic.course.security.UserSecurityContext context,
+                                                      String courseId) {
+        getCourse(context, courseId);
+        if (usePostgresSatellites() && context != null) {
+            return satelliteRepository.getEvaluationPolicy(context, courseId).orElse(null);
+        }
         return evaluationPolicies.get(courseId);
     }
 
@@ -1105,18 +1341,39 @@ public class CourseDomainService {
     // =========================================================================
 
     public CourseDocument attachDocument(String courseId, String docType, String title, String fileUrl) {
-        getCourse(courseId);
+        return attachDocument(null, courseId, docType, title, fileUrl);
+    }
+
+    public CourseDocument attachDocument(com.campx.academic.course.security.UserSecurityContext context,
+                                         String courseId, String docType, String title, String fileUrl) {
+        if (context == null && LogContext.getTenantId() != null) {
+            context = com.campx.academic.course.security.UserSecurityContext.fromHeaders(
+                    LogContext.getUserId(), LogContext.getTenantId());
+        }
+        getCourse(context, courseId);
         CourseDocument doc = new CourseDocument();
-        doc.setId("DOC_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
         doc.setCourseId(courseId);
         doc.setDocType(docType != null ? docType : "SYLLABUS");
         doc.setTitle(title != null ? title : "Course Syllabus");
         doc.setFileUrl(fileUrl != null ? fileUrl : "s3://campx-docs/courses/" + courseId + ".pdf");
+        if (usePostgresSatellites() && context != null) {
+            return satelliteRepository.addCourseDocument(context, doc);
+        }
+        doc.setId("DOC_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
         documents.put(doc.getId(), doc);
         return doc;
     }
 
     public List<CourseDocument> getDocuments(String courseId) {
+        return getDocuments(null, courseId);
+    }
+
+    public List<CourseDocument> getDocuments(com.campx.academic.course.security.UserSecurityContext context,
+                                             String courseId) {
+        getCourse(context, courseId);
+        if (usePostgresSatellites() && context != null) {
+            return satelliteRepository.listCourseDocuments(context, courseId);
+        }
         List<CourseDocument> list = new ArrayList<>();
         for (CourseDocument d : documents.values()) {
             if (d.getCourseId().equals(courseId)) {
@@ -1131,8 +1388,26 @@ public class CourseDomainService {
     // =========================================================================
 
     public List<Course> searchCourses(String departmentId, String status, String courseType, String keyword, String tag) {
+        return searchCourses(null, departmentId, status, courseType, keyword, tag);
+    }
+
+    public List<Course> searchCourses(com.campx.academic.course.security.UserSecurityContext context,
+                                      String departmentId, String status, String courseType, String keyword,
+                                      String tag) {
+        if (context == null && LogContext.getTenantId() != null) {
+            context = com.campx.academic.course.security.UserSecurityContext.fromHeaders(
+                    LogContext.getUserId(), LogContext.getTenantId());
+        }
+        List<Course> source;
+        if (context != null && context.getTenantId() != null && courseRepository != null) {
+            source = courseRepository.listCourses(context, departmentId);
+        } else if (usePostgresSatellites()) {
+            source = Collections.emptyList();
+        } else {
+            source = new ArrayList<>(courses.values());
+        }
         List<Course> results = new ArrayList<>();
-        for (Course c : courses.values()) {
+        for (Course c : source) {
             if (departmentId != null && !departmentId.equalsIgnoreCase(c.getDepartmentId())) continue;
             if (status != null && !status.equalsIgnoreCase(c.getStatus())) continue;
             if (courseType != null && !courseType.equalsIgnoreCase(c.getCourseType())) continue;
@@ -1150,26 +1425,53 @@ public class CourseDomainService {
     }
 
     public List<CourseCatalogItem> getPublishedCatalog() {
+        return getPublishedCatalog(null);
+    }
+
+    public List<CourseCatalogItem> getPublishedCatalog(com.campx.academic.course.security.UserSecurityContext context) {
+        if (context == null && LogContext.getTenantId() != null) {
+            context = com.campx.academic.course.security.UserSecurityContext.fromHeaders(
+                    LogContext.getUserId(), LogContext.getTenantId());
+        }
+        if (context != null && context.getTenantId() != null && courseRepository != null) {
+            List<CourseCatalogItem> items = new ArrayList<>();
+            for (Course c : courseRepository.listCourses(context, null)) {
+                if ("ACTIVE".equalsIgnoreCase(c.getStatus())) {
+                    items.add(toCatalogItem(c));
+                }
+            }
+            return items;
+        }
+        if (usePostgresSatellites()) {
+            return Collections.emptyList();
+        }
         return new ArrayList<>(courseCatalog.values());
     }
 
     private void syncCatalogProjection(Course course) {
+        if (usePostgresSatellites() || courseRepository instanceof com.campx.academic.course.repository.PostgresCourseRepository) {
+            return;
+        }
         if ("ACTIVE".equalsIgnoreCase(course.getStatus())) {
-            CourseCatalogItem item = new CourseCatalogItem();
-            item.setCourseId(course.getId());
-            item.setCourseCode(course.getCourseCode());
-            item.setCourseName(course.getCourseName());
-            item.setDepartmentId(course.getDepartmentId());
-            item.setTotalCredits(course.getTotalCredits());
-            item.setDurationYears(course.getDurationYears());
-            item.setCourseType(course.getCourseType());
-            item.setDescription(course.getDescription());
-            item.setVersion(course.getCurrentVersion());
-            item.getTags().addAll(course.getTags());
-            courseCatalog.put(course.getId(), item);
+            courseCatalog.put(course.getId(), toCatalogItem(course));
         } else {
             courseCatalog.remove(course.getId());
         }
+    }
+
+    private static CourseCatalogItem toCatalogItem(Course course) {
+        CourseCatalogItem item = new CourseCatalogItem();
+        item.setCourseId(course.getId());
+        item.setCourseCode(course.getCourseCode());
+        item.setCourseName(course.getCourseName());
+        item.setDepartmentId(course.getDepartmentId());
+        item.setTotalCredits(course.getTotalCredits());
+        item.setDurationYears(course.getDurationYears());
+        item.setCourseType(course.getCourseType());
+        item.setDescription(course.getDescription());
+        item.setVersion(course.getCurrentVersion());
+        item.getTags().addAll(course.getTags());
+        return item;
     }
 
     // =========================================================================
@@ -1663,10 +1965,25 @@ public class CourseDomainService {
      * User Story 53: Attach course document with explicit versioning and current-flag maintenance.
      */
     public CourseDocument attachDocument(CourseDocument doc) {
+        return attachDocument(null, doc);
+    }
+
+    public CourseDocument attachDocument(com.campx.academic.course.security.UserSecurityContext context,
+                                         CourseDocument doc) {
         if (doc.getCourseId() == null || doc.getDocType() == null) {
             throw new CourseValidationException("CourseId and docType are required for document attachment");
         }
-        getCourse(doc.getCourseId());
+        if (context == null && LogContext.getTenantId() != null) {
+            context = com.campx.academic.course.security.UserSecurityContext.fromHeaders(
+                    LogContext.getUserId(), LogContext.getTenantId());
+        }
+        getCourse(context, doc.getCourseId());
+        if (usePostgresSatellites() && context != null) {
+            CourseDocument saved = satelliteRepository.addCourseDocument(context, doc);
+            logger.info("[ACD-01] Attached document [{}] v{} for course [{}]", saved.getDocType(), saved.getVersion(),
+                    saved.getCourseId());
+            return saved;
+        }
 
         int maxVer = 0;
         for (CourseDocument existing : documents.values()) {
@@ -1689,13 +2006,7 @@ public class CourseDomainService {
     }
 
     public List<CourseDocument> getCourseDocuments(String courseId) {
-        List<CourseDocument> result = new ArrayList<>();
-        for (CourseDocument d : documents.values()) {
-            if (d.getCourseId().equals(courseId)) {
-                result.add(d);
-            }
-        }
-        return result;
+        return getDocuments(courseId);
     }
 
     /**

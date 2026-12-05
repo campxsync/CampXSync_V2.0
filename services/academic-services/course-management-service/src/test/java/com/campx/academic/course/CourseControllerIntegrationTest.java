@@ -46,6 +46,9 @@ public class CourseControllerIntegrationTest {
      */
     private static final String BASE_URL = "http://localhost:" + TEST_PORT;
 
+    private static final String TEST_USER_ID = "11111111-1111-1111-1111-111111111111";
+    private static final String TEST_TENANT_ID = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+
     /**
      * Starts the embedded HTTP server on test port 8089 before test execution.
      *
@@ -86,7 +89,7 @@ public class CourseControllerIntegrationTest {
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("X-Trace-Id", "TRACE-ACD01-HTTP-001");
-        conn.setRequestProperty("X-Tenant-Id", "CAMPUS_ALPHA");
+        applyTestIdentityHeaders(conn);
 
         try (OutputStream os = conn.getOutputStream()) {
             os.write(payload.getBytes(StandardCharsets.UTF_8));
@@ -131,6 +134,7 @@ public class CourseControllerIntegrationTest {
         conn1.setRequestMethod("POST");
         conn1.setDoOutput(true);
         conn1.setRequestProperty("Content-Type", "application/json");
+        applyTestIdentityHeaders(conn1);
         try (OutputStream os = conn1.getOutputStream()) {
             os.write(payload.getBytes(StandardCharsets.UTF_8));
         }
@@ -142,6 +146,7 @@ public class CourseControllerIntegrationTest {
         conn2.setDoOutput(true);
         conn2.setRequestProperty("Content-Type", "application/json");
         conn2.setRequestProperty("X-Trace-Id", "TRACE-DUP-TEST-002");
+        applyTestIdentityHeaders(conn2);
         try (OutputStream os = conn2.getOutputStream()) {
             os.write(payload.getBytes(StandardCharsets.UTF_8));
         }
@@ -177,6 +182,7 @@ public class CourseControllerIntegrationTest {
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json");
+        applyTestIdentityHeaders(conn);
         try (OutputStream os = conn.getOutputStream()) {
             os.write(prereqPayload2.getBytes(StandardCharsets.UTF_8));
         }
@@ -215,6 +221,7 @@ public class CourseControllerIntegrationTest {
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json");
+        applyTestIdentityHeaders(conn);
         try (OutputStream os = conn.getOutputStream()) {
             os.write(courseWithNewDept.getBytes(StandardCharsets.UTF_8));
         }
@@ -240,6 +247,7 @@ public class CourseControllerIntegrationTest {
         conn2.setRequestMethod("POST");
         conn2.setDoOutput(true);
         conn2.setRequestProperty("Content-Type", "application/json");
+        applyTestIdentityHeaders(conn2);
         try (OutputStream os = conn2.getOutputStream()) {
             os.write(courseWithNewDept.getBytes(StandardCharsets.UTF_8));
         }
@@ -267,6 +275,7 @@ public class CourseControllerIntegrationTest {
         conn3.setRequestMethod("POST");
         conn3.setDoOutput(true);
         conn3.setRequestProperty("Content-Type", "application/json");
+        applyTestIdentityHeaders(conn3);
         try (OutputStream os = conn3.getOutputStream()) {
             os.write(anotherCourse.getBytes(StandardCharsets.UTF_8));
         }
@@ -289,10 +298,16 @@ public class CourseControllerIntegrationTest {
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json");
+        applyTestIdentityHeaders(conn);
         try (OutputStream os = conn.getOutputStream()) {
             os.write(json.getBytes(StandardCharsets.UTF_8));
         }
         return conn.getResponseCode();
+    }
+
+    private static void applyTestIdentityHeaders(HttpURLConnection conn) {
+        conn.setRequestProperty("X-User-Id", TEST_USER_ID);
+        conn.setRequestProperty("X-Tenant-Id", TEST_TENANT_ID);
     }
 
     private String readResponse(HttpURLConnection conn) throws Exception {

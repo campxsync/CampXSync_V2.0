@@ -182,7 +182,7 @@ public class AnalyticsController implements HttpHandler {
                 // 6. Route Dispatching
                 if ("/dashboard/college-admin".equals(path) && "GET".equalsIgnoreCase(method)) {
                     String period = queryParams.get("period");
-                    Map<String, Object> res = domainService.getCollegeAdminDashboard(tenantId, period);
+                    Map<String, Object> res = domainService.getCollegeAdminDashboard(tenantId, userId, userRole, period);
                     sendJson(exchange, 200, toJson(res));
                 }
                 else if ("/dashboard/faculty".equals(path) && "GET".equalsIgnoreCase(method)) {
@@ -203,9 +203,10 @@ public class AnalyticsController implements HttpHandler {
                     if (roleParam == null || roleParam.trim().isEmpty()) {
                         roleParam = userRole;
                     }
-                    if ("college_admin".equalsIgnoreCase(roleParam)) {
+                    if ("college_admin".equalsIgnoreCase(roleParam)
+                            || "COLLEGE_ADMIN".equalsIgnoreCase(roleParam)) {
                         String period = queryParams.get("period");
-                        Map<String, Object> res = domainService.getCollegeAdminDashboard(tenantId, period);
+                        Map<String, Object> res = domainService.getCollegeAdminDashboard(tenantId, userId, userRole, period);
                         sendJson(exchange, 200, toJson(res));
                     } else if ("faculty".equalsIgnoreCase(roleParam)) {
                         Map<String, Object> res = domainService.getFacultyDashboard(tenantId, userId);

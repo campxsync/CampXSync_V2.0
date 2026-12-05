@@ -17,11 +17,28 @@
     <name>CampXSync Learning Resource Service (ACD-08)</name>
     <description>Authoritative Academic Resource Metadata, Versioning, Shared Object Storage References, Policy-Driven Access Control, Publication Lifecycle, Search Catalog, and Outbox Event Dispatch for CampXSync ERP</description>
 
+    <properties>
+        <postgresql.version>42.7.3</postgresql.version>
+        <hikaricp.version>4.0.3</hikaricp.version>
+    </properties>
+
     <dependencies>
         <!-- Platform Logger Integration -->
         <dependency>
             <groupId>com.campx.platform</groupId>
             <artifactId>campx-logger</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>${postgresql.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>${hikaricp.version}</version>
         </dependency>
 
         <!-- Testing -->

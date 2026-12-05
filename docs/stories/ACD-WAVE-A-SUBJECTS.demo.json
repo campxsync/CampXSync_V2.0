@@ -1,0 +1,94 @@
+{
+  "storyId": "ACD-WAVE-A-SUBJECTS",
+  "title": "College Subjects desk — Wave A headed demo",
+  "slowMo": 400,
+  "seedSql": [
+    {
+      "query": "INSERT INTO acd.subjects (id, tenant_id, department_id, code, name, subject_type, credits, lecture_hours, status, metadata, created_at, updated_at, row_version) SELECT 'a0a11e00-0000-4000-8000-00000000aa02'::uuid, 'a0000000-0000-0000-0000-000000000001'::uuid, d.id, 'WAV-A-SUB-01', 'Wave A Demo Subject', 'THEORY', 3.0, 45, 'ACTIVE', '{}'::jsonb, now(), now(), 1 FROM core.departments d WHERE d.tenant_id = 'a0000000-0000-0000-0000-000000000001' AND d.deleted_at IS NULL ORDER BY d.created_at ASC LIMIT 1 ON CONFLICT DO NOTHING"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Authenticate College Admin",
+      "description": "College Admin opens a development test session and lands on the Subjects desk",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=college_admin&returnTo=/college/subjects",
+      "highlight": null
+    },
+    {
+      "title": "Subjects Desk Loaded",
+      "description": "Subjects heading renders for the college desk",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-subjects-heading\"]",
+      "highlight": "[data-testid=\"college-subjects-heading\"]",
+      "timeout": 20000
+    },
+    {
+      "title": "Manager Visible",
+      "description": "Subjects manager surface is present",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-subjects-manager\"]",
+      "highlight": "[data-testid=\"college-subjects-manager\"]"
+    },
+    {
+      "title": "Table Visible",
+      "description": "Subjects table is visible (seeded or empty state)",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-subjects-table\"]",
+      "highlight": "[data-testid=\"college-subjects-table\"]"
+    },
+    {
+      "title": "Search Interaction",
+      "description": "Operator types into the subjects search field",
+      "action": "fill",
+      "selector": "[data-testid=\"college-subjects-search\"]",
+      "value": "WAV-A",
+      "highlight": "[data-testid=\"college-subjects-search\"]"
+    },
+    {
+      "title": "Open Create Form",
+      "description": "Operator opens the create-subject form",
+      "action": "click",
+      "selector": "[data-testid=\"college-subjects-create\"]",
+      "highlight": "[data-testid=\"college-subjects-create\"]"
+    },
+    {
+      "title": "Fill Subject Code",
+      "description": "Enter a new subject code for create attempt",
+      "action": "fill",
+      "selector": "[data-testid=\"college-subjects-create-code\"]",
+      "value": "WAV-A-SUI-{{DEMO_TAG}}",
+      "highlight": "[data-testid=\"college-subjects-create-code\"]"
+    },
+    {
+      "title": "Fill Subject Name",
+      "description": "Enter a subject name for create attempt",
+      "action": "fill",
+      "selector": "[data-testid=\"college-subjects-create-name\"]",
+      "value": "Wave A UI Demo Subject",
+      "highlight": "[data-testid=\"college-subjects-create-name\"]"
+    },
+    {
+      "title": "Submit Create",
+      "description": "Submit create; R04 temporary desk may succeed via deviation or show denied/error for write",
+      "action": "click",
+      "selector": "button:has-text(\"Save\")",
+      "highlight": null
+    },
+    {
+      "title": "Post-Create UI State",
+      "description": "After create, denied banner, error alert, or refreshed table remains visible",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-subjects-manager\"]",
+      "highlight": "[data-testid=\"college-subjects-manager\"]",
+      "timeout": 15000
+    },
+    {
+      "title": "DB Seed Still Present",
+      "description": "Seeded Wave A demo subject remains readable in DEV under the test tenant",
+      "action": "db_check",
+      "query": "SELECT id FROM acd.subjects WHERE tenant_id = 'a0000000-0000-0000-0000-000000000001' AND code = 'WAV-A-SUB-01' AND deleted_at IS NULL",
+      "minCount": 1
+    }
+  ]
+}

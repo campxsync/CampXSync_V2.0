@@ -4,6 +4,7 @@ import com.campx.academic.subject.exception.*;
 import com.campx.academic.subject.model.SubjectModels.*;
 import com.campx.academic.subject.repository.InMemorySubjectRepository;
 import com.campx.academic.subject.repository.PostgresSubjectRepository;
+import com.campx.academic.subject.repository.PostgresSubjectSatelliteRepository;
 import com.campx.academic.subject.repository.SubjectRepository;
 import com.campx.academic.subject.security.UserSecurityContext;
 import com.campx.logger.CampXLogger;
@@ -48,13 +49,21 @@ public class SubjectDomainService {
     private final AtomicLong eventSequence = new AtomicLong(1);
 
     private final SubjectRepository subjectRepository;
+    private final PostgresSubjectSatelliteRepository satelliteRepository;
 
     public SubjectDomainService() {
         this(resolveDefaultSubjectRepository());
     }
 
     public SubjectDomainService(SubjectRepository subjectRepository) {
-        this.subjectRepository = subjectRepository != null ? subjectRepository : resolveDefaultSubjectRepository();
+        SubjectRepository resolved = subjectRepository != null ? subjectRepository : resolveDefaultSubjectRepository();
+        this.subjectRepository = resolved;
+        if (resolved instanceof PostgresSubjectRepository) {
+            this.satelliteRepository = new PostgresSubjectSatelliteRepository(
+                    ((PostgresSubjectRepository) resolved).getConnectionManager());
+        } else {
+            this.satelliteRepository = null;
+        }
         // Pre-populate standard active departments
         activeDepartments.put("DEPT-CA", true);
         activeDepartments.put("DEP_CSE_01", true);
@@ -64,7 +73,7 @@ public class SubjectDomainService {
         activeDepartments.put("DEPT-MATH", true);
 
         // Pre-seed mock API keys for testing
-        apiKeys.put("key-ext-001", new ApiKeyRecord("key-ext-001", "campx_test_key_123", "TENANT-001",
+        apiKeys.put("key-ext-001", new ApiKeyRecord("key-ext-001", "campx_test_key_123", "a0000000-0000-0000-0000-000000000001",
                 Arrays.asList("SUBJECT_VIEW", "SUBJECT_CATALOG_READ"), System.currentTimeMillis() + 86400000L));
     }
 
@@ -110,7 +119,12 @@ public class SubjectDomainService {
         if (userId == null || userId.trim().isEmpty()) {
             userId = LogContext.getUserId();
         }
-        return UserSecurityContext.fromHeaders(userId, tenantId);
+        String role = LogContext.getUserRole();
+        return UserSecurityContext.fromHeaders(userId, tenantId, role);
+    }
+
+    private boolean usesPostgresSatellites() {
+        return satelliteRepository != null;
     }
 
     // =========================================================================
@@ -392,6 +406,18 @@ public class SubjectDomainService {
      * Creates a new monotonic draft version of a subject (Story 19, 23, BR-10).
      */
     public SubjectVersion createSubjectVersion(String subjectId, SubjectVersion newVersionData, String actorId, String actorRole) {
+        if (usesPostgresSatellites()) {
+            Subject existing = getSubject(subjectId);
+            if (newVersionData.getCredits() > 0) {
+                validateCredits(newVersionData.getCredits(),
+                        newVersionData.getContactHours() >= 0 ? newVersionData.getContactHours() : existing.getContactHours());
+            }
+            UserSecurityContext ctx = resolveSecurityContext(actorId, existing.getTenantId());
+            SubjectVersion created = satelliteRepository.createVersion(ctx, subjectId, newVersionData);
+            cacheVersion(subjectId, created);
+            return created;
+        }
+
         Subject existing = subjects.get(subjectId);
         if (existing == null) {
             throw new SubjectNotFoundException("Subject not found with id: " + subjectId);
@@ -436,6 +462,14 @@ public class SubjectDomainService {
      * Rejects updates to already PUBLISHED versions with 409 Conflict.
      */
     public SubjectVersion updateDraftSubjectVersion(String subjectId, int versionNo, SubjectVersion updateData, String actorId, String actorRole) {
+        if (usesPostgresSatellites()) {
+            Subject existing = getSubject(subjectId);
+            UserSecurityContext ctx = resolveSecurityContext(actorId, existing.getTenantId());
+            SubjectVersion updated = satelliteRepository.updateDraftVersion(ctx, subjectId, versionNo, updateData);
+            cacheVersion(subjectId, updated);
+            return updated;
+        }
+
         SubjectVersion version = getSubjectVersion(subjectId, versionNo);
 
         // BR-06: Published subject versions are immutable!
@@ -478,6 +512,14 @@ public class SubjectDomainService {
      * Publishes a subject version and marks prior published versions as SUPERSEDED (Story 21, UC-06).
      */
     public SubjectVersion publishSubjectVersion(String subjectId, int versionNo, String approverId, String approverRole) {
+        if (usesPostgresSatellites()) {
+            Subject existing = getSubject(subjectId);
+            UserSecurityContext ctx = resolveSecurityContext(approverId, existing.getTenantId());
+            SubjectVersion published = satelliteRepository.publishVersion(ctx, subjectId, versionNo);
+            cacheVersion(subjectId, published);
+            return published;
+        }
+
         Subject existing = subjects.get(subjectId);
         if (existing == null) {
             throw new SubjectNotFoundException("Subject not found with id: " + subjectId);
@@ -545,6 +587,11 @@ public class SubjectDomainService {
     }
 
     public List<SubjectVersion> getSubjectVersions(String subjectId) {
+        if (usesPostgresSatellites()) {
+            Subject existing = getSubject(subjectId);
+            UserSecurityContext ctx = resolveSecurityContext(LogContext.getUserId(), existing.getTenantId());
+            return satelliteRepository.listVersions(ctx, subjectId);
+        }
         List<SubjectVersion> versions = subjectVersions.get(subjectId);
         if (versions == null) {
             return Collections.emptyList();
@@ -553,6 +600,12 @@ public class SubjectDomainService {
     }
 
     public SubjectVersion getSubjectVersion(String subjectId, int versionNo) {
+        if (usesPostgresSatellites()) {
+            Subject existing = getSubject(subjectId);
+            UserSecurityContext ctx = resolveSecurityContext(LogContext.getUserId(), existing.getTenantId());
+            SubjectVersion fromDb = satelliteRepository.getVersion(ctx, subjectId, versionNo);
+            return mergeCachedVersionExtensions(subjectId, versionNo, fromDb);
+        }
         List<SubjectVersion> versions = subjectVersions.get(subjectId);
         if (versions != null) {
             for (SubjectVersion v : versions) {
@@ -776,6 +829,26 @@ public class SubjectDomainService {
             throw new SubjectValidationException("Subject cannot be a prerequisite of itself: " + subjectId);
         }
 
+        if (usesPostgresSatellites()) {
+            Subject current = getSubject(subjectId);
+            Subject target = getSubject(prereqId);
+            if (target.getStatus() == SubjectStatus.DEACTIVATED || target.getStatus() == SubjectStatus.RETIRED) {
+                throw new SubjectValidationException("Cannot add deactivated or retired subject '" + prereqId + "' as prerequisite");
+            }
+            UserSecurityContext ctx = resolveSecurityContext(actorId, current.getTenantId());
+            if (satelliteRepository.hasActivePrerequisite(ctx, subjectId, prereqId)) {
+                throw new DuplicatePrerequisiteException(subjectId, prereqId);
+            }
+            if (satelliteRepository.wouldCreateCycle(ctx, subjectId, prereqId)) {
+                throw new PrerequisiteCycleException(subjectId, prereqId);
+            }
+            req.setSubjectId(subjectId);
+            req.setTenantId(current.getTenantId());
+            req.setCreatedBy(actorId);
+            req.setUpdatedBy(actorId);
+            return satelliteRepository.addPrerequisite(ctx, req);
+        }
+
         Subject current = subjects.get(subjectId);
         if (current == null) {
             throw new SubjectNotFoundException("Subject not found: " + subjectId);
@@ -834,6 +907,13 @@ public class SubjectDomainService {
      * Soft-deactivates/removes a prerequisite edge (Story 36).
      */
     public boolean removePrerequisite(String subjectId, String prerequisiteId, String actorId, String actorRole) {
+        if (usesPostgresSatellites()) {
+            Subject current = getSubject(subjectId);
+            UserSecurityContext ctx = resolveSecurityContext(actorId, current.getTenantId());
+            satelliteRepository.removePrerequisite(ctx, prerequisiteId);
+            return true;
+        }
+
         SubjectPrerequisite found = null;
         for (SubjectPrerequisite sp : subjectPrerequisites.values()) {
             if (sp.getId().equalsIgnoreCase(prerequisiteId) ||
@@ -864,6 +944,25 @@ public class SubjectDomainService {
      * Builds prerequisite graph view with forward dependencies and reverse dependents (Story 37).
      */
     public PrerequisiteGraphView getPrerequisiteGraph(String subjectId) {
+        if (usesPostgresSatellites()) {
+            Subject s = getSubject(subjectId);
+            UserSecurityContext ctx = resolveSecurityContext(LogContext.getUserId(), s.getTenantId());
+            PrerequisiteGraphView view = new PrerequisiteGraphView(subjectId);
+            for (SubjectPrerequisite sp : satelliteRepository.listPrerequisitesForSubject(ctx, subjectId)) {
+                Subject target = getSubject(sp.getPrerequisiteSubjectId());
+                view.getPrerequisites().add(new PrerequisiteNode(sp.getPrerequisiteSubjectId(), target.getSubjectCode(), target.getName(),
+                        sp.getRelationshipType() != null ? sp.getRelationshipType().name() : "PREREQUISITE",
+                        sp.isMandatory(), sp.getMinimumGrade(), "FORWARD"));
+            }
+            for (SubjectPrerequisite sp : satelliteRepository.listDependents(ctx, subjectId)) {
+                Subject source = getSubject(sp.getSubjectId());
+                view.getDependents().add(new PrerequisiteNode(sp.getSubjectId(), source.getSubjectCode(), source.getName(),
+                        sp.getRelationshipType() != null ? sp.getRelationshipType().name() : "PREREQUISITE",
+                        sp.isMandatory(), sp.getMinimumGrade(), "REVERSE"));
+            }
+            return view;
+        }
+
         Subject s = subjects.get(subjectId);
         if (s == null) {
             throw new SubjectNotFoundException("Subject not found: " + subjectId);
@@ -901,6 +1000,30 @@ public class SubjectDomainService {
     /**
      * Performs depth-first search on prerequisite graph to detect cycles.
      */
+    private void cacheVersion(String subjectId, SubjectVersion version) {
+        List<SubjectVersion> versions = subjectVersions.computeIfAbsent(subjectId, k -> new ArrayList<>());
+        synchronized (versions) {
+            versions.removeIf(v -> v.getVersionNo() == version.getVersionNo());
+            versions.add(version);
+        }
+    }
+
+    private SubjectVersion mergeCachedVersionExtensions(String subjectId, int versionNo, SubjectVersion fromDb) {
+        List<SubjectVersion> versions = subjectVersions.get(subjectId);
+        if (versions != null) {
+            for (SubjectVersion cached : versions) {
+                if (cached.getVersionNo() == versionNo) {
+                    fromDb.setCourseOutcomes(cached.getCourseOutcomes());
+                    fromDb.setCoPoMatrix(cached.getCoPoMatrix());
+                    fromDb.setSyllabusUnits(cached.getSyllabusUnits());
+                    fromDb.setApprovalResolution(cached.getApprovalResolution());
+                    return fromDb;
+                }
+            }
+        }
+        return fromDb;
+    }
+
     private boolean wouldCreateCycle(String subjectId, String candidatePrereqId) {
         // If candidatePrereqId depends on subjectId directly or transitively, adding subjectId -> candidatePrereqId creates a cycle
         Set<String> visited = new HashSet<>();
@@ -1200,6 +1323,21 @@ public class SubjectDomainService {
      */
     public SubjectEquivalence addSubjectEquivalence(String sourceSubjectId, SubjectEquivalence eq, String actorId, String actorRole) {
         Subject source = getSubject(sourceSubjectId);
+        if (usesPostgresSatellites()) {
+            if (eq.getEquivalenceType() == null || eq.getEquivalenceType().trim().isEmpty()) {
+                throw new SubjectValidationException("Field 'equivalenceType' is mandatory");
+            }
+            if (eq.getTransferMultiplier() <= 0) {
+                throw new SubjectValidationException("transferMultiplier must be greater than 0");
+            }
+            eq.setSourceSubjectId(sourceSubjectId);
+            eq.setTenantId(source.getTenantId());
+            eq.setCreatedBy(actorId);
+            eq.setUpdatedBy(actorId);
+            UserSecurityContext ctx = resolveSecurityContext(actorId, source.getTenantId());
+            return satelliteRepository.addEquivalence(ctx, eq);
+        }
+
         if (eq.getEquivalenceType() == null || eq.getEquivalenceType().trim().isEmpty()) {
             throw new SubjectValidationException("Field 'equivalenceType' is mandatory");
         }
@@ -1236,14 +1374,22 @@ public class SubjectDomainService {
     }
 
     public List<SubjectEquivalence> getSubjectEquivalences(String subjectId) {
-        getSubject(subjectId); // verify exists
+        Subject source = getSubject(subjectId);
+        if (usesPostgresSatellites()) {
+            UserSecurityContext ctx = resolveSecurityContext(LogContext.getUserId(), source.getTenantId());
+            return satelliteRepository.listEquivalences(ctx, subjectId);
+        }
         return subjectEquivalences.values().stream()
                 .filter(eq -> subjectId.equalsIgnoreCase(eq.getSourceSubjectId()) || subjectId.equalsIgnoreCase(eq.getTargetSubjectId()))
                 .collect(Collectors.toList());
     }
 
     public SubjectEquivalence revokeSubjectEquivalence(String subjectId, String equivalenceId, String actorId, String actorRole) {
-        getSubject(subjectId);
+        Subject source = getSubject(subjectId);
+        if (usesPostgresSatellites()) {
+            UserSecurityContext ctx = resolveSecurityContext(actorId, source.getTenantId());
+            return satelliteRepository.revokeEquivalence(ctx, equivalenceId);
+        }
         SubjectEquivalence eq = subjectEquivalences.get(equivalenceId);
         if (eq == null || (!subjectId.equalsIgnoreCase(eq.getSourceSubjectId()) && !subjectId.equalsIgnoreCase(eq.getTargetSubjectId()))) {
             throw new SubjectNotFoundException("Subject equivalence not found with id: " + equivalenceId);

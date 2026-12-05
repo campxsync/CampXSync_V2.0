@@ -212,29 +212,29 @@ public class CoursePersistenceAndTenantIsolationRegressionTest {
     }
 
     @Test
-    public void testGranularAcd01PermissionsWithoutWildcards() {
-        // Models the exact PostgreSQL RLS policies in V20261011_01__fix_acd01_courses_rls_policies.sql
+    public void testGranularAcd03PermissionsWithoutWildcards() {
+        // Models live DEV / V1.1 Course RLS on acd.courses (acd03.* family).
         // Simulates granular non-wildcard identities and verifies access control boundaries.
         UUID tId = UUID.randomUUID();
         UUID otherTId = UUID.randomUUID();
 
-        // Identity 1: Tenant-wide viewer (has 'acd01.view', no wildcards)
-        RlsIdentity tenantViewer = new RlsIdentity(tId, Collections.singleton("acd01.view"), Collections.emptyMap(), false);
+        // Identity 1: Tenant-wide viewer (has 'acd03.view', no wildcards)
+        RlsIdentity tenantViewer = new RlsIdentity(tId, Collections.singleton("acd03.view"), Collections.emptyMap(), false);
 
-        // Identity 2: Department-scoped writer (has 'acd01.write' for 'DEP_CS' only, no wildcards)
+        // Identity 2: Department-scoped writer (has 'acd03.write' for 'DEP_CS' only, no wildcards)
         Map<String, Set<String>> csDeptPerms = new HashMap<>();
-        csDeptPerms.put("acd01.write", Collections.singleton("DEP_CS"));
-        csDeptPerms.put("acd01.view", Collections.singleton("DEP_CS"));
+        csDeptPerms.put("acd03.write", Collections.singleton("DEP_CS"));
+        csDeptPerms.put("acd03.view", Collections.singleton("DEP_CS"));
         RlsIdentity csDeptWriter = new RlsIdentity(tId, Collections.emptySet(), csDeptPerms, false);
 
-        // Identity 3: Tenant-wide manager (has 'acd01.manage', no wildcards)
-        RlsIdentity tenantManager = new RlsIdentity(tId, Collections.singleton("acd01.manage"), Collections.emptyMap(), false);
+        // Identity 3: Tenant-wide manager (has 'acd03.manage', no wildcards)
+        RlsIdentity tenantManager = new RlsIdentity(tId, Collections.singleton("acd03.manage"), Collections.emptyMap(), false);
 
-        // Identity 4: Erroneous legacy permissions ('acd03.write' only, no acd01 perms, no wildcards)
-        RlsIdentity acd03User = new RlsIdentity(tId, Collections.singleton("acd03.write"), Collections.emptyMap(), false);
+        // Identity 4: Wrong family only ('acd01.write' — Academic Structure, not Course Management)
+        RlsIdentity acd01User = new RlsIdentity(tId, Collections.singleton("acd01.write"), Collections.emptyMap(), false);
 
         // Identity 5: Other tenant identity
-        RlsIdentity foreignTenantUser = new RlsIdentity(otherTId, Collections.singleton("acd01.write"), Collections.emptyMap(), false);
+        RlsIdentity foreignTenantUser = new RlsIdentity(otherTId, Collections.singleton("acd03.write"), Collections.emptyMap(), false);
 
         // Test 1: Department-scoped writer can INSERT into their department ('DEP_CS')
         assertTrue("Department-scoped writer must be allowed to insert into their department",
@@ -248,7 +248,7 @@ public class CoursePersistenceAndTenantIsolationRegressionTest {
         assertFalse("Department-scoped writer must NOT be allowed to insert with department_id IS NULL",
                 evaluateInsertPolicy(csDeptWriter, tId, null));
 
-        // Test 4: Department-scoped writer CANNOT delete courses (delete requires acd01.manage)
+        // Test 4: Department-scoped writer CANNOT delete courses (delete requires acd03.manage)
         assertFalse("Department-scoped writer must NOT be allowed to delete courses",
                 evaluateDeletePolicy(csDeptWriter, tId, "DEP_CS"));
 
@@ -258,15 +258,15 @@ public class CoursePersistenceAndTenantIsolationRegressionTest {
         assertTrue("Tenant-wide manager can delete null-department course",
                 evaluateDeletePolicy(tenantManager, tId, null));
 
-        // Test 6: Legacy acd03 user is DENIED for all ACD-01 operations
-        assertFalse("Legacy acd03 user must be denied SELECT on ACD-01",
-                evaluateSelectPolicy(acd03User, tId, "DEP_CS"));
-        assertFalse("Legacy acd03 user must be denied INSERT on ACD-01",
-                evaluateInsertPolicy(acd03User, tId, "DEP_CS"));
-        assertFalse("Legacy acd03 user must be denied UPDATE on ACD-01",
-                evaluateUpdatePolicy(acd03User, tId, "DEP_CS"));
-        assertFalse("Legacy acd03 user must be denied DELETE on ACD-01",
-                evaluateDeletePolicy(acd03User, tId, "DEP_CS"));
+        // Test 6: Wrong-family acd01 user is DENIED for Course Management (acd03) operations
+        assertFalse("acd01-only user must be denied SELECT on courses",
+                evaluateSelectPolicy(acd01User, tId, "DEP_CS"));
+        assertFalse("acd01-only user must be denied INSERT on courses",
+                evaluateInsertPolicy(acd01User, tId, "DEP_CS"));
+        assertFalse("acd01-only user must be denied UPDATE on courses",
+                evaluateUpdatePolicy(acd01User, tId, "DEP_CS"));
+        assertFalse("acd01-only user must be denied DELETE on courses",
+                evaluateDeletePolicy(acd01User, tId, "DEP_CS"));
 
         // Test 7: Cross-tenant isolation blocks foreign tenant even with full permissions
         assertFalse("Cross-tenant INSERT must be blocked",
@@ -426,6 +426,39 @@ public class CoursePersistenceAndTenantIsolationRegressionTest {
         // E. Must be wrapped in transactional block
         assertTrue("Rollback must be transactional (BEGIN ... COMMIT)",
                 rollbackSql.contains("BEGIN;") && rollbackSql.contains("COMMIT;"));
+
+        // 9. G-CRS-02 corrective migration: Option C retained, keys retargeted to acd03.*
+        java.io.File gcrs02File = new java.io.File("../../../database/migrations/20261205184500_acd_course_program_map_rls_acd03.sql");
+        if (!gcrs02File.exists()) {
+            gcrs02File = new java.io.File("../../database/migrations/20261205184500_acd_course_program_map_rls_acd03.sql");
+        }
+        if (!gcrs02File.exists()) {
+            gcrs02File = new java.io.File("database/migrations/20261205184500_acd_course_program_map_rls_acd03.sql");
+        }
+        assertTrue("G-CRS-02 migration file must exist at " + gcrs02File.getAbsolutePath(), gcrs02File.exists());
+
+        String gcrs02Sql = new String(java.nio.file.Files.readAllBytes(gcrs02File.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+        String gcrs02WithoutComments = gcrs02Sql.replaceAll("--.*", "");
+
+        assertTrue("G-CRS-02 must target only acd.course_program_map", gcrs02Sql.contains("acd.course_program_map"));
+        assertFalse("G-CRS-02 must not modify acd.courses policies",
+                gcrs02WithoutComments.contains("ON acd.courses") || gcrs02WithoutComments.contains("on acd.courses"));
+        assertFalse("G-CRS-02 active statements must NOT reference acd01 permissions",
+                gcrs02WithoutComments.contains("acd01."));
+        assertTrue("G-CRS-02 must check acd03.view", gcrs02Sql.contains("acd03.view"));
+        assertTrue("G-CRS-02 must check acd03.write", gcrs02Sql.contains("acd03.write"));
+        assertTrue("G-CRS-02 must check acd03.manage", gcrs02Sql.contains("acd03.manage"));
+        assertTrue("G-CRS-02 must preserve core.is_active_course_in_tenant guard",
+                gcrs02Sql.contains("core.is_active_course_in_tenant(course_id)"));
+        assertTrue("G-CRS-02 insert must remain program-driven under acd03.write",
+                gcrs02Sql.contains("core.programs_in_scope('acd03.write'::text, true)"));
+        assertTrue("G-CRS-02 delete must remain program-driven under acd03.manage",
+                gcrs02Sql.contains("core.programs_in_scope('acd03.manage'::text, true)"));
+        assertTrue("G-CRS-02 select must preserve OR between program and course scope",
+                gcrs02Sql.contains("core.programs_in_scope('acd03.view'::text, false))) OR") &&
+                gcrs02Sql.contains("core.courses_in_scope('acd03.view'::text, false)))"));
+        assertFalse("G-CRS-02 must not redefine helper function",
+                gcrs02WithoutComments.toUpperCase().contains("CREATE OR REPLACE FUNCTION"));
     }
 
     @Test
@@ -433,22 +466,22 @@ public class CoursePersistenceAndTenantIsolationRegressionTest {
         UUID tId = UUID.randomUUID();
         UUID otherTId = UUID.randomUUID();
 
-        // 1. Department-scoped CS writer & manager (only DEP_CS)
+        // 1. Department-scoped CS writer & manager (only DEP_CS) — V1.1 / G-CRS-02 acd03.*
         Map<String, Set<String>> csDeptPerms = new HashMap<>();
-        csDeptPerms.put("acd01.write", Collections.singleton("DEP_CS"));
-        csDeptPerms.put("acd01.manage", Collections.singleton("DEP_CS"));
-        csDeptPerms.put("acd01.view", Collections.singleton("DEP_CS"));
+        csDeptPerms.put("acd03.write", Collections.singleton("DEP_CS"));
+        csDeptPerms.put("acd03.manage", Collections.singleton("DEP_CS"));
+        csDeptPerms.put("acd03.view", Collections.singleton("DEP_CS"));
         RlsIdentity csDeptAdmin = new RlsIdentity(tId, Collections.emptySet(), csDeptPerms, false);
 
         // 2. Department-scoped EE writer (only DEP_EE)
         Map<String, Set<String>> eeDeptPerms = new HashMap<>();
-        eeDeptPerms.put("acd01.write", Collections.singleton("DEP_EE"));
-        eeDeptPerms.put("acd01.manage", Collections.singleton("DEP_EE"));
-        eeDeptPerms.put("acd01.view", Collections.singleton("DEP_EE"));
+        eeDeptPerms.put("acd03.write", Collections.singleton("DEP_EE"));
+        eeDeptPerms.put("acd03.manage", Collections.singleton("DEP_EE"));
+        eeDeptPerms.put("acd03.view", Collections.singleton("DEP_EE"));
         RlsIdentity eeDeptAdmin = new RlsIdentity(tId, Collections.emptySet(), eeDeptPerms, false);
 
         // 3. Tenant-wide administrator with perm_all
-        Set<String> tenantWidePerms = new HashSet<>(Arrays.asList("acd01.view", "acd01.write", "acd01.manage"));
+        Set<String> tenantWidePerms = new HashSet<>(Arrays.asList("acd03.view", "acd03.write", "acd03.manage"));
         RlsIdentity tenantWideAdmin = new RlsIdentity(tId, tenantWidePerms, Collections.emptyMap(), false);
 
         // 4. Foreign tenant identity
@@ -542,34 +575,34 @@ public class CoursePersistenceAndTenantIsolationRegressionTest {
 
     private boolean evaluateSelectPolicy(RlsIdentity identity, UUID rowTenantId, String rowDeptId) {
         if (!identity.tenantId.equals(rowTenantId)) return false;
-        return identity.hasTenantPerm("acd01.view")
-                || (rowDeptId != null && identity.hasDeptPerm("acd01.view", rowDeptId))
-                || (rowDeptId == null && identity.hasTenantPerm("acd01.view"));
+        return identity.hasTenantPerm("acd03.view")
+                || (rowDeptId != null && identity.hasDeptPerm("acd03.view", rowDeptId))
+                || (rowDeptId == null && identity.hasTenantPerm("acd03.view"));
     }
 
     private boolean evaluateInsertPolicy(RlsIdentity identity, UUID rowTenantId, String rowDeptId) {
         if (!identity.tenantId.equals(rowTenantId)) return false;
-        return identity.hasTenantPerm("acd01.write")
-                || (rowDeptId != null && identity.hasDeptPerm("acd01.write", rowDeptId));
+        return identity.hasTenantPerm("acd03.write")
+                || (rowDeptId != null && identity.hasDeptPerm("acd03.write", rowDeptId));
     }
 
     private boolean evaluateUpdatePolicy(RlsIdentity identity, UUID rowTenantId, String rowDeptId) {
         if (!identity.tenantId.equals(rowTenantId)) return false;
-        return identity.hasTenantPerm("acd01.write")
-                || (rowDeptId != null && identity.hasDeptPerm("acd01.write", rowDeptId));
+        return identity.hasTenantPerm("acd03.write")
+                || (rowDeptId != null && identity.hasDeptPerm("acd03.write", rowDeptId));
     }
 
     private boolean evaluateDeletePolicy(RlsIdentity identity, UUID rowTenantId, String rowDeptId) {
         if (!identity.tenantId.equals(rowTenantId)) return false;
-        return identity.hasTenantPerm("acd01.manage")
-                || (rowDeptId != null && identity.hasDeptPerm("acd01.manage", rowDeptId));
+        return identity.hasTenantPerm("acd03.manage")
+                || (rowDeptId != null && identity.hasDeptPerm("acd03.manage", rowDeptId));
     }
 
     private boolean evaluateCourseProgramMapSelectPolicy(RlsIdentity identity, UUID rowTenantId, String programDeptId, String courseDeptId) {
         if (!identity.tenantId.equals(rowTenantId)) return false;
-        return identity.hasTenantPerm("acd01.view")
-                || (programDeptId != null && identity.hasDeptPerm("acd01.view", programDeptId))
-                || (courseDeptId != null && identity.hasDeptPerm("acd01.view", courseDeptId));
+        return identity.hasTenantPerm("acd03.view")
+                || (programDeptId != null && identity.hasDeptPerm("acd03.view", programDeptId))
+                || (courseDeptId != null && identity.hasDeptPerm("acd03.view", courseDeptId));
     }
 
     private boolean evaluateCourseProgramMapInsertPolicy(RlsIdentity identity, UUID rowTenantId, String programDeptId, String courseDeptId) {
@@ -577,8 +610,8 @@ public class CoursePersistenceAndTenantIsolationRegressionTest {
         // Option C Universal Guard: Course must exist in tenant (represented by non-null courseDeptId)
         if (courseDeptId == null) return false;
         // Option C Program Authority: Must hold perm_all OR own the destination program
-        return identity.hasTenantPerm("acd01.write")
-                || (programDeptId != null && identity.hasDeptPerm("acd01.write", programDeptId));
+        return identity.hasTenantPerm("acd03.write")
+                || (programDeptId != null && identity.hasDeptPerm("acd03.write", programDeptId));
     }
 
     private boolean evaluateCourseProgramMapUpdatePolicy(RlsIdentity identity, UUID rowTenantId, String programDeptId, String courseDeptId) {
@@ -586,15 +619,15 @@ public class CoursePersistenceAndTenantIsolationRegressionTest {
         // Option C Universal Guard: Course must exist in tenant
         if (courseDeptId == null) return false;
         // Option C Program Authority: Must hold perm_all OR own the program
-        return identity.hasTenantPerm("acd01.write")
-                || (programDeptId != null && identity.hasDeptPerm("acd01.write", programDeptId));
+        return identity.hasTenantPerm("acd03.write")
+                || (programDeptId != null && identity.hasDeptPerm("acd03.write", programDeptId));
     }
 
     private boolean evaluateCourseProgramMapDeletePolicy(RlsIdentity identity, UUID rowTenantId, String programDeptId, String courseDeptId) {
         if (!identity.tenantId.equals(rowTenantId)) return false;
         // Option C Program Authority for DELETE: Must hold perm_all OR own the program
-        return identity.hasTenantPerm("acd01.manage")
-                || (programDeptId != null && identity.hasDeptPerm("acd01.manage", programDeptId));
+        return identity.hasTenantPerm("acd03.manage")
+                || (programDeptId != null && identity.hasDeptPerm("acd03.manage", programDeptId));
     }
 
     /**

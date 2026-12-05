@@ -702,6 +702,7 @@ public class CourseController implements HttpHandler {
     }
 
     private void handleSearchCourses(HttpExchange exchange) throws IOException {
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
         String query = exchange.getRequestURI().getQuery();
         String dept = getQueryParam(query, "departmentId");
         String stat = getQueryParam(query, "status");
@@ -709,7 +710,7 @@ public class CourseController implements HttpHandler {
         String kw = getQueryParam(query, "keyword");
         String tag = getQueryParam(query, "tag");
 
-        List<Course> list = domainService.searchCourses(dept, stat, type, kw, tag);
+        List<Course> list = domainService.searchCourses(context, dept, stat, type, kw, tag);
         StringBuilder sb = new StringBuilder("{\"results\":[");
         for (int i = 0; i < list.size(); i++) {
             if (i > 0) sb.append(",");
@@ -723,7 +724,8 @@ public class CourseController implements HttpHandler {
     }
 
     private void handleGetCatalog(HttpExchange exchange) throws IOException {
-        List<CourseCatalogItem> catalog = domainService.getPublishedCatalog();
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        List<CourseCatalogItem> catalog = domainService.getPublishedCatalog(context);
         StringBuilder sb = new StringBuilder("{\"catalog\":[");
         for (int i = 0; i < catalog.size(); i++) {
             if (i > 0) sb.append(",");
@@ -753,14 +755,18 @@ public class CourseController implements HttpHandler {
     }
 
     private void handleCreateVersion(HttpExchange exchange, String courseId) throws IOException {
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        requireAcd03PermissionInPostgres(context, "acd03.write");
         String body = readBody(exchange);
         String summary = extract(body, "changeSummary", "New syllabus updates");
-        CourseVersion version = domainService.createNewVersion(courseId, summary, 0L);
+        CourseVersion version = domainService.createNewVersion(context, courseId, summary, 0L);
         sendJson(exchange, 201, "{\"versionId\":\"" + version.getId() + "\",\"versionNo\":" + version.getVersionNo() + ",\"status\":\"" + version.getStatus() + "\"}");
     }
 
     private void handleGetVersions(HttpExchange exchange, String courseId) throws IOException {
-        List<CourseVersion> versions = domainService.getCourseVersions(courseId);
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        requireAcd03PermissionInPostgres(context, "acd03.view");
+        List<CourseVersion> versions = domainService.getCourseVersions(context, courseId);
         StringBuilder sb = new StringBuilder("{\"versions\":[");
         for (int i = 0; i < versions.size(); i++) {
             if (i > 0) sb.append(",");
@@ -774,23 +780,29 @@ public class CourseController implements HttpHandler {
     }
 
     private void handleAddPrerequisite(HttpExchange exchange, String courseId) throws IOException {
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        requireAcd03PermissionInPostgres(context, "acd03.write");
         String body = readBody(exchange);
         String prereqId = extract(body, "prerequisiteCourseId", null);
         String type = extract(body, "relationshipType", "MANDATORY");
         String grade = extract(body, "minimumGrade", "C");
 
-        CoursePrerequisite p = domainService.addPrerequisite(courseId, prereqId, type, grade);
+        CoursePrerequisite p = domainService.addPrerequisite(context, courseId, prereqId, type, grade);
         sendJson(exchange, 201, "{\"prerequisiteId\":\"" + p.getId() + "\",\"courseId\":\"" + p.getCourseId()
                 + "\",\"prerequisiteCourseId\":\"" + p.getPrerequisiteCourseId() + "\",\"status\":\"" + p.getStatus() + "\"}");
     }
 
     private void handleRemovePrerequisite(HttpExchange exchange, String courseId, String prereqId) throws IOException {
-        domainService.removePrerequisite(courseId, prereqId);
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        requireAcd03PermissionInPostgres(context, "acd03.manage");
+        domainService.removePrerequisite(context, courseId, prereqId);
         sendJson(exchange, 200, "{\"status\":\"REMOVED\",\"prerequisiteId\":\"" + prereqId + "\"}");
     }
 
     private void handleGetPrerequisites(HttpExchange exchange, String courseId) throws IOException {
-        List<CoursePrerequisite> list = domainService.getPrerequisites(courseId);
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        requireAcd03PermissionInPostgres(context, "acd03.view");
+        List<CoursePrerequisite> list = domainService.getPrerequisites(context, courseId);
         StringBuilder sb = new StringBuilder("{\"prerequisites\":[");
         for (int i = 0; i < list.size(); i++) {
             if (i > 0) sb.append(",");
@@ -841,16 +853,22 @@ public class CourseController implements HttpHandler {
     }
 
     private void handleAddBatchOffering(HttpExchange exchange, String courseId) throws IOException {
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        requireAcd07PermissionInPostgres(context, "acd07.write");
         String body = readBody(exchange);
         String batchId = extract(body, "batchId", "BATCH_2026_A");
-        String term = extract(body, "term", "TERM_1");
+        String term = extract(body, "term", null);
         String initialStatus = extract(body, "status", null);
-        CourseBatchOffering bo = domainService.addBatchOffering(courseId, batchId, term, initialStatus);
+        UUID collegeId = resolveCollegeIdHeader(exchange);
+        CourseBatchOffering bo = domainService.addBatchOffering(context, collegeId, courseId, batchId, term,
+                initialStatus);
         sendJson(exchange, 201, "{\"offeringId\":\"" + bo.getId() + "\",\"status\":\"" + bo.getStatus() + "\"}");
     }
 
     private void handleGetBatchOfferings(HttpExchange exchange, String courseId) throws IOException {
-        List<CourseBatchOffering> list = domainService.getBatchOfferings(courseId);
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        requireAcd07PermissionInPostgres(context, "acd07.view");
+        List<CourseBatchOffering> list = domainService.getBatchOfferings(context, courseId);
         StringBuilder sb = new StringBuilder("{\"offerings\":[");
         for (int i = 0; i < list.size(); i++) {
             if (i > 0) sb.append(",");
@@ -884,15 +902,19 @@ public class CourseController implements HttpHandler {
     }
 
     private void handleSetAttendancePolicy(HttpExchange exchange, String courseId) throws IOException {
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        requireAcd03PermissionInPostgres(context, "acd03.write");
         String body = readBody(exchange);
         String minStr = extract(body, "minAttendancePercent", "75.0");
         double min = Double.parseDouble(minStr);
-        CourseAttendancePolicy p = domainService.setAttendancePolicy(courseId, min);
+        CourseAttendancePolicy p = domainService.setAttendancePolicy(context, courseId, min);
         sendJson(exchange, 200, "{\"id\":\"" + p.getId() + "\",\"minAttendancePercent\":" + p.getMinAttendancePercent() + "}");
     }
 
     private void handleGetAttendancePolicy(HttpExchange exchange, String courseId) throws IOException {
-        CourseAttendancePolicy p = domainService.getAttendancePolicy(courseId);
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        requireAcd03PermissionInPostgres(context, "acd03.view");
+        CourseAttendancePolicy p = domainService.getAttendancePolicy(context, courseId);
         if (p == null) {
             sendJson(exchange, 200, "{\"minAttendancePercent\":75.0,\"condonationAllowed\":true}");
         } else {
@@ -901,15 +923,19 @@ public class CourseController implements HttpHandler {
     }
 
     private void handleSetEvaluationPolicy(HttpExchange exchange, String courseId) throws IOException {
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        requireAcd03PermissionInPostgres(context, "acd03.write");
         String body = readBody(exchange);
         double internal = Double.parseDouble(extract(body, "internalWeightage", "40.0"));
         double external = Double.parseDouble(extract(body, "externalWeightage", "60.0"));
-        CourseEvaluationPolicy p = domainService.setEvaluationPolicy(courseId, internal, external);
+        CourseEvaluationPolicy p = domainService.setEvaluationPolicy(context, courseId, internal, external);
         sendJson(exchange, 200, "{\"id\":\"" + p.getId() + "\",\"internalWeightage\":" + p.getInternalWeightage() + ",\"externalWeightage\":" + p.getExternalWeightage() + "}");
     }
 
     private void handleGetEvaluationPolicy(HttpExchange exchange, String courseId) throws IOException {
-        CourseEvaluationPolicy p = domainService.getEvaluationPolicy(courseId);
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        requireAcd03PermissionInPostgres(context, "acd03.view");
+        CourseEvaluationPolicy p = domainService.getEvaluationPolicy(context, courseId);
         if (p == null) {
             sendJson(exchange, 200, "{\"internalWeightage\":40.0,\"externalWeightage\":60.0}");
         } else {
@@ -918,16 +944,20 @@ public class CourseController implements HttpHandler {
     }
 
     private void handleAttachDocument(HttpExchange exchange, String courseId) throws IOException {
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        requireAcd03PermissionInPostgres(context, "acd03.write");
         String body = readBody(exchange);
         String docType = extract(body, "docType", "SYLLABUS");
         String title = extract(body, "title", "Course Syllabus");
         String fileUrl = extract(body, "fileUrl", "s3://campx/courses/" + courseId + ".pdf");
-        CourseDocument doc = domainService.attachDocument(courseId, docType, title, fileUrl);
+        CourseDocument doc = domainService.attachDocument(context, courseId, docType, title, fileUrl);
         sendJson(exchange, 201, "{\"id\":\"" + doc.getId() + "\",\"title\":\"" + escape(doc.getTitle()) + "\"}");
     }
 
     private void handleGetDocuments(HttpExchange exchange, String courseId) throws IOException {
-        List<CourseDocument> list = domainService.getDocuments(courseId);
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        requireAcd03PermissionInPostgres(context, "acd03.view");
+        List<CourseDocument> list = domainService.getDocuments(context, courseId);
         StringBuilder sb = new StringBuilder("{\"documents\":[");
         for (int i = 0; i < list.size(); i++) {
             if (i > 0) sb.append(",");
@@ -1259,11 +1289,51 @@ public class CourseController implements HttpHandler {
         com.campx.academic.course.security.GatewayHmacVerifier.VerificationResult auth =
                 (com.campx.academic.course.security.GatewayHmacVerifier.VerificationResult) exchange.getAttribute("campx.auth.result");
         if (auth != null && auth.getUserId() != null) {
-            return com.campx.academic.course.security.UserSecurityContext.fromHeaders(auth.getUserId(), auth.getTenantId());
+            return com.campx.academic.course.security.UserSecurityContext.fromHeaders(
+                    auth.getUserId(), auth.getTenantId(), auth.getUserRole());
         }
         String userId = exchange.getRequestHeaders().getFirst("X-User-Id");
         String tenantId = exchange.getRequestHeaders().getFirst("X-Tenant-Id");
-        return com.campx.academic.course.security.UserSecurityContext.fromHeaders(userId, tenantId);
+        String userRole = exchange.getRequestHeaders().getFirst("X-User-Role");
+        return com.campx.academic.course.security.UserSecurityContext.fromHeaders(userId, tenantId, userRole);
+    }
+
+    private void requireAcd03PermissionInPostgres(
+            com.campx.academic.course.security.UserSecurityContext context, String permissionCode) {
+        if (!CourseDomainService.isPostgresMode()) {
+            return;
+        }
+        com.campx.academic.course.config.DatabaseConnectionManager db =
+                com.campx.academic.course.config.DatabaseConnectionManager.getInstance();
+        context.executeInTransaction(db, conn -> {
+            context.requireCourseFamilyPermission(conn, permissionCode);
+            return null;
+        });
+    }
+
+    private void requireAcd07PermissionInPostgres(
+            com.campx.academic.course.security.UserSecurityContext context, String permissionCode) {
+        if (!CourseDomainService.isPostgresMode()) {
+            return;
+        }
+        com.campx.academic.course.config.DatabaseConnectionManager db =
+                com.campx.academic.course.config.DatabaseConnectionManager.getInstance();
+        context.executeInTransaction(db, conn -> {
+            context.requirePermission(conn, permissionCode);
+            return null;
+        });
+    }
+
+    private UUID resolveCollegeIdHeader(HttpExchange exchange) {
+        String collegeIdRaw = exchange.getRequestHeaders().getFirst("X-College-Id");
+        if (collegeIdRaw == null || collegeIdRaw.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(collegeIdRaw.trim());
+        } catch (IllegalArgumentException e) {
+            throw new CourseException(400, "ACD_INVALID_COLLEGE_ID", "X-College-Id must be a UUID");
+        }
     }
 
     private String readBody(HttpExchange exchange) throws IOException {

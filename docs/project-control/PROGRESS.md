@@ -1,7 +1,70 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-05 (DEV demo personas + owner defaults + delegation close-out; local commits; not pushed)
+**Updated:** 2026-12-05 (ACD Wave D COMPLETE / PASS — G-RAM-01 + supervisor verified; no commit/push)
+
+## ACD Wave D — Monitoring & Analytics + capacity gate (05-12-2026)
+
+**Authorized by:** owner one-pass Wave D IMPLEMENT prompt + “RAM is free now, you run the remaining”. DEV only; **no commit**; **not pushed**.
+
+| Item | Result |
+|---|---|
+| Overall | **COMPLETE / PASS** — `docs/reports/ACD_WAVE_D_IMPLEMENTATION_CLOSURE_REPORT.md` |
+| ACD-10 | College `/college/academic-analytics`; `acd10.view` on PG dashboards; G-EXP-01 export fail-closed; headed demo PASS |
+| Suites | Analytics targeted Maven EXIT=0; `tsc --noEmit` 0 |
+| Stitch | Project `11332964713137795863` — `docs/design/stitch/acd-wave-d/INDEX.md` |
+| G-RAM-01 | **PASS** — free RAM 4.06 GB at supervised start; +8084/8089/8090/8091 supervised; calendar kill→respawn; stop cleaned ports (`ACD_WAVE_D_G_RAM_01_CAPACITY.md`) |
+| Waves A–C | Unchanged COMPLETE / PASS |
+
+## ACD Wave C — DEV COLLEGE_ADMIN grants (05-12-2026)
+
+**Authorized by:** owner “Authorize Dev Grants”. DEV `azulbaxszsqxymqmlwfe` only; **no commit**; **not pushed**.
+
+| Item | Result |
+|---|---|
+| Role | Tenant `a000…0001` `COLLEGE_ADMIN` |
+| Keys | `acd01.write/manage`, `acd09.write/manage`, `lms07.view|view.all|view.own|write|write.own|manage|review` |
+| Evidence | `docs/demos/ACD-WAVE-C-CALENDAR/DEV_GRANTS.md` |
+| Demos | Calendar + LR headed PASS; creates visible in UI; DB rows `…749493` / `…736093` |
+
+## ACD college desks — Gateway Bearer JWT fix (05-12-2026)
+
+**Authorized by:** owner “yes fix that” after HTTP 401 diagnosis. DEV only; **no commit**; **not pushed**.
+
+| Item | Result |
+|---|---|
+| Root cause | ACD BFFs/SSR used `X-User-*` without `Authorization: Bearer` → Gateway 401 |
+| Fix | Six desks (`courses`…`learning-resources`) use `fetchFromGateway` / JWT from test-session |
+| LR enum | Create default + BFF zod → Java `ResourceType` (`REFERENCE_LINK`); HTTP link skips mime checks |
+| Verify | `tsc --noEmit` 0; headed Wave C demos PASS after grants |
+| Post-fix UI | **No HTTP 401**; creates succeed with grants |
+
+## ACD Wave C — Academic Calendar + Learning Resources (05-12-2026)
+
+**Authorized by:** owner one-pass Wave C IMPLEMENT prompt. DEV only; **no commit**; **not pushed**.
+
+| Item | Result |
+|---|---|
+| Overall | **COMPLETE / PASS** — `docs/reports/ACD_WAVE_C_IMPLEMENTATION_CLOSURE_REPORT.md` |
+| Calendar (ACD-07) | PG on `core.calendars*` + `acd.calendar_terms`; G-CAL-01 `acd01`/`acd09` split; `/college/academic-calendar`; demo PASS |
+| Learning Resources (ACD-08) | PG on `lms.resources`; G-LR-01 `lms07.*`; `/college/learning-resources`; demo PASS |
+| Suites | Calendar + LR Maven SUCCESS (live PG Calendar 2/2, LR 3/3); `tsc --noEmit` clean |
+| Stitch | Project `13444990894092674507` — `docs/design/stitch/acd-wave-c/INDEX.md` |
+| Deferred | R04 cutover; Kafka; Wave E (supervisor 8084/8089/8090/8091 now in Wave D) |
+| Waves A/B | Unchanged COMPLETE / PASS; gates not reopened |
+
+## ACD Wave B — Curriculum + Assessment (05-12-2026)
+
+**Authorized by:** owner one-pass Wave B IMPLEMENT prompt. DEV only; **no commit**; **not pushed**.
+
+| Item | Result |
+|---|---|
+| Overall | **COMPLETE / PASS** — `docs/reports/ACD_WAVE_B_IMPLEMENTATION_CLOSURE_REPORT.md` |
+| Curriculum | PG on `acd.curricula*`; G-AUTH-02 CURRICULUM; `/college/curricula`; demo PASS |
+| Assessment | PG on `assessment_*`; G-AUTH-02 ASSESSMENT/`acd09.*`; `/college/assessments`; demo PASS |
+| Suites | Curriculum 51/51; Assessment 23/23; live PG 2/2 each; `tsc --noEmit` clean |
+| Deferred | Rubrics/CO-PO tables; assessment status CHECK DRAFT/ACTIVE/RETIRED; R04 cutover; Kafka; Wave C |
+| Wave A | Unchanged COMPLETE / PASS; G-CRS-01/02 not reopened |
 
 ## DEV demo personas + owner defaults + delegation close-out (05-12-2026)
 

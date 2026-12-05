@@ -667,23 +667,35 @@ public class AnalyticsDomainService {
     // =========================================================================
 
     public Map<String, Object> getCollegeAdminDashboard(String tenantId, String period) {
-        UUID tId = parseUuidSafe(tenantId, "a0000000-0000-0000-0000-000000000001");
-        UserSecurityContext ctx = new UserSecurityContext(null, tId, "COLLEGE_ADMIN");
+        return getCollegeAdminDashboard(tenantId, null, "COLLEGE_ADMIN", period);
+    }
+
+    public Map<String, Object> getCollegeAdminDashboard(String tenantId, String userId, String userRole, String period) {
+        UserSecurityContext ctx = buildDashboardContext(tenantId, userId, userRole != null ? userRole : "COLLEGE_ADMIN", null);
         return dashboardRepository.getCollegeAdminDashboard(ctx, period);
     }
 
     public Map<String, Object> getFacultyDashboard(String tenantId, String userId) {
-        UUID tId = parseUuidSafe(tenantId, "a0000000-0000-0000-0000-000000000001");
-        UUID uId = parseUuidSafe(userId, null);
-        UserSecurityContext ctx = new UserSecurityContext(uId, tId, "FACULTY");
+        UserSecurityContext ctx = buildDashboardContext(tenantId, userId, "FACULTY", null);
         return dashboardRepository.getFacultyDashboard(ctx);
     }
 
     public Map<String, Object> getHodDashboard(String tenantId, String departmentId, String userId) {
+        UserSecurityContext ctx = buildDashboardContext(tenantId, userId, "HOD", departmentId);
+        return dashboardRepository.getHodDashboard(ctx, departmentId);
+    }
+
+    private UserSecurityContext buildDashboardContext(String tenantId, String userId, String role, String departmentId) {
+        if (isPostgresMode()) {
+            return UserSecurityContext.fromHeaders(userId, tenantId, role, departmentId);
+        }
         UUID tId = parseUuidSafe(tenantId, "a0000000-0000-0000-0000-000000000001");
         UUID uId = parseUuidSafe(userId, null);
-        UserSecurityContext ctx = new UserSecurityContext(uId, tId, "HOD", departmentId);
-        return dashboardRepository.getHodDashboard(ctx, departmentId);
+        return new UserSecurityContext(uId, tId, role, departmentId);
+    }
+
+    private boolean isPostgresMode() {
+        return dashboardRepository instanceof PostgresAnalyticsDashboardRepository;
     }
 
     public Map<String, Object> getPlatformAdminDashboard() {
@@ -938,11 +950,16 @@ public class AnalyticsDomainService {
 
     public ReportJob createExport(ReportType reportType, ReportFormat format, Map<String, String> filters,
                                   String tenantId, String requesterId, String requesterRole, String correlationId) {
-        // Enforce export policy: Students & Parents restricted unless explicitly permitted
-        if ("STUDENT".equalsIgnoreCase(requesterRole) || "PARENT".equalsIgnoreCase(requesterRole)) {
-            throw new AnalyticsForbiddenException("Students and parents are restricted from requesting asynchronous bulk exports");
-        }
+        // G-EXP-01: export fail-closed for ALL roles until a separate matrix capability decision.
+        // View (acd10.view) does not authorize export; do not invent acd10.export.
+        throw new AnalyticsForbiddenException(
+                "Analytics export is fail-closed for all roles until a matrix capability decision (G-EXP-01). View does not authorize export.",
+                "ACD10_ANALYTICS_EXPORT_DISABLED");
+    }
 
+    /** Retained for unit tests of legacy worker path; production createExport is fail-closed. */
+    public ReportJob createExportUnchecked(ReportType reportType, ReportFormat format, Map<String, String> filters,
+                                    String tenantId, String requesterId, String requesterRole, String correlationId) {
         // Validate format
         if (format == null) {
             format = ReportFormat.CSV;
@@ -998,11 +1015,15 @@ public class AnalyticsDomainService {
     }
 
     public ReportJob getExportJob(String jobId, String tenantId, String requesterId, String requesterRole) {
-        return exportService.getJob(jobId, tenantId, requesterId, requesterRole);
+        throw new AnalyticsForbiddenException(
+                "Analytics export is fail-closed for all roles until a matrix capability decision (G-EXP-01).",
+                "ACD10_ANALYTICS_EXPORT_DISABLED");
     }
 
     public String downloadExport(String jobId, String tenantId, String requesterId, String requesterRole, String correlationId) {
-        return exportService.downloadArtifact(jobId, tenantId, requesterId, requesterRole, correlationId);
+        throw new AnalyticsForbiddenException(
+                "Analytics export is fail-closed for all roles until a matrix capability decision (G-EXP-01).",
+                "ACD10_ANALYTICS_EXPORT_DISABLED");
     }
 
     public List<ReportDefinition> getReportDefinitions() {

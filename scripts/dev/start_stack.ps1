@@ -1,4 +1,4 @@
-# scripts/dev/start_stack.ps1
+﻿# scripts/dev/start_stack.ps1
 $ErrorActionPreference = "Stop"
 
 $baseDir = "D:\CampXSync\CampXSync_V2.0"
@@ -34,7 +34,8 @@ catch {
 }
 
 # 2. Stop old listeners on core + academic ports
-$targetPorts = @(8080, 8081, 8093, 8098, 8096, 8083, 8085, 8086, 8087, 8088, 8092, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 3000)
+# Wave D G-RAM-01: include Curriculum 8084, Calendar 8089, Learning Resources 8090, Assessment 8091
+$targetPorts = @(8080, 8081, 8093, 8098, 8096, 8083, 8084, 8085, 8086, 8087, 8088, 8089, 8090, 8091, 8092, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 3000)
 foreach ($p in $targetPorts) {
     $conns = Get-NetTCPConnection -LocalPort $p -ErrorAction SilentlyContinue
     if ($conns) {
@@ -100,7 +101,7 @@ if (Test-Path "$iadm01Dir\classpath.txt") {
     Write-Host "IADM-01 launched with PID $($iadm01Proc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "IADM-01 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "IADM-01 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3a1b. Launch IADM-02 Platform Configuration on port 8100
@@ -121,7 +122,7 @@ if (Test-Path "$iadm02Dir\classpath.txt") {
     Write-Host "IADM-02 launched with PID $($iadm02Proc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "IADM-02 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "IADM-02 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3a1c. Launch IADM-03 Identity & Access Governance on port 8101
@@ -142,7 +143,7 @@ if (Test-Path "$iadm03Dir\classpath.txt") {
     Write-Host "IADM-03 launched with PID $($iadm03Proc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "IADM-03 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "IADM-03 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3a1d. Launch IADM-04 Billing & Entitlements on port 8102
@@ -163,7 +164,7 @@ if (Test-Path "$iadm04Dir\classpath.txt") {
     Write-Host "IADM-04 launched with PID $($iadm04Proc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "IADM-04 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "IADM-04 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3a1e. Launch IADM-05 Data Governance & Privacy on port 8103
@@ -184,7 +185,7 @@ if (Test-Path "$iadm05Dir\classpath.txt") {
     Write-Host "IADM-05 launched with PID $($iadm05Proc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "IADM-05 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "IADM-05 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3a1f. Launch IADM-06 Platform Analytics & Usage Insights on port 8104
@@ -205,7 +206,7 @@ if (Test-Path "$iadm06Dir\classpath.txt") {
     Write-Host "IADM-06 launched with PID $($iadm06Proc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "IADM-06 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "IADM-06 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3a1g. Launch IADM-07 Security & Compliance Governance on port 8105
@@ -226,7 +227,7 @@ if (Test-Path "$iadm07Dir\classpath.txt") {
     Write-Host "IADM-07 launched with PID $($iadm07Proc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "IADM-07 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "IADM-07 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3a1h. Launch IADM-08 Audit, Health & Operations Oversight on port 8106
@@ -247,7 +248,7 @@ if (Test-Path "$iadm08Dir\classpath.txt") {
     Write-Host "IADM-08 launched with PID $($iadm08Proc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "IADM-08 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "IADM-08 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3a1i. Launch CADM-01 College Profile & Configuration on port 8107
@@ -269,7 +270,7 @@ if (Test-Path "$cadm01Dir\classpath.txt") {
     Write-Host "CADM-01 launched with PID $($cadm01Proc.Id) (IADM-02 lookup base=$($env:CAMPX_IADM02_BASE_URL))" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "CADM-01 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "CADM-01 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3a1j. Launch CADM-02 User Management on port 8108
@@ -290,7 +291,7 @@ if (Test-Path "$cadm02Dir\classpath.txt") {
     Write-Host "CADM-02 launched with PID $($cadm02Proc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "CADM-02 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "CADM-02 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3a1k. Launch CADM-03 Roles & Access on port 8109
@@ -316,7 +317,7 @@ if (Test-Path "$cadm03Dir\classpath.txt") {
     Write-Host "CADM-03 launched with PID $($cadm03Proc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "CADM-03 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "CADM-03 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3a1l. Launch CADM-04 Student & Faculty Directory on port 8110
@@ -342,7 +343,7 @@ if (Test-Path "$cadm04Dir\classpath.txt") {
     Write-Host "CADM-04 launched with PID $($cadm04Proc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "CADM-04 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "CADM-04 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3a1m. Launch CADM-05 Campus Resources & Operations on port 8111
@@ -368,7 +369,7 @@ if (Test-Path "$cadm05Dir\classpath.txt") {
     Write-Host "CADM-05 launched with PID $($cadm05Proc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "CADM-05 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "CADM-05 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3a1n. Launch CADM-06 Reporting & Analytics on port 8112
@@ -396,7 +397,7 @@ if (Test-Path "$cadm06Dir\classpath.txt") {
     Write-Host "CADM-06 launched with PID $($cadm06Proc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "CADM-06 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "CADM-06 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # Path C + STM-07 IAM role port client base (student-service)
@@ -457,7 +458,7 @@ if (Test-Path "$crsDir\classpath.txt") {
     Write-Host "ACD-01 launched with PID $($crsProc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "ACD-01 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "ACD-01 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3b3. Launch ACD-04 Batch Management Service on port 8086 (startup-script only)
@@ -478,7 +479,7 @@ if (Test-Path "$batchDir\classpath.txt") {
     Write-Host "ACD-04 launched with PID $($batchProc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "ACD-04 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "ACD-04 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3b4. Launch ACD-05 Timetable Management Service on port 8087 (startup-script only)
@@ -499,7 +500,7 @@ if (Test-Path "$ttDir\classpath.txt") {
     Write-Host "ACD-05 launched with PID $($ttProc.Id)" -ForegroundColor DarkGray
 }
 else {
-    Write-Host "ACD-05 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+    Write-Host "ACD-05 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 3c. Launch ACD-03 Subject Management Service on port 8085
@@ -537,6 +538,90 @@ $attProc = Start-Process -FilePath "java" -ArgumentList @(
 ) -WorkingDirectory $attDir -RedirectStandardOutput "$logDir\acd-06.log" -RedirectStandardError "$logDir\acd-06.err" -WindowStyle Minimized -PassThru
 
 Write-Host "ACD-06 launched with PID $($attProc.Id)" -ForegroundColor DarkGray
+
+# 3d2. Launch ACD-02 Curriculum Management Service on port 8084 (Wave D / G-RAM-01)
+Write-Host "Starting ACD-02 Curriculum Management Service on port 8084 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$curDir = "$baseDir\services\academic-services\curriculum-service"
+if (Test-Path "$curDir\classpath.txt") {
+    $curCp = (Get-Content "$curDir\classpath.txt" -Raw).Trim()
+    $curProc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-cp",
+        "target\classes;$curCp",
+        "com.campx.academic.curriculum.CurriculumManagementApplication",
+        "8084"
+    ) -WorkingDirectory $curDir -RedirectStandardOutput "$logDir\acd-02.log" -RedirectStandardError "$logDir\acd-02.err" -WindowStyle Minimized -PassThru
+    Write-Host "ACD-02 launched with PID $($curProc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "ACD-02 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
+}
+
+# 3d3. Launch ACD-07 Academic Calendar Service on port 8089 (Wave D / G-RAM-01)
+Write-Host "Starting ACD-07 Academic Calendar Service on port 8089 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$calDir = "$baseDir\services\academic-services\academic-calendar-service"
+if (Test-Path "$calDir\classpath.txt") {
+    $calCp = (Get-Content "$calDir\classpath.txt" -Raw).Trim()
+    $calProc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-cp",
+        "target\classes;$calCp",
+        "com.campx.academic.calendar.AcademicCalendarApplication",
+        "8089"
+    ) -WorkingDirectory $calDir -RedirectStandardOutput "$logDir\acd-07.log" -RedirectStandardError "$logDir\acd-07.err" -WindowStyle Minimized -PassThru
+    Write-Host "ACD-07 launched with PID $($calProc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "ACD-07 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
+}
+
+# 3d4. Launch ACD-08 Learning Resources Service on port 8090 (Wave D / G-RAM-01)
+Write-Host "Starting ACD-08 Learning Resources Service on port 8090 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$lrDir = "$baseDir\services\lms-services\learning-resource-service"
+if (Test-Path "$lrDir\classpath.txt") {
+    $lrCp = (Get-Content "$lrDir\classpath.txt" -Raw).Trim()
+    $lrProc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-cp",
+        "target\classes;$lrCp",
+        "com.campx.academic.resource.LearningResourceApplication",
+        "8090"
+    ) -WorkingDirectory $lrDir -RedirectStandardOutput "$logDir\acd-08.log" -RedirectStandardError "$logDir\acd-08.err" -WindowStyle Minimized -PassThru
+    Write-Host "ACD-08 launched with PID $($lrProc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "ACD-08 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
+}
+
+# 3d5. Launch ACD-09 Assessment Mapping Service on port 8091 (Wave D / G-RAM-01)
+Write-Host "Starting ACD-09 Assessment Mapping Service on port 8091 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$asmDir = "$baseDir\services\academic-services\assessment-mapping-service"
+if (Test-Path "$asmDir\classpath.txt") {
+    $asmCp = (Get-Content "$asmDir\classpath.txt" -Raw).Trim()
+    $asmProc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-cp",
+        "target\classes;$asmCp",
+        "com.campx.academic.assessment.AssessmentMappingApplication",
+        "8091"
+    ) -WorkingDirectory $asmDir -RedirectStandardOutput "$logDir\acd-09.log" -RedirectStandardError "$logDir\acd-09.err" -WindowStyle Minimized -PassThru
+    Write-Host "ACD-09 launched with PID $($asmProc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "ACD-09 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
+}
 
 # 3e. Launch ACD-10 Reporting & Analytics Service on port 8092
 Write-Host "Starting ACD-10 Reporting & Analytics Service on port 8092 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
@@ -602,12 +687,16 @@ $batchReady = $false
 $ttReady = $false
 $subjReady = $false
 $attReady = $false
+$curReady = $false
+$calReady = $false
+$lrReady = $false
+$asmReady = $false
 $anlReady = $false
 $gwReady = $false
 $feReady = $false
-$timeout = [DateTime]::Now.AddSeconds(90)
+$timeout = [DateTime]::Now.AddSeconds(120)
 
-while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or -not $stuReady -or -not $lifeReady -or -not $crsReady -or -not $batchReady -or -not $ttReady -or -not $subjReady -or -not $attReady -or -not $anlReady -or -not $gwReady -or -not $feReady)) {
+while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or -not $stuReady -or -not $lifeReady -or -not $crsReady -or -not $batchReady -or -not $ttReady -or -not $subjReady -or -not $attReady -or -not $curReady -or -not $calReady -or -not $lrReady -or -not $asmReady -or -not $anlReady -or -not $gwReady -or -not $feReady)) {
     Start-Sleep -Seconds 2
 
     if (-not $iamReady) {
@@ -720,6 +809,84 @@ while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or 
         catch {}
     }
 
+    if (-not $curReady) {
+        if (-not (Test-Path "$curDir\classpath.txt")) {
+            $curReady = $true
+        }
+        else {
+            try {
+                $r = Invoke-WebRequest -Uri "http://127.0.0.1:8084/actuator/health" -UseBasicParsing -TimeoutSec 2 -ErrorAction SilentlyContinue
+                if ($r -and ($r.StatusCode -eq 200 -or $r.StatusCode -eq 401 -or $r.StatusCode -eq 403)) {
+                    $curReady = $true
+                    Write-Host "[+] Curriculum / ACD-02 (8084) is HEALTHY" -ForegroundColor Green
+                }
+            }
+            catch {
+                $code = $null
+                if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
+                if ($code -eq 401 -or $code -eq 403) {
+                    $curReady = $true
+                    Write-Host "[+] Curriculum / ACD-02 (8084) is UP (auth challenge)" -ForegroundColor Green
+                }
+            }
+        }
+    }
+
+    if (-not $calReady) {
+        if (-not (Test-Path "$calDir\classpath.txt")) {
+            $calReady = $true
+        }
+        else {
+            try {
+                $r = Invoke-WebRequest -Uri "http://127.0.0.1:8089/actuator/health" -UseBasicParsing -TimeoutSec 2 -ErrorAction SilentlyContinue
+                if ($r -and $r.StatusCode -eq 200) {
+                    $calReady = $true
+                    Write-Host "[+] Academic Calendar / ACD-07 (8089) is HEALTHY" -ForegroundColor Green
+                }
+            }
+            catch {}
+        }
+    }
+
+    if (-not $lrReady) {
+        if (-not (Test-Path "$lrDir\classpath.txt")) {
+            $lrReady = $true
+        }
+        else {
+            try {
+                $r = Invoke-WebRequest -Uri "http://127.0.0.1:8090/actuator/health" -UseBasicParsing -TimeoutSec 2 -ErrorAction SilentlyContinue
+                if ($r -and $r.StatusCode -eq 200) {
+                    $lrReady = $true
+                    Write-Host "[+] Learning Resources / ACD-08 (8090) is HEALTHY" -ForegroundColor Green
+                }
+            }
+            catch {}
+        }
+    }
+
+    if (-not $asmReady) {
+        if (-not (Test-Path "$asmDir\classpath.txt")) {
+            $asmReady = $true
+        }
+        else {
+            try {
+                $r = Invoke-WebRequest -Uri "http://127.0.0.1:8091/actuator/health" -UseBasicParsing -TimeoutSec 2 -ErrorAction SilentlyContinue
+                if ($r -and ($r.StatusCode -eq 200 -or $r.StatusCode -eq 401 -or $r.StatusCode -eq 403)) {
+                    $asmReady = $true
+                    Write-Host "[+] Assessment Mapping / ACD-09 (8091) is HEALTHY" -ForegroundColor Green
+                }
+            }
+            catch {
+                $code = $null
+                if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
+                if ($code -eq 401 -or $code -eq 403) {
+                    $asmReady = $true
+                    Write-Host "[+] Assessment Mapping / ACD-09 (8091) is UP (auth challenge)" -ForegroundColor Green
+                }
+            }
+        }
+    }
+
     if (-not $anlReady) {
         try {
             $r = Invoke-WebRequest -Uri "http://127.0.0.1:8092/metrics" -UseBasicParsing -TimeoutSec 2 -ErrorAction SilentlyContinue
@@ -767,7 +934,8 @@ else {
 Write-Host "`n[Daemon] Supervisor keeping services alive with active health watchdog..." -ForegroundColor Cyan
 
 function Ensure-Service([int]$port, [scriptblock]$startBlock, [string]$name) {
-    $conn = Get-NetTCPConnection -LocalPort $port -ErrorAction SilentlyContinue
+    # Only Listen counts as healthy — TIME_WAIT/FinWait after a kill must not block respawn.
+    $conn = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
     if (-not $conn) {
         Write-Host "[Watchdog] Port $port ($name) is down. Launching..." -ForegroundColor Yellow
         & $startBlock
@@ -884,6 +1052,58 @@ while ($true) {
             "com.campx.academic.attendance.AttendanceManagementApplication", "8088"
         ) -WorkingDirectory $attDir -RedirectStandardOutput "$logDir\acd-06.log" -RedirectStandardError "$logDir\acd-06.err" -WindowStyle Minimized
     } "Attendance Service"
+
+    # Watch Curriculum Service (8084) — Wave D
+    if (Test-Path "$curDir\classpath.txt") {
+        Ensure-Service 8084 {
+            Start-Process -FilePath "java" -ArgumentList @(
+                "-Xms32m", "-Xmx96m",
+                "-Dcampx.persistence.mode=postgres",
+                "-Dcampx.internal.auth.enabled=true",
+                "-cp", "target\classes;$curCp",
+                "com.campx.academic.curriculum.CurriculumManagementApplication", "8084"
+            ) -WorkingDirectory $curDir -RedirectStandardOutput "$logDir\acd-02.log" -RedirectStandardError "$logDir\acd-02.err" -WindowStyle Minimized
+        } "Curriculum Management"
+    }
+
+    # Watch Academic Calendar Service (8089) — Wave D
+    if (Test-Path "$calDir\classpath.txt") {
+        Ensure-Service 8089 {
+            Start-Process -FilePath "java" -ArgumentList @(
+                "-Xms32m", "-Xmx96m",
+                "-Dcampx.persistence.mode=postgres",
+                "-Dcampx.internal.auth.enabled=true",
+                "-cp", "target\classes;$calCp",
+                "com.campx.academic.calendar.AcademicCalendarApplication", "8089"
+            ) -WorkingDirectory $calDir -RedirectStandardOutput "$logDir\acd-07.log" -RedirectStandardError "$logDir\acd-07.err" -WindowStyle Minimized
+        } "Academic Calendar"
+    }
+
+    # Watch Learning Resources Service (8090) — Wave D
+    if (Test-Path "$lrDir\classpath.txt") {
+        Ensure-Service 8090 {
+            Start-Process -FilePath "java" -ArgumentList @(
+                "-Xms32m", "-Xmx96m",
+                "-Dcampx.persistence.mode=postgres",
+                "-Dcampx.internal.auth.enabled=true",
+                "-cp", "target\classes;$lrCp",
+                "com.campx.academic.resource.LearningResourceApplication", "8090"
+            ) -WorkingDirectory $lrDir -RedirectStandardOutput "$logDir\acd-08.log" -RedirectStandardError "$logDir\acd-08.err" -WindowStyle Minimized
+        } "Learning Resources"
+    }
+
+    # Watch Assessment Mapping Service (8091) — Wave D
+    if (Test-Path "$asmDir\classpath.txt") {
+        Ensure-Service 8091 {
+            Start-Process -FilePath "java" -ArgumentList @(
+                "-Xms32m", "-Xmx96m",
+                "-Dcampx.persistence.mode=postgres",
+                "-Dcampx.internal.auth.enabled=true",
+                "-cp", "target\classes;$asmCp",
+                "com.campx.academic.assessment.AssessmentMappingApplication", "8091"
+            ) -WorkingDirectory $asmDir -RedirectStandardOutput "$logDir\acd-09.log" -RedirectStandardError "$logDir\acd-09.err" -WindowStyle Minimized
+        } "Assessment Mapping"
+    }
 
     # Watch Analytics Service (8092)
     Ensure-Service 8092 {

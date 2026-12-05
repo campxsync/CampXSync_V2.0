@@ -2,6 +2,9 @@ package com.campx.academic.resource.service;
 
 import com.campx.academic.resource.exception.*;
 import com.campx.academic.resource.model.ResourceModels.*;
+import com.campx.academic.resource.repository.PostgresResourceRepository;
+import com.campx.academic.resource.repository.ResourceRepository;
+import com.campx.academic.resource.security.UserSecurityContext;
 import com.campx.logger.CampXLogger;
 import com.campx.logger.CampXLoggerFactory;
 
@@ -26,6 +29,10 @@ public class ResourceDomainService {
 
     private static final CampXLogger logger = CampXLoggerFactory.getLogger(ResourceDomainService.class);
 
+    private final ResourceRepository resourceRepository;
+    private UserSecurityContext securityContext;
+    private String collegeIdHint;
+
     // Primary Collections
     private final Map<String, LearningResource> resourcesById = new ConcurrentHashMap<>();
     private final Map<String, LearningResource> resourcesByTenantAndCode = new ConcurrentHashMap<>();
@@ -46,8 +53,52 @@ public class ResourceDomainService {
     private final MetricsCollector metricsCollector = MetricsCollector.getInstance();
 
     public ResourceDomainService() {
+        this(resolveRepository());
+    }
+
+    public ResourceDomainService(ResourceRepository resourceRepository) {
+        this.resourceRepository = resourceRepository;
         // Seed default API keys for external integration
         apiKeys.put("CAMPX-RES-KEY-2026", new ApiKeyRecord("KEY-1", "CAMPX-RES-KEY-2026", "TENANT-001", "Standard integration key"));
+    }
+
+    private static ResourceRepository resolveRepository() {
+        if (isPostgresMode()) {
+            try {
+                return new PostgresResourceRepository();
+            } catch (Exception e) {
+                logger.error("Failed to initialize PostgresResourceRepository: {}", e.getMessage(), e);
+            }
+        }
+        return null;
+    }
+
+    private static boolean isPostgresMode() {
+        String mode = System.getProperty("campx.persistence.mode");
+        if (mode == null || mode.trim().isEmpty()) {
+            mode = System.getenv("CAMPX_PERSISTENCE_MODE");
+        }
+        return mode != null && "postgres".equalsIgnoreCase(mode.trim());
+    }
+
+    private boolean usePostgres() {
+        // Require explicit mode so unit tests stay in-memory even if a prior live test set the repository.
+        return resourceRepository != null && isPostgresMode();
+    }
+
+    public void setSecurityContext(UserSecurityContext securityContext) {
+        this.securityContext = securityContext;
+    }
+
+    public void setCollegeIdHint(String collegeIdHint) {
+        this.collegeIdHint = collegeIdHint;
+    }
+
+    private UserSecurityContext requireSecurityContext() {
+        if (securityContext == null) {
+            throw ResourceSecurityException.unauthorized("Missing trusted security context for resource operation");
+        }
+        return securityContext;
     }
 
     // ==========================================
@@ -60,6 +111,17 @@ public class ResourceDomainService {
     public synchronized LearningResource createResource(CreateResourceRequest req, String tenantId,
                                                         String userId, String userRole,
                                                         String idempotencyKey, String correlationId) {
+        if (usePostgres()) {
+            if ((req.campusId == null || req.campusId.trim().isEmpty())
+                    && collegeIdHint != null && !collegeIdHint.trim().isEmpty()) {
+                req.campusId = collegeIdHint.trim();
+            }
+            validationEngine.validateCreateResource(req);
+            LearningResource created = resourceRepository.create(requireSecurityContext(), req);
+            metricsCollector.recordRegistration();
+            logger.info("[ResourceDomainService] Postgres created resource {}", created.getId());
+            return created;
+        }
         // 1. Idempotency Check (US-040)
         String reqHash = calculateRequestHash(req);
         if (idempotencyKey != null && !idempotencyKey.trim().isEmpty()) {
@@ -285,6 +347,13 @@ public class ResourceDomainService {
     public synchronized LearningResource publishResource(String resourceId, PublishResourceRequest req,
                                                          String tenantId, String userId,
                                                          String userRole, String correlationId) {
+        if (usePostgres()) {
+            LearningResource published = resourceRepository.updateStatus(
+                    requireSecurityContext(), resourceId, ResourceStatus.PUBLISHED.name());
+            metricsCollector.recordPublication();
+            logger.info("[ResourceDomainService] Postgres published resource {}", resourceId);
+            return published;
+        }
         LearningResource resource = getResourceById(resourceId);
         verifyTenant(resource, tenantId);
 
@@ -351,6 +420,12 @@ public class ResourceDomainService {
     public synchronized LearningResource archiveResource(String resourceId, String tenantId,
                                                          String userId, String userRole,
                                                          String reason, String correlationId) {
+        if (usePostgres()) {
+            LearningResource archived = resourceRepository.softArchive(requireSecurityContext(), resourceId);
+            metricsCollector.recordArchive();
+            logger.info("[ResourceDomainService] Postgres archived resource {}", resourceId);
+            return archived;
+        }
         LearningResource resource = getResourceById(resourceId);
         verifyTenant(resource, tenantId);
 
@@ -459,6 +534,11 @@ public class ResourceDomainService {
     // ==========================================
 
     public LearningResource getResourceById(String resourceId) {
+        if (usePostgres()) {
+            return resourceRepository.findById(requireSecurityContext(), resourceId)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Learning resource not found with ID: " + resourceId));
+        }
         LearningResource res = resourcesById.get(resourceId);
         if (res == null) {
             throw new ResourceNotFoundException("Learning resource not found with ID: " + resourceId);
@@ -466,9 +546,21 @@ public class ResourceDomainService {
         return res;
     }
 
+    public List<LearningResource> listResources(String statusFilter, int limit) {
+        if (usePostgres()) {
+            return resourceRepository.listByTenant(requireSecurityContext(), statusFilter, limit);
+        }
+        return new ArrayList<>(resourcesById.values());
+    }
+
     public List<LearningResource> searchResources(ResourceSearchFilter filter, String tenantId,
                                                   String userId, String userRole, String deptId,
                                                   String batchId, String progId) {
+        if (usePostgres()) {
+            int limit = filter != null && filter.limit > 0 ? filter.limit : 50;
+            String status = filter != null ? filter.status : null;
+            return resourceRepository.listByTenant(requireSecurityContext(), status, limit);
+        }
         List<LearningResource> matches = queryService.search(resourcesById.values(), filter, tenantId);
 
         // Filter out unpublished resources for students (US-017)

@@ -17,11 +17,28 @@
     <name>CampXSync Assessment Mapping Service (ACD-09)</name>
     <description>Authoritative Academic Assessment Structure Definition, Component Weightage Management, Outcome Mapping (CO/PO/LO), Versioning, Audit Trail, and Outbox Event Dispatch for CampXSync ERP</description>
 
+    <properties>
+        <postgresql.version>42.7.3</postgresql.version>
+        <hikaricp.version>4.0.3</hikaricp.version>
+    </properties>
+
     <dependencies>
         <!-- Platform Logger Integration -->
         <dependency>
             <groupId>com.campx.platform</groupId>
             <artifactId>campx-logger</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>${postgresql.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>${hikaricp.version}</version>
         </dependency>
 
         <!-- Testing -->

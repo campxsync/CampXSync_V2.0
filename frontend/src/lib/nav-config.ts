@@ -11,6 +11,7 @@ import {
   BookOpen,
   FileText,
   Link2,
+  BarChart3,
   LucideIcon,
 } from 'lucide-react';
 import { UserRole } from './auth/resolve-role';
@@ -78,8 +79,13 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'Faculty Roster', href: '/college/faculty', icon: Users },
     { title: 'Student Roster', href: '/college/students', icon: GraduationCap },
     { title: 'Timetable', href: '/college/timetable', icon: Calendar },
+    { title: 'Courses', href: '/college/courses', icon: BookOpen },
+    { title: 'Subjects', href: '/college/subjects', icon: GraduationCap },
+    { title: 'Curricula', href: '/college/curricula', icon: BookOpen },
+    { title: 'Assessments', href: '/college/assessments', icon: GraduationCap },
     { title: 'Batches & Subjects', href: '/college/batches', icon: Layers },
     { title: 'Attendance', href: '/college/attendance', icon: ClipboardCheck },
+    { title: 'Academic Analytics', href: '/college/academic-analytics', icon: BarChart3 },
     { title: 'Audit Log', href: '/college/audit', icon: History },
   ],
   /** R31 Registrar — STM operational desks + CADM-02 view-only User Administration (D10/D12d). */

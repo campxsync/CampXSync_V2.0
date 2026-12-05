@@ -1,0 +1,94 @@
+{
+  "storyId": "ACD-WAVE-A-COURSES",
+  "title": "College Courses desk — Wave A headed demo",
+  "slowMo": 400,
+  "seedSql": [
+    {
+      "query": "INSERT INTO acd.courses (id, tenant_id, department_id, code, name, description, level, credits, status, metadata, created_at, updated_at, row_version) SELECT 'c0a11e00-0000-4000-8000-00000000aa01'::uuid, 'a0000000-0000-0000-0000-000000000001'::uuid, d.id, 'WAV-A-CRS-01', 'Wave A Demo Course', 'Headed demo seed', '100', 3.0, 'ACTIVE', '{}'::jsonb, now(), now(), 1 FROM core.departments d WHERE d.tenant_id = 'a0000000-0000-0000-0000-000000000001' AND d.deleted_at IS NULL ORDER BY d.created_at ASC LIMIT 1 ON CONFLICT DO NOTHING"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Authenticate College Admin",
+      "description": "College Admin opens a development test session and lands on the Courses desk",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=college_admin&returnTo=/college/courses",
+      "highlight": null
+    },
+    {
+      "title": "Courses Desk Loaded",
+      "description": "Courses heading and manager render for the college desk",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-courses-heading\"]",
+      "highlight": "[data-testid=\"college-courses-heading\"]",
+      "timeout": 20000
+    },
+    {
+      "title": "Manager Visible",
+      "description": "Courses manager surface is present with search and table",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-courses-manager\"]",
+      "highlight": "[data-testid=\"college-courses-manager\"]"
+    },
+    {
+      "title": "Table Visible",
+      "description": "Courses table is visible (seeded or empty state)",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-courses-table\"]",
+      "highlight": "[data-testid=\"college-courses-table\"]"
+    },
+    {
+      "title": "Search Interaction",
+      "description": "Operator types into the courses search field",
+      "action": "fill",
+      "selector": "[data-testid=\"college-courses-search\"]",
+      "value": "WAV-A",
+      "highlight": "[data-testid=\"college-courses-search\"]"
+    },
+    {
+      "title": "Open Create Form",
+      "description": "Operator opens the create-course form",
+      "action": "click",
+      "selector": "[data-testid=\"college-courses-create\"]",
+      "highlight": "[data-testid=\"college-courses-create\"]"
+    },
+    {
+      "title": "Fill Course Code",
+      "description": "Enter a new course code for create attempt",
+      "action": "fill",
+      "selector": "[data-testid=\"college-courses-create-code\"]",
+      "value": "WAV-A-UI-{{DEMO_TAG}}",
+      "highlight": "[data-testid=\"college-courses-create-code\"]"
+    },
+    {
+      "title": "Fill Course Name",
+      "description": "Enter a course name for create attempt",
+      "action": "fill",
+      "selector": "[data-testid=\"college-courses-create-name\"]",
+      "value": "Wave A UI Demo Course",
+      "highlight": "[data-testid=\"college-courses-create-name\"]"
+    },
+    {
+      "title": "Submit Create",
+      "description": "Submit create; R04 temporary desk may succeed via deviation or show denied/error for write",
+      "action": "click",
+      "selector": "button:has-text(\"Save\")",
+      "highlight": null
+    },
+    {
+      "title": "Post-Create UI State",
+      "description": "After create, either denied banner, validation/error alert, or refreshed table remains visible",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-courses-manager\"]",
+      "highlight": "[data-testid=\"college-courses-manager\"]",
+      "timeout": 15000
+    },
+    {
+      "title": "DB Seed Still Present",
+      "description": "Seeded Wave A demo course remains readable in DEV under the test tenant",
+      "action": "db_check",
+      "query": "SELECT id FROM acd.courses WHERE tenant_id = 'a0000000-0000-0000-0000-000000000001' AND code = 'WAV-A-CRS-01' AND deleted_at IS NULL",
+      "minCount": 1
+    }
+  ]
+}

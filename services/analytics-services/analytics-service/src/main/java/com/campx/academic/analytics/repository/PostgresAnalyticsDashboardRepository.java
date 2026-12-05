@@ -25,21 +25,10 @@ public class PostgresAnalyticsDashboardRepository implements AnalyticsDashboardR
     }
 
     private void applyRlsContext(Connection conn, UserSecurityContext context) throws SQLException {
-        if (context == null || context.getTenantId() == null) {
-            return;
+        if (context == null) {
+            throw new IllegalArgumentException("Security context is required for analytics dashboard reads");
         }
-        try (Statement stmt = conn.createStatement()) {
-            String claims = String.format("{\"sub\":\"%s\",\"role\":\"authenticated\",\"tenant_id\":\"%s\",\"app_metadata\":{\"tenant_id\":\"%s\"}}",
-                    context.getUserId() != null ? context.getUserId() : UUID.randomUUID(),
-                    context.getTenantId(),
-                    context.getTenantId());
-            stmt.execute(String.format("SELECT set_config('request.jwt.claims', '%s', true)", claims));
-            stmt.execute(String.format("SELECT set_config('request.jwt.claim.tenant_id', '%s', true)", context.getTenantId()));
-            if (context.getUserId() != null) {
-                stmt.execute(String.format("SELECT set_config('request.jwt.claim.sub', '%s', true)", context.getUserId()));
-            }
-            stmt.execute("SELECT set_config('request.jwt.claim.role', 'authenticated', true)");
-        }
+        context.applyClaimsAndRole(conn);
     }
 
     @Override
@@ -48,10 +37,16 @@ public class PostgresAnalyticsDashboardRepository implements AnalyticsDashboardR
         if (context == null || context.getTenantId() == null) {
             throw new IllegalArgumentException("Tenant context is required for college admin dashboard");
         }
+        if (context.getUserId() == null) {
+            throw new IllegalArgumentException("Authenticated user ID is required for college admin dashboard");
+        }
         UUID tenantId = context.getTenantId();
 
         try (Connection conn = connectionManager.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
             applyRlsContext(conn, context);
+            context.requireAcD10Permission(conn, "acd10.view");
 
             // 1. Overall Headline KPIs
             int studentCount = 0;
@@ -294,6 +289,15 @@ public class PostgresAnalyticsDashboardRepository implements AnalyticsDashboardR
             result.put("period", period != null ? period : "2026-27");
             result.put("asOf", java.time.Instant.now().toString());
 
+            conn.commit();
+            } catch (Exception e) {
+                try { conn.rollback(); } catch (SQLException ignored) {}
+                if (e instanceof RuntimeException) throw (RuntimeException) e;
+                logger.error("Failed to fetch college admin dashboard: {}", e.getMessage(), e);
+                throw new RuntimeException("Database error loading college admin dashboard: " + e.getMessage(), e);
+            } finally {
+                try { conn.setAutoCommit(true); } catch (SQLException ignored) {}
+            }
         } catch (SQLException e) {
             logger.error("Failed to fetch college admin dashboard: {}", e.getMessage(), e);
             throw new RuntimeException("Database error loading college admin dashboard: " + e.getMessage(), e);
@@ -312,7 +316,10 @@ public class PostgresAnalyticsDashboardRepository implements AnalyticsDashboardR
         UUID userId = context.getUserId();
 
         try (Connection conn = connectionManager.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
             applyRlsContext(conn, context);
+            context.requireAcD10Permission(conn, "acd10.view");
 
             // Determine current ISO day of week (1=Monday ... 7=Sunday)
             LocalDate today = LocalDate.now();
@@ -459,6 +466,15 @@ public class PostgresAnalyticsDashboardRepository implements AnalyticsDashboardR
             result.put("missedSessions", missedSessions);
             result.put("asOf", java.time.Instant.now().toString());
 
+            conn.commit();
+            } catch (Exception e) {
+                try { conn.rollback(); } catch (SQLException ignored) {}
+                if (e instanceof RuntimeException) throw (RuntimeException) e;
+                logger.error("Failed to fetch faculty dashboard: {}", e.getMessage(), e);
+                throw new RuntimeException("Database error loading faculty dashboard: " + e.getMessage(), e);
+            } finally {
+                try { conn.setAutoCommit(true); } catch (SQLException ignored) {}
+            }
         } catch (SQLException e) {
             logger.error("Failed to fetch faculty dashboard: {}", e.getMessage(), e);
             throw new RuntimeException("Database error loading faculty dashboard: " + e.getMessage(), e);

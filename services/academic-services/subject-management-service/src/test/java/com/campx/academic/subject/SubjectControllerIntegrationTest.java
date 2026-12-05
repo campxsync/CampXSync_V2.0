@@ -5,6 +5,7 @@ import com.campx.academic.subject.server.SubjectServer;
 import com.campx.academic.subject.service.SubjectDomainService;
 import com.campx.logger.CampXLoggerFactory;
 import org.junit.AfterClass;
+import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -28,12 +29,23 @@ public class SubjectControllerIntegrationTest {
     private static SubjectDomainService domainService;
     private static final int TEST_PORT = 8097;
     private static final String BASE_URL = "http://localhost:" + TEST_PORT;
+    private static final String TEST_TENANT_ID = "a0000000-0000-0000-0000-000000000001";
+    private static final String TEST_USER_ID = "ba77b8f7-ab32-46bd-85d2-5aade3526880";
 
     @BeforeClass
     public static void startServer() throws Exception {
+        System.setProperty("campx.internal.auth.enabled", "false");
         domainService = new SubjectDomainService();
         server = new SubjectServer(TEST_PORT, domainService);
         server.start();
+    }
+
+    @Before
+    public void resetPerTestState() {
+        if (server != null && server.getController() != null) {
+            server.getController().getRateLimiter().reset();
+        }
+        domainService.registerActiveDepartment("DEPT-CA");
     }
 
     @AfterClass
@@ -68,7 +80,8 @@ public class SubjectControllerIntegrationTest {
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("X-Trace-Id", "TRACE-SUB-HTTP-001");
-        conn.setRequestProperty("X-Tenant-Id", "TENANT-001");
+        conn.setRequestProperty("X-Tenant-Id", TEST_TENANT_ID);
+        conn.setRequestProperty("X-User-Id", TEST_USER_ID);
         conn.setRequestProperty("X-User-Role", "ACADEMIC_ADMIN");
 
         try (OutputStream os = conn.getOutputStream()) {
@@ -111,6 +124,8 @@ public class SubjectControllerIntegrationTest {
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("X-User-Role", "ACADEMIC_ADMIN");
+        conn.setRequestProperty("X-Tenant-Id", TEST_TENANT_ID);
+        conn.setRequestProperty("X-User-Id", TEST_USER_ID);
 
         try (OutputStream os = conn.getOutputStream()) {
             os.write(payload.getBytes(StandardCharsets.UTF_8));
@@ -144,6 +159,8 @@ public class SubjectControllerIntegrationTest {
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("GET");
         conn.setRequestProperty("X-User-Role", "PARENT");
+        conn.setRequestProperty("X-Tenant-Id", TEST_TENANT_ID);
+        conn.setRequestProperty("X-User-Id", TEST_USER_ID);
 
         assertEquals(200, conn.getResponseCode());
         String resp = readResponse(conn);
@@ -172,6 +189,7 @@ public class SubjectControllerIntegrationTest {
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("X-User-Role", "STUDENT"); // Student cannot create
+        applyIdentityHeaders(conn);
 
         try (OutputStream os = conn.getOutputStream()) {
             os.write(payload.getBytes(StandardCharsets.UTF_8));
@@ -204,6 +222,7 @@ public class SubjectControllerIntegrationTest {
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("GET");
         conn.setRequestProperty("X-User-Role", "AUDITOR");
+        applyIdentityHeaders(conn);
 
         assertEquals(200, conn.getResponseCode());
         String histResp = readResponse(conn);
@@ -221,6 +240,7 @@ public class SubjectControllerIntegrationTest {
         HttpURLConnection getConn = (HttpURLConnection) getUrl.openConnection();
         getConn.setRequestMethod("GET");
         getConn.setRequestProperty("X-API-Key", "campx_test_key_123");
+        getConn.setRequestProperty("X-Tenant-Id", TEST_TENANT_ID);
 
         assertEquals(200, getConn.getResponseCode());
 
@@ -231,6 +251,7 @@ public class SubjectControllerIntegrationTest {
         postConn.setDoOutput(true);
         postConn.setRequestProperty("Content-Type", "application/json");
         postConn.setRequestProperty("X-API-Key", "campx_test_key_123");
+        postConn.setRequestProperty("X-Tenant-Id", TEST_TENANT_ID);
 
         try (OutputStream os = postConn.getOutputStream()) {
             os.write("{}".getBytes(StandardCharsets.UTF_8));
@@ -264,6 +285,7 @@ public class SubjectControllerIntegrationTest {
         HttpURLConnection delConn = (HttpURLConnection) delUrl.openConnection();
         delConn.setRequestMethod("DELETE");
         delConn.setRequestProperty("X-User-Role", "ACADEMIC_ADMIN");
+        applyIdentityHeaders(delConn);
 
         assertEquals(409, delConn.getResponseCode());
         String err = readResponse(delConn);
@@ -274,6 +296,7 @@ public class SubjectControllerIntegrationTest {
         HttpURLConnection deactConn = (HttpURLConnection) deactUrl.openConnection();
         deactConn.setRequestMethod("POST");
         deactConn.setRequestProperty("X-User-Role", "ACADEMIC_ADMIN");
+        applyIdentityHeaders(deactConn);
 
         assertEquals(200, deactConn.getResponseCode());
     }
@@ -305,6 +328,7 @@ public class SubjectControllerIntegrationTest {
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("GET");
         conn.setRequestProperty("X-User-Role", "ACADEMIC_ADMIN");
+        applyIdentityHeaders(conn);
 
         assertEquals(400, conn.getResponseCode());
         String resp = readResponse(conn);
@@ -323,6 +347,7 @@ public class SubjectControllerIntegrationTest {
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("X-User-Role", "ACADEMIC_ADMIN");
+        applyIdentityHeaders(conn);
 
         String payload = "{\"status\":\"COMPLETELY_INVALID_STATUS\",\"reason\":\"testing\"}";
         try (OutputStream os = conn.getOutputStream()) {
@@ -361,6 +386,7 @@ public class SubjectControllerIntegrationTest {
         HttpURLConnection pubConn1 = (HttpURLConnection) pubUrl.openConnection();
         pubConn1.setRequestMethod("POST");
         pubConn1.setRequestProperty("X-User-Role", "ACADEMIC_ADMIN");
+        applyIdentityHeaders(pubConn1);
         pubConn1.setRequestProperty("Idempotency-Key", "IDEMP-KEY-PUB-V2");
         assertEquals(200, pubConn1.getResponseCode());
         String pubResp1 = readResponse(pubConn1);
@@ -369,6 +395,7 @@ public class SubjectControllerIntegrationTest {
         HttpURLConnection pubConn2 = (HttpURLConnection) pubUrl.openConnection();
         pubConn2.setRequestMethod("POST");
         pubConn2.setRequestProperty("X-User-Role", "ACADEMIC_ADMIN");
+        applyIdentityHeaders(pubConn2);
         pubConn2.setRequestProperty("Idempotency-Key", "IDEMP-KEY-PUB-V2");
         assertEquals(200, pubConn2.getResponseCode());
         String pubResp2 = readResponse(pubConn2);
@@ -382,16 +409,16 @@ public class SubjectControllerIntegrationTest {
     @Test
     public void testRateLimitingReturns429() throws Exception {
         // Fast burst using dedicated user key to exhaust quota
-        String burstUser = "burst-tester-" + System.currentTimeMillis();
         boolean hit429 = false;
         long retryAfter = 0;
+        String burstUserId = "c0000000-0000-0000-0000-000000000099";
 
         for (int i = 0; i < 150; i++) {
             URL url = new URL(BASE_URL + "/api/v1/subjects/catalog");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("GET");
-            conn.setRequestProperty("X-User-Id", burstUser);
-            conn.setRequestProperty("X-Tenant-Id", "TENANT-BURST");
+            conn.setRequestProperty("X-User-Id", burstUserId);
+            conn.setRequestProperty("X-Tenant-Id", TEST_TENANT_ID);
             conn.setRequestProperty("X-User-Role", "STUDENT");
 
             int code = conn.getResponseCode();
@@ -578,8 +605,9 @@ public class SubjectControllerIntegrationTest {
      */
     @Test
     public void testVersionDiffHttp() throws Exception {
+        String diffCode = "SD" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
         String subResp = postHttp("/api/v1/academics/subjects", "{"
-                + "\"subjectCode\":\"SUB-HTTP-DIFF\","
+                + "\"subjectCode\":\"" + diffCode + "\","
                 + "\"name\":\"Artificial Intelligence\","
                 + "\"departmentId\":\"DEPT-CA\","
                 + "\"subjectType\":\"CORE\","
@@ -602,28 +630,30 @@ public class SubjectControllerIntegrationTest {
 
     @Test
     public void testDynamicDepartmentSyncViaHttp() throws Exception {
-        String syncNewDept = "{\"eventType\":\"DepartmentCreated\",\"departmentId\":\"DEPT-GENETICS\"}";
+        String deptId = "DEPT-GEN-" + Integer.toHexString((int) (System.nanoTime() & 0xffff));
+        String syncNewDept = "{\"eventType\":\"DepartmentCreated\",\"departmentId\":\"" + deptId + "\"}";
         postHttp("/api/v1/subjects/events/department-sync", syncNewDept, "ACADEMIC_ADMIN", 200);
 
+        String genCode = "GN" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
         String createPayload = "{"
-                + "\"subjectCode\":\"GEN-101\","
+                + "\"subjectCode\":\"" + genCode + "\","
                 + "\"name\":\"Introduction to Genetics\","
-                + "\"departmentId\":\"DEPT-GENETICS\","
+                + "\"departmentId\":\"" + deptId + "\","
                 + "\"subjectType\":\"CORE\","
                 + "\"classification\":\"THEORY\","
                 + "\"credits\":3.0,"
                 + "\"contactHours\":45.0"
                 + "}";
         String created = postHttp("/api/v1/academics/subjects", createPayload, "ACADEMIC_ADMIN", 201);
-        assertTrue(created.contains("GEN-101"));
+        assertTrue(created.contains(genCode));
 
-        String deactDept = "{\"eventType\":\"DepartmentDeactivated\",\"departmentId\":\"DEPT-GENETICS\"}";
+        String deactDept = "{\"eventType\":\"DepartmentDeactivated\",\"departmentId\":\"" + deptId + "\"}";
         postHttp("/api/v1/subjects/events/department-sync", deactDept, "ACADEMIC_ADMIN", 200);
 
         String createPayload2 = "{"
                 + "\"subjectCode\":\"GEN-102\","
                 + "\"name\":\"Advanced Genetics\","
-                + "\"departmentId\":\"DEPT-GENETICS\","
+                + "\"departmentId\":\"" + deptId + "\","
                 + "\"subjectType\":\"CORE\","
                 + "\"classification\":\"THEORY\","
                 + "\"credits\":3.0,"
@@ -633,6 +663,11 @@ public class SubjectControllerIntegrationTest {
     }
 
     // Helper utilities
+    private void applyIdentityHeaders(HttpURLConnection conn) {
+        conn.setRequestProperty("X-Tenant-Id", TEST_TENANT_ID);
+        conn.setRequestProperty("X-User-Id", TEST_USER_ID);
+    }
+
     private String postHttp(String path, String payload, String role, int expectedStatus) throws Exception {
         URL url = new URL(BASE_URL + path);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -640,6 +675,7 @@ public class SubjectControllerIntegrationTest {
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("X-User-Role", role);
+        applyIdentityHeaders(conn);
 
         try (OutputStream os = conn.getOutputStream()) {
             os.write(payload.getBytes(StandardCharsets.UTF_8));
@@ -656,6 +692,7 @@ public class SubjectControllerIntegrationTest {
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("X-User-Role", role);
+        applyIdentityHeaders(conn);
 
         try (OutputStream os = conn.getOutputStream()) {
             os.write(payload.getBytes(StandardCharsets.UTF_8));
@@ -670,6 +707,7 @@ public class SubjectControllerIntegrationTest {
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("GET");
         conn.setRequestProperty("X-User-Role", role);
+        applyIdentityHeaders(conn);
 
         assertEquals(expectedStatus, conn.getResponseCode());
         return readResponse(conn);
@@ -680,6 +718,7 @@ public class SubjectControllerIntegrationTest {
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("DELETE");
         conn.setRequestProperty("X-User-Role", role);
+        applyIdentityHeaders(conn);
 
         assertEquals(expectedStatus, conn.getResponseCode());
         return readResponse(conn);

@@ -48,8 +48,15 @@ $services = @(
     @{ Name = "Lifecycle Service (STM-04)"; Port = 8096; HealthUrl = "http://127.0.0.1:8096/health"; AcceptAuthChallenge = $true },
     @{ Name = "Guardian Service (STM-05)"; Port = 8097; HealthUrl = "http://127.0.0.1:8097/health"; AcceptAuthChallenge = $true },
     @{ Name = "Document Service (STM-06)"; Port = 8098; HealthUrl = "http://127.0.0.1:8098/health"; AcceptAuthChallenge = $true },
+    @{ Name = "Course Management (ACD-01)"; Port = 8083; HealthUrl = "http://127.0.0.1:8083/actuator/health"; AcceptAuthChallenge = $true },
+    @{ Name = "Curriculum Service (ACD-02)"; Port = 8084; HealthUrl = "http://127.0.0.1:8084/actuator/health"; AcceptAuthChallenge = $true },
     @{ Name = "Subject Service (ACD-03)"; Port = 8085; HealthUrl = "http://127.0.0.1:8085/metrics"; AcceptAuthChallenge = $false },
+    @{ Name = "Batch Management (ACD-04)"; Port = 8086; HealthUrl = "http://127.0.0.1:8086/actuator/health"; AcceptAuthChallenge = $false },
+    @{ Name = "Timetable Management (ACD-05)"; Port = 8087; HealthUrl = "http://127.0.0.1:8087/actuator/health"; AcceptAuthChallenge = $false },
     @{ Name = "Attendance Service (ACD-06)"; Port = 8088; HealthUrl = "http://127.0.0.1:8088/metrics"; AcceptAuthChallenge = $false },
+    @{ Name = "Academic Calendar (ACD-07)"; Port = 8089; HealthUrl = "http://127.0.0.1:8089/actuator/health"; AcceptAuthChallenge = $false },
+    @{ Name = "Learning Resources (ACD-08)"; Port = 8090; HealthUrl = "http://127.0.0.1:8090/actuator/health"; AcceptAuthChallenge = $false },
+    @{ Name = "Assessment Mapping (ACD-09)"; Port = 8091; HealthUrl = "http://127.0.0.1:8091/actuator/health"; AcceptAuthChallenge = $true },
     @{ Name = "Analytics Service (ACD-10)"; Port = 8092; HealthUrl = "http://127.0.0.1:8092/metrics"; AcceptAuthChallenge = $false }
 )
 

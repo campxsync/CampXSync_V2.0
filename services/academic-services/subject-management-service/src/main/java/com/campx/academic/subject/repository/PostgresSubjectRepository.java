@@ -32,6 +32,10 @@ public class PostgresSubjectRepository implements SubjectRepository {
         this.connectionManager = connectionManager;
     }
 
+    public DatabaseConnectionManager getConnectionManager() {
+        return connectionManager;
+    }
+
     @Override
     public Subject createSubject(UserSecurityContext context, Subject subject) {
         if (context == null || context.getTenantId() == null) {

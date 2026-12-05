@@ -37,4 +37,31 @@ public class CourseSecurityException extends CourseException {
         return new CourseSecurityException(403, "ACD_FORBIDDEN",
                 "Role [" + role + "] is forbidden from performing action: " + action);
     }
+
+    /**
+     * Creates an HTTP 403 when {@code iam.has_permission} denies the requested key.
+     *
+     * @param permissionCode permission key that was required
+     * @return new CourseSecurityException
+     */
+    public static CourseSecurityException permissionDenied(String permissionCode) {
+        return new CourseSecurityException(403, "ACD_FORBIDDEN",
+                "Missing or denied permission: " + permissionCode);
+    }
+
+    /**
+     * G-AUTH-02: permission key is outside the Course Management {@code acd03.*} family.
+     */
+    public static CourseSecurityException wrongPermissionFamily(String permissionCode) {
+        return new CourseSecurityException(403, "ACD_WRONG_PERMISSION_FAMILY",
+                "Course Management requires acd03.* permission keys; rejected: " + permissionCode);
+    }
+
+    /**
+     * G-AUTH-02: Curriculum-typed operation must not authorize Course endpoints.
+     */
+    public static CourseSecurityException wrongResourceType(String attempted) {
+        return new CourseSecurityException(403, "ACD_WRONG_RESOURCE_TYPE",
+                "Course Management requires resource type COURSE; rejected: " + attempted);
+    }
 }

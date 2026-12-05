@@ -325,34 +325,33 @@ public class AnalyticsDomainServiceTest {
     // 9. Export Lifecycle & Auditing (US-040..047)
     // =========================================================================
 
-    @Test
-    public void testCreateAndDownloadExport() throws InterruptedException {
-        ReportJob job = service.createExport(ReportType.ATTENDANCE_SUMMARY, ReportFormat.CSV,
+    @Test(expected = AnalyticsForbiddenException.class)
+    public void testAdminExportFailClosed_GExp01() {
+        service.createExport(ReportType.ATTENDANCE_SUMMARY, ReportFormat.CSV,
                 Collections.emptyMap(), "INST-001", "admin-1", "ACADEMIC_ADMIN", "CORR-EXP");
-        assertNotNull(job);
-        assertNotNull(job.getJobId());
+    }
 
-        // Wait brief moment for async worker to complete
-        Thread.sleep(150);
-
-        ReportJob completed = service.getExportJob(job.getJobId(), "INST-001", "admin-1", "ACADEMIC_ADMIN");
-        assertEquals(JobStatus.COMPLETED, completed.getStatus());
-        assertNotNull(completed.getOutputRef());
-        assertTrue(completed.getFileSize() > 0);
-
-        // Download artifact
-        String content = service.downloadExport(job.getJobId(), "INST-001", "admin-1", "ACADEMIC_ADMIN", "CORR-EXP");
-        assertNotNull(content);
-        assertTrue(content.contains("present"));
-
-        // Verify audit log exists
-        List<AuditLogEntry> logs = service.getExportService().getAuditLogs("INST-001");
-        assertFalse(logs.isEmpty());
+    @Test(expected = AnalyticsForbiddenException.class)
+    public void testCollegeAdminExportFailClosed_GExp01() {
+        service.createExport(ReportType.ATTENDANCE_SUMMARY, ReportFormat.CSV,
+                Collections.emptyMap(), "INST-001", "ca-1", "COLLEGE_ADMIN", "CORR-EXP");
     }
 
     @Test(expected = AnalyticsForbiddenException.class)
     public void testStudentExportRestricted() {
         service.createExport(ReportType.ATTENDANCE_SUMMARY, ReportFormat.CSV,
                 Collections.emptyMap(), "INST-001", "stu-1", "STUDENT", "CORR-EXP");
+    }
+
+    @Test
+    public void testLegacyExportWorkerStillFunctionsUnchecked() throws InterruptedException {
+        ReportJob job = service.createExportUnchecked(ReportType.ATTENDANCE_SUMMARY, ReportFormat.CSV,
+                Collections.emptyMap(), "INST-001", "admin-1", "ACADEMIC_ADMIN", "CORR-EXP");
+        assertNotNull(job);
+        assertNotNull(job.getJobId());
+        Thread.sleep(150);
+        // Public getExportJob is fail-closed; inspect via export service directly
+        ReportJob completed = service.getExportService().getJob(job.getJobId(), "INST-001", "admin-1", "ACADEMIC_ADMIN");
+        assertEquals(JobStatus.COMPLETED, completed.getStatus());
     }
 }

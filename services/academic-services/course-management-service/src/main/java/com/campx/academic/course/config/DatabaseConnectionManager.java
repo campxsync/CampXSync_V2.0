@@ -85,6 +85,8 @@ public class DatabaseConnectionManager implements AutoCloseable {
         hikariConfig.setIdleTimeout(config.getIdleTimeoutMs());
         hikariConfig.setMaxLifetime(config.getMaxLifetimeMs());
         hikariConfig.setPoolName(config.getPoolName());
+        // Supabase transaction pooler: disable server-side prepared statement cache
+        hikariConfig.addDataSourceProperty("prepareThreshold", "0");
 
         this.dataSource = new HikariDataSource(hikariConfig);
         this.initialized = true;

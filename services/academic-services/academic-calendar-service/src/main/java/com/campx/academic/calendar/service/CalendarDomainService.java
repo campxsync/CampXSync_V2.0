@@ -2,6 +2,9 @@ package com.campx.academic.calendar.service;
 
 import com.campx.academic.calendar.exception.*;
 import com.campx.academic.calendar.model.CalendarModels.*;
+import com.campx.academic.calendar.repository.CalendarRepository;
+import com.campx.academic.calendar.repository.PostgresCalendarRepository;
+import com.campx.academic.calendar.security.UserSecurityContext;
 import com.campx.logger.CampXLogger;
 import com.campx.logger.CampXLoggerFactory;
 import com.campx.logger.context.LogContext;
@@ -22,6 +25,10 @@ import java.util.stream.Collectors;
 public class CalendarDomainService {
 
     private static final CampXLogger logger = CampXLoggerFactory.getLogger(CalendarDomainService.class);
+
+    private final CalendarRepository calendarRepository;
+    private UserSecurityContext securityContext;
+    private String collegeIdHint;
 
     // =========================================================================
     // Core Domain State Stores (Thread-Safe Concurrent Storage)
@@ -68,8 +75,63 @@ public class CalendarDomainService {
     }
 
     public CalendarDomainService(CalendarValidationEngine validationEngine) {
+        this(validationEngine, resolveRepository());
+    }
+
+    public CalendarDomainService(CalendarValidationEngine validationEngine, CalendarRepository calendarRepository) {
         this.validationEngine = validationEngine != null ? validationEngine : new CalendarValidationEngine();
+        this.calendarRepository = calendarRepository;
         seedDefaultApiKeys();
+    }
+
+    private static CalendarRepository resolveRepository() {
+        if (isPostgresMode()) {
+            try {
+                return new PostgresCalendarRepository();
+            } catch (Exception e) {
+                logger.error("Failed to initialize PostgresCalendarRepository: {}", e.getMessage(), e);
+            }
+        }
+        return null;
+    }
+
+    private static boolean isPostgresMode() {
+        String mode = System.getProperty("campx.persistence.mode");
+        if (mode == null || mode.trim().isEmpty()) {
+            mode = System.getenv("CAMPX_PERSISTENCE_MODE");
+        }
+        return mode != null && "postgres".equalsIgnoreCase(mode.trim());
+    }
+
+    private boolean usePostgres() {
+        // Require explicit mode so unit tests stay in-memory even if a prior live test set the repository.
+        return calendarRepository != null && isPostgresMode();
+    }
+
+    public void setSecurityContext(UserSecurityContext securityContext) {
+        this.securityContext = securityContext;
+    }
+
+    public void setCollegeIdHint(String collegeIdHint) {
+        this.collegeIdHint = collegeIdHint;
+    }
+
+    private UserSecurityContext requireSecurityContext() {
+        if (securityContext == null) {
+            throw CalendarSecurityException.unauthorized("Missing trusted security context for calendar operation");
+        }
+        return securityContext;
+    }
+
+    private java.util.UUID resolveCollegeIdForPersist(CreateCalendarRequest req) {
+        String raw = req != null && req.collegeId != null && !req.collegeId.trim().isEmpty()
+                ? req.collegeId.trim()
+                : collegeIdHint;
+        if (raw == null && req != null && req.institutionId != null) {
+            raw = PostgresCalendarRepository.parseOptionalUuid(req.institutionId) != null
+                    ? req.institutionId.trim() : null;
+        }
+        return PostgresCalendarRepository.parseOptionalUuid(raw);
     }
 
     private void seedDefaultApiKeys() {
@@ -84,6 +146,12 @@ public class CalendarDomainService {
     // =========================================================================
 
     public AcademicCalendar createCalendar(CreateCalendarRequest req, String tenantId, String userId, String userRole) {
+        if (usePostgres()) {
+            java.util.UUID collegeId = resolveCollegeIdForPersist(req);
+            java.util.UUID academicYearId = req != null
+                    ? PostgresCalendarRepository.parseOptionalUuid(req.academicYearId) : null;
+            return calendarRepository.createCalendar(requireSecurityContext(), req, collegeId, academicYearId);
+        }
         if (failClosedOnDependencyOutage) {
             throw new CalendarDependencyUnavailableException("Configuration service unavailable. Calendar setup blocked.");
         }
@@ -135,6 +203,10 @@ public class CalendarDomainService {
     }
 
     public AcademicCalendar getCalendar(String calendarId, String tenantId) {
+        if (usePostgres()) {
+            return calendarRepository.findById(requireSecurityContext(), calendarId)
+                    .orElseThrow(() -> new CalendarNotFoundException("Academic calendar not found: " + calendarId));
+        }
         AcademicCalendar cal = calendars.get(calendarId);
         if (cal == null || (tenantId != null && !tenantId.equalsIgnoreCase(cal.getTenantId()))) {
             throw new CalendarNotFoundException("Academic calendar not found: " + calendarId);
@@ -143,6 +215,14 @@ public class CalendarDomainService {
     }
 
     public List<AcademicCalendar> listCalendars(String tenantId, String campusId, String academicYear, CalendarStatus status) {
+        if (usePostgres()) {
+            java.util.UUID collegeFilter = PostgresCalendarRepository.parseOptionalUuid(collegeIdHint);
+            if (collegeFilter == null) {
+                collegeFilter = PostgresCalendarRepository.parseOptionalUuid(campusId);
+            }
+            java.util.UUID ayFilter = PostgresCalendarRepository.parseOptionalUuid(academicYear);
+            return calendarRepository.listCalendars(requireSecurityContext(), collegeFilter, ayFilter, status, 100);
+        }
         String tId = tenantId != null ? tenantId : "TENANT-001";
         return calendars.values().stream()
                 .filter(c -> tId.equalsIgnoreCase(c.getTenantId()))
@@ -154,6 +234,9 @@ public class CalendarDomainService {
     }
 
     public AcademicCalendar updateCalendar(String calendarId, UpdateCalendarRequest req, String tenantId, String userId, String userRole) {
+        if (usePostgres()) {
+            return calendarRepository.updateCalendar(requireSecurityContext(), calendarId, req);
+        }
         AcademicCalendar cal = getCalendar(calendarId, tenantId);
 
         // Immutability check (US-004, US-029)
@@ -183,6 +266,9 @@ public class CalendarDomainService {
     }
 
     public AcademicCalendar cancelCalendar(String calendarId, String tenantId, String userId, String userRole, String reason) {
+        if (usePostgres()) {
+            return calendarRepository.updateStatus(requireSecurityContext(), calendarId, CalendarStatus.CANCELLED, false);
+        }
         AcademicCalendar cal = getCalendar(calendarId, tenantId);
 
         if (cal.getStatus() != CalendarStatus.DRAFT && cal.getStatus() != CalendarStatus.REJECTED) {
@@ -205,6 +291,9 @@ public class CalendarDomainService {
     // =========================================================================
 
     public CalendarTerm addTerm(String calendarId, AddTermRequest req, String tenantId, String userId, String userRole) {
+        if (usePostgres()) {
+            return calendarRepository.createTerm(requireSecurityContext(), calendarId, req);
+        }
         AcademicCalendar cal = getCalendar(calendarId, tenantId);
 
         if (cal.getStatus() != CalendarStatus.DRAFT && cal.getStatus() != CalendarStatus.REJECTED) {
@@ -260,6 +349,9 @@ public class CalendarDomainService {
     }
 
     public List<CalendarTerm> getCalendarTerms(String calendarId, String tenantId) {
+        if (usePostgres()) {
+            return calendarRepository.listTerms(requireSecurityContext(), calendarId);
+        }
         String tId = tenantId != null ? tenantId : "TENANT-001";
         return terms.values().stream()
                 .filter(t -> tId.equalsIgnoreCase(t.getTenantId()) && calendarId.equals(t.getCalendarId()))
@@ -317,6 +409,9 @@ public class CalendarDomainService {
     // =========================================================================
 
     public CalendarEvent addEvent(String calendarId, AddEventRequest req, String tenantId, String userId, String userRole) {
+        if (usePostgres()) {
+            return calendarRepository.createEvent(requireSecurityContext(), calendarId, req);
+        }
         AcademicCalendar cal = getCalendar(calendarId, tenantId);
 
         if (cal.getStatus() == CalendarStatus.PUBLISHED || cal.getStatus() == CalendarStatus.SUPERSEDED || cal.getStatus() == CalendarStatus.CANCELLED) {
@@ -376,6 +471,18 @@ public class CalendarDomainService {
     }
 
     public List<CalendarEvent> getCalendarEvents(String calendarId, String tenantId, String fromDate, String toDate, String eventType, String termId) {
+        if (usePostgres()) {
+            List<CalendarEvent> all = calendarRepository.listEvents(requireSecurityContext(), calendarId);
+            if (fromDate == null && toDate == null && eventType == null && termId == null) {
+                return all;
+            }
+            return all.stream()
+                    .filter(e -> termId == null || termId.equals(e.getTermId()))
+                    .filter(e -> eventType == null || e.getEventType().name().equalsIgnoreCase(eventType))
+                    .filter(e -> fromDate == null || e.getEndDate() == null || e.getEndDate().compareTo(fromDate) >= 0)
+                    .filter(e -> toDate == null || e.getStartDate() == null || e.getStartDate().compareTo(toDate) <= 0)
+                    .collect(Collectors.toList());
+        }
         String tId = tenantId != null ? tenantId : "TENANT-001";
         return events.values().stream()
                 .filter(e -> tId.equalsIgnoreCase(e.getTenantId()) && calendarId.equals(e.getCalendarId()))
@@ -520,6 +627,10 @@ public class CalendarDomainService {
     }
 
     public synchronized AcademicCalendar publishCalendar(String calendarId, PublishCalendarRequest req, String tenantId, String userId, String userRole) {
+        if (usePostgres()) {
+            return calendarRepository.updateStatus(requireSecurityContext(), calendarId,
+                    CalendarStatus.PUBLISHED, true);
+        }
         AcademicCalendar cal = getCalendar(calendarId, tenantId);
 
         // Publication prerequisite: Must be APPROVED (US-026, FR-06)

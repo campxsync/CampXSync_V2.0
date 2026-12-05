@@ -13,6 +13,13 @@ export type CadmDeskKey =
   | 'faculty'
   | 'departments'
   | 'batches'
+  | 'courses'
+  | 'subjects'
+  | 'curricula'
+  | 'assessments'
+  | 'academic-calendar'
+  | 'learning-resources'
+  | 'academic-analytics'
   | 'enrollment'
   | 'timetable'
   | 'attendance'
@@ -108,6 +115,44 @@ export const CADM_DESK_META: Record<CadmDeskKey, CadmDeskMeta> = {
     eyebrow: '',
     title: 'Academic Batches & Curriculum Subjects',
     description: 'Institutional batches, cohort sections, and registered curriculum subjects.',
+  },
+  courses: {
+    eyebrow: 'ACD-01',
+    title: 'Courses',
+    description: 'Define and maintain institutional courses, versions, and prerequisites.',
+  },
+  subjects: {
+    eyebrow: 'ACD-03',
+    title: 'Subjects',
+    description: 'Maintain subject catalogue, versions, prerequisites, and equivalences.',
+  },
+  curricula: {
+    eyebrow: 'ACD-02',
+    title: 'Curricula',
+    description: 'Define program curricula, versions, subject mappings, and publication lifecycle.',
+  },
+  assessments: {
+    eyebrow: 'ACD-09',
+    title: 'Assessment Mapping',
+    description: 'Define assessment structures, components, and weightages (not exam execution).',
+  },
+  'academic-calendar': {
+    eyebrow: 'ACD-07',
+    title: 'Academic Calendar',
+    description:
+      'Govern academic calendars, working days, events (acd01), and term planning (acd09) for the college year.',
+  },
+  'learning-resources': {
+    eyebrow: 'ACD-08 / LMS-07',
+    title: 'Learning Resources',
+    description:
+      'Publish and manage course learning resources (lms07) — files, links, and media — without using Campus Resources.',
+  },
+  'academic-analytics': {
+    eyebrow: 'ACD-10',
+    title: 'Academic Analytics',
+    description:
+      'College-scoped academic KPIs from attendance, timetable, and courses (acd10.view). Export remains fail-closed (G-EXP-01).',
   },
   enrollment: {
     eyebrow: '',

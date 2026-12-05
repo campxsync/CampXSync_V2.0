@@ -655,6 +655,8 @@ public class CalendarModels {
         public String description;
         public String timezone = "Asia/Kolkata";
         public String academicYear;
+        public String academicYearId;
+        public String collegeId;
         public String campusId = "CAMPUS-001";
         public String institutionId = "INST-001";
         public String effectiveFrom; // YYYY-MM-DD

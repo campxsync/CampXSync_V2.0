@@ -2,6 +2,9 @@ package com.campx.academic.curriculum.service;
 
 import com.campx.academic.curriculum.exception.*;
 import com.campx.academic.curriculum.model.CurriculumModels.*;
+import com.campx.academic.curriculum.repository.CurriculumRepository;
+import com.campx.academic.curriculum.repository.PostgresCurriculumRepository;
+import com.campx.academic.curriculum.security.UserSecurityContext;
 import com.campx.logger.CampXLogger;
 import com.campx.logger.CampXLoggerFactory;
 import com.campx.logger.api.FlowTracker;
@@ -22,6 +25,9 @@ import java.util.stream.Collectors;
 public class CurriculumDomainService {
 
     private static final CampXLogger logger = CampXLoggerFactory.getLogger(CurriculumDomainService.class);
+
+    private final CurriculumRepository curriculumRepository;
+    private UserSecurityContext securityContext;
 
     // Primary Collections
     private final Map<String, Curriculum> curricula = new ConcurrentHashMap<>();
@@ -58,8 +64,54 @@ public class CurriculumDomainService {
     private double maxCreditPolicy = 180.0;
 
     public CurriculumDomainService() {
+        this(resolveRepository());
+    }
+
+    public CurriculumDomainService(CurriculumRepository curriculumRepository) {
+        this.curriculumRepository = curriculumRepository;
         // Pre-populate standard sample courses & subjects for seamless local integration
         seedReferenceData();
+    }
+
+    private static CurriculumRepository resolveRepository() {
+        if (isPostgresMode()) {
+            try {
+                return new PostgresCurriculumRepository();
+            } catch (Exception e) {
+                logger.error("Failed to initialize PostgresCurriculumRepository: {}", e.getMessage(), e);
+            }
+        }
+        return null;
+    }
+
+    private static boolean isPostgresMode() {
+        String mode = System.getProperty("campx.persistence.mode");
+        if (mode == null || mode.trim().isEmpty()) {
+            mode = System.getenv("CAMPX_PERSISTENCE_MODE");
+        }
+        return mode != null && "postgres".equalsIgnoreCase(mode.trim());
+    }
+
+    private boolean usePostgres() {
+        return curriculumRepository != null && (isPostgresMode() || curriculumRepository instanceof PostgresCurriculumRepository);
+    }
+
+    /**
+     * Binds trusted identity for PostgreSQL-backed operations (G-ID-01).
+     */
+    public void setSecurityContext(UserSecurityContext securityContext) {
+        this.securityContext = securityContext;
+    }
+
+    public UserSecurityContext getSecurityContext() {
+        return securityContext;
+    }
+
+    private UserSecurityContext requireSecurityContext() {
+        if (securityContext == null) {
+            throw CurriculumSecurityException.unauthorized("Missing trusted security context for curriculum operation");
+        }
+        return securityContext;
     }
 
     private void seedReferenceData() {
@@ -99,6 +151,21 @@ public class CurriculumDomainService {
                                                     String departmentId, String campusId, String name,
                                                     String tenantId, String institutionId, String actorId, String actorRole) {
         try (FlowTracker flow = logger.flow("CreateCurriculumWorkflow", courseId)) {
+            if (usePostgres()) {
+                UserSecurityContext ctx = requireSecurityContext();
+                Curriculum payload = new Curriculum();
+                payload.setCourseId(courseId); // program_id UUID in postgres path
+                payload.setName(name != null ? name : "Curriculum");
+                payload.setAcademicPattern(academicPattern != null ? academicPattern : "CBCS");
+                payload.setRegulation(academicYear);
+                payload.setDepartmentId(departmentId);
+                payload.setCampusId(campusId);
+                payload.setTenantId(tenantId);
+                payload.setInstitutionId(institutionId);
+                payload.setCreatedBy(actorId);
+                return curriculumRepository.createCurriculum(ctx, payload);
+            }
+
             // 1. RBAC Permission Check
             checkPermission(actorRole, "CURRICULUM_CREATE");
 
@@ -202,6 +269,11 @@ public class CurriculumDomainService {
      * For Students, returns only if PUBLISHED/EFFECTIVE (FR-01, Story 7).
      */
     public Curriculum getCurriculum(String curriculumId, String actorRole, String actorDepartmentId) {
+        if (usePostgres()) {
+            return curriculumRepository.findById(requireSecurityContext(), curriculumId)
+                    .orElseThrow(() -> new CurriculumNotFoundException(
+                            "Curriculum with ID '" + curriculumId + "' does not exist"));
+        }
         Curriculum curr = curricula.get(curriculumId);
         if (curr == null) {
             throw new CurriculumNotFoundException("Curriculum with ID '" + curriculumId + "' does not exist");
@@ -234,6 +306,24 @@ public class CurriculumDomainService {
      */
     public List<Curriculum> searchCurricula(String courseId, String departmentId, String academicYear,
                                            String statusStr, String actorRole, int page, int limit) {
+        if (usePostgres()) {
+            List<Curriculum> all = curriculumRepository.listByTenant(requireSecurityContext(), statusStr, Math.max(limit, 50));
+            return all.stream()
+                    .filter(c -> {
+                        if (courseId != null && !courseId.isEmpty() && c.getCourseId() != null
+                                && !c.getCourseId().equalsIgnoreCase(courseId)) {
+                            return false;
+                        }
+                        if (departmentId != null && !departmentId.isEmpty() && c.getDepartmentId() != null
+                                && !c.getDepartmentId().equalsIgnoreCase(departmentId)) {
+                            return false;
+                        }
+                        return true;
+                    })
+                    .skip((long) Math.max(0, page - 1) * Math.max(limit, 1))
+                    .limit(limit > 0 ? limit : 50)
+                    .collect(Collectors.toList());
+        }
         return curricula.values().stream()
                 .filter(c -> {
                     if ("STUDENT".equalsIgnoreCase(actorRole) && c.getStatus() != CurriculumStatus.PUBLISHED) {
@@ -259,6 +349,9 @@ public class CurriculumDomainService {
      * Lists all currently active/effective curricula (Story 10).
      */
     public List<Curriculum> listActiveCurricula() {
+        if (usePostgres() && securityContext != null) {
+            return curriculumRepository.listByTenant(securityContext, "PUBLISHED", 100);
+        }
         return curricula.values().stream()
                 .filter(c -> c.getStatus() == CurriculumStatus.PUBLISHED)
                 .collect(Collectors.toList());
@@ -281,6 +374,16 @@ public class CurriculumDomainService {
     public synchronized CurriculumVersion createVersion(String curriculumId, String effectiveFrom, String effectiveTo,
                                                         String academicYear, String regulation, String changeSummary,
                                                         String actorId, String actorRole) {
+        if (usePostgres()) {
+            CurriculumVersion payload = new CurriculumVersion();
+            payload.setEffectiveFrom(effectiveFrom);
+            payload.setEffectiveTo(effectiveTo);
+            payload.setAcademicYear(academicYear);
+            payload.setRegulation(regulation);
+            payload.setChangeSummary(changeSummary);
+            payload.setCreatedBy(actorId);
+            return curriculumRepository.createVersion(requireSecurityContext(), curriculumId, payload);
+        }
         checkPermission(actorRole, "CURRICULUM_CREATE");
         Curriculum curr = getCurriculum(curriculumId, actorRole, null);
 

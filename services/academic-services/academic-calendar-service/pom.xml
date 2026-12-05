@@ -17,11 +17,28 @@
     <name>CampXSync Academic Calendar Service (ACD-07)</name>
     <description>Authoritative Academic Calendar Setup, Term and Holiday Governance, Working-Day Overrides, Event Scheduling, Validation Engine, Approval &amp; Publication Pipeline, and Effective Date Resolution for CampXSync ERP</description>
 
+    <properties>
+        <postgresql.version>42.7.3</postgresql.version>
+        <hikaricp.version>4.0.3</hikaricp.version>
+    </properties>
+
     <dependencies>
         <!-- Platform Logger Integration -->
         <dependency>
             <groupId>com.campx.platform</groupId>
             <artifactId>campx-logger</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>${postgresql.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>${hikaricp.version}</version>
         </dependency>
 
         <!-- Testing -->

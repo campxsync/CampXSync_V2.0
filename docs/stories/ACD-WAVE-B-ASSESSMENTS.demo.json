@@ -1,0 +1,82 @@
+{
+  "storyId": "ACD-WAVE-B-ASSESSMENTS",
+  "title": "College Assessment Mapping desk — Wave B headed demo",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate College Admin",
+      "description": "College Admin opens a development test session and lands on the Assessments desk",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=college_admin&returnTo=/college/assessments",
+      "highlight": null
+    },
+    {
+      "title": "Assessments Desk Loaded",
+      "description": "Assessment Mapping heading renders",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-assessments-heading\"]",
+      "highlight": "[data-testid=\"college-assessments-heading\"]",
+      "timeout": 20000
+    },
+    {
+      "title": "Manager Visible",
+      "description": "Assessments manager surface is present",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-assessments-manager\"]",
+      "highlight": "[data-testid=\"college-assessments-manager\"]"
+    },
+    {
+      "title": "Table Visible",
+      "description": "Assessments table is visible",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-assessments-table\"]",
+      "highlight": "[data-testid=\"college-assessments-table\"]"
+    },
+    {
+      "title": "Search Interaction",
+      "description": "Operator types into the assessments search field",
+      "action": "fill",
+      "selector": "[data-testid=\"college-assessments-search\"]",
+      "value": "ASM",
+      "highlight": "[data-testid=\"college-assessments-search\"]"
+    },
+    {
+      "title": "Open Create Form",
+      "description": "Operator opens the create-structure form",
+      "action": "click",
+      "selector": "[data-testid=\"college-assessments-create\"]",
+      "highlight": "[data-testid=\"college-assessments-create\"]"
+    },
+    {
+      "title": "Fill Assessment Code",
+      "description": "Enter an assessment code",
+      "action": "fill",
+      "selector": "[data-testid=\"college-assessments-create-code\"]",
+      "value": "WAV-B-ASM-{{DEMO_TAG}}",
+      "highlight": "[data-testid=\"college-assessments-create-code\"]"
+    },
+    {
+      "title": "Fill Assessment Name",
+      "description": "Enter an assessment name",
+      "action": "fill",
+      "selector": "[data-testid=\"college-assessments-create-name\"]",
+      "value": "Wave B UI Demo Assessment",
+      "highlight": "[data-testid=\"college-assessments-create-name\"]"
+    },
+    {
+      "title": "Submit Create",
+      "description": "Submit create; may succeed or show denied/error",
+      "action": "click",
+      "selector": "button:has-text(\"Save\")",
+      "highlight": null
+    },
+    {
+      "title": "Post-Create UI State",
+      "description": "After create, table or denied/error state remains visible",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-assessments-table\"]",
+      "highlight": "[data-testid=\"college-assessments-table\"]",
+      "timeout": 10000
+    }
+  ]
+}

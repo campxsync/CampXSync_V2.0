@@ -5,6 +5,7 @@ import com.campx.academic.resource.model.ErrorResponse;
 import com.campx.academic.resource.model.ResourceModels.*;
 import com.campx.academic.resource.service.MetricsCollector;
 import com.campx.academic.resource.service.RateLimiter;
+import com.campx.academic.resource.security.UserSecurityContext;
 import com.campx.academic.resource.service.ResourceDomainService;
 import com.campx.academic.resource.service.StructuredLogEntry;
 import com.campx.logger.CampXLogger;
@@ -82,29 +83,61 @@ public class ResourceController implements HttpHandler {
         try {
             LogContext.setTraceId(traceId);
 
+            if ("/actuator/health".equals(fullPath) || fullPath.endsWith("/health")) {
+                sendJson(exchange, 200, "{\"status\":\"UP\",\"service\":\"ACD-08-LearningResourceService\"}");
+                return;
+            }
+
             String tenantId = exchange.getRequestHeaders().getFirst("X-Tenant-Id");
-            if (tenantId != null && !tenantId.trim().isEmpty()) {
-                LogContext.setTenantId(tenantId);
+            String userId = exchange.getRequestHeaders().getFirst("X-User-Id");
+            String userRole = exchange.getRequestHeaders().getFirst("X-User-Role");
+
+            String collegeIdHeader = exchange.getRequestHeaders().getFirst("X-College-Id");
+
+            if (isPostgresPersistence()) {
+                try {
+                    UserSecurityContext ctx = UserSecurityContext.fromHeaders(userId, tenantId, userRole);
+                    domainService.setSecurityContext(ctx);
+                    tenantId = ctx.getTenantId().toString();
+                    userId = ctx.getUserId().toString();
+                    userRole = ctx.getUserRole();
+                    if (collegeIdHeader != null && !collegeIdHeader.trim().isEmpty()) {
+                        domainService.setCollegeIdHint(collegeIdHeader.trim());
+                    }
+                } catch (ResourceSecurityException se) {
+                    finalOutcome = "UNAUTHORIZED";
+                    finalResponseCode = se.getStatusCode();
+                    sendError(exchange, se.getStatusCode(), se.getErrorCode(), se.getMessage(), null, fullPath);
+                    return;
+                } catch (IllegalArgumentException iae) {
+                    finalOutcome = "UNAUTHORIZED";
+                    finalResponseCode = 401;
+                    sendError(exchange, 401, "ACD_RESOURCE_UNAUTHORIZED", iae.getMessage(), null, fullPath);
+                    return;
+                }
             } else {
-                tenantId = "TENANT-001";
+                if (tenantId != null && !tenantId.trim().isEmpty()) {
+                    LogContext.setTenantId(tenantId);
+                } else {
+                    tenantId = "TENANT-001";
+                }
+                if (userId != null && !userId.trim().isEmpty()) {
+                    LogContext.setUserId(userId);
+                } else {
+                    userId = "faculty-1";
+                }
+                if (userRole != null && !userRole.trim().isEmpty()) {
+                    LogContext.setUserRole(userRole);
+                } else {
+                    userRole = "FACULTY";
+                }
             }
             currentTenantId = tenantId;
-
-            String userId = exchange.getRequestHeaders().getFirst("X-User-Id");
-            if (userId != null && !userId.trim().isEmpty()) {
-                LogContext.setUserId(userId);
-            } else {
-                userId = "faculty-1";
-            }
             currentUserId = userId;
-
-            String userRole = exchange.getRequestHeaders().getFirst("X-User-Role");
-            if (userRole != null && !userRole.trim().isEmpty()) {
-                LogContext.setUserRole(userRole);
-            } else {
-                userRole = "FACULTY";
-            }
-            currentUserRole = userRole;
+            currentUserRole = userRole != null && !userRole.trim().isEmpty() ? userRole : "FACULTY";
+            LogContext.setTenantId(tenantId);
+            LogContext.setUserId(userId);
+            LogContext.setUserRole(currentUserRole);
 
             String deptId = exchange.getRequestHeaders().getFirst("X-Department-Id");
             String batchId = exchange.getRequestHeaders().getFirst("X-Batch-Id");
@@ -424,10 +457,23 @@ public class ResourceController implements HttpHandler {
         req.curriculumId = (String) map.get("curriculumId");
         req.departmentId = (String) map.get("departmentId");
         req.campusId = (String) map.get("campusId");
+        if (req.campusId == null || req.campusId.trim().isEmpty()) {
+            req.campusId = (String) map.get("collegeId");
+        }
         req.institutionId = (String) map.get("institutionId");
         req.description = (String) map.get("description");
         req.academicPeriodId = (String) map.get("academicPeriodId");
         req.storageObjectRef = (String) map.get("storageObjectRef");
+        if (req.storageObjectRef == null || req.storageObjectRef.trim().isEmpty()) {
+            Object externalUrl = map.get("externalUrl");
+            if (externalUrl != null) req.storageObjectRef = externalUrl.toString();
+        }
+        if ((req.title == null || req.title.trim().isEmpty()) && map.get("name") != null) {
+            req.title = map.get("name").toString();
+        }
+        if ((req.resourceCode == null || req.resourceCode.trim().isEmpty()) && req.title != null) {
+            req.resourceCode = "LR-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        }
         req.storageProvider = (String) map.get("storageProvider");
         req.fileName = (String) map.get("fileName");
         req.mimeType = (String) map.get("mimeType");
@@ -802,5 +848,13 @@ public class ResourceController implements HttpHandler {
     private String escape(String s) {
         if (s == null) return "";
         return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r");
+    }
+
+    private static boolean isPostgresPersistence() {
+        String mode = System.getProperty("campx.persistence.mode");
+        if (mode == null || mode.trim().isEmpty()) {
+            mode = System.getenv("CAMPX_PERSISTENCE_MODE");
+        }
+        return mode != null && "postgres".equalsIgnoreCase(mode.trim());
     }
 }

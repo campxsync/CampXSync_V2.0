@@ -67,8 +67,6 @@ public class SubjectController implements HttpHandler {
         String tenantId = exchange.getRequestHeaders().getFirst("X-Tenant-Id");
         if (tenantId != null && !tenantId.trim().isEmpty()) {
             LogContext.setTenantId(tenantId);
-        } else {
-            tenantId = "TENANT-001";
         }
 
         String userId = exchange.getRequestHeaders().getFirst("X-User-Id");
@@ -79,13 +77,12 @@ public class SubjectController implements HttpHandler {
         String userRole = exchange.getRequestHeaders().getFirst("X-User-Role");
         if (userRole != null && !userRole.trim().isEmpty()) {
             LogContext.setUserRole(userRole);
-        } else {
-            userRole = "ACADEMIC_ADMIN";
         }
 
         String departmentId = exchange.getRequestHeaders().getFirst("X-Department-Id");
         String idempotencyKey = exchange.getRequestHeaders().getFirst("Idempotency-Key");
 
+        try {
         boolean publicProbe = fullPath != null && (fullPath.endsWith("/health") || fullPath.endsWith("/metrics")
                 || "/health".equals(fullPath) || "/metrics".equals(fullPath) || "/actuator/health".equals(fullPath));
         if (!publicProbe) {
@@ -150,6 +147,9 @@ public class SubjectController implements HttpHandler {
             return;
         }
 
+        boolean externalApiConsumer = "EXTERNAL_API".equalsIgnoreCase(userRole);
+        enforceAuthenticatedIdentity(userId, tenantId, externalApiConsumer);
+
         // Rate Limiting Check (§48, §51, Story 75)
         String clientKey = tenantId + ":" + (userId != null ? userId : (exchange.getRemoteAddress() != null ? exchange.getRemoteAddress().getHostString() : "unknown"));
         RateLimiter.RateLimitResult rateResult = rateLimiter.tryAcquire(clientKey);
@@ -197,12 +197,23 @@ public class SubjectController implements HttpHandler {
                     .durationMs(duration)
                     .build();
             logger.info("[AUDIT_LOG] {}", entry.toJson());
+        }
+        } finally {
+            // FINDING-RBAC-05: HttpContext attributes are shared across requests; early returns must clear.
+            clearExchangeCachedBodies(exchange);
             LogContext.clear();
-            // FINDING-RBAC-05 pattern: HttpContext attributes are shared across requests
-            if (exchange.getHttpContext() != null && exchange.getHttpContext().getAttributes() != null) {
-                exchange.getHttpContext().getAttributes().remove("campx.cachedRequestBody");
-                exchange.getHttpContext().getAttributes().remove("campx.cachedRequestBodyBytes");
-            }
+        }
+    }
+
+    private void clearExchangeCachedBodies(HttpExchange exchange) {
+        if (exchange == null) {
+            return;
+        }
+        exchange.setAttribute("campx.cachedRequestBody", null);
+        exchange.setAttribute("campx.cachedRequestBodyBytes", null);
+        if (exchange.getHttpContext() != null && exchange.getHttpContext().getAttributes() != null) {
+            exchange.getHttpContext().getAttributes().remove("campx.cachedRequestBody");
+            exchange.getHttpContext().getAttributes().remove("campx.cachedRequestBodyBytes");
         }
     }
 
@@ -682,6 +693,22 @@ public class SubjectController implements HttpHandler {
     // =========================================================================
     // RBAC & Scope Checks (§48)
     // =========================================================================
+
+    private void enforceAuthenticatedIdentity(String userId, String tenantId, boolean externalApiConsumer) {
+        if (tenantId == null || tenantId.trim().isEmpty()) {
+            throw new SubjectForbiddenException("Missing required X-Tenant-Id header for subject operations");
+        }
+        try {
+            UUID.fromString(tenantId.trim());
+        } catch (IllegalArgumentException e) {
+            throw new SubjectForbiddenException("Invalid X-Tenant-Id format: " + tenantId);
+        }
+        if (externalApiConsumer) {
+            return;
+        }
+        com.campx.academic.subject.security.UserSecurityContext.fromHeaders(userId, tenantId,
+                LogContext.getUserRole());
+    }
 
     private void checkRole(String currentRole, String... allowedRoles) {
         if (currentRole == null) {

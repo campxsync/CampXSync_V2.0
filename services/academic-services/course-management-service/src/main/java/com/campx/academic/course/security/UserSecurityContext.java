@@ -7,6 +7,7 @@ import com.campx.logger.CampXLoggerFactory;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.UUID;
@@ -23,14 +24,20 @@ public class UserSecurityContext {
     private final UUID userId;
     private final UUID tenantId;
     private final boolean platformScope;
+    private final String userRole;
 
+    /** Retained for unit tests that construct explicit admin personas. */
     public static final String DEFAULT_ADMIN_ID = "00000000-0000-0000-0000-000000000001";
 
     public UserSecurityContext(UUID userId, UUID tenantId) {
-        this(userId, tenantId, false);
+        this(userId, tenantId, false, null);
     }
 
     public UserSecurityContext(UUID userId, UUID tenantId, boolean platformScope) {
+        this(userId, tenantId, platformScope, null);
+    }
+
+    public UserSecurityContext(UUID userId, UUID tenantId, boolean platformScope, String userRole) {
         if (userId == null) {
             throw new IllegalArgumentException("Missing or null authenticated user ID");
         }
@@ -40,35 +47,79 @@ public class UserSecurityContext {
         this.userId = userId;
         this.tenantId = tenantId;
         this.platformScope = platformScope;
+        this.userRole = (userRole != null && !userRole.trim().isEmpty()) ? userRole.trim() : null;
     }
 
     public UUID getUserId() { return userId; }
     public UUID getTenantId() { return tenantId; }
     public boolean isPlatformScope() { return platformScope; }
+    public String getUserRole() { return userRole; }
 
     public static UserSecurityContext fromHeaders(String userIdHeader, String tenantIdHeader) {
-        String effectiveUserId = userIdHeader;
-        if (effectiveUserId == null || effectiveUserId.trim().isEmpty()) {
-            effectiveUserId = DEFAULT_ADMIN_ID;
-        }
+        return fromHeaders(userIdHeader, tenantIdHeader, null);
+    }
 
+    public static UserSecurityContext fromHeaders(String userIdHeader, String tenantIdHeader, String userRoleHeader) {
+        if (userIdHeader == null || userIdHeader.trim().isEmpty()) {
+            throw CourseSecurityException.unauthorized("Missing required authenticated user ID (X-User-Id)");
+        }
         UUID userUuid;
         try {
-            userUuid = UUID.fromString(effectiveUserId.trim());
+            userUuid = UUID.fromString(userIdHeader.trim());
         } catch (IllegalArgumentException e) {
-            userUuid = UUID.fromString(DEFAULT_ADMIN_ID);
+            throw new IllegalArgumentException("Invalid authenticated user ID: must be a UUID");
         }
 
-        UUID tenantUuid = null;
-        if (tenantIdHeader != null && !tenantIdHeader.trim().isEmpty()) {
-            try {
-                tenantUuid = UUID.fromString(tenantIdHeader.trim());
-            } catch (IllegalArgumentException e) {
-                // invalid tenant uuid
+        if (tenantIdHeader == null || tenantIdHeader.trim().isEmpty()) {
+            throw CourseSecurityException.unauthorized("Missing required tenant ID (X-Tenant-Id)");
+        }
+        UUID tenantUuid;
+        try {
+            tenantUuid = UUID.fromString(tenantIdHeader.trim());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid tenant ID: must be a UUID");
+        }
+
+        return new UserSecurityContext(userUuid, tenantUuid, false, userRoleHeader);
+    }
+
+    public boolean hasPermission(Connection conn, String permissionCode) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT iam.has_permission(?)")) {
+            ps.setString(1, permissionCode);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getBoolean(1);
             }
         }
+    }
 
-        return new UserSecurityContext(userUuid, tenantUuid, tenantUuid == null);
+    public void requirePermission(Connection conn, String permissionCode) throws SQLException {
+        if (!hasPermission(conn, permissionCode)) {
+            throw CourseSecurityException.permissionDenied(permissionCode);
+        }
+    }
+
+    /**
+     * G-AUTH-02: Course Management must authorize with {@code acd03.*} keys only
+     * and resource type COURSE (Curriculum must not authorize via this path).
+     */
+    public void requireCourseFamilyPermission(Connection conn, String permissionCode) throws SQLException {
+        requireCourseFamilyPermission(conn, permissionCode, AcdResourceType.COURSE);
+    }
+
+    public void requireCourseFamilyPermission(Connection conn, String permissionCode, AcdResourceType resourceType)
+            throws SQLException {
+        if (permissionCode == null || permissionCode.trim().isEmpty()) {
+            throw CourseSecurityException.wrongPermissionFamily("null");
+        }
+        String normalized = permissionCode.trim();
+        if (!normalized.startsWith("acd03.")) {
+            throw CourseSecurityException.wrongPermissionFamily(normalized);
+        }
+        if (resourceType == null || resourceType != AcdResourceType.COURSE) {
+            throw CourseSecurityException.wrongResourceType(
+                    resourceType == null ? "null" : resourceType.name());
+        }
+        requirePermission(conn, normalized);
     }
 
     public void applyClaimsAndRole(Connection conn) throws SQLException {
@@ -76,23 +127,27 @@ public class UserSecurityContext {
             stmt.execute("SET LOCAL ROLE authenticated");
         }
 
-        String claimsJson;
+        StringBuilder claims = new StringBuilder();
+        claims.append("{\"sub\":\"").append(userId).append("\"");
         if (tenantId != null) {
-            claimsJson = String.format(
-                    "{\"sub\":\"%s\",\"role\":\"authenticated\",\"tenant_id\":\"%s\",\"app_metadata\":{\"tenant_id\":\"%s\"}}",
-                    userId, tenantId, tenantId
-            );
+            claims.append(",\"role\":\"authenticated\",\"tenant_id\":\"").append(tenantId).append("\"");
+            claims.append(",\"app_metadata\":{\"tenant_id\":\"").append(tenantId).append("\"}");
         } else {
-            claimsJson = String.format(
-                    "{\"sub\":\"%s\",\"role\":\"authenticated\"}",
-                    userId
-            );
+            claims.append(",\"role\":\"authenticated\"");
         }
+        if (userRole != null) {
+            claims.append(",\"user_role\":\"").append(escapeJson(userRole)).append("\"");
+        }
+        claims.append("}");
 
         try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('request.jwt.claims', ?, true)")) {
-            ps.setString(1, claimsJson);
+            ps.setString(1, claims.toString());
             ps.execute();
         }
+    }
+
+    private static String escapeJson(String value) {
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     @FunctionalInterface

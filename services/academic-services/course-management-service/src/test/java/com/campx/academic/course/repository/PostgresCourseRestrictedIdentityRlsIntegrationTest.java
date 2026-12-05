@@ -32,6 +32,7 @@ public class PostgresCourseRestrictedIdentityRlsIntegrationTest {
 
     private DatabaseConnectionManager connectionManager;
     private UserSecurityContext adminContext;
+    private UserSecurityContext academicAdminContext;
     private UserSecurityContext csContext;
     private UserSecurityContext eeContext;
     private UserSecurityContext csDeanContext;
@@ -95,7 +96,7 @@ public class PostgresCourseRestrictedIdentityRlsIntegrationTest {
             csContext = new UserSecurityContext(csUserId, tenantId);
             eeContext = new UserSecurityContext(eeUserId, tenantId);
 
-            // 6b. Provision authorized programme owners holding acd01.manage in their respective department scopes
+            // 6b. Provision authorized programme owners holding acd03.manage (via DEAN template) in their department scopes
             UUID csDeanUserId = UUID.randomUUID();
             UUID eeDeanUserId = UUID.randomUUID();
 
@@ -104,6 +105,11 @@ public class PostgresCourseRestrictedIdentityRlsIntegrationTest {
 
             csDeanContext = new UserSecurityContext(csDeanUserId, tenantId);
             eeDeanContext = new UserSecurityContext(eeDeanUserId, tenantId);
+
+            // Tenant-scoped Academic Admin for V1.1 acd03.* write/manage (COLLEGE_ADMIN is view-only on ACD)
+            UUID academicAdminUserId = UUID.randomUUID();
+            provisionDepartmentRoleAssignment(conn, academicAdminUserId, tenantId, null, "ACADEMIC_ADMIN");
+            academicAdminContext = new UserSecurityContext(academicAdminUserId, tenantId);
 
             otherTenantId = UUID.randomUUID();
             crossTenantContext = new UserSecurityContext(UUID.randomUUID(), otherTenantId);
@@ -420,7 +426,7 @@ public class PostgresCourseRestrictedIdentityRlsIntegrationTest {
     public void testST08_AuthorizedDeleteWithinScope() {
         UUID mapId = insertMappingPrivileged(courseCsId, progCsId);
 
-        // Authorized programme owner (Dean of CS) holds acd01.manage scoped to PROG_CS.
+        // Authorized programme owner (Dean of CS) holds acd03.manage scoped to PROG_CS.
         int rows = csDeanContext.executeInTransaction(connectionManager, conn -> {
             String sql = "DELETE FROM acd.course_program_map WHERE id = ? AND tenant_id = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -529,11 +535,11 @@ public class PostgresCourseRestrictedIdentityRlsIntegrationTest {
 
     @Test
     public void testST12_TenantAdminCanManageCrossDepartmentMapping() {
-        // Admin user (holding unscoped perm_all) can link cross-department entities
+        // Academic Admin holds acd03.write/manage (V1.1 Course family); COLLEGE_ADMIN is view-only on ACD
         UUID mapId = UUID.randomUUID();
         createdMapIds.add(mapId);
 
-        int insertRows = adminContext.executeInTransaction(connectionManager, conn -> {
+        int insertRows = academicAdminContext.executeInTransaction(connectionManager, conn -> {
             String sql = "INSERT INTO acd.course_program_map (id, tenant_id, course_id, program_id, created_at) " +
                     "VALUES (?, ?, ?, ?, now())";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -544,10 +550,9 @@ public class PostgresCourseRestrictedIdentityRlsIntegrationTest {
                 return ps.executeUpdate();
             }
         });
-        assertEquals("Tenant Admin with perm_all must be authorized to link cross-department entities", 1, insertRows);
+        assertEquals("Academic Admin with acd03.write must be authorized to link cross-department entities", 1, insertRows);
 
-        // Admin can also delete cross-department mapping
-        int deleteRows = adminContext.executeInTransaction(connectionManager, conn -> {
+        int deleteRows = academicAdminContext.executeInTransaction(connectionManager, conn -> {
             String sql = "DELETE FROM acd.course_program_map WHERE id = ? AND tenant_id = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, mapId);
@@ -555,7 +560,7 @@ public class PostgresCourseRestrictedIdentityRlsIntegrationTest {
                 return ps.executeUpdate();
             }
         });
-        assertEquals("Tenant Admin must be authorized to delete cross-department mapping", 1, deleteRows);
+        assertEquals("Academic Admin with acd03.manage must be authorized to delete cross-department mapping", 1, deleteRows);
     }
 
     @Test
@@ -563,7 +568,7 @@ public class PostgresCourseRestrictedIdentityRlsIntegrationTest {
         // Cross-department mapping created by admin: EE Program + CS Course
         UUID mapId = insertMappingPrivileged(courseCsId, progEeId);
 
-        // EE Dean owns PROG_EE and holds scoped acd01.manage authority. Under Option C, program owner is authorized to delete mapping.
+        // EE Dean owns PROG_EE and holds scoped acd03.manage authority. Under Option C, program owner is authorized to delete mapping.
         int rows = eeDeanContext.executeInTransaction(connectionManager, conn -> {
             String sql = "DELETE FROM acd.course_program_map WHERE id = ? AND tenant_id = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -664,12 +669,11 @@ public class PostgresCourseRestrictedIdentityRlsIntegrationTest {
     }
 
     @Test
-    public void testST16_DeniedDeleteByHodWithoutManageAuthority() {
-        // Mapping in CS Program created by admin
+    public void testST16_AuthorizedDeleteByHodWithManageAuthority() {
+        // Mapping in CS Program created by privileged fixture seed
         UUID mapId = insertMappingPrivileged(courseCsId, progCsId);
 
-        // CS HOD holds acd01.write but lacks acd01.manage.
-        // Under canonical Option C RLS policy, deletion requires acd01.manage, so HOD is denied (0 rows affected).
+        // Matrix / seed: HOD holds acd03.manage (Course/Curriculum family). Option C DELETE allows program-scoped manage.
         int rows = csContext.executeInTransaction(connectionManager, conn -> {
             String sql = "DELETE FROM acd.course_program_map WHERE id = ? AND tenant_id = ?";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -679,8 +683,8 @@ public class PostgresCourseRestrictedIdentityRlsIntegrationTest {
             }
         });
 
-        assertEquals("HOD without acd01.manage authority must not delete mapping (0 rows affected)", 0, rows);
-        assertFixtureExists("acd.course_program_map", mapId);
+        assertEquals("HOD with acd03.manage must delete mapping in-scope (1 row)", 1, rows);
+        assertFixtureNotExists("acd.course_program_map", mapId);
     }
 
     // -------------------------------------------------------------------------
@@ -688,9 +692,12 @@ public class PostgresCourseRestrictedIdentityRlsIntegrationTest {
     // -------------------------------------------------------------------------
 
     private UUID insertMappingPrivileged(UUID courseId, UUID programId) {
+        // Fixture seed: same connection pattern as setUp provisioning (pool role), not COLLEGE_ADMIN under RLS.
+        // Authorization under test uses restricted / Academic Admin contexts separately.
         UUID mapId = UUID.randomUUID();
         createdMapIds.add(mapId);
-        adminContext.executeInTransaction(connectionManager, conn -> {
+        try (Connection conn = connectionManager.getConnection()) {
+            TestEnvironmentGuard.setTenantJwtContext(conn, tenantId);
             String sql = "INSERT INTO acd.course_program_map (id, tenant_id, course_id, program_id, created_at) " +
                     "VALUES (?, ?, ?, ?, now())";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -700,8 +707,9 @@ public class PostgresCourseRestrictedIdentityRlsIntegrationTest {
                 ps.setObject(4, programId);
                 ps.executeUpdate();
             }
-            return null;
-        });
+        } catch (SQLException e) {
+            throw new RuntimeException("Privileged mapping fixture insert failed: " + e.getMessage(), e);
+        }
         return mapId;
     }
 

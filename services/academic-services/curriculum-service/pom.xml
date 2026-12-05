@@ -17,11 +17,28 @@
     <name>CampXSync Curriculum Management Service (ACD-02)</name>
     <description>Academic Tier Curriculum Definition, Versioning, Semester Mapping, Syllabus Governance, and Approval Lifecycle for CampXSync ERP</description>
 
+    <properties>
+        <postgresql.version>42.7.3</postgresql.version>
+        <hikaricp.version>4.0.3</hikaricp.version>
+    </properties>
+
     <dependencies>
         <!-- Platform Logger Integration -->
         <dependency>
             <groupId>com.campx.platform</groupId>
             <artifactId>campx-logger</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>${postgresql.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>${hikaricp.version}</version>
         </dependency>
 
         <!-- Testing -->
