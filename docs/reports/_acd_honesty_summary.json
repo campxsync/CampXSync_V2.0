@@ -1,0 +1,20 @@
+{
+  "demotedCount": 10,
+  "demotedIds": [
+    "ACD-01-US-012",
+    "ACD-01-US-028",
+    "ACD-01-US-032",
+    "ACD-01-US-034",
+    "ACD-01-US-037",
+    "ACD-01-US-038",
+    "ACD-01-US-040",
+    "ACD-01-US-045",
+    "ACD-01-US-054",
+    "ACD-01-US-058"
+  ],
+  "keptIds": [
+    "ACD-01-US-025",
+    "ACD-01-US-043",
+    "ACD-01-US-064"
+  ]
+}

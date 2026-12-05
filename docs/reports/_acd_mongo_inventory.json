@@ -1,0 +1,2002 @@
+{
+  "generatedAt": "2026-12-05T10:53:48.718Z",
+  "branch": "feature/java-backend-integration",
+  "purpose": "ACD-01..ACD-10 MongoDB→PostgreSQL wording fix inventory (documents + runtime evidence)",
+  "storyCsvMongoMatches": {
+    "ACD-01": {
+      "authoritativeFile": "ACD-01_Course_Management_User_Stories.csv",
+      "matchingRowCount": 13,
+      "storyIds": [
+        "Maintain the course_catalog projection on publish/update",
+        "Associate a course with its owning department",
+        "Record accreditation details for a course",
+        "Map subjects to a course",
+        "Record a course-batch offering",
+        "Define an attendance policy for a course",
+        "Define an evaluation/credit policy for a course",
+        "Attach a document to a course",
+        "Add tags/keywords to a course",
+        "Archive a retired course into course_archive",
+        "Guarantee exactly-once processing of retried academic commands",
+        "Record an immutable, append-only history entry for every material change",
+        "E2E: Create → Validate → Persist → Notify (full sequence)"
+      ]
+    },
+    "ACD-02": {
+      "authoritativeFile": "ACD-02_Curriculum_Management_User_Stories.csv",
+      "matchingRowCount": 7,
+      "storyIds": [
+        "Automatically supersede the prior version on publish",
+        "Use MongoDB transactions for coupled curriculum writes",
+        "Encrypt curriculum data at rest and in transit",
+        "Expose operational metrics and distributed tracing",
+        "Alert on SLO-breaching and reliability signals",
+        "Apply bounded retry with exponential backoff for transient failures",
+        "Validate disaster recovery via regular restore tests"
+      ]
+    },
+    "ACD-03": {
+      "authoritativeFile": "ACD-03_Subject_Management_User_Stories.csv",
+      "matchingRowCount": 7,
+      "storyIds": [
+        "Use MongoDB transactions for coupled subject writes",
+        "Encrypt subject data at rest and in transit",
+        "Expose operational metrics and distributed tracing",
+        "Alert on SLO-breaching and reliability signals",
+        "Apply bounded retry with exponential backoff for transient failures",
+        "Meet indexed read/write performance targets",
+        "Validate disaster recovery via regular restore tests"
+      ]
+    },
+    "ACD-04": {
+      "authoritativeFile": "ACD-04_Batch_Management_User_Stories.csv",
+      "matchingRowCount": 5,
+      "storyIds": [
+        "Use MongoDB transactions for coupled batch/roster writes",
+        "Encrypt batch and roster data at rest and in transit",
+        "Expose operational metrics and distributed tracing",
+        "Meet indexed read/write performance targets",
+        "Validate disaster recovery via regular restore tests"
+      ]
+    },
+    "ACD-05": {
+      "authoritativeFile": "ACD-05_Timetable_Management_User_Stories.csv",
+      "matchingRowCount": 4,
+      "storyIds": [
+        "Use MongoDB transactions for coupled timetable writes",
+        "Expose operational metrics and distributed tracing",
+        "Apply bounded retry with exponential backoff for transient failures",
+        "Validate disaster recovery via regular restore tests"
+      ]
+    },
+    "ACD-06": {
+      "authoritativeFile": "ACD-06_Attendance_Management_User_Stories.csv",
+      "matchingRowCount": 0,
+      "storyIds": []
+    },
+    "ACD-07": {
+      "authoritativeFile": "ACD-07_Authoritative_User_Stories.csv",
+      "matchingRowCount": 11,
+      "storyIds": [
+        "ACD07-US-002",
+        "ACD07-US-026",
+        "ACD07-US-027",
+        "ACD07-US-035",
+        "ACD07-US-038",
+        "ACD07-US-039",
+        "ACD07-US-053",
+        "ACD07-US-059",
+        "ACD07-US-060",
+        "ACD07-US-062",
+        "ACD07-US-063"
+      ]
+    },
+    "ACD-08": {
+      "authoritativeFile": "ACD-08_learning_resources_user_stories_REFINED.csv",
+      "matchingRowCount": 49,
+      "storyIds": [
+        "ACD08-US-001",
+        "ACD08-US-002",
+        "ACD08-US-003",
+        "ACD08-US-004",
+        "ACD08-US-005",
+        "ACD08-US-006",
+        "ACD08-US-007",
+        "ACD08-US-008",
+        "ACD08-US-009",
+        "ACD08-US-010",
+        "ACD08-US-011",
+        "ACD08-US-012",
+        "ACD08-US-013",
+        "ACD08-US-014",
+        "ACD08-US-015",
+        "ACD08-US-016",
+        "ACD08-US-017",
+        "ACD08-US-018",
+        "ACD08-US-019",
+        "ACD08-US-020",
+        "ACD08-US-021",
+        "ACD08-US-022",
+        "ACD08-US-023",
+        "ACD08-US-024",
+        "ACD08-US-025",
+        "ACD08-US-026",
+        "ACD08-US-027",
+        "ACD08-US-028",
+        "ACD08-US-029",
+        "ACD08-US-030",
+        "ACD08-US-031",
+        "ACD08-US-032",
+        "ACD08-US-033",
+        "ACD08-US-034",
+        "ACD08-US-035",
+        "ACD08-US-036",
+        "ACD08-US-037",
+        "ACD08-US-038",
+        "ACD08-US-039",
+        "ACD08-US-040",
+        "ACD08-US-041",
+        "ACD08-US-042",
+        "ACD08-US-043",
+        "ACD08-US-044",
+        "ACD08-US-045",
+        "ACD08-US-046",
+        "ACD08-US-047",
+        "ACD08-US-048",
+        "ACD08-US-050"
+      ]
+    },
+    "ACD-09": {
+      "authoritativeFile": "ACD-09_assessment_mapping_user_stories.csv",
+      "matchingRowCount": 10,
+      "storyIds": [
+        "ACD09-US-003",
+        "ACD09-US-011",
+        "ACD09-US-024",
+        "ACD09-US-032",
+        "ACD09-US-042",
+        "ACD09-US-043",
+        "ACD09-US-053",
+        "ACD09-US-054",
+        "ACD09-US-059",
+        "ACD09-US-060"
+      ]
+    },
+    "ACD-10": {
+      "authoritativeFile": "ACD-10_Reporting_Analytics_User_Stories.csv",
+      "matchingRowCount": 9,
+      "storyIds": [
+        "ACD10-US-034",
+        "ACD10-US-038",
+        "ACD10-US-044",
+        "ACD10-US-048",
+        "ACD10-US-052",
+        "ACD10-US-054",
+        "ACD10-US-056",
+        "ACD10-US-058",
+        "ACD10-US-059"
+      ]
+    }
+  },
+  "runtime": {
+    "ACD-01": {
+      "port": 8083,
+      "serviceDir": "services/academic-services/course-management-service",
+      "mainApplicationClass": "com.campx.academic.course.CourseManagementApplication",
+      "mainApplicationFile": "services/academic-services/course-management-service/src/main/java/com/campx/academic/course/CourseManagementApplication.java",
+      "defaultPersistencePostgres": false,
+      "persistenceNotes": [
+        "campx.persistence.mode unset defaults to inmemory; postgres when mode=postgres."
+      ],
+      "persistenceEvidenceFiles": [
+        "services/academic-services/course-management-service/src/main/java/com/campx/academic/course/service/CourseDomainService.java"
+      ],
+      "mongoLeftoverJavaClasses": [],
+      "mongoWordingInJavaComments": [],
+      "postgresRepositoryClasses": [
+        "PostgresCourseRepository"
+      ],
+      "postgresLiveOrIntegrationTests": [
+        "PostgresCourseRepositoryTest",
+        "PostgresCourseRestrictedIdentityRlsIntegrationTest",
+        "PostgresHodDepartmentScopeTest"
+      ],
+      "verifiedSchemaTables": [
+        "acd.attendance_records",
+        "acd.attendance_sessions",
+        "acd.batches",
+        "acd.course_prerequisites",
+        "acd.course_program_map",
+        "acd.course_versions",
+        "acd.courses",
+        "acd.programs",
+        "acd.subjects",
+        "acd.timetable_entries",
+        "core.colleges",
+        "core.courses_in_scope",
+        "core.current_tenant_id",
+        "core.departments",
+        "core.is_active_course_in_tenant",
+        "core.programs_in_scope",
+        "core.tenants",
+        "stu.students",
+        "sys.dead_letter_events",
+        "sys.idempotency_keys",
+        "sys.outbox_events"
+      ],
+      "noMongoDriverDependency": true
+    },
+    "ACD-02": {
+      "port": 8084,
+      "serviceDir": "services/academic-services/curriculum-service",
+      "mainApplicationClass": "com.campx.academic.curriculum.CurriculumManagementApplication",
+      "mainApplicationFile": "services/academic-services/curriculum-service/src/main/java/com/campx/academic/curriculum/CurriculumManagementApplication.java",
+      "defaultPersistencePostgres": false,
+      "persistenceNotes": [
+        "Domain service is in-memory only (no Postgres repository wiring)."
+      ],
+      "persistenceEvidenceFiles": [],
+      "mongoLeftoverJavaClasses": [],
+      "mongoWordingInJavaComments": [
+        "services/academic-services/curriculum-service/src/main/java/com/campx/academic/curriculum/service/TransactionContext.java"
+      ],
+      "postgresRepositoryClasses": [],
+      "postgresLiveOrIntegrationTests": [],
+      "verifiedSchemaTables": [
+        "acd.curricula",
+        "acd.curriculum_subjects",
+        "acd.curriculum_versions",
+        "acd.subject_prerequisites",
+        "obe.outcomes",
+        "sys.dead_letter_events",
+        "sys.idempotency_keys",
+        "sys.outbox_events"
+      ],
+      "noMongoDriverDependency": true
+    },
+    "ACD-03": {
+      "port": 8085,
+      "serviceDir": "services/academic-services/subject-management-service",
+      "mainApplicationClass": "com.campx.academic.subject.SubjectManagementApplication",
+      "mainApplicationFile": "services/academic-services/subject-management-service/src/main/java/com/campx/academic/subject/SubjectManagementApplication.java",
+      "defaultPersistencePostgres": "explicit_postgres_required",
+      "persistenceNotes": [
+        "Application main() requires explicit campx.persistence.mode (or CAMPX_PERSISTENCE_MODE) at startup."
+      ],
+      "persistenceEvidenceFiles": [
+        "services/academic-services/subject-management-service/src/main/java/com/campx/academic/subject/SubjectManagementApplication.java",
+        "services/academic-services/subject-management-service/src/main/java/com/campx/academic/subject/service/SubjectDomainService.java"
+      ],
+      "mongoLeftoverJavaClasses": [],
+      "mongoWordingInJavaComments": [
+        "services/academic-services/subject-management-service/src/main/java/com/campx/academic/subject/service/SubjectDomainService.java",
+        "services/academic-services/subject-management-service/src/main/java/com/campx/academic/subject/service/TransactionContext.java"
+      ],
+      "postgresRepositoryClasses": [
+        "PostgresSubjectRepository"
+      ],
+      "postgresLiveOrIntegrationTests": [],
+      "verifiedSchemaTables": [
+        "acd.subject_prerequisites",
+        "acd.subject_versions",
+        "acd.subjects",
+        "core.departments",
+        "sys.dead_letter_events",
+        "sys.idempotency_keys",
+        "sys.outbox_events"
+      ],
+      "noMongoDriverDependency": true
+    },
+    "ACD-04": {
+      "port": 8086,
+      "serviceDir": "services/academic-services/batch-management-service",
+      "mainApplicationClass": "com.campx.academic.batch.BatchManagementApplication",
+      "mainApplicationFile": "services/academic-services/batch-management-service/src/main/java/com/campx/academic/batch/BatchManagementApplication.java",
+      "defaultPersistencePostgres": "explicit_postgres_required",
+      "persistenceNotes": [
+        "Application main() requires explicit campx.persistence.mode (or CAMPX_PERSISTENCE_MODE) at startup."
+      ],
+      "persistenceEvidenceFiles": [
+        "services/academic-services/batch-management-service/src/main/java/com/campx/academic/batch/BatchManagementApplication.java",
+        "services/academic-services/batch-management-service/src/main/java/com/campx/academic/batch/service/BatchDomainService.java"
+      ],
+      "mongoLeftoverJavaClasses": [],
+      "mongoWordingInJavaComments": [
+        "services/academic-services/batch-management-service/src/main/java/com/campx/academic/batch/service/BatchDomainService.java",
+        "services/academic-services/batch-management-service/src/main/java/com/campx/academic/batch/service/TransactionContext.java"
+      ],
+      "postgresRepositoryClasses": [
+        "PostgresBatchAssignmentRepository"
+      ],
+      "postgresLiveOrIntegrationTests": [],
+      "verifiedSchemaTables": [
+        "acd.batch_capacity_overrides",
+        "acd.batch_students",
+        "acd.batches",
+        "audit.events",
+        "core.persons",
+        "stu.students",
+        "sys.dead_letter_events",
+        "sys.idempotency_keys",
+        "sys.outbox_events"
+      ],
+      "noMongoDriverDependency": true
+    },
+    "ACD-05": {
+      "port": 8087,
+      "serviceDir": "services/academic-services/timetable-management-service",
+      "mainApplicationClass": "com.campx.academic.timetable.TimetableManagementApplication",
+      "mainApplicationFile": "services/academic-services/timetable-management-service/src/main/java/com/campx/academic/timetable/TimetableManagementApplication.java",
+      "defaultPersistencePostgres": true,
+      "persistenceNotes": [
+        "No-arg domain service constructor wires Postgres*Repository directly."
+      ],
+      "persistenceEvidenceFiles": [],
+      "mongoLeftoverJavaClasses": [],
+      "mongoWordingInJavaComments": [
+        "services/academic-services/timetable-management-service/src/main/java/com/campx/academic/timetable/service/TimetableDomainService.java"
+      ],
+      "postgresRepositoryClasses": [
+        "PostgresTimetableRepository"
+      ],
+      "postgresLiveOrIntegrationTests": [
+        "LivePostgresTimetablePersistenceTest"
+      ],
+      "verifiedSchemaTables": [
+        "acd.batch_students",
+        "acd.calendar_terms",
+        "acd.course_offerings",
+        "acd.course_sections",
+        "acd.courses",
+        "acd.section_faculty",
+        "acd.subjects",
+        "acd.timetable_conflicts",
+        "acd.timetable_entries",
+        "acd.timetable_versions",
+        "acd.timetables",
+        "audit.events",
+        "core.calendars",
+        "core.departments",
+        "core.persons",
+        "core.rooms",
+        "stu.student_iam_links",
+        "stu.students",
+        "sys.dead_letter_events",
+        "sys.idempotency_keys",
+        "sys.outbox_events"
+      ],
+      "noMongoDriverDependency": true
+    },
+    "ACD-06": {
+      "port": 8088,
+      "serviceDir": "services/attendance-services/attendance-service",
+      "mainApplicationClass": "com.campx.academic.attendance.AttendanceManagementApplication",
+      "mainApplicationFile": "services/attendance-services/attendance-service/src/main/java/com/campx/academic/attendance/AttendanceManagementApplication.java",
+      "defaultPersistencePostgres": "explicit_postgres_required",
+      "persistenceNotes": [
+        "Application main() requires explicit campx.persistence.mode (or CAMPX_PERSISTENCE_MODE) at startup."
+      ],
+      "persistenceEvidenceFiles": [
+        "services/attendance-services/attendance-service/src/main/java/com/campx/academic/attendance/AttendanceManagementApplication.java",
+        "services/attendance-services/attendance-service/src/main/java/com/campx/academic/attendance/service/AttendanceDomainService.java"
+      ],
+      "mongoLeftoverJavaClasses": [],
+      "mongoWordingInJavaComments": [],
+      "postgresRepositoryClasses": [
+        "PostgresAttendanceRepository"
+      ],
+      "postgresLiveOrIntegrationTests": [
+        "LivePostgresAttendanceCorrectionsTest",
+        "LivePostgresAttendancePersistenceTest"
+      ],
+      "verifiedSchemaTables": [
+        "acd.attendance_corrections",
+        "acd.attendance_records",
+        "acd.attendance_sessions",
+        "acd.calendar_terms",
+        "acd.course_offerings",
+        "acd.course_sections",
+        "acd.courses",
+        "acd.section_faculty",
+        "audit.events",
+        "core.calendars",
+        "core.current_employee_id",
+        "core.departments",
+        "core.persons",
+        "stu.students",
+        "sys.dead_letter_events",
+        "sys.idempotency_keys",
+        "sys.outbox_events"
+      ],
+      "noMongoDriverDependency": true
+    },
+    "ACD-07": {
+      "port": 8089,
+      "serviceDir": "services/academic-services/academic-calendar-service",
+      "mainApplicationClass": "com.campx.academic.calendar.AcademicCalendarApplication",
+      "mainApplicationFile": "services/academic-services/academic-calendar-service/src/main/java/com/campx/academic/calendar/AcademicCalendarApplication.java",
+      "defaultPersistencePostgres": false,
+      "persistenceNotes": [
+        "Domain service is in-memory only (no Postgres repository wiring)."
+      ],
+      "persistenceEvidenceFiles": [],
+      "mongoLeftoverJavaClasses": [],
+      "mongoWordingInJavaComments": [],
+      "postgresRepositoryClasses": [],
+      "postgresLiveOrIntegrationTests": [],
+      "verifiedSchemaTables": [
+        "acd.calendar_terms",
+        "core.calendar_events",
+        "core.calendars",
+        "sys.dead_letter_events",
+        "sys.idempotency_keys",
+        "sys.outbox_events"
+      ],
+      "noMongoDriverDependency": true
+    },
+    "ACD-08": {
+      "port": 8090,
+      "serviceDir": "services/lms-services/learning-resource-service",
+      "mainApplicationClass": "com.campx.academic.resource.LearningResourceApplication",
+      "mainApplicationFile": "services/lms-services/learning-resource-service/src/main/java/com/campx/academic/resource/LearningResourceApplication.java",
+      "defaultPersistencePostgres": false,
+      "persistenceNotes": [
+        "Domain service is in-memory only (no Postgres repository wiring)."
+      ],
+      "persistenceEvidenceFiles": [],
+      "mongoLeftoverJavaClasses": [],
+      "mongoWordingInJavaComments": [
+        "services/lms-services/learning-resource-service/src/main/java/com/campx/academic/resource/model/ResourceModels.java"
+      ],
+      "postgresRepositoryClasses": [],
+      "postgresLiveOrIntegrationTests": [],
+      "verifiedSchemaTables": [
+        "core.entity_versions",
+        "lms.access_rules",
+        "lms.resources",
+        "sys.dead_letter_events",
+        "sys.idempotency_keys",
+        "sys.outbox_events"
+      ],
+      "noMongoDriverDependency": true
+    },
+    "ACD-09": {
+      "port": 8091,
+      "serviceDir": "services/academic-services/assessment-mapping-service",
+      "mainApplicationClass": "com.campx.academic.assessment.AssessmentMappingApplication",
+      "mainApplicationFile": "services/academic-services/assessment-mapping-service/src/main/java/com/campx/academic/assessment/AssessmentMappingApplication.java",
+      "defaultPersistencePostgres": false,
+      "persistenceNotes": [
+        "Domain service is in-memory only (no Postgres repository wiring)."
+      ],
+      "persistenceEvidenceFiles": [],
+      "mongoLeftoverJavaClasses": [],
+      "mongoWordingInJavaComments": [
+        "services/academic-services/assessment-mapping-service/src/main/java/com/campx/academic/assessment/model/AssessmentModels.java",
+        "services/academic-services/assessment-mapping-service/src/main/java/com/campx/academic/assessment/service/AssessmentDomainService.java"
+      ],
+      "postgresRepositoryClasses": [],
+      "postgresLiveOrIntegrationTests": [],
+      "verifiedSchemaTables": [
+        "acd.assessment_components",
+        "acd.assessment_structures",
+        "obe.alignments",
+        "sys.dead_letter_events",
+        "sys.idempotency_keys",
+        "sys.outbox_events"
+      ],
+      "noMongoDriverDependency": true
+    },
+    "ACD-10": {
+      "port": 8092,
+      "serviceDir": "services/analytics-services/analytics-service",
+      "mainApplicationClass": "com.campx.academic.analytics.AnalyticsApplication",
+      "mainApplicationFile": "services/analytics-services/analytics-service/src/main/java/com/campx/academic/analytics/AnalyticsApplication.java",
+      "defaultPersistencePostgres": "explicit_postgres_required",
+      "persistenceNotes": [
+        "Application main() requires explicit campx.persistence.mode (or CAMPX_PERSISTENCE_MODE) at startup."
+      ],
+      "persistenceEvidenceFiles": [
+        "services/analytics-services/analytics-service/src/main/java/com/campx/academic/analytics/AnalyticsApplication.java",
+        "services/analytics-services/analytics-service/src/main/java/com/campx/academic/analytics/service/AnalyticsDomainService.java"
+      ],
+      "mongoLeftoverJavaClasses": [],
+      "mongoWordingInJavaComments": [
+        "services/analytics-services/analytics-service/src/main/java/com/campx/academic/analytics/service/AnalyticsDomainService.java",
+        "services/analytics-services/analytics-service/src/main/java/com/campx/academic/analytics/service/MetricsCollector.java"
+      ],
+      "postgresRepositoryClasses": [
+        "PostgresAnalyticsDashboardRepository"
+      ],
+      "postgresLiveOrIntegrationTests": [
+        "LivePostgresAnalyticsDashboardTest"
+      ],
+      "verifiedSchemaTables": [
+        "acd.attendance_records",
+        "acd.attendance_sessions",
+        "acd.calendar_terms",
+        "acd.course_offerings",
+        "acd.course_sections",
+        "acd.courses",
+        "acd.subjects",
+        "acd.timetable_entries",
+        "core.calendars",
+        "core.colleges",
+        "core.departments",
+        "core.persons",
+        "core.tenants",
+        "stu.students",
+        "sys.dead_letter_events",
+        "sys.idempotency_keys",
+        "sys.outbox_events"
+      ],
+      "noMongoDriverDependency": true
+    }
+  },
+  "reconciliationPartials": {
+    "totalPartialRows": 182,
+    "summary": {
+      "partialDueToMongoWording": 53,
+      "partialDueToNoCollegePage": 129,
+      "otherPartial": 0
+    },
+    "partialRows": [
+      {
+        "storyId": "ACD-01-US-012",
+        "module": "ACD-01",
+        "storyName": "Maintain the course_catalog projection on publish/update",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-01-US-025",
+        "module": "ACD-01",
+        "storyName": "Associate a course with its owning department",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-01-US-028",
+        "module": "ACD-01",
+        "storyName": "Record accreditation details for a course",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-01-US-032",
+        "module": "ACD-01",
+        "storyName": "Map subjects to a course",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-01-US-034",
+        "module": "ACD-01",
+        "storyName": "Record a course-batch offering",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-01-US-037",
+        "module": "ACD-01",
+        "storyName": "Define an attendance policy for a course",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-01-US-038",
+        "module": "ACD-01",
+        "storyName": "Define an evaluation/credit policy for a course",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-01-US-040",
+        "module": "ACD-01",
+        "storyName": "Attach a document to a course",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-01-US-043",
+        "module": "ACD-01",
+        "storyName": "Add tags/keywords to a course",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-01-US-045",
+        "module": "ACD-01",
+        "storyName": "Archive a retired course into course_archive",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-01-US-054",
+        "module": "ACD-01",
+        "storyName": "Guarantee exactly-once processing of retried academic commands",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-01-US-058",
+        "module": "ACD-01",
+        "storyName": "Record an immutable, append-only history entry for every material change",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-01-US-064",
+        "module": "ACD-01",
+        "storyName": "E2E: Create → Validate → Persist → Notify (full sequence)",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-02-US-038",
+        "module": "ACD-02",
+        "storyName": "Automatically supersede the prior version on publish",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: CurriculumControllerIntegrationTest; gateway /api/v1/curricula, /api/v1/academics/curricula; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-02-US-046",
+        "module": "ACD-02",
+        "storyName": "Use MongoDB transactions for coupled curriculum writes",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: CurriculumControllerIntegrationTest; gateway /api/v1/curricula, /api/v1/academics/curricula; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-02-US-053",
+        "module": "ACD-02",
+        "storyName": "Encrypt curriculum data at rest and in transit",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: CurriculumControllerIntegrationTest; gateway /api/v1/curricula, /api/v1/academics/curricula; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-02-US-055",
+        "module": "ACD-02",
+        "storyName": "Expose operational metrics and distributed tracing",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: CurriculumControllerIntegrationTest; gateway /api/v1/curricula, /api/v1/academics/curricula; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-02-US-056",
+        "module": "ACD-02",
+        "storyName": "Alert on SLO-breaching and reliability signals",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: CurriculumControllerIntegrationTest; gateway /api/v1/curricula, /api/v1/academics/curricula; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-02-US-057",
+        "module": "ACD-02",
+        "storyName": "Apply bounded retry with exponential backoff for transient failures",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: CurriculumControllerIntegrationTest; gateway /api/v1/curricula, /api/v1/academics/curricula; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-02-US-059",
+        "module": "ACD-02",
+        "storyName": "Validate disaster recovery via regular restore tests",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: CurriculumControllerIntegrationTest; gateway /api/v1/curricula, /api/v1/academics/curricula; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-03-US-046",
+        "module": "ACD-03",
+        "storyName": "Use MongoDB transactions for coupled subject writes",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: SubjectControllerIntegrationTest; gateway /api/v1/subjects, /api/v1/academics/subjects; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-03-US-053",
+        "module": "ACD-03",
+        "storyName": "Encrypt subject data at rest and in transit",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: SubjectControllerIntegrationTest; gateway /api/v1/subjects, /api/v1/academics/subjects; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-03-US-055",
+        "module": "ACD-03",
+        "storyName": "Expose operational metrics and distributed tracing",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: SubjectControllerIntegrationTest; gateway /api/v1/subjects, /api/v1/academics/subjects; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-03-US-056",
+        "module": "ACD-03",
+        "storyName": "Alert on SLO-breaching and reliability signals",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: SubjectControllerIntegrationTest; gateway /api/v1/subjects, /api/v1/academics/subjects; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-03-US-057",
+        "module": "ACD-03",
+        "storyName": "Apply bounded retry with exponential backoff for transient failures",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: SubjectControllerIntegrationTest; gateway /api/v1/subjects, /api/v1/academics/subjects; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-03-US-058",
+        "module": "ACD-03",
+        "storyName": "Meet indexed read/write performance targets",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: SubjectControllerIntegrationTest; gateway /api/v1/subjects, /api/v1/academics/subjects; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-03-US-059",
+        "module": "ACD-03",
+        "storyName": "Validate disaster recovery via regular restore tests",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: SubjectControllerIntegrationTest; gateway /api/v1/subjects, /api/v1/academics/subjects; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-04-US-040",
+        "module": "ACD-04",
+        "storyName": "Use MongoDB transactions for coupled batch/roster writes",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "/college/batches",
+        "evidenceSnippet": "Java tests: BatchControllerIntegrationTest; gateway /api/v1/batches, /api/v1/academics/batches; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-04-US-047",
+        "module": "ACD-04",
+        "storyName": "Encrypt batch and roster data at rest and in transit",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "/college/batches",
+        "evidenceSnippet": "Java tests: BatchControllerIntegrationTest; gateway /api/v1/batches, /api/v1/academics/batches; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-04-US-049",
+        "module": "ACD-04",
+        "storyName": "Expose operational metrics and distributed tracing",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "/college/batches",
+        "evidenceSnippet": "Java tests: BatchControllerIntegrationTest; gateway /api/v1/batches, /api/v1/academics/batches; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-04-US-052",
+        "module": "ACD-04",
+        "storyName": "Meet indexed read/write performance targets",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "/college/batches",
+        "evidenceSnippet": "Java tests: BatchControllerIntegrationTest; gateway /api/v1/batches, /api/v1/academics/batches; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-04-US-053",
+        "module": "ACD-04",
+        "storyName": "Validate disaster recovery via regular restore tests",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "/college/batches",
+        "evidenceSnippet": "Java tests: BatchControllerIntegrationTest; gateway /api/v1/batches, /api/v1/academics/batches; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-05-US-046",
+        "module": "ACD-05",
+        "storyName": "Use MongoDB transactions for coupled timetable writes",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "/college/timetable; /faculty/timetable; /student/timetable",
+        "evidenceSnippet": "Java tests: TimetableControllerIntegrationTest; gateway /api/v1/timetables, /api/v1/academics/timetables; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-05-US-055",
+        "module": "ACD-05",
+        "storyName": "Expose operational metrics and distributed tracing",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "/college/timetable; /faculty/timetable; /student/timetable",
+        "evidenceSnippet": "Java tests: TimetableControllerIntegrationTest; gateway /api/v1/timetables, /api/v1/academics/timetables; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-05-US-057",
+        "module": "ACD-05",
+        "storyName": "Apply bounded retry with exponential backoff for transient failures",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "/college/timetable; /faculty/timetable; /student/timetable",
+        "evidenceSnippet": "Java tests: TimetableControllerIntegrationTest; gateway /api/v1/timetables, /api/v1/academics/timetables; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD-05-US-059",
+        "module": "ACD-05",
+        "storyName": "Validate disaster recovery via regular restore tests",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "/college/timetable; /faculty/timetable; /student/timetable",
+        "evidenceSnippet": "Java tests: TimetableControllerIntegrationTest; gateway /api/v1/timetables, /api/v1/academics/timetables; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD07-US-001",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to create an academic-calendar draft for my campus and academic year so that I can configure the authoritative planning calendar.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-003",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to retrieve a calendar by ID so that I can review its configuration and lifecycle state.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-004",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to update a draft calendar so that I can complete its configuration before submission.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-005",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to cancel or deactivate an unsubmitted draft so that obsolete drafts are not accidentally processed.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-006",
+        "module": "ACD-07",
+        "storyName": "As an authorized management user, I want to search and filter calendars so that I can review academic schedules efficiently.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-007",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to add a term or semester to a draft calendar so that instructional periods are defined.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-008",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want term-date overlaps to be rejected so that the academic calendar is internally consistent.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-009",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to update a term in a draft calendar so that academic-period changes can be managed before publication.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-010",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to retrieve term details so that I can inspect dates, sequence and lifecycle state.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-011",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to deactivate a draft term so that an obsolete term is not used in the calendar.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-012",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to declare a holiday so that downstream planning reflects a non-working academic day.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-013",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to add a working-day override so that special instructional or closure days are represented correctly.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-014",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to schedule an academic event so that institutional activities are represented in the authoritative calendar.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-015",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to list calendar events so that I can review events by date, type and term.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-016",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to retrieve an event by ID so that I can inspect its complete definition.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-017",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to update a draft event so that schedule changes can be incorporated before publication.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-018",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to deactivate a draft event so that obsolete events are not used.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-019",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to validate a draft before submission so that I can correct conflicts and missing configuration.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-020",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want event dates outside the academic-year boundary to be rejected unless policy allows an exception.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-021",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want holiday and academic-event conflicts detected before publication so that the calendar is internally consistent.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-022",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want calendar impact analysis for proposed changes so that downstream effects can be understood before publication.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-023",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to submit a validated calendar for approval so that it follows academic governance.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-024",
+        "module": "ACD-07",
+        "storyName": "As a Registrar, I want to approve or reject a submitted calendar so that only reviewed schedules can become effective.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-025",
+        "module": "ACD-07",
+        "storyName": "As an Academic Admin, I want to resubmit a corrected rejected calendar so that it can re-enter the approval process.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-026",
+        "module": "ACD-07",
+        "storyName": "As a Registrar, I want to publish an approved calendar version so that one effective calendar is available for the campus.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-028",
+        "module": "ACD-07",
+        "storyName": "As a Registrar, I want to create a new draft from a published calendar so that changes preserve the immutable published record.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-029",
+        "module": "ACD-07",
+        "storyName": "As a System Administrator, I want published versions to be immutable so that historical academic decisions remain trustworthy.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-030",
+        "module": "ACD-07",
+        "storyName": "As an authorized academic consumer, I want to retrieve the current effective calendar for a campus and academic year so that planning uses authoritative dates.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-031",
+        "module": "ACD-07",
+        "storyName": "As an Attendance service consumer, I want to resolve effective term and working-day status for a date so that attendance rules use the correct calendar context.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-032",
+        "module": "ACD-07",
+        "storyName": "As an authorized academic consumer, I want upcoming events and holidays in a date range so that dependent services can plan activities.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-033",
+        "module": "ACD-07",
+        "storyName": "As a Registrar, I want to review immutable calendar history so that I can trace approvals, publications and supersessions.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-034",
+        "module": "ACD-07",
+        "storyName": "As a Compliance Officer, I want significant calendar and access actions audited so that governance and investigations have complete evidence.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-037",
+        "module": "ACD-07",
+        "storyName": "As a Security Administrator, I want RBAC and ABAC enforced so that calendar actions are restricted by role and academic scope.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-038",
+        "module": "ACD-07",
+        "storyName": "As a Platform Administrator, I want rate limiting at the API Gateway so that excessive traffic cannot degrade ACD-07.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: CalendarControllerIntegrationTest; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD07-US-043",
+        "module": "ACD-07",
+        "storyName": "As a downstream consumer, I want canonical ACD-07 events so that I can reliably react to calendar changes.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-047",
+        "module": "ACD-07",
+        "storyName": "As the Academic Calendar Service, I want to consume CampusUpdated events so that calendar scope remains aligned with campus configuration.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-048",
+        "module": "ACD-07",
+        "storyName": "As the Academic Calendar Service, I want to consume InstitutionConfigurationChanged events so that calendar policies remain current.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-049",
+        "module": "ACD-07",
+        "storyName": "As a downstream academic service, I want calendar changes distributed through APIs/events rather than database access so that ACD-07 remains the owner of calendar truth.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-050",
+        "module": "ACD-07",
+        "storyName": "As a Management User, I want monthly, weekly, department and program-oriented calendar views so that I can review academic schedules.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-051",
+        "module": "ACD-07",
+        "storyName": "As a Management User, I want to export an authorized calendar to PDF, Excel or ICS so that schedule information can be shared through approved channels.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-052",
+        "module": "ACD-07",
+        "storyName": "As a Management User, I want advisory calendar analytics so that I can identify instructional-day density, holiday concentration, term anomalies and change impact.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-053",
+        "module": "ACD-07",
+        "storyName": "As a Platform Operator, I want current-calendar and date-range queries to use the defined MongoDB indexes so that ACD-07 meets its performance targets.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: CalendarControllerIntegrationTest; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD07-US-058",
+        "module": "ACD-07",
+        "storyName": "As a System Administrator, I want retention policies applied to business and technical collections so that required records are preserved without uncontrolled technical growth.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD07-US-060",
+        "module": "ACD-07",
+        "storyName": "As a System Administrator, I want MongoDB JSON Schema and application validation enforced so that invalid records cannot bypass domain rules.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: CalendarControllerIntegrationTest; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD07-US-062",
+        "module": "ACD-07",
+        "storyName": "As a Development Team, I want approved OpenAPI, JSON Schema and event contracts for ACD-07 so that implementations and consumers remain compatible.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: CalendarControllerIntegrationTest; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD07-US-063",
+        "module": "ACD-07",
+        "storyName": "As a Development Team, I want automated tests for ACD-07 business and resilience rules so that releases do not break calendar integrity.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: CalendarControllerIntegrationTest; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD08-US-001",
+        "module": "ACD-08",
+        "storyName": "As a Faculty member, I want to register a learning resource with title, type, subject/course/curriculum context, so that the resource is available in the academic catalog.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-002",
+        "module": "ACD-08",
+        "storyName": "As an Academic Admin, I want to register institutional learning resources, so that centrally managed academic content is cataloged.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-003",
+        "module": "ACD-08",
+        "storyName": "As a Faculty member, I want to associate a resource with a subject, course or curriculum, so that learners can find it in the correct academic context.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-004",
+        "module": "ACD-08",
+        "storyName": "As a Faculty member, I want to classify a resource by resource type, so that syllabi, study materials, links, videos and other content can be filtered correctly.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-005",
+        "module": "ACD-08",
+        "storyName": "As a Faculty member, I want to add title, description and tags to a resource, so that users can understand and discover it.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-006",
+        "module": "ACD-08",
+        "storyName": "As the ACD-08 service, I want to prevent duplicate business resource codes within a tenant, so that resource identity remains consistent.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-007",
+        "module": "ACD-08",
+        "storyName": "As a Faculty member, I want to link a resource to binary content in shared object/document storage, so that ACD-08 manages metadata without owning binary bytes.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: ResourceControllerIntegrationTest; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD08-US-008",
+        "module": "ACD-08",
+        "storyName": "As the ACD-08 service, I want to verify the object reference, MIME type, file size and checksum before publication, so that invalid content cannot become published academic content.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-009",
+        "module": "ACD-08",
+        "storyName": "As a Faculty member, I want to create a new version of a resource instead of overwriting the existing version, so that previous academic content remains traceable.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-010",
+        "module": "ACD-08",
+        "storyName": "As an Academic Admin, I want to view resource version details, so that I can inspect file metadata, checksum and lifecycle state.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-011",
+        "module": "ACD-08",
+        "storyName": "As an authorized administrator, I want to restore an eligible previous version, so that an approved academic resource can be reverted without deleting its version history.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-013",
+        "module": "ACD-08",
+        "storyName": "As an Academic Admin, I want to define who can view, download or manage a resource, so that institutional access policy is enforced.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-014",
+        "module": "ACD-08",
+        "storyName": "As a Department Head, I want to manage resource access within my department, so that departmental governance rules are enforced.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-015",
+        "module": "ACD-08",
+        "storyName": "As an authorized administrator, I want to update an existing access rule, so that permissions remain current as academic responsibilities change.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-016",
+        "module": "ACD-08",
+        "storyName": "As an authorized administrator, I want to revoke resource access, so that users no longer retain permissions after the grant is withdrawn.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-017",
+        "module": "ACD-08",
+        "storyName": "As a Student, I want to view resources I am authorized to access, so that I can consume published academic materials.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-018",
+        "module": "ACD-08",
+        "storyName": "As a Student, I want to download a permitted resource using an authorized retrieval mechanism, so that binary content can be accessed securely.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-020",
+        "module": "ACD-08",
+        "storyName": "As a Faculty member, I want a resource to begin in draft state, so that I can prepare and validate content before publication.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-021",
+        "module": "ACD-08",
+        "storyName": "As a Department Head, I want to approve a resource when departmental approval is configured, so that governance requirements are satisfied before publication.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-022",
+        "module": "ACD-08",
+        "storyName": "As an authorized publisher, I want to publish a validated resource version, so that it becomes available to permitted consumers.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-023",
+        "module": "ACD-08",
+        "storyName": "As an authorized governance user, I want to archive a published resource, so that obsolete content is removed from active catalogs without losing its history.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-024",
+        "module": "ACD-08",
+        "storyName": "As the ACD-08 service, I want to prevent silent overwrite of published versions, so that academic records remain immutable and traceable.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-025",
+        "module": "ACD-08",
+        "storyName": "As a Faculty member or Academic Admin, I want to publish a syllabus explicitly, so that the authoritative syllabus publication can be consumed by downstream services.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-026",
+        "module": "ACD-08",
+        "storyName": "As a Student, I want to search learning resources by subject, course and resource type, so that I can quickly find relevant academic material.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-027",
+        "module": "ACD-08",
+        "storyName": "As a Faculty member, I want to search resources by title, tags and publication status, so that I can manage and reuse academic materials.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-028",
+        "module": "ACD-08",
+        "storyName": "As an Academic Admin, I want to retrieve a resource by ID, so that I can inspect its authoritative metadata and current lifecycle state.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-029",
+        "module": "ACD-08",
+        "storyName": "As an authorized user, I want to retrieve available tags, so that I can use consistent metadata for catalog filtering.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-030",
+        "module": "ACD-08",
+        "storyName": "As the ACD-08 service, I want indexed resource queries, so that catalog search meets the documented performance target.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: ResourceControllerIntegrationTest; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD08-US-031",
+        "module": "ACD-08",
+        "storyName": "As an Academic Admin, I want every resource lifecycle transition recorded, so that academic content changes are traceable.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-032",
+        "module": "ACD-08",
+        "storyName": "As an authorized auditor, I want to inspect resource history, so that I can trace how a resource and its versions changed over time.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-034",
+        "module": "ACD-08",
+        "storyName": "As an LMS/Search/Analytics/CAM consumer, I want to receive LearningResourceCreated events, so that I can update downstream resource views without querying ACD-08's database directly.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-035",
+        "module": "ACD-08",
+        "storyName": "As a downstream consumer, I want LearningResourcePublished events, so that I can make newly published resources available in downstream catalogs.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-036",
+        "module": "ACD-08",
+        "storyName": "As a downstream consumer, I want LearningResourceArchived events, so that archived resources are removed from active downstream catalogs.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-037",
+        "module": "ACD-08",
+        "storyName": "As a downstream consumer, I want SyllabusPublished events, so that syllabus publication can be synchronized across academic services.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-038",
+        "module": "ACD-08",
+        "storyName": "As the ACD-08 service, I want to consume SubjectCreated and CurriculumPublished events, so that resource references remain aligned with academic context.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-041",
+        "module": "ACD-08",
+        "storyName": "As a system operator, I want failed events moved to a dead-letter store after exhausted retries, so that poison events can be investigated and replayed safely.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-043",
+        "module": "ACD-08",
+        "storyName": "As an Academic Admin, I want to export authorized resource metadata, so that I can support institutional reporting and catalog administration.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-044",
+        "module": "ACD-08",
+        "storyName": "As an Academic Admin, I want resource usage analytics, so that I can understand access demand and identify stale or highly used resources.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-045",
+        "module": "ACD-08",
+        "storyName": "As a system operator, I want tenant, institution and campus isolation enforced on every resource operation, so that one academic tenant cannot access another tenant's data.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-046",
+        "module": "ACD-08",
+        "storyName": "As a system operator, I want direct database sharing with other services prohibited, so that ACD-08 remains the authoritative boundary for resource metadata and access policy.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-047",
+        "module": "ACD-08",
+        "storyName": "As a system operator, I want resource registration, publication latency, search P95, policy denials, version creation, outbox lag and DLQ depth measured, so that service health can be monitored.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: ResourceControllerIntegrationTest; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD08-US-048",
+        "module": "ACD-08",
+        "storyName": "As a system operator, I want resource metadata, versions, access policy and history backed up and restored consistently with object references, so that academic resources remain recoverable.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-049",
+        "module": "ACD-08",
+        "storyName": "As a Faculty member, I want ownership of a resource validated against my academic scope, so that I cannot register resources outside my authorized department, subject, course or tenant.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-051",
+        "module": "ACD-08",
+        "storyName": "As a Student, I want a short-lived authorized retrieval reference for permitted content, so that binary content can be downloaded without exposing permanent storage credentials.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-052",
+        "module": "ACD-08",
+        "storyName": "As an Academic Admin, I want access grants to support time windows, so that permissions automatically apply only during their valid period.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-055",
+        "module": "ACD-08",
+        "storyName": "As a Faculty member, I want to scope a resource to an academic batch or program where permitted, so that access reflects the intended learner population.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-058",
+        "module": "ACD-08",
+        "storyName": "As an Academic Admin, I want to bulk import resource metadata and references, so that large academic catalogs can be onboarded efficiently.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-059",
+        "module": "ACD-08",
+        "storyName": "As an Academic Admin, I want export jobs to have a trackable lifecycle, so that large exports can be submitted, monitored and retrieved without blocking the API.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-062",
+        "module": "ACD-08",
+        "storyName": "As an Academic Admin, I want retention rules applied to drafts, versions, access records and history, so that records follow institutional academic governance requirements.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-063",
+        "module": "ACD-08",
+        "storyName": "As an Academic Admin, I want stale-resource and resource-demand insights, so that I can identify resources that may need review or improved coverage.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD08-US-065",
+        "module": "ACD-08",
+        "storyName": "As a system operator, I want disaster-recovery tests to verify metadata-to-object-reference consistency, so that restored resources do not point to missing or incompatible binary content.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD09-US-001",
+        "module": "ACD-09",
+        "storyName": "Create an assessment structure for a subject so the institution has an authoritative assessment definition.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/academic-services/assessment-mapping-service; gateway /api/v1/assessments, /api/v1/academics/assessments; college pages: none for this module"
+      },
+      {
+        "storyId": "ACD09-US-060",
+        "module": "ACD-09",
+        "storyName": "Monitor creation rate, validation failures, publication latency, weightage conflicts, API P95, outbox lag, event failures and consumer lag.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: AssessmentControllerIntegrationTest; gateway /api/v1/assessments, /api/v1/academics/assessments; story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD10-US-003",
+        "module": "ACD-10",
+        "storyName": "As a tenant administrator, I want every analytics query and stored record scoped to my institution so that data cannot leak across tenants.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-004",
+        "module": "ACD-10",
+        "storyName": "As an Academic Admin, I want institution-wide dashboards and policy-controlled exports so that I can monitor academic performance within my permitted scope.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-005",
+        "module": "ACD-10",
+        "storyName": "As a Department Head, I want analytics limited to my department so that I can review department, batch, subject, and faculty performance without seeing unrelated departments.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-006",
+        "module": "ACD-10",
+        "storyName": "As a Faculty member, I want analytics for my assigned subjects and batches so that I can monitor attendance and academic progress within my teaching responsibilities.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-007",
+        "module": "ACD-10",
+        "storyName": "As an authorized Student or Parent, I want only policy-permitted personal or published academic analytics so that I can view relevant information without accessing other people's records.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-008",
+        "module": "ACD-10",
+        "storyName": "As a user requesting sensitive analytics, I want metric classification and scope-based authorization applied so that confidential and restricted data is disclosed only when permitted.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-009",
+        "module": "ACD-10",
+        "storyName": "As an API consumer, I want validated date ranges, filters, deterministic sorting, and bounded query limits so that analytics requests are predictable and safe.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-010",
+        "module": "ACD-10",
+        "storyName": "As an API consumer, I want consistent versioned API responses and actionable errors so that clients can handle failures reliably.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-011",
+        "module": "ACD-10",
+        "storyName": "As an authorized user, I want a role-filtered academic dashboard so that I can see current KPIs for my permitted organizational scope.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-012",
+        "module": "ACD-10",
+        "storyName": "As a Management user, I want institution-approved executive and aggregated trends so that I can review academic performance without unnecessary individual-level data.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-013",
+        "module": "ACD-10",
+        "storyName": "As an authorized academic user, I want attendance analytics by batch, subject, faculty, and date range so that I can identify attendance patterns.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-014",
+        "module": "ACD-10",
+        "storyName": "As an authorized user, I want attendance shortage risk signals alongside attendance summaries so that I can identify batches or subjects requiring follow-up.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-015",
+        "module": "ACD-10",
+        "storyName": "As an authorized user, I want timetable utilization by room, faculty, batch, and slot type so that I can understand use of scheduled academic resources.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-016",
+        "module": "ACD-10",
+        "storyName": "As a permitted user, I want underutilized rooms and faculty/resource summaries so that I can investigate utilization patterns.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-017",
+        "module": "ACD-10",
+        "storyName": "As an authorized user, I want course, curriculum, and assessment coverage analytics so that I can track academic progression against approved plans.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-018",
+        "module": "ACD-10",
+        "storyName": "As an authorized user, I want progression risk indicators based on configured targets so that I can identify courses or batches falling behind.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-019",
+        "module": "ACD-10",
+        "storyName": "As an authorized analytics user, I want approved role/group engagement aggregates so that I can understand report or dashboard consumption without collecting unnecessary personal behavior.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-020",
+        "module": "ACD-10",
+        "storyName": "As an authorized report designer, I want reusable report definitions and approved templates so that users can generate consistent standard or custom reports.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-021",
+        "module": "ACD-10",
+        "storyName": "As the event consumer, I want to consume supported academic domain events from the event bus so that analytics projections remain decoupled from operational services.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-025",
+        "module": "ACD-10",
+        "storyName": "As an operator, I want malformed or non-retryable events quarantined with diagnostics so that poison messages do not block unrelated processing.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-026",
+        "module": "ACD-10",
+        "storyName": "As an operator, I want authorized replay of dead-letter events so that recoverable failures can be corrected without duplicating analytics.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-027",
+        "module": "ACD-10",
+        "storyName": "As an operator, I want event consumer lag and processing failures monitored so that stale analytics and pipeline incidents can be detected.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-028",
+        "module": "ACD-10",
+        "storyName": "As an operator, I want source event schemas and versions validated so that incompatible event changes do not silently corrupt analytics.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-032",
+        "module": "ACD-10",
+        "storyName": "As an operator, I want projections rebuilt from retained events or an approved data pipeline so that corrupted or stale read models can be recovered.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-033",
+        "module": "ACD-10",
+        "storyName": "As an operator, I want projection freshness and version metadata exposed so that users and support teams can distinguish delayed analytics from missing data.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-034",
+        "module": "ACD-10",
+        "storyName": "As an operator, I want projection updates and corresponding output-event records committed atomically where supported so that downstream consumers are not notified of uncommitted metrics.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: AnalyticsControllerIntegrationTest; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD10-US-035",
+        "module": "ACD-10",
+        "storyName": "As an authorized administrator, I want KPI and risk thresholds configurable by institution, academic year, or policy so that calculations reflect approved institutional rules.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-036",
+        "module": "ACD-10",
+        "storyName": "As a downstream consumer, I want AcademicMetricCalculated events published when approved metrics are recalculated so that BI and intelligence services can consume governed metrics.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-037",
+        "module": "ACD-10",
+        "storyName": "As a downstream notification consumer, I want AttendanceRiskDetected events only when a risk state transitions into an alert condition so that users are not flooded with duplicate alerts.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-038",
+        "module": "ACD-10",
+        "storyName": "As a downstream BI consumer, I want TimetableUtilizationCalculated events published after utilization recalculation so that resource analytics can be integrated without querying ACD-10 MongoDB.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: AnalyticsControllerIntegrationTest; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD10-US-039",
+        "module": "ACD-10",
+        "storyName": "As an intelligence consumer, I want validated AcademicInsightGenerated events so that higher-level intelligence services can consume governed insights.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-040",
+        "module": "ACD-10",
+        "storyName": "As an authorized user, I want to request a report export with a report type, format, and filters so that I can obtain a controlled copy of analytical results.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-042",
+        "module": "ACD-10",
+        "storyName": "As an export worker, I want sensitive fields filtered according to the caller's policy so that generated files do not disclose unauthorized data.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-043",
+        "module": "ACD-10",
+        "storyName": "As a report requester, I want to check the status of my export job so that I know whether the report is queued, running, complete, failed, or expired.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-044",
+        "module": "ACD-10",
+        "storyName": "As a report requester, I want completed exports delivered through controlled, expiring object-storage references so that files are not stored indefinitely in MongoDB or exposed publicly.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: AnalyticsControllerIntegrationTest; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD10-US-045",
+        "module": "ACD-10",
+        "storyName": "As an auditor, I want export requests, authorization decisions, completions, downloads, and failures recorded so that report access is traceable.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-046",
+        "module": "ACD-10",
+        "storyName": "As an operator, I want failed export jobs to retain a safe diagnostic and support controlled retry so that transient failures can be recovered.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-047",
+        "module": "ACD-10",
+        "storyName": "As a report requester, I want to export supported reports in approved formats such as PDF, XLSX, and CSV so that I can use the results in institutional workflows.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-052",
+        "module": "ACD-10",
+        "storyName": "As the service, I want MongoDB schemas and indexes to enforce analytical data integrity so that invalid or duplicate data cannot corrupt reports.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: AnalyticsControllerIntegrationTest; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD10-US-053",
+        "module": "ACD-10",
+        "storyName": "As a data-governance operator, I want retention and archival policies applied by data class and institution so that analytics data is retained only as long as approved.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-054",
+        "module": "ACD-10",
+        "storyName": "As a platform operator, I want recoverable backups and a documented restore sequence so that analytics can be restored after data loss or infrastructure failure.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: AnalyticsControllerIntegrationTest; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD10-US-055",
+        "module": "ACD-10",
+        "storyName": "As a dashboard user, I want common dashboard reads served from indexed projections and appropriately scoped caches so that responses remain fast without exposing stale or cross-tenant data.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-056",
+        "module": "ACD-10",
+        "storyName": "As an operator, I want service, database, export, and projection health metrics so that reliability and performance issues can be diagnosed.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: AnalyticsControllerIntegrationTest; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD10-US-057",
+        "module": "ACD-10",
+        "storyName": "As a user, I want analytics failures to degrade safely without blocking operational academic transactions so that core academic workflows continue when ACD-10 is unavailable.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      },
+      {
+        "storyId": "ACD10-US-058",
+        "module": "ACD-10",
+        "storyName": "As a downstream BI or intelligence consumer, I want governed metrics and published events/data feeds so that I can consume analytics without querying ACD-10's MongoDB directly.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: AnalyticsControllerIntegrationTest; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD10-US-059",
+        "module": "ACD-10",
+        "storyName": "As a QA engineer, I want unit, repository, contract, integration, replay, performance, security, data-quality, and disaster-recovery tests so that ACD-10 meets its production acceptance criteria.",
+        "note": "Java service exists; story artefacts still describe MongoDB — Partial carry-over (no fix round).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java tests: AnalyticsControllerIntegrationTest; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); story CSV still cites MongoDB"
+      },
+      {
+        "storyId": "ACD10-US-060",
+        "module": "ACD-10",
+        "storyName": "As an API platform owner, I want the architecture-image route families mapped to the detailed-design canonical endpoints so that clients use a consistent, documented contract.",
+        "note": "API/backend present; no module-owned /college/* page for user-facing proof (carry-over).",
+        "collegePage": "(none for this module)",
+        "evidenceSnippet": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); college pages: none for this module"
+      }
+    ]
+  }
+}

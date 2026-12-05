@@ -1,0 +1,32 @@
+{
+  "perModuleRewritten": {
+    "ACD-01": 13,
+    "ACD-02": 0,
+    "ACD-03": 7,
+    "ACD-04": 5,
+    "ACD-05": 4,
+    "ACD-06": 0,
+    "ACD-07": 0,
+    "ACD-08": 0,
+    "ACD-09": 0,
+    "ACD-10": 9
+  },
+  "perModuleUnchangedCounts": {
+    "ACD-01": 0,
+    "ACD-02": 7,
+    "ACD-03": 0,
+    "ACD-04": 0,
+    "ACD-05": 0,
+    "ACD-06": 0,
+    "ACD-07": 11,
+    "ACD-08": 49,
+    "ACD-09": 10,
+    "ACD-10": 0
+  },
+  "changeLogRows": 115,
+  "reconciliationMovedToApiReady": 29,
+  "twinsStale": [
+    "docs/user-stories/ACD-07_academic_calendar_user_stories.csv",
+    "docs/user-stories/ACD-08_learning_resources_user_stories.csv"
+  ]
+}

@@ -1,0 +1,475 @@
+{
+  "method": "Deterministic sample: sort Story IDs ascending; Mulberry32 PRNG seeded by SHA-256(\"ACD-spot-2026-12-05|\"+module) first 4 bytes; draw 5 unique indices.",
+  "modules": {
+    "ACD-01": {
+      "hitRate": "5/5",
+      "hits": 5,
+      "upperBound": false,
+      "sample": [
+        {
+          "storyId": "ACD-01-US-034",
+          "name": "Record a course-batch offering",
+          "status": "Partial",
+          "holds": true,
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
+          "evidence": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV MongoDB wording updated 2026-12-05"
+        },
+        {
+          "storyId": "ACD-01-US-002",
+          "name": "Enforce scoped course-code uniqueness",
+          "status": "Test-verified (technical story)",
+          "holds": true,
+          "detail": "Test-verified: named test present",
+          "evidence": "HodDepartmentScopeTest; endpoint family GET /api/v1/courses/hod-department-scope; CRUD under /api/v1/courses"
+        },
+        {
+          "storyId": "ACD-01-US-049",
+          "name": "Retrieve change history for a course",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/courses, /api/v1/academics/courses → :8083; HodDepartmentScopeTest; PostgresHodDepartmentScopeTest"
+        },
+        {
+          "storyId": "ACD-01-US-064",
+          "name": "E2E: Create → Validate → Persist → Notify (full sequence)",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV MongoDB wording updated 2026-12-05"
+        },
+        {
+          "storyId": "ACD-01-US-046",
+          "name": "Query archived/retired courses for audit and reporting",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/courses, /api/v1/academics/courses → :8083; HodDepartmentScopeTest; PostgresHodDepartmentScopeTest"
+        }
+      ]
+    },
+    "ACD-02": {
+      "hitRate": "5/5",
+      "hits": 5,
+      "upperBound": false,
+      "sample": [
+        {
+          "storyId": "ACD-02-US-017",
+          "name": "Enforce unique semester sequence numbers within a version",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/curricula, /api/v1/academics/curricula → :8084; CurriculumControllerIntegrationTest; CurriculumDomainServiceTest"
+        },
+        {
+          "storyId": "ACD-02-US-012",
+          "name": "Retrieve version history for a curriculum",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/curricula, /api/v1/academics/curricula → :8084; CurriculumControllerIntegrationTest; CurriculumDomainServiceTest"
+        },
+        {
+          "storyId": "ACD-02-US-056",
+          "name": "Alert on SLO-breaching and reliability signals",
+          "status": "Partial",
+          "holds": true,
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
+          "evidence": "Java tests: CurriculumControllerIntegrationTest; gateway /api/v1/curricula, /api/v1/academics/curricula; story CSV still cites MongoDB"
+        },
+        {
+          "storyId": "ACD-02-US-022",
+          "name": "Flag mappings when a referenced subject is deactivated",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/curricula, /api/v1/academics/curricula → :8084; CurriculumControllerIntegrationTest; CurriculumDomainServiceTest"
+        },
+        {
+          "storyId": "ACD-02-US-021",
+          "name": "Remove a subject-to-semester mapping",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/curricula, /api/v1/academics/curricula → :8084; CurriculumControllerIntegrationTest; CurriculumDomainServiceTest"
+        }
+      ]
+    },
+    "ACD-03": {
+      "hitRate": "5/5",
+      "hits": 5,
+      "upperBound": false,
+      "sample": [
+        {
+          "storyId": "ACD-03-US-035",
+          "name": "Block new curriculum mapping of a deprecated/deactivated subject",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/subjects, /api/v1/academics/subjects → :8085; SubjectControllerIntegrationTest; SubjectDomainServiceTest"
+        },
+        {
+          "storyId": "ACD-03-US-036",
+          "name": "Update controlled lifecycle status via a single governed endpoint",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/subjects, /api/v1/academics/subjects → :8085; SubjectControllerIntegrationTest; SubjectDomainServiceTest"
+        },
+        {
+          "storyId": "ACD-03-US-062",
+          "name": "Map every documented failure family to its specified HTTP status",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/subjects, /api/v1/academics/subjects → :8085; SubjectControllerIntegrationTest; SubjectDomainServiceTest"
+        },
+        {
+          "storyId": "ACD-03-US-003",
+          "name": "Require a subject to be associated with a department",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/subjects, /api/v1/academics/subjects → :8085; SubjectControllerIntegrationTest; SubjectDomainServiceTest"
+        },
+        {
+          "storyId": "ACD-03-US-016",
+          "name": "Publish a subject version",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/subjects, /api/v1/academics/subjects → :8085; SubjectControllerIntegrationTest; SubjectDomainServiceTest"
+        }
+      ]
+    },
+    "ACD-04": {
+      "hitRate": "5/5",
+      "hits": 5,
+      "upperBound": false,
+      "sample": [
+        {
+          "storyId": "ACD-04-US-007",
+          "name": "Search and filter batches",
+          "status": "Screen-ready",
+          "holds": true,
+          "detail": "Screen-ready: college page listed (/college/batches)",
+          "evidence": "Page route(s): /college/batches; API /api/v1/batches, /api/v1/academics/batches; tests: BatchControllerIntegrationTest"
+        },
+        {
+          "storyId": "ACD-04-US-025",
+          "name": "Close a batch",
+          "status": "Screen-ready",
+          "holds": true,
+          "detail": "Screen-ready: college page listed (/college/batches)",
+          "evidence": "Page route(s): /college/batches; API /api/v1/batches, /api/v1/academics/batches; tests: BatchControllerIntegrationTest"
+        },
+        {
+          "storyId": "ACD-04-US-018",
+          "name": "Validate student eligibility before roster assignment",
+          "status": "Screen-ready",
+          "holds": true,
+          "detail": "Screen-ready: college page listed (/college/batches)",
+          "evidence": "Page route(s): /college/batches; API /api/v1/batches, /api/v1/academics/batches; tests: BatchControllerIntegrationTest"
+        },
+        {
+          "storyId": "ACD-04-US-029",
+          "name": "Split a batch into multiple batches",
+          "status": "Screen-ready",
+          "holds": true,
+          "detail": "Screen-ready: college page listed (/college/batches)",
+          "evidence": "Page route(s): /college/batches; API /api/v1/batches, /api/v1/academics/batches; tests: BatchControllerIntegrationTest"
+        },
+        {
+          "storyId": "ACD-04-US-045",
+          "name": "Record an immutable, append-only history entry for every material change",
+          "status": "Screen-ready",
+          "holds": true,
+          "detail": "Screen-ready: college page listed (/college/batches)",
+          "evidence": "Page route(s): /college/batches; API /api/v1/batches, /api/v1/academics/batches; tests: BatchControllerIntegrationTest"
+        }
+      ]
+    },
+    "ACD-05": {
+      "hitRate": "5/5",
+      "hits": 5,
+      "upperBound": false,
+      "sample": [
+        {
+          "storyId": "ACD-05-US-057",
+          "name": "Apply bounded retry with exponential backoff for transient failures",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Java tests: TimetableControllerIntegrationTest; gateway /api/v1/timetables, /api/v1/academics/timetables; story CSV MongoDB wording updated 2026-12-05"
+        },
+        {
+          "storyId": "ACD-05-US-009",
+          "name": "View department-level timetable",
+          "status": "Screen-ready",
+          "holds": true,
+          "detail": "Screen-ready: college page listed (/college/timetable; /faculty/timetable; /student/timetable)",
+          "evidence": "Page route(s): /college/timetable, /faculty/timetable, /student/timetable; API /api/v1/timetables, /api/v1/academics/timetables; tests: TimetableControllerInteg"
+        },
+        {
+          "storyId": "ACD-05-US-063",
+          "name": "E2E: Create Draft → Add Entries → Validate → Resolve Conflicts → Publish",
+          "status": "Screen-ready",
+          "holds": true,
+          "detail": "Screen-ready: college page listed (/college/timetable; /faculty/timetable; /student/timetable)",
+          "evidence": "Page route(s): /college/timetable, /faculty/timetable, /student/timetable; API /api/v1/timetables, /api/v1/academics/timetables; tests: TimetableControllerInteg"
+        },
+        {
+          "storyId": "ACD-05-US-062",
+          "name": "Map every documented failure scenario to its specified HTTP status",
+          "status": "Screen-ready",
+          "holds": true,
+          "detail": "Screen-ready: college page listed (/college/timetable; /faculty/timetable; /student/timetable)",
+          "evidence": "Page route(s): /college/timetable, /faculty/timetable, /student/timetable; API /api/v1/timetables, /api/v1/academics/timetables; tests: TimetableControllerInteg"
+        },
+        {
+          "storyId": "ACD-05-US-051",
+          "name": "Record an immutable, append-only history entry for every material change",
+          "status": "Screen-ready",
+          "holds": true,
+          "detail": "Screen-ready: college page listed (/college/timetable; /faculty/timetable; /student/timetable)",
+          "evidence": "Page route(s): /college/timetable, /faculty/timetable, /student/timetable; API /api/v1/timetables, /api/v1/academics/timetables; tests: TimetableControllerInteg"
+        }
+      ]
+    },
+    "ACD-06": {
+      "hitRate": "5/5",
+      "hits": 5,
+      "upperBound": false,
+      "sample": [
+        {
+          "storyId": "ACD-06-US-053",
+          "name": "Enforce the API authorization matrix",
+          "status": "Screen-ready",
+          "holds": true,
+          "detail": "Screen-ready: college page listed (/college/attendance; /faculty/attendance)",
+          "evidence": "Page route(s): /college/attendance, /faculty/attendance; API /api/v1/attendance, /api/v1/academics/attendance; tests: AttendanceControllerIntegrationTest"
+        },
+        {
+          "storyId": "ACD-06-US-034",
+          "name": "Query shortage lists for a batch",
+          "status": "Screen-ready",
+          "holds": true,
+          "detail": "Screen-ready: college page listed (/college/attendance; /faculty/attendance)",
+          "evidence": "Page route(s): /college/attendance, /faculty/attendance; API /api/v1/attendance, /api/v1/academics/attendance; tests: AttendanceControllerIntegrationTest"
+        },
+        {
+          "storyId": "ACD-06-US-049",
+          "name": "Consume BatchSplit and BatchMerged to keep attendance continuity (dependency gap)",
+          "status": "Screen-ready",
+          "holds": true,
+          "detail": "Screen-ready: college page listed (/college/attendance; /faculty/attendance)",
+          "evidence": "Page route(s): /college/attendance, /faculty/attendance; API /api/v1/attendance, /api/v1/academics/attendance; tests: AttendanceControllerIntegrationTest"
+        },
+        {
+          "storyId": "ACD-06-US-033",
+          "name": "Resolve the applicable threshold from its authoritative source",
+          "status": "Screen-ready",
+          "holds": true,
+          "detail": "Screen-ready: college page listed (/college/attendance; /faculty/attendance)",
+          "evidence": "Page route(s): /college/attendance, /faculty/attendance; API /api/v1/attendance, /api/v1/academics/attendance; tests: AttendanceControllerIntegrationTest"
+        },
+        {
+          "storyId": "ACD-06-US-044",
+          "name": "Consume TimetableChanged and TimetableSuperseded (alignment needed)",
+          "status": "Screen-ready",
+          "holds": true,
+          "detail": "Screen-ready: college page listed (/college/attendance; /faculty/attendance)",
+          "evidence": "Page route(s): /college/attendance, /faculty/attendance; API /api/v1/attendance, /api/v1/academics/attendance; tests: AttendanceControllerIntegrationTest"
+        }
+      ]
+    },
+    "ACD-07": {
+      "hitRate": "5/5",
+      "hits": 5,
+      "upperBound": false,
+      "sample": [
+        {
+          "storyId": "ACD07-US-028",
+          "name": "As a Registrar, I want to create a new draft from a published calendar so that changes preserve the immutable published record.",
+          "status": "Partial",
+          "holds": true,
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
+          "evidence": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); col"
+        },
+        {
+          "storyId": "ACD07-US-047",
+          "name": "As the Academic Calendar Service, I want to consume CampusUpdated events so that calendar scope remains aligned with campus configuration.",
+          "status": "Partial",
+          "holds": true,
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
+          "evidence": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); col"
+        },
+        {
+          "storyId": "ACD07-US-046",
+          "name": "As an event consumer, I want duplicate events deduplicated by eventId so that retries do not cause duplicate downstream processing.",
+          "status": "Test-verified (technical story)",
+          "holds": true,
+          "detail": "Test-verified: named test present",
+          "evidence": "CalendarControllerIntegrationTest; endpoint family /api/v1/calendars|terms|events"
+        },
+        {
+          "storyId": "ACD07-US-018",
+          "name": "As an Academic Admin, I want to deactivate a draft event so that obsolete events are not used.",
+          "status": "Partial",
+          "holds": true,
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
+          "evidence": "Java service services/academic-services/academic-calendar-service; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); col"
+        },
+        {
+          "storyId": "ACD07-US-053",
+          "name": "As a Platform Operator, I want current-calendar and date-range queries to use the defined MongoDB indexes so that ACD-07 meets its performance targets.",
+          "status": "Partial",
+          "holds": true,
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
+          "evidence": "Java tests: CalendarControllerIntegrationTest; gateway /api/v1/calendars, /api/v1/terms, /api/v1/events (+ /api/v1/academics/* aliases); story CSV still cites M"
+        }
+      ]
+    },
+    "ACD-08": {
+      "hitRate": "5/5",
+      "hits": 5,
+      "upperBound": false,
+      "sample": [
+        {
+          "storyId": "ACD08-US-017",
+          "name": "As a Student, I want to view resources I am authorized to access, so that I can consume published academic materials.",
+          "status": "Partial",
+          "holds": true,
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
+          "evidence": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: "
+        },
+        {
+          "storyId": "ACD08-US-051",
+          "name": "As a Student, I want a short-lived authorized retrieval reference for permitted content, so that binary content can be downloaded without exposing permanent storage credentials.",
+          "status": "Partial",
+          "holds": true,
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
+          "evidence": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: "
+        },
+        {
+          "storyId": "ACD08-US-038",
+          "name": "As the ACD-08 service, I want to consume SubjectCreated and CurriculumPublished events, so that resource references remain aligned with academic context.",
+          "status": "Partial",
+          "holds": true,
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
+          "evidence": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: "
+        },
+        {
+          "storyId": "ACD08-US-016",
+          "name": "As an authorized administrator, I want to revoke resource access, so that users no longer retain permissions after the grant is withdrawn.",
+          "status": "Partial",
+          "holds": true,
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
+          "evidence": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: "
+        },
+        {
+          "storyId": "ACD08-US-046",
+          "name": "As a system operator, I want direct database sharing with other services prohibited, so that ACD-08 remains the authoritative boundary for resource metadata and access policy.",
+          "status": "Partial",
+          "holds": true,
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
+          "evidence": "Java service services/lms-services/learning-resource-service; gateway /api/v1/resources, /api/v1/versions, /api/v1/academics/resources|versions; college pages: "
+        }
+      ]
+    },
+    "ACD-09": {
+      "hitRate": "5/5",
+      "hits": 5,
+      "upperBound": false,
+      "sample": [
+        {
+          "storyId": "ACD09-US-010",
+          "name": "Configure passing marks.",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/assessments, /api/v1/academics/assessments → :8091; AssessmentControllerIntegrationTest; AssessmentServiceTest"
+        },
+        {
+          "storyId": "ACD09-US-027",
+          "name": "Retrieve approved assessment context for examination execution.",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/assessments, /api/v1/academics/assessments → :8091; AssessmentControllerIntegrationTest; AssessmentServiceTest"
+        },
+        {
+          "storyId": "ACD09-US-025",
+          "name": "Retrieve assessment outcome mappings.",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/assessments, /api/v1/academics/assessments → :8091; AssessmentControllerIntegrationTest; AssessmentServiceTest"
+        },
+        {
+          "storyId": "ACD09-US-058",
+          "name": "Validate subject, course, curriculum and outcome references.",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/assessments, /api/v1/academics/assessments → :8091; AssessmentControllerIntegrationTest; AssessmentServiceTest"
+        },
+        {
+          "storyId": "ACD09-US-024",
+          "name": "Prevent duplicate outcome mappings.",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/assessments, /api/v1/academics/assessments → :8091; AssessmentControllerIntegrationTest; AssessmentServiceTest"
+        }
+      ]
+    },
+    "ACD-10": {
+      "hitRate": "5/5",
+      "hits": 5,
+      "upperBound": false,
+      "sample": [
+        {
+          "storyId": "ACD10-US-030",
+          "name": "As the projection engine, I want academic progression aggregates updated from course, curriculum, batch, and assessment events so that coverage trends are available.",
+          "status": "API-ready",
+          "holds": true,
+          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "evidence": "Gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases) → :8092; AnalyticsControllerIntegrationTest; AnalyticsDomainS"
+        },
+        {
+          "storyId": "ACD10-US-036",
+          "name": "As a downstream consumer, I want AcademicMetricCalculated events published when approved metrics are recalculated so that BI and intelligence services can consume governed metrics.",
+          "status": "Partial",
+          "holds": true,
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
+          "evidence": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); "
+        },
+        {
+          "storyId": "ACD10-US-057",
+          "name": "As a user, I want analytics failures to degrade safely without blocking operational academic transactions so that core academic workflows continue when ACD-10 is unavailable.",
+          "status": "Partial",
+          "holds": true,
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
+          "evidence": "Java service services/analytics-services/analytics-service; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); "
+        },
+        {
+          "storyId": "ACD10-US-001",
+          "name": "As an authenticated user, I want ACD-10 APIs routed through the API Gateway so that requests receive centralized authentication, routing, and rate limiting.",
+          "status": "Test-verified (technical story)",
+          "holds": true,
+          "detail": "Test-verified: named test present",
+          "evidence": "AnalyticsControllerIntegrationTest; endpoint family /api/v1/analytics|dashboards|kpis|reports"
+        },
+        {
+          "storyId": "ACD10-US-044",
+          "name": "As a report requester, I want completed exports delivered through controlled, expiring object-storage references so that files are not stored indefinitely in MongoDB or exposed publicly.",
+          "status": "Partial",
+          "holds": true,
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
+          "evidence": "Java tests: AnalyticsControllerIntegrationTest; gateway /api/v1/analytics, /api/v1/dashboards, /api/v1/kpis, /api/v1/reports (+ academics aliases); story CSV st"
+        }
+      ]
+    }
+  }
+}
