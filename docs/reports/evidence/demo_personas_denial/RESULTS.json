@@ -1,0 +1,119 @@
+{
+  "at": "2026-12-05T10:29:34.589Z",
+  "results": [
+    {
+      "story": "CADM-05-US-025",
+      "step": "Dean (R07) denied on Campus Resources",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-05-US-025",
+      "step": "Facility Manager (R24) denied on Campus Resources",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-05-US-025",
+      "step": "Auditor (R28) denied on Campus Resources",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-05-US-025",
+      "step": "Department Staff (R34) denied on Campus Resources",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-05-US-025",
+      "step": "Academic Records Officer (R35) denied on Campus Resources",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-05-US-025",
+      "step": "Provisioning Operator (R38) denied on Campus Resources",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-05-US-025",
+      "step": "Faculty Advisor (R39) denied on Campus Resources",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-06-US-012",
+      "step": "System Admin (R02) denied on Reporting",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-06-US-012",
+      "step": "Dean (R07) denied on Reporting",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-06-US-012",
+      "step": "Facility Manager (R24) denied on Reporting",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-06-US-012",
+      "step": "Auditor (R28) denied on Reporting",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-06-US-012",
+      "step": "Department Staff (R34) denied on Reporting",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-06-US-012",
+      "step": "Academic Records Officer (R35) denied on Reporting",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-06-US-012",
+      "step": "Provisioning Operator (R38) denied on Reporting",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-06-US-012",
+      "step": "Faculty Advisor (R39) denied on Reporting",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-04-US-028/049",
+      "step": "Auditor (R28) denied on Directory",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-04-US-028/049",
+      "step": "Provisioning Operator (R38) denied on Directory",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "story": "CADM-04-US-009",
+      "step": "Request-rate limits against scraping",
+      "ok": false,
+      "detail": "Carry-over Partial: prior headed 429 step requires CADM-04 live + allowlisted actor; persona seed alone does not close Academic assigned-classes gap"
+    },
+    {
+      "story": "CADM-04-US-049",
+      "step": "Synthetic demo data pack",
+      "ok": false,
+      "detail": "Partial: no CADM-02 operator link-request queue; R38 denial above is only allowlist proof"
+    }
+  ]
+}

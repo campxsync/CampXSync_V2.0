@@ -43,6 +43,14 @@ const ROLE_EMAIL_MAP = {
   registrar: process.env.REGISTRAR_PILOT_EMAIL,
   institution_admin: process.env.INSTITUTION_ADMIN_EMAIL,
   faculty: process.env.FACULTY_EMAIL,
+  // Wave-2 denial personas (@campx-demo.test) — CADM-05-US-025
+  dean: process.env.DEAN_EMAIL,
+  facility_manager: process.env.FACILITY_MANAGER_EMAIL,
+  auditor: process.env.AUDITOR_EMAIL,
+  department_staff: process.env.DEPARTMENT_STAFF_EMAIL,
+  academic_records: process.env.ACADEMIC_RECORDS_OFFICER_EMAIL,
+  iam_operator: process.env.IAM_OPERATOR_EMAIL,
+  faculty_advisor: process.env.FACULTY_ADVISOR_EMAIL,
 };
 
 async function loginAs(page, role, returnTo) {
@@ -200,11 +208,22 @@ async function run() {
     await loginAs(page, 'registrar', '/college/batches');
     record('R31 Registrar denied on /college/batches', page.url().includes('/access-denied'), page.url());
 
-    // 7. Denied roles in browser (R03 Institution Admin, R10 Faculty)
+    // 7. Denied roles in browser (US-025) — includes Wave-2 demo personas
     for (const [role, label, file] of [
-      ['institution_admin', 'R03 Institution Admin denied on /college/resources', '08_r03_denied.png'],
-      ['faculty', 'R10 Faculty denied on /college/resources', '09_r10_denied.png'],
+      ['institution_admin', 'CADM-05-US-025 R03 Institution Admin denied on /college/resources', '08_r03_denied.png'],
+      ['faculty', 'CADM-05-US-025 R10 Faculty denied on /college/resources', '09_r10_denied.png'],
+      ['dean', 'CADM-05-US-025 Dean (R07) denied on /college/resources', '10_r07_dean_denied.png'],
+      ['facility_manager', 'CADM-05-US-025 Facility Manager (R24) denied on /college/resources', '11_r24_facility_denied.png'],
+      ['auditor', 'CADM-05-US-025 Auditor (R28) denied on /college/resources', '12_r28_auditor_denied.png'],
+      ['department_staff', 'CADM-05-US-025 Department Staff (R34) denied on /college/resources', '13_r34_dept_staff_denied.png'],
+      ['academic_records', 'CADM-05-US-025 Academic Records Officer (R35) denied on /college/resources', '14_r35_records_denied.png'],
+      ['iam_operator', 'CADM-05-US-025 Provisioning Operator (R38) denied on /college/resources', '15_r38_iam_op_denied.png'],
+      ['faculty_advisor', 'CADM-05-US-025 Faculty Advisor (R39) denied on /college/resources', '16_r39_advisor_denied.png'],
     ]) {
+      if (!ROLE_EMAIL_MAP[role]) {
+        record(label, false, `missing env email for ${role}`);
+        continue;
+      }
       await loginAs(page, role, '/college/resources');
       await page.screenshot({ path: path.join(OUT, file), fullPage: false });
       const bodyTxt = await page.locator('body').innerText();

@@ -43,6 +43,15 @@ const ROLE_EMAIL_MAP = {
   registrar: process.env.REGISTRAR_PILOT_EMAIL,
   institution_admin: process.env.INSTITUTION_ADMIN_EMAIL,
   faculty: process.env.FACULTY_EMAIL,
+  // Wave-2 denial personas — CADM-06-US-012
+  system_admin: process.env.SYSTEM_ADMIN_EMAIL,
+  dean: process.env.DEAN_EMAIL,
+  facility_manager: process.env.FACILITY_MANAGER_EMAIL,
+  auditor: process.env.AUDITOR_EMAIL,
+  department_staff: process.env.DEPARTMENT_STAFF_EMAIL,
+  academic_records: process.env.ACADEMIC_RECORDS_OFFICER_EMAIL,
+  iam_operator: process.env.IAM_OPERATOR_EMAIL,
+  faculty_advisor: process.env.FACULTY_ADVISOR_EMAIL,
 };
 
 async function loginAs(page, role, returnTo) {
@@ -97,16 +106,34 @@ async function main() {
   const page = await context.newPage();
 
   try {
-    // 1. R03 Institution Admin denied
-    await loginAs(page, 'institution_admin', '/college/reports');
-    record('01_r03_denied', page.url().includes('/access-denied'), page.url());
-    await page.screenshot({ path: path.join(OUT, '01_r03_denied.png') });
-
-    // 2. R10 Faculty denied (middleware redirect OR BFF 403 access-denied banner)
-    await loginAs(page, 'faculty', '/college/reports');
-    const r10Denied = page.url().includes('/access-denied')
-      || (await page.waitForSelector('[data-testid="cadm06-access-denied"]', { timeout: 10000 }).then(() => true).catch(() => false));
-    record('02_r10_denied', r10Denied, page.url());
+    // 1–2 + Wave-2: CADM-06-US-012 browser denials (allowlist empty by default in code;
+    // any CAMPX_CADM06_ALLOWLIST for positive steps below is DEV configuration only).
+    for (const [role, step, file] of [
+      ['institution_admin', 'CADM-06-US-012 R03 Institution Admin denied', '01_r03_denied.png'],
+      ['faculty', 'CADM-06-US-012 R10 Faculty denied', '02_r10_denied.png'],
+      ['system_admin', 'CADM-06-US-012 System Admin (R02) denied', '10_r02_system_admin_denied.png'],
+      ['dean', 'CADM-06-US-012 Dean (R07) denied', '11_r07_dean_denied.png'],
+      ['facility_manager', 'CADM-06-US-012 Facility Manager (R24) denied', '12_r24_facility_denied.png'],
+      ['auditor', 'CADM-06-US-012 Auditor (R28) denied', '13_r28_auditor_denied.png'],
+      ['department_staff', 'CADM-06-US-012 Department Staff (R34) denied', '14_r34_dept_staff_denied.png'],
+      ['academic_records', 'CADM-06-US-012 Academic Records Officer (R35) denied', '15_r35_records_denied.png'],
+      ['iam_operator', 'CADM-06-US-012 Provisioning Operator (R38) denied', '16_r38_iam_op_denied.png'],
+      ['faculty_advisor', 'CADM-06-US-012 Faculty Advisor (R39) denied', '17_r39_advisor_denied.png'],
+    ]) {
+      if (!ROLE_EMAIL_MAP[role]) {
+        record(step, false, `missing env email for ${role}`);
+        continue;
+      }
+      await loginAs(page, role, '/college/reports');
+      const denied =
+        page.url().includes('/access-denied') ||
+        (await page
+          .waitForSelector('[data-testid="cadm06-access-denied"]', { timeout: 8000 })
+          .then(() => true)
+          .catch(() => false));
+      record(step, denied, page.url());
+      await page.screenshot({ path: path.join(OUT, file) });
+    }
 
     // 3. R04 College Admin: empty catalogue + controls + synthetic runs + export denial + schedule
     await loginAs(page, 'college_admin', '/college/reports');
