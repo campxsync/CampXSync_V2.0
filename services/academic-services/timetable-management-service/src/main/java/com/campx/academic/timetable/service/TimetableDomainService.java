@@ -1512,6 +1512,10 @@ public class TimetableDomainService {
         return repository.findSlotResponsesByVersionId(context, versionId);
     }
 
+    public Map<String, Object> loadCollegeDeskRelational(UserSecurityContext context) {
+        return repository.loadCollegeDesk(context);
+    }
+
     public List<TimetableEntryEntity> findEntriesByVersionRelational(UserSecurityContext context, UUID versionId) {
         return repository.findEntriesByVersionId(context, versionId);
     }

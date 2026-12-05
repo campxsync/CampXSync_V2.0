@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
+import { canWriteBatchAssignments } from '@/lib/auth/role-policy';
 
 const GATEWAY_BASE_URL = process.env.API_GATEWAY_URL || process.env.NEXT_PUBLIC_GATEWAY_URL || 'http://localhost:8080';
 
@@ -16,13 +17,13 @@ export async function POST(req: NextRequest) {
     const supabase = await createClient();
     const resolution = await resolveUserRole(supabase);
 
-    if (!resolution.success || resolution.session.role !== 'college_admin') {
+    if (!resolution.success || !canWriteBatchAssignments(resolution.session.role)) {
       return NextResponse.json(
         {
           type: 'https://campxsync.edu/errors/forbidden',
           title: 'Forbidden',
           status: 403,
-          detail: 'Only college administrators can assign students to academic batches.',
+          detail: 'Role is not authorized to assign students to academic batches (matrix ACD-07 / G-R04-01).',
         },
         { status: 403 }
       );
@@ -58,12 +59,19 @@ export async function POST(req: NextRequest) {
     const { studentId, batchId, rollNo } = parseResult.data;
 
     const gatewayUrl = new URL(`/api/v1/academics/batches/${batchId}/students`, GATEWAY_BASE_URL);
+    const roleHeader =
+      resolution.session.iamRoleCode ||
+      (resolution.session.role === 'principal'
+        ? 'PRINCIPAL'
+        : resolution.session.role === 'hod'
+          ? 'HOD'
+          : 'COLLEGE_ADMIN');
     const headers: Record<string, string> = {
       'Accept': 'application/json',
       'Content-Type': 'application/json',
       'X-User-Id': resolution.session.userId || '00000000-0000-0000-0000-000000000001',
       'X-Tenant-Id': tenantId,
-      'X-User-Role': 'COLLEGE_ADMIN',
+      'X-User-Role': roleHeader,
     };
     if (resolution.session.collegeId) {
       headers['X-College-Id'] = resolution.session.collegeId;

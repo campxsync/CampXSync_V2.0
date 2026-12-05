@@ -57,6 +57,8 @@ interface Props {
   subjects: Subject[];
   faculty: Faculty[];
   sections: Section[];
+  /** G-R04-01: schedule write for R05/R08/R04; false = view-only. */
+  canWriteSlots?: boolean;
 }
 
 const DAYS = [
@@ -74,6 +76,7 @@ export function TimetableGrid({
   subjects,
   faculty,
   sections,
+  canWriteSlots = true,
 }: Props) {
   const router = useRouter();
   const [showAddModal, setShowAddModal] = useState(false);
@@ -150,7 +153,7 @@ export function TimetableGrid({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-testid="college-timetable-manager">
       {/* Controls Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
@@ -208,15 +211,18 @@ export function TimetableGrid({
             </button>
           </div>
 
-          <Button
-            variant="primary"
-            size="sm"
-            disabled={!timetableVersionId || subjects.length === 0 || faculty.length === 0}
-            onClick={() => setShowAddModal(!showAddModal)}
-          >
-            <Plus className="mr-1.5 h-4 w-4" />
-            {showAddModal ? 'Close Form' : 'Schedule Class Slot'}
-          </Button>
+          {canWriteSlots && (
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={!timetableVersionId || subjects.length === 0 || faculty.length === 0}
+              onClick={() => setShowAddModal(!showAddModal)}
+              data-testid="timetable-schedule-slot"
+            >
+              <Plus className="mr-1.5 h-4 w-4" />
+              {showAddModal ? 'Close Form' : 'Schedule Class Slot'}
+            </Button>
+          )}
         </div>
       </div>
 

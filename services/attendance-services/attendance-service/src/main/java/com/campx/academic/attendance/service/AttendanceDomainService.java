@@ -786,6 +786,43 @@ public class AttendanceDomainService {
     // 6. Reporting & Export (Stories 40-44)
     // =========================================================================
 
+    public Map<String, Object> generateStudentReportRelational(UserSecurityContext ctx,
+                                                               String sectionId,
+                                                               String subjectId,
+                                                               String studentId,
+                                                               String fromDate,
+                                                               String toDate,
+                                                               boolean shortageOnly) {
+        if (!(repository instanceof PostgresAttendanceRepository)) {
+            throw new IllegalStateException("Relational attendance report requires PostgresAttendanceRepository");
+        }
+        UUID sectionUuid = parseOptionalUuid(sectionId);
+        UUID subjectUuid = parseOptionalUuid(subjectId);
+        UUID studentUuid = parseOptionalUuid(studentId);
+        LocalDate from = parseOptionalDate(fromDate);
+        LocalDate to = parseOptionalDate(toDate);
+        return ((PostgresAttendanceRepository) repository)
+                .generateStudentReport(ctx, sectionUuid, subjectUuid, studentUuid, from, to, shortageOnly);
+    }
+
+    private static UUID parseOptionalUuid(String value) {
+        if (value == null || value.trim().isEmpty()) return null;
+        try {
+            return UUID.fromString(value.trim());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static LocalDate parseOptionalDate(String value) {
+        if (value == null || value.trim().isEmpty()) return null;
+        try {
+            return LocalDate.parse(value.trim());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     public Map<String, Object> generateReport(String tenantId, String batchId, String subjectId, String fromDate, String toDate) {
         List<AttendanceSession> matchedSessions = sessions.values().stream()
                 .filter(s -> s.getTenantId().equals(tenantId))

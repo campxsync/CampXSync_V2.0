@@ -87,9 +87,14 @@ interface ReportStudent {
 
 interface Props {
   sessions: AttendanceSession[];
+  /** Matrix ACD-08: HOD is RV — hide correction writes when false. */
+  canWriteCorrections?: boolean;
 }
 
-export function AttendanceManager({ sessions: initialSessions }: Props) {
+export function AttendanceManager({
+  sessions: initialSessions,
+  canWriteCorrections = true,
+}: Props) {
   const [activeTab, setActiveTab] = useState<'sessions' | 'report'>('sessions');
   const [sessions, setSessions] = useState<AttendanceSession[]>(initialSessions);
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
@@ -311,7 +316,7 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-testid="college-attendance-manager">
       {/* Primary Tab Switcher */}
       <div className="flex border-b border-cx-line">
         <button
@@ -625,20 +630,24 @@ export function AttendanceManager({ sessions: initialSessions }: Props) {
                             {r.remarks || '—'}
                           </td>
                           <td className="py-3 text-right">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setCorrectionRecord(r);
-                                setNewStatus(r.status === 'PRESENT' ? 'ABSENT' : 'PRESENT');
-                                setCorrectionReason('');
-                                setCorrectionError(null);
-                                setCorrectionSuccess(null);
-                              }}
-                            >
-                              <Edit3 className="h-3 w-3 mr-1" />
-                              Correct Record
-                            </Button>
+                            {canWriteCorrections ? (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setCorrectionRecord(r);
+                                  setNewStatus(r.status === 'PRESENT' ? 'ABSENT' : 'PRESENT');
+                                  setCorrectionReason('');
+                                  setCorrectionError(null);
+                                  setCorrectionSuccess(null);
+                                }}
+                              >
+                                <Edit3 className="h-3 w-3 mr-1" />
+                                Correct Record
+                              </Button>
+                            ) : (
+                              <span className="text-[10px] text-cx-muted">View only (R08 RV)</span>
+                            )}
                           </td>
                         </tr>
                       ))}

@@ -115,6 +115,7 @@ switch ($Service.ToLower()) {
             "-Dcampx.persistence.mode=postgres",
             "-Dcampx.internal.auth.enabled=true",
             "-Dcampx.gateway.connect.timeout.local.ms=3000",
+            "-Dcampx.gateway.read.timeout.local.ms=30000",
             "-cp",
             "target\classes;$cp",
             "com.campx.gateway.ApiGatewayApplication",

@@ -7,6 +7,7 @@ import com.campx.academic.timetable.model.TimetableVersionEntity;
 import com.campx.academic.timetable.security.UserSecurityContext;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -36,4 +37,7 @@ public interface TimetableRepository {
     void ensureSectionFacultyAssignment(UserSecurityContext context, UUID sectionId, UUID employeeId);
 
     boolean deleteEntry(UserSecurityContext context, UUID entryId);
+
+    /** College timetable desk bootstrap payload (ACD-09 view family). */
+    Map<String, Object> loadCollegeDesk(UserSecurityContext context);
 }

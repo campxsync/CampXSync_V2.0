@@ -98,7 +98,10 @@ public class TimetableController implements HttpHandler {
             if (userRole != null && !userRole.trim().isEmpty()) {
                 LogContext.setUserRole(userRole);
             } else {
-                userRole = "ACADEMIC_ADMIN";
+                // G-ID-01: never elevate missing role to ACADEMIC_ADMIN
+                sendError(exchange, 401, "ACD_TIMETABLE_UNAUTHORIZED",
+                        "Missing required authenticated role (X-User-Role)", null, fullPath);
+                return;
             }
 
             String idempotencyKey = exchange.getRequestHeaders().getFirst("Idempotency-Key");
@@ -201,6 +204,21 @@ public class TimetableController implements HttpHandler {
                 boolean consumed = domainService.consumeEvent(eventMap);
                 responseJson = "{\"success\":" + consumed + ",\"status\":\"" + (consumed ? "EVENT_PROCESSED" : "FAILED") + "\"}";
                 responseCode = consumed ? 200 : 400;
+            }
+            // 0a. College desk bootstrap (replaces Next.js @/lib/db SSR)
+            else if ("/desk".equals(path) || "/desk/".equals(path)) {
+                if (!"GET".equalsIgnoreCase(method)) {
+                    sendError(exchange, 405, "ACD_TIMETABLE_METHOD_NOT_ALLOWED", "Method not allowed", null, fullPath);
+                    return;
+                }
+                String collegeId = exchange.getRequestHeaders().getFirst("X-College-Id");
+                UserSecurityContext secContext = UserSecurityContext.fromHeaders(userId, tenantId, collegeId, userRole);
+                Map<String, Object> desk = domainService.loadCollegeDeskRelational(secContext);
+                Map<String, Object> respMap = new LinkedHashMap<>();
+                respMap.put("success", true);
+                respMap.put("data", desk);
+                responseJson = objectMapper.writeValueAsString(respMap);
+                responseCode = 200;
             }
             // 0. Relational Ingress: /entries (POST to add slot, GET to query slots by timetableVersionId)
             else if ("/entries".equals(path) || "/entries/".equals(path)) {
@@ -525,10 +543,13 @@ public class TimetableController implements HttpHandler {
         }
         String role = userRole.toUpperCase();
 
-        // Administrators have full access
+        // Decision 6 temporary R04 write deviation: COLLEGE_ADMIN still routed; PG path enforces acd09/acd05
+        // (never adm09). AUTHENTICATED is not a privileged role.
         if ("SUPER_ADMIN".equals(role) || "ACADEMIC_ADMIN".equals(role) ||
                 "COLLEGE_ADMIN".equals(role) || "INSTITUTE_ADMIN".equals(role) ||
-                "ADMIN".equals(role) || "AUTHENTICATED".equals(role)) {
+                "ADMIN".equals(role) || "PRINCIPAL".equals(role) || "DEAN".equals(role) ||
+                "HOD".equals(role) || "DEPARTMENT_HEAD".equals(role) ||
+                "PROGRAM_COORDINATOR".equals(role)) {
             return true;
         }
 

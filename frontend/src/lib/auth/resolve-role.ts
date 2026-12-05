@@ -11,7 +11,9 @@ export type UserRole =
   | 'institution_admin'
   | 'college_admin'
   | 'principal'
+  | 'dean'
   | 'hod'
+  | 'coordinator'
   | 'registrar'
   | 'faculty'
   | 'student';
@@ -310,9 +312,19 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
           // CADM-02 R08 — distinct limited-view bucket; never inherit general faculty desks.
           effectiveRole = 'hod';
           iamRoleCode = 'HOD';
+        } else if (rawRole === 'DEAN' || rawRole === 'R07') {
+          effectiveRole = 'dean';
+          iamRoleCode = 'DEAN';
+        } else if (
+          rawRole === 'PROGRAM_COORDINATOR' ||
+          rawRole === 'R09' ||
+          rawRole === 'COORDINATOR'
+        ) {
+          effectiveRole = 'coordinator';
+          iamRoleCode = 'PROGRAM_COORDINATOR';
         } else if (rawRole.includes('ADMIN') && rawRole !== 'SUPER_ADMIN') {
           effectiveRole = 'college_admin';
-        } else if (rawRole.includes('FACULTY') || rawRole === 'DEAN' || rawRole === 'TEACHER') {
+        } else if (rawRole.includes('FACULTY') || rawRole === 'TEACHER') {
           effectiveRole = 'faculty';
         }
 
@@ -456,6 +468,11 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         resolvedRole = 'principal';
         matchedIamRoleCode = 'PRINCIPAL';
         break;
+      } else if (code === 'DEAN' || code === 'R07') {
+        // G-R04-01 R07 — distinct academic-administration desk (not faculty fold).
+        resolvedRole = 'dean';
+        matchedIamRoleCode = 'DEAN';
+        break;
       } else if (
         code === 'COLLEGE_ADMIN' ||
         code === 'ACADEMIC_ADMIN'
@@ -469,10 +486,27 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
           !resolvedRole ||
           resolvedRole === 'student' ||
           resolvedRole === 'faculty' ||
-          resolvedRole === 'registrar'
+          resolvedRole === 'registrar' ||
+          resolvedRole === 'coordinator'
         ) {
           resolvedRole = 'hod';
           matchedIamRoleCode = 'HOD';
+          if (assign.college_id) {
+            matchedCollegeId = assign.college_id;
+          }
+          if (assign.department_id) {
+            matchedDeptId = assign.department_id;
+          }
+        }
+      } else if (code === 'PROGRAM_COORDINATOR' || code === 'R09') {
+        if (
+          !resolvedRole ||
+          resolvedRole === 'student' ||
+          resolvedRole === 'faculty' ||
+          resolvedRole === 'registrar'
+        ) {
+          resolvedRole = 'coordinator';
+          matchedIamRoleCode = 'PROGRAM_COORDINATOR';
           if (assign.college_id) {
             matchedCollegeId = assign.college_id;
           }
@@ -492,7 +526,6 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         }
       } else if (
         code === 'FACULTY' ||
-        code === 'DEAN' ||
         code === 'TEACHER' ||
         code === 'SECTION_COORDINATOR'
       ) {

@@ -169,6 +169,15 @@ public class InMemoryTimetableRepository implements TimetableRepository {
         return false;
     }
 
+    @Override
+    public Map<String, Object> loadCollegeDesk(UserSecurityContext context) {
+        Map<String, Object> desk = new LinkedHashMap<>();
+        desk.put("slots", Collections.emptyList());
+        desk.put("timetableId", null);
+        desk.put("timetableVersionId", null);
+        return desk;
+    }
+
     public void clear() {
         timetables.clear();
         versions.clear();

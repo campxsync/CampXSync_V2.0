@@ -58,7 +58,7 @@
 | **G-AUTH-01** | Shared ACD authorization contract available; each wave’s services call it (`iam.has_permission` + scope) | **PASS Wave A/B/C (2026-12-05)** — Calendar + LR reuse `iam.has_permission` under RLS JWT claims. Evidence: Wave C closure + live PG suites. | Later waves reuse | G-ID-01 for those services | **Each wave (progressive)**; Wave A+B+C done | Later waves reuse |
 | **G-AUTH-02** | **Shared permission-family resource-type enforcement** (distinct from ordinary G-AUTH-01 checks): where one key family covers more than one resource type/service, a grant for one type must not authorize the other. Applies to **`acd03.*`** (Course ≠ Curriculum), **`acd09.*`** (Assessment ≠ Timetable schedule ≠ Calendar term-planning), and combined Timetable ops that also need **`acd05.*`** for `section_faculty`. **Does not apply to Subject Management (`acd04.*`)** — Subject uses G-AUTH-01 ordinary actor/permission/tenant-college/resource-scope checks only. | **PASS Wave A/B/C (2026-12-05)** — Calendar: `CALENDAR`+`acd01` ≠ `TERM`+`acd09`. LR: N/A shared ACD family (`lms07` only). Evidence: `GAuth02CalendarResourceTypeTest` + Wave C closure. | Timetable later wave | G-AUTH-01 | **A/B/C CLOSED** for applicable services; **E** Timetable — **not** Subject | Wave C closed |
 | **G-ID-01** | Wave’s ACD services reject unverified client identity; HMAC/verified claims; no default-admin header fallback | **PASS Wave A/B/C (2026-12-05)** — Calendar + LR postgres-mode `fromHeaders` fail-closed. | Later-wave services | May need gateway STOP | **Each wave (progressive)** | **Wave A + B + C closed** |
-| **G-R04-01** | Replacement desks for R05/R07/R08/R09/R10 + E2E before R04 write cutover | Current desks = `college_admin` | Nav/desks/scope E2E; then cut over; temporary deviation until then | G-AUTH-01, product UX | **E** (cutover); soft-blocks matrix compliance claims | Owner cutover approval |
+| **G-R04-01** | Replacement desks for R05/R07/R08/R09/R10 + E2E before R04 write cutover | **PARTIAL 2026-12-06** — R05/R08/R10 desks + headed E2E PASS; inventory complete; R04 writes retained | R09 persona; R07 distinct desk; batch create UI; then owner cutover | G-AUTH-01, product UX | **E** (cutover still HELD) | Owner cutover approval |
 | **G-R04-02** | `adm09.*` cannot bypass academic timetable writes | Matrix/CADM-09 dual claim documented | CADM workflow uses ACD authority; grant review | G-XW-01, G-AUTH-01 | Timetable / **E** | Impl + grant review |
 | **G-MEM-01** | Java auth on in-memory Curriculum/Calendar/Learning Resources/Assessment | **PASS Wave B+C (2026-12-05)** — Curriculum, Assessment, Calendar, Learning Resources auth on postgres path. | None | G-AUTH-01 | **B+C closed** | Wave C closed |
 | **G-CRS-01** | DEV Course RLS live policy identified (`acd01` vs `acd03`) | **PASS 2026-12-05** — live DEV (`azulbaxszsqxymqmlwfe`): `courses`/`course_versions`/`course_prerequisites` = **`acd03.*`**; `course_program_map` = **`acd01.*`** (Option C). Evidence: `docs/reports/ACD_G_CRS_01_COURSE_RLS_DEV_VERIFICATION.md` | Owner review; then G-CRS-02 prep for program_map only (do **not** apply `V20261011`) | None | **A (Course Management only)** | **Closed (verification)** |
@@ -104,18 +104,21 @@ Wave C — Calendar + Learning Resources: **COMPLETE / PASS (2026-12-05)**
   + G-LR-01 (lms07 only; no G-AUTH-02 shared ACD family) — PASS
   + Evidence: docs/reports/ACD_WAVE_C_IMPLEMENTATION_CLOSURE_REPORT.md
 
-Wave D — Analytics page + startup:
-  + G-AUTH-01 / G-ID-01 / G-XW-01 for Analytics
-  + G-RAM-01
-  + G-EXP-01 (fail-closed export; View ≠ export)
+Wave D — Analytics page + startup: **COMPLETE / PASS (2026-12-05)**; **owner APPROVED ACD-WAVE-D (2026-12-06)**
+  + G-AUTH-01 / G-ID-01 / G-XW-01 for Analytics — PASS
+  + G-RAM-01 — PASS
+  + G-EXP-01 (fail-closed export; View ≠ export) — PASS
+  + Evidence: docs/reports/ACD_WAVE_D_IMPLEMENTATION_CLOSURE_REPORT.md
 
-Wave E — headed proofs Batch/Timetable/Attendance:
-  + G-AUTH-01 / G-ID-01 / G-XW-01 for those services as hardened
-  + Timetable scheduling/modification: G-AUTH-02 on `acd09.*`
-  + Faculty allocation via `acd.section_faculty`: `acd05.*` (G-AUTH-01); combined allocation+schedule ops need both `acd05.*` and `acd09.*`
-  + G-R04-01 cutover only when replacement desks E2E-ready
-  + G-R04-02 for Timetable / CADM-09 boundary
+Wave E — headed proofs Batch/Timetable/Attendance: **PARTIAL (2026-12-06)**
+  + G-AUTH-01 / G-ID-01 for Batch/Timetable/Attendance PG paths — PASS
+  + Timetable scheduling/modification: G-AUTH-02 on `acd09.*` — PASS
+  + Faculty allocation via `acd.section_faculty`: `acd05.*` — PASS
+  + G-R04-02 (`adm09.*` cannot authorize timetable writes) — PASS
+  + G-R04-01 replacement desks — PARTIAL (R05/R08/R10 E2E PASS; inventory complete; cutover HELD)
+  + Evidence: docs/reports/ACD_WAVE_E_IMPLEMENTATION_CLOSURE_REPORT.md + docs/reports/ACD_G_R04_01_IMPLEMENTATION_EVIDENCE_REPORT.md
 ```
+
 
 ---
 

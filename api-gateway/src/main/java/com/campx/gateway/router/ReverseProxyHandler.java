@@ -91,6 +91,14 @@ public class ReverseProxyHandler implements HttpHandler {
     public static final String ENV_CONNECT_TIMEOUT_REMOTE_MS = "CAMPX_GATEWAY_CONNECT_TIMEOUT_REMOTE_MS";
     public static final int DEFAULT_CONNECT_TIMEOUT_REMOTE_MS = 3000;
 
+    public static final String PROP_READ_TIMEOUT_LOCAL_MS = "campx.gateway.read.timeout.local.ms";
+    public static final String ENV_READ_TIMEOUT_LOCAL_MS = "CAMPX_GATEWAY_READ_TIMEOUT_LOCAL_MS";
+    public static final int DEFAULT_READ_TIMEOUT_LOCAL_MS = 30000;
+
+    public static final String PROP_READ_TIMEOUT_REMOTE_MS = "campx.gateway.read.timeout.remote.ms";
+    public static final String ENV_READ_TIMEOUT_REMOTE_MS = "CAMPX_GATEWAY_READ_TIMEOUT_REMOTE_MS";
+    public static final int DEFAULT_READ_TIMEOUT_REMOTE_MS = 15000;
+
     public static int getLocalConnectTimeoutMs() {
         String prop = System.getProperty(PROP_CONNECT_TIMEOUT_LOCAL_MS);
         if (prop != null && !prop.trim().isEmpty()) {
@@ -113,6 +121,30 @@ public class ReverseProxyHandler implements HttpHandler {
             try { return Integer.parseInt(env.trim()); } catch (NumberFormatException ignored) {}
         }
         return DEFAULT_CONNECT_TIMEOUT_REMOTE_MS;
+    }
+
+    public static int getLocalReadTimeoutMs() {
+        String prop = System.getProperty(PROP_READ_TIMEOUT_LOCAL_MS);
+        if (prop != null && !prop.trim().isEmpty()) {
+            try { return Integer.parseInt(prop.trim()); } catch (NumberFormatException ignored) {}
+        }
+        String env = System.getenv(ENV_READ_TIMEOUT_LOCAL_MS);
+        if (env != null && !env.trim().isEmpty()) {
+            try { return Integer.parseInt(env.trim()); } catch (NumberFormatException ignored) {}
+        }
+        return DEFAULT_READ_TIMEOUT_LOCAL_MS;
+    }
+
+    public static int getRemoteReadTimeoutMs() {
+        String prop = System.getProperty(PROP_READ_TIMEOUT_REMOTE_MS);
+        if (prop != null && !prop.trim().isEmpty()) {
+            try { return Integer.parseInt(prop.trim()); } catch (NumberFormatException ignored) {}
+        }
+        String env = System.getenv(ENV_READ_TIMEOUT_REMOTE_MS);
+        if (env != null && !env.trim().isEmpty()) {
+            try { return Integer.parseInt(env.trim()); } catch (NumberFormatException ignored) {}
+        }
+        return DEFAULT_READ_TIMEOUT_REMOTE_MS;
     }
 
     /**
@@ -421,8 +453,11 @@ public class ReverseProxyHandler implements HttpHandler {
         boolean isLocalTarget = "localhost".equalsIgnoreCase(targetUrl.getHost())
                 || "127.0.0.1".equals(targetUrl.getHost());
         int connectTimeout = isLocalTarget ? getLocalConnectTimeoutMs() : getRemoteConnectTimeoutMs();
+        int readTimeout = isLocalTarget ? getLocalReadTimeoutMs() : getRemoteReadTimeoutMs();
         conn.setConnectTimeout(connectTimeout);
-        conn.setReadTimeout(10000);
+        // Under constrained local RAM, ACD PG-backed desks can exceed the old 10s hard cap and
+        // surface as gateway/BFF 502/504. Keep configurable; never fabricate success.
+        conn.setReadTimeout(readTimeout);
         conn.setInstanceFollowRedirects(false);
 
         // Read request body bytes up-front to calculate body SHA-256 for canonical HMAC

@@ -2,15 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
+import { canWriteTimetableSlots } from '@/lib/auth/role-policy';
+import { fetchFromGateway, GatewayAuthError } from '@/lib/api/gateway-client';
 
 /**
- * Cutover ACD-05 Timetable Slot and Version Route.
- * Routes directly to authoritative CampXSync API Gateway (/api/v1/academics/timetables/entries)
- * backed by Java Timetable Management Domain Service.
- * Direct database access has been removed in compliance with Wave 5 relational persistence cutover.
+ * ACD-05 Timetable entries BFF — Gateway JWT forward; schedule writes authorize via acd09.* (not adm09.*).
  */
-
-const GATEWAY_BASE_URL = process.env.API_GATEWAY_URL || process.env.NEXT_PUBLIC_GATEWAY_URL || 'http://localhost:8080';
 
 const CreateTimetableEntrySchema = z.object({
   timetableVersionId: z.string().uuid('Valid timetable version ID required'),
@@ -43,8 +40,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const tenantId = resolution.session.tenantId;
-    if (!tenantId) {
+    if (!resolution.session.tenantId) {
       return NextResponse.json(
         {
           type: 'https://campxsync.edu/errors/bad-request',
@@ -57,42 +53,29 @@ export async function GET(req: NextRequest) {
     }
 
     const url = new URL(req.url);
-    const gatewayUrl = new URL('/api/v1/academics/timetables/entries', GATEWAY_BASE_URL);
-    url.searchParams.forEach((value, key) => {
-      gatewayUrl.searchParams.set(key, value);
-    });
+    const qs = url.searchParams.toString();
+    const path = qs
+      ? `/api/v1/academics/timetables/entries?${qs}`
+      : '/api/v1/academics/timetables/entries';
+    const headers = resolution.session.collegeId
+      ? { 'X-College-Id': resolution.session.collegeId }
+      : undefined;
 
-    const headers: Record<string, string> = {
-      'Accept': 'application/json',
-      'X-User-Id': resolution.session.userId || '00000000-0000-0000-0000-000000000001',
-      'X-Tenant-Id': tenantId,
-      'X-User-Role': resolution.session.role || 'college_admin',
-    };
-    if (resolution.session.collegeId) {
-      headers['X-College-Id'] = resolution.session.collegeId;
-    }
-
-    const gatewayResponse = await fetch(gatewayUrl.toString(), {
-      method: 'GET',
-      headers,
-    });
-
+    const gatewayResponse = await fetchFromGateway(path, { method: 'GET', headers });
     const data = await gatewayResponse.json();
-
-    if (!gatewayResponse.ok) {
+    return NextResponse.json(data, { status: gatewayResponse.status });
+  } catch (err: any) {
+    if (err instanceof GatewayAuthError) {
       return NextResponse.json(
         {
-          type: data.type || 'https://campxsync.edu/errors/gateway-error',
-          title: data.title || 'Gateway Error',
-          status: gatewayResponse.status,
-          detail: data.detail || 'Failed to retrieve timetable entries from gateway.',
+          type: 'https://campxsync.edu/errors/unauthorized',
+          title: 'Unauthorized',
+          status: err.status,
+          detail: err.message,
         },
-        { status: gatewayResponse.status }
+        { status: err.status }
       );
     }
-
-    return NextResponse.json(data, { status: 200 });
-  } catch (err: any) {
     return NextResponse.json(
       {
         type: 'https://campxsync.edu/errors/internal-server-error',
@@ -110,20 +93,20 @@ export async function POST(req: NextRequest) {
     const supabase = await createClient();
     const resolution = await resolveUserRole(supabase);
 
-    if (!resolution.success || resolution.session.role !== 'college_admin') {
+    // G-R04-01: R05/R08 timetable write + Decision 6 temporary R04 path; Java enforces acd09/acd05 (not adm09).
+    if (!resolution.success || !canWriteTimetableSlots(resolution.session.role)) {
       return NextResponse.json(
         {
           type: 'https://campxsync.edu/errors/forbidden',
           title: 'Forbidden',
           status: 403,
-          detail: 'Only college administrators can manage timetable slots.',
+          detail: 'Role is not authorized to manage timetable slots (matrix ACD-09 / G-R04-01).',
         },
         { status: 403 }
       );
     }
 
-    const tenantId = resolution.session.tenantId;
-    if (!tenantId) {
+    if (!resolution.session.tenantId) {
       return NextResponse.json(
         {
           type: 'https://campxsync.edu/errors/bad-request',
@@ -150,8 +133,6 @@ export async function POST(req: NextRequest) {
     }
 
     const payload = parseResult.data;
-
-    // Normalize HH:MM to HH:MM:00 if needed for Java LocalTime
     const normalizeTime = (t: string) => (t.length === 5 ? `${t}:00` : t);
 
     const gatewayPayload = {
@@ -163,28 +144,21 @@ export async function POST(req: NextRequest) {
       dayOfWeek: payload.dayOfWeek,
       startTime: normalizeTime(payload.startTime),
       endTime: normalizeTime(payload.endTime),
-      slotType: payload.entryType,
+      entryType: payload.entryType,
       validFrom: payload.validFrom || new Date().toISOString().split('T')[0],
       validTo: payload.validTo || null,
     };
 
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'X-User-Id': resolution.session.userId || '00000000-0000-0000-0000-000000000001',
-      'X-Tenant-Id': tenantId,
-      'X-User-Role': resolution.session.role || 'college_admin',
-    };
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (resolution.session.collegeId) {
       headers['X-College-Id'] = resolution.session.collegeId;
     }
 
-    const gatewayResponse = await fetch(`${GATEWAY_BASE_URL}/api/v1/academics/timetables/entries`, {
+    const gatewayResponse = await fetchFromGateway('/api/v1/academics/timetables/entries', {
       method: 'POST',
       headers,
       body: JSON.stringify(gatewayPayload),
     });
-
     const data = await gatewayResponse.json();
 
     if (!gatewayResponse.ok) {
@@ -193,7 +167,7 @@ export async function POST(req: NextRequest) {
           type: data.type || 'https://campxsync.edu/errors/gateway-error',
           title: data.title || 'Gateway Error',
           status: gatewayResponse.status,
-          detail: data.detail || 'Failed to create timetable slot via API Gateway.',
+          detail: data.detail || data.message || 'Failed to create timetable slot via API Gateway.',
         },
         { status: gatewayResponse.status }
       );
@@ -203,11 +177,22 @@ export async function POST(req: NextRequest) {
       {
         success: true,
         message: 'Timetable entry added successfully.',
-        entry: data,
+        entry: data.entry || data,
       },
       { status: 201 }
     );
   } catch (err: any) {
+    if (err instanceof GatewayAuthError) {
+      return NextResponse.json(
+        {
+          type: 'https://campxsync.edu/errors/unauthorized',
+          title: 'Unauthorized',
+          status: err.status,
+          detail: err.message,
+        },
+        { status: err.status }
+      );
+    }
     return NextResponse.json(
       {
         type: 'https://campxsync.edu/errors/internal-server-error',

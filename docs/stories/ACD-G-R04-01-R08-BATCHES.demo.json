@@ -1,0 +1,37 @@
+{
+  "storyId": "ACD-G-R04-01-R08-BATCHES",
+  "title": "G-R04-01 R08 HOD batch department desk",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate HOD",
+      "description": "R08 opens development test session onto Batches desk (department operations)",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=hod&returnTo=/college/batches",
+      "highlight": null
+    },
+    {
+      "title": "Batches Desk Loaded",
+      "description": "HOD can view batches desk (matrix ACD-07 M)",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-batches-heading\"]",
+      "highlight": "[data-testid=\"college-batches-heading\"]",
+      "timeout": 25000
+    },
+    {
+      "title": "Open Attendance View",
+      "description": "HOD can open attendance desk for RV (view/report); corrections remain write-gated",
+      "action": "goto",
+      "url": "http://localhost:3000/college/attendance",
+      "highlight": null
+    },
+    {
+      "title": "Attendance Desk Loaded",
+      "description": "Attendance heading renders for HOD view path",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-attendance-heading\"]",
+      "highlight": "[data-testid=\"college-attendance-heading\"]",
+      "timeout": 20000
+    }
+  ]
+}

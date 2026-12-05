@@ -1,0 +1,67 @@
+{
+  "storyId": "ACD-G-R04-01-R08-BATCH-CREATE",
+  "title": "G-R04-01 R08 HOD batch create UI → Java PostgreSQL",
+  "slowMo": 450,
+  "steps": [
+    {
+      "title": "Authenticate HOD",
+      "description": "R08 opens development test session onto Batches desk",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=hod&returnTo=/college/batches",
+      "highlight": null
+    },
+    {
+      "title": "Batches Desk Loaded",
+      "description": "HOD batches desk loads without HTTP 502",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-batches-heading\"]",
+      "highlight": "[data-testid=\"college-batches-heading\"]",
+      "timeout": 30000
+    },
+    {
+      "title": "Open Create Form",
+      "description": "HOD expands New Batch create control",
+      "action": "click",
+      "selector": "[data-testid=\"college-batches-create-toggle\"]",
+      "highlight": "[data-testid=\"college-batches-create-card\"]"
+    },
+    {
+      "title": "Enter Batch Code",
+      "description": "Fill unique batch code for PostgreSQL persistence",
+      "action": "fill",
+      "selector": "[data-testid=\"college-batches-create-code\"]",
+      "value": "{{DEMO_TAG}}",
+      "highlight": "[data-testid=\"college-batches-create-code\"]"
+    },
+    {
+      "title": "Enter Batch Name",
+      "description": "Fill display name for new cohort",
+      "action": "fill",
+      "selector": "[data-testid=\"college-batches-create-name\"]",
+      "value": "HOD Demo Batch",
+      "highlight": "[data-testid=\"college-batches-create-name\"]"
+    },
+    {
+      "title": "Submit Create",
+      "description": "POST /api/college/batches → Gateway → ACD-04 createBatchRelational",
+      "action": "click",
+      "selector": "[data-testid=\"college-batches-create-submit\"]",
+      "highlight": "[data-testid=\"college-batches-create-form\"]"
+    },
+    {
+      "title": "Create Success",
+      "description": "UI shows persisted create success (not fabricated 200)",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-batches-create-success\"]",
+      "highlight": "[data-testid=\"college-batches-create-success\"]",
+      "timeout": 30000
+    },
+    {
+      "title": "DB Read-back",
+      "description": "Confirm acd.batches row for created code",
+      "action": "db_check",
+      "query": "SELECT id::text, code, name, status FROM acd.batches WHERE tenant_id = 'a0000000-0000-0000-0000-000000000001' AND college_id = 'a0000000-0000-0000-0000-000000000002' AND upper(code) = upper('{{DEMO_TAG}}') AND deleted_at IS NULL",
+      "minCount": 1
+    }
+  ]
+}

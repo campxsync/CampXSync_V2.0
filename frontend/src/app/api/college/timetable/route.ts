@@ -1,14 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
+import { fetchFromGateway, GatewayAuthError } from '@/lib/api/gateway-client';
 
 /**
- * Cutover ACD-05 Timetable Root Proxy Route.
- * Routes directly to authoritative CampXSync API Gateway (/api/v1/academics/timetables)
- * backed by Java Timetable Management Domain Service.
+ * ACD-05 Timetable root BFF — Gateway JWT forward only (no spoofable X-User-* identity).
  */
-
-const GATEWAY_BASE_URL = process.env.API_GATEWAY_URL || process.env.NEXT_PUBLIC_GATEWAY_URL || 'http://localhost:8080';
 
 export async function GET(req: NextRequest) {
   try {
@@ -27,8 +24,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const tenantId = resolution.session.tenantId;
-    if (!tenantId) {
+    if (!resolution.session.tenantId) {
       return NextResponse.json(
         {
           type: 'https://campxsync.edu/errors/bad-request',
@@ -41,34 +37,29 @@ export async function GET(req: NextRequest) {
     }
 
     const url = new URL(req.url);
-    const gatewayUrl = new URL('/api/v1/academics/timetables', GATEWAY_BASE_URL);
-    url.searchParams.forEach((value, key) => {
-      gatewayUrl.searchParams.set(key, value);
-    });
+    const qs = url.searchParams.toString();
+    const path = qs
+      ? `/api/v1/academics/timetables?${qs}`
+      : '/api/v1/academics/timetables';
+    const headers = resolution.session.collegeId
+      ? { 'X-College-Id': resolution.session.collegeId }
+      : undefined;
 
-    const headers: Record<string, string> = {
-      'Accept': 'application/json',
-      'X-User-Id': resolution.session.userId || '00000000-0000-0000-0000-000000000001',
-      'X-Tenant-Id': tenantId,
-      'X-User-Role': resolution.session.role?.toUpperCase() || 'COLLEGE_ADMIN',
-    };
-    if (resolution.session.collegeId) {
-      headers['X-College-Id'] = resolution.session.collegeId;
-    }
-
-    const gatewayResponse = await fetch(gatewayUrl.toString(), {
-      method: 'GET',
-      headers,
-      cache: 'no-store',
-    });
-
+    const gatewayResponse = await fetchFromGateway(path, { method: 'GET', headers });
     const data = await gatewayResponse.json();
-    if (!gatewayResponse.ok) {
-      return NextResponse.json(data, { status: gatewayResponse.status });
-    }
-
-    return NextResponse.json(data, { status: 200 });
+    return NextResponse.json(data, { status: gatewayResponse.status });
   } catch (err: any) {
+    if (err instanceof GatewayAuthError) {
+      return NextResponse.json(
+        {
+          type: 'https://campxsync.edu/errors/unauthorized',
+          title: 'Unauthorized',
+          status: err.status,
+          detail: err.message,
+        },
+        { status: err.status }
+      );
+    }
     return NextResponse.json(
       {
         type: 'https://campxsync.edu/errors/internal-server-error',
@@ -86,7 +77,10 @@ export async function POST(req: NextRequest) {
     const supabase = await createClient();
     const resolution = await resolveUserRole(supabase);
 
-    if (!resolution.success || (resolution.session.role !== 'college_admin' && resolution.session.role !== 'platform_admin')) {
+    if (
+      !resolution.success ||
+      (resolution.session.role !== 'college_admin' && resolution.session.role !== 'platform_admin')
+    ) {
       return NextResponse.json(
         {
           type: 'https://campxsync.edu/errors/forbidden',
@@ -98,8 +92,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const tenantId = resolution.session.tenantId;
-    if (!tenantId) {
+    if (!resolution.session.tenantId) {
       return NextResponse.json(
         {
           type: 'https://campxsync.edu/errors/bad-request',
@@ -112,31 +105,30 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const gatewayUrl = new URL('/api/v1/academics/timetables', GATEWAY_BASE_URL);
-    const headers: Record<string, string> = {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
-      'X-User-Id': resolution.session.userId || '00000000-0000-0000-0000-000000000001',
-      'X-Tenant-Id': tenantId,
-      'X-User-Role': resolution.session.role?.toUpperCase() || 'COLLEGE_ADMIN',
-    };
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (resolution.session.collegeId) {
       headers['X-College-Id'] = resolution.session.collegeId;
     }
 
-    const gatewayResponse = await fetch(gatewayUrl.toString(), {
+    const gatewayResponse = await fetchFromGateway('/api/v1/academics/timetables', {
       method: 'POST',
       headers,
       body: JSON.stringify(body),
     });
-
     const data = await gatewayResponse.json();
-    if (!gatewayResponse.ok) {
-      return NextResponse.json(data, { status: gatewayResponse.status });
-    }
-
-    return NextResponse.json(data, { status: 201 });
+    return NextResponse.json(data, { status: gatewayResponse.status === 200 ? 201 : gatewayResponse.status });
   } catch (err: any) {
+    if (err instanceof GatewayAuthError) {
+      return NextResponse.json(
+        {
+          type: 'https://campxsync.edu/errors/unauthorized',
+          title: 'Unauthorized',
+          status: err.status,
+          detail: err.message,
+        },
+        { status: err.status }
+      );
+    }
     return NextResponse.json(
       {
         type: 'https://campxsync.edu/errors/internal-server-error',

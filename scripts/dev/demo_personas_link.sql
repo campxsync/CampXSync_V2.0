@@ -87,6 +87,48 @@ WHERE NOT EXISTS (
 INSERT INTO iam.user_profiles (
   id, tenant_id, college_id, email, full_name, username, status, preferences, created_at, updated_at, row_version
 ) VALUES (
+  'd09a0000-0000-4000-8000-000000000009'::uuid,
+  'a0000000-0000-0000-0000-000000000001'::uuid,
+  'a0000000-0000-0000-0000-000000000002'::uuid,
+  'program.coordinator@campx-demo.test',
+  '[DEMO] Program Coordinator (R09)',
+  'program.coordinator@campx-demo.test',
+  'ACTIVE',
+  '{"campx_synthetic":true,"demo":true,"seed":"demo_personas_2026_12_05","r_code":"R09"}'::jsonb,
+  now(), now(), 1
+)
+ON CONFLICT (id) DO UPDATE SET
+  email = EXCLUDED.email,
+  full_name = EXCLUDED.full_name,
+  college_id = COALESCE(EXCLUDED.college_id, iam.user_profiles.college_id),
+  preferences = COALESCE(iam.user_profiles.preferences, '{}'::jsonb) || EXCLUDED.preferences,
+  status = 'ACTIVE',
+  deleted_at = NULL,
+  updated_at = now();
+
+
+INSERT INTO iam.role_assignments (
+  id, tenant_id, user_id, role_id, college_id, valid_from, created_at, updated_at, row_version
+)
+SELECT
+  'd09a0000-0000-4000-8000-00000000a009'::uuid,
+  'a0000000-0000-0000-0000-000000000001'::uuid,
+  'd09a0000-0000-4000-8000-000000000009'::uuid,
+  '2d4f6213-6fdd-46b0-837f-64bf31b9ff72'::uuid,
+  'a0000000-0000-0000-0000-000000000002'::uuid,
+  CURRENT_DATE,
+  now(), now(), 1
+WHERE NOT EXISTS (
+  SELECT 1 FROM iam.role_assignments ra
+  WHERE ra.user_id = 'd09a0000-0000-4000-8000-000000000009'::uuid
+    AND ra.role_id = '2d4f6213-6fdd-46b0-837f-64bf31b9ff72'::uuid
+    AND ra.deleted_at IS NULL
+);
+
+
+INSERT INTO iam.user_profiles (
+  id, tenant_id, college_id, email, full_name, username, status, preferences, created_at, updated_at, row_version
+) VALUES (
   'd24a0000-0000-4000-8000-000000000024'::uuid,
   'a0000000-0000-0000-0000-000000000001'::uuid,
   'a0000000-0000-0000-0000-000000000002'::uuid,

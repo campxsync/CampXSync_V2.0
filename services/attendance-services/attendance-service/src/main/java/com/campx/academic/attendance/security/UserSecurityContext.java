@@ -8,6 +8,7 @@ import com.campx.logger.CampXLoggerFactory;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.UUID;
@@ -62,7 +63,7 @@ public class UserSecurityContext {
 
     public static UserSecurityContext fromHeaders(String userIdHeader, String tenantIdHeader, String collegeIdHeader, String roleHeader) {
         if (userIdHeader == null || userIdHeader.trim().isEmpty()) {
-            userIdHeader = DEFAULT_SYSTEM_USER_ID;
+            throw new AttendanceUnauthorizedException("Missing required authenticated user ID (X-User-Id)");
         }
 
         UUID userUuid;
@@ -94,6 +95,41 @@ public class UserSecurityContext {
         return new UserSecurityContext(userUuid, tenantUuid, collegeUuid, null, role, tenantUuid == null);
     }
 
+    public boolean hasPermission(Connection conn, String permissionCode) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT iam.has_permission(?)")) {
+            ps.setString(1, permissionCode);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getBoolean(1);
+            }
+        }
+    }
+
+    public void requireAttendanceView(Connection conn) throws SQLException {
+        if (hasPermission(conn, "acd08.view")
+                || hasPermission(conn, "acd08.view.all")
+                || hasPermission(conn, "acd08.view.own")
+                || hasPermission(conn, "acd08.write")
+                || hasPermission(conn, "acd08.manage")
+                || hasPermission(conn, "acd08.review")) {
+            return;
+        }
+        throw new AttendanceForbiddenException("Missing or denied permission: acd08.view");
+    }
+
+    public void requireAttendanceWrite(Connection conn) throws SQLException {
+        // Matrix ACD-08 Faculty W / Coordinator W includes catalogue key acd08.write.own (R10 assigned ops).
+        if (hasPermission(conn, "acd08.write")
+                || hasPermission(conn, "acd08.manage")
+                || hasPermission(conn, "acd08.write.own")) {
+            return;
+        }
+        if (role != null && "COLLEGE_ADMIN".equalsIgnoreCase(role.trim())) {
+            logger.warn("Decision-6 temporary R04 attendance write deviation; actor={}", userId);
+            return;
+        }
+        throw new AttendanceForbiddenException("Missing or denied permission: acd08.write");
+    }
+
     /**
      * Applies the in-transaction least-privilege role switch and claims binding:
      * 1. {@code SET LOCAL ROLE authenticated}
@@ -107,16 +143,17 @@ public class UserSecurityContext {
             stmt.execute("SET LOCAL ROLE authenticated");
         }
 
+        String safeRole = role != null ? role.trim() : "authenticated";
         String claimsJson;
         if (tenantId != null) {
             claimsJson = String.format(
-                    "{\"sub\":\"%s\",\"role\":\"authenticated\",\"tenant_id\":\"%s\",\"app_metadata\":{\"tenant_id\":\"%s\"}}",
-                    userId, tenantId, tenantId
+                    "{\"sub\":\"%s\",\"role\":\"authenticated\",\"tenant_id\":\"%s\",\"user_role\":\"%s\",\"app_metadata\":{\"tenant_id\":\"%s\"}}",
+                    userId, tenantId, safeRole, tenantId
             );
         } else {
             claimsJson = String.format(
-                    "{\"sub\":\"%s\",\"role\":\"authenticated\"}",
-                    userId
+                    "{\"sub\":\"%s\",\"role\":\"authenticated\",\"user_role\":\"%s\"}",
+                    userId, safeRole
             );
         }
 

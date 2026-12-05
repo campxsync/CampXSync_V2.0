@@ -1,0 +1,29 @@
+{
+  "storyId": "ACD-WAVE-E-ATTENDANCE",
+  "title": "College Attendance desk — Wave E headed demo",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate College Admin",
+      "description": "College Admin opens a development test session and lands on the Attendance desk",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=college_admin&returnTo=/college/attendance",
+      "highlight": null
+    },
+    {
+      "title": "Attendance Desk Loaded",
+      "description": "Attendance heading renders",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-attendance-heading\"]",
+      "highlight": "[data-testid=\"college-attendance-heading\"]",
+      "timeout": 20000
+    },
+    {
+      "title": "Manager Visible",
+      "description": "Attendance manager surface is present",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-attendance-manager\"]",
+      "highlight": "[data-testid=\"college-attendance-manager\"]"
+    }
+  ]
+}

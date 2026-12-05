@@ -1,0 +1,29 @@
+{
+  "storyId": "ACD-WAVE-E-TIMETABLE",
+  "title": "College Timetable desk — Wave E headed demo",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate College Admin",
+      "description": "College Admin opens a development test session and lands on the Timetable desk",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=college_admin&returnTo=/college/timetable",
+      "highlight": null
+    },
+    {
+      "title": "Timetable Desk Loaded",
+      "description": "Timetable heading renders",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-timetable-heading\"]",
+      "highlight": "[data-testid=\"college-timetable-heading\"]",
+      "timeout": 20000
+    },
+    {
+      "title": "Manager Visible",
+      "description": "Timetable manager surface is present (gateway desk bootstrap, not @/lib/db)",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-timetable-manager\"]",
+      "highlight": "[data-testid=\"college-timetable-manager\"]"
+    }
+  ]
+}

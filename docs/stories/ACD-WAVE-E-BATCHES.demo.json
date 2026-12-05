@@ -1,0 +1,43 @@
+{
+  "storyId": "ACD-WAVE-E-BATCHES",
+  "title": "College Batches desk — Wave E headed demo",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate College Admin",
+      "description": "College Admin opens a development test session and lands on the Batches desk",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=college_admin&returnTo=/college/batches",
+      "highlight": null
+    },
+    {
+      "title": "Batches Desk Loaded",
+      "description": "Batches heading renders",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-batches-heading\"]",
+      "highlight": "[data-testid=\"college-batches-heading\"]",
+      "timeout": 20000
+    },
+    {
+      "title": "KPI Strip Visible",
+      "description": "Batch KPI cards are present",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-batches-kpis\"]",
+      "highlight": "[data-testid=\"college-batches-kpis\"]"
+    },
+    {
+      "title": "Batches Table Visible",
+      "description": "Batches table or empty state is visible",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-batches-table-card\"]",
+      "highlight": "[data-testid=\"college-batches-table-card\"]"
+    },
+    {
+      "title": "Subjects Card Visible",
+      "description": "Subjects catalogue card is visible",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-batches-subjects-card\"]",
+      "highlight": "[data-testid=\"college-batches-subjects-card\"]"
+    }
+  ]
+}

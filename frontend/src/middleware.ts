@@ -147,24 +147,43 @@ export async function middleware(request: NextRequest) {
     !isPlatformUser &&
     !isInstitutionAdminUser &&
     !isCollegeAdminUser;
+  const isDeanUser =
+    (rawRole === 'DEAN' || rawRole === 'R07') &&
+    !isPlatformUser &&
+    !isInstitutionAdminUser &&
+    !isCollegeAdminUser &&
+    !isPrincipalUser;
   const isHodUser =
     (rawRole === 'HOD' || rawRole === 'R08') &&
     !isPlatformUser &&
     !isInstitutionAdminUser &&
     !isCollegeAdminUser &&
-    !isPrincipalUser;
+    !isPrincipalUser &&
+    !isDeanUser;
+  const isCoordinatorUser =
+    (rawRole === 'PROGRAM_COORDINATOR' || rawRole === 'R09' || rawRole === 'COORDINATOR') &&
+    !isPlatformUser &&
+    !isInstitutionAdminUser &&
+    !isCollegeAdminUser &&
+    !isPrincipalUser &&
+    !isDeanUser &&
+    !isHodUser;
   const isRegistrarUser =
     (rawRole === 'REGISTRAR' || rawRole === 'R31') &&
     !isPlatformUser &&
     !isCollegeAdminUser &&
     !isInstitutionAdminUser &&
     !isPrincipalUser &&
-    !isHodUser;
-  // HOD/R08 is a distinct limited-view bucket — never inherit faculty route prefixes.
+    !isDeanUser &&
+    !isHodUser &&
+    !isCoordinatorUser;
+  // HOD/R08 and Dean/Coordinator are distinct — never inherit faculty route prefixes.
   const isFacultyUser =
-    (rawRole === 'FACULTY' || rawRole === 'DEAN' || rawRole === 'TEACHER') &&
+    (rawRole === 'FACULTY' || rawRole === 'TEACHER') &&
     !isPlatformUser &&
-    !isHodUser;
+    !isHodUser &&
+    !isDeanUser &&
+    !isCoordinatorUser;
   const isStudentUser = rawRole === 'STUDENT' && !isPlatformUser;
   // Auditor (R28) — IADM-02 read-only configuration history (US-028)
   const isAuditorUser =
@@ -188,17 +207,53 @@ export async function middleware(request: NextRequest) {
     if (path === '/college' || path === '/college/') return false;
     return registrarAllowedCollegePrefixes.some((p) => path === p || path.startsWith(`${p}/`));
   };
-  // CADM-02 R05 — Principal view desks (profile + user administration + CADM-03 access read). No manage elevation.
-  const principalAllowedCollegePrefixes = ['/college/profile', '/college/users', '/college/access'];
+  // CADM-02 R05 — profile/users/access + G-R04-01 ACD academic desks (matrix domain admin; Java grants authoritative).
+  const principalAllowedCollegePrefixes = [
+    '/college/profile',
+    '/college/users',
+    '/college/access',
+    '/college/batches',
+    '/college/timetable',
+    '/college/attendance',
+    '/college/students',
+  ];
   const principalCanAccessCollegePath = (path: string) => {
     if (path === '/college' || path === '/college/') return false;
     return principalAllowedCollegePrefixes.some((p) => path === p || path.startsWith(`${p}/`));
   };
-  // CADM-02 R08 — HOD limited User Administration only. No faculty desks; no manage elevation.
-  const hodAllowedCollegePrefixes = ['/college/users'];
+  // CADM-02 R08 — user admin + G-R04-01 department ACD desks (batch/timetable M; attendance RV).
+  const hodAllowedCollegePrefixes = [
+    '/college/users',
+    '/college/batches',
+    '/college/timetable',
+    '/college/attendance',
+    '/college/students',
+  ];
   const hodCanAccessCollegePath = (path: string) => {
     if (path === '/college' || path === '/college/') return false;
     return hodAllowedCollegePrefixes.some((p) => path === p || path.startsWith(`${p}/`));
+  };
+  // G-R04-01 R07 Dean — academic administration desks (distinct from R05 profile-first nav).
+  const deanAllowedCollegePrefixes = [
+    '/college/batches',
+    '/college/timetable',
+    '/college/attendance',
+    '/college/students',
+  ];
+  const deanCanAccessCollegePath = (path: string) => {
+    if (path === '/college' || path === '/college/') return false;
+    return deanAllowedCollegePrefixes.some((p) => path === p || path.startsWith(`${p}/`));
+  };
+  // G-R04-01 R09 Program Coordinator — assigned-program academic ops desks.
+  const coordinatorAllowedCollegePrefixes = [
+    '/college/batches',
+    '/college/timetable',
+    '/college/attendance',
+    '/college/students',
+  ];
+  const coordinatorCanAccessCollegePath = (path: string) => {
+    if (path === '/college' || path === '/college/') return false;
+    return coordinatorAllowedCollegePrefixes.some((p) => path === p || path.startsWith(`${p}/`));
   };
 
   // Enforce inactive membership guard
@@ -349,8 +404,10 @@ export async function middleware(request: NextRequest) {
         (pathname === '/college/profile' || pathname.startsWith('/college/profile/'));
       // CADM-01/CADM-02 R05 — Principal may open College Profile + User Administration (view-only).
       const principalOk = isPrincipalUser && principalCanAccessCollegePath(pathname);
-      // CADM-02 R08 — HOD may open User Administration only (limited view; Java enforces dept scope).
+      const deanOk = isDeanUser && deanCanAccessCollegePath(pathname);
+      // CADM-02 R08 — HOD user admin + G-R04-01 ACD desks (Java enforces dept scope).
       const hodOk = isHodUser && hodCanAccessCollegePath(pathname);
+      const coordinatorOk = isCoordinatorUser && coordinatorCanAccessCollegePath(pathname);
       // CADM-04 /college/directory — V1 allowlisted roles from CAMPX_CADM04_ALLOWLIST only (no second hard-coded list).
       const isCadm04DirectoryPath =
         pathname === '/college/directory' || pathname.startsWith('/college/directory/');
@@ -446,7 +503,9 @@ export async function middleware(request: NextRequest) {
         !registrarOk &&
         !institutionProfileOk &&
         !principalOk &&
+        !deanOk &&
         !hodOk &&
+        !coordinatorOk &&
         !cadm04DirectoryOk &&
         !cadm05ResourcesOk &&
         !cadm06ReportsOk &&
@@ -457,7 +516,7 @@ export async function middleware(request: NextRequest) {
     }
 
     if (pathname.startsWith('/faculty')) {
-      // HOD must not inherit faculty desks.
+      // HOD / Dean / Coordinator must not inherit faculty desks.
       if (!isFacultyUser && !isCollegeAdminUser) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
       }

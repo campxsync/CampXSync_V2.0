@@ -8,6 +8,7 @@ import com.campx.logger.CampXLoggerFactory;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.UUID;
@@ -58,7 +59,7 @@ public class UserSecurityContext {
 
     public static UserSecurityContext fromHeaders(String userIdHeader, String tenantIdHeader, String collegeIdHeader, String roleHeader) {
         if (userIdHeader == null || userIdHeader.trim().isEmpty()) {
-            userIdHeader = DEFAULT_SYSTEM_USER_ID;
+            throw new TimetableUnauthorizedException("Missing required authenticated user ID (X-User-Id)");
         }
 
         UUID userUuid;
@@ -90,6 +91,71 @@ public class UserSecurityContext {
         return new UserSecurityContext(userUuid, tenantUuid, collegeUuid, null, role, tenantUuid == null);
     }
 
+    public boolean hasPermission(Connection conn, String permissionCode) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT iam.has_permission(?)")) {
+            ps.setString(1, permissionCode);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getBoolean(1);
+            }
+        }
+    }
+
+    /** G-R04-02: {@code adm09.*} must never authorize timetable writes. */
+    public static void rejectAdm09Bypass(String permissionCode) {
+        if (permissionCode != null && permissionCode.trim().toLowerCase().startsWith("adm09.")) {
+            throw new TimetableForbiddenException(
+                    "CADM-09 adm09.* must not authorize academic timetable writes; rejected: " + permissionCode.trim());
+        }
+    }
+
+    public void requireScheduleView(Connection conn) throws SQLException {
+        if (hasPermission(conn, "acd09.view")
+                || hasPermission(conn, "acd09.view.all")
+                || hasPermission(conn, "acd09.view.own")
+                || hasPermission(conn, "acd09.write")
+                || hasPermission(conn, "acd09.manage")
+                || hasPermission(conn, "acd09.review")) {
+            return;
+        }
+        throw new TimetableForbiddenException("Missing or denied permission: acd09.view");
+    }
+
+    /**
+     * Scheduling/modification requires {@code acd09.write|manage}.
+     * Decision 6 temporary R04 deviation allows COLLEGE_ADMIN when keys absent.
+     * Never accepts {@code adm09.*}.
+     */
+    public void requireScheduleWrite(Connection conn) throws SQLException {
+        if (hasPermission(conn, "acd09.write")
+                || hasPermission(conn, "acd09.manage")
+                || hasPermission(conn, "acd09.write.own")) {
+            return;
+        }
+        // Prove adm09 cannot satisfy this gate even if granted
+        if (hasPermission(conn, "adm09.write") || hasPermission(conn, "adm09.manage")) {
+            rejectAdm09Bypass("adm09.write");
+        }
+        if (role != null && "COLLEGE_ADMIN".equalsIgnoreCase(role.trim())) {
+            logger.warn("Decision-6 temporary R04 timetable write deviation; actor={}", userId);
+            return;
+        }
+        throw new TimetableForbiddenException("Missing or denied permission: acd09.write");
+    }
+
+    /** Faculty allocation on {@code acd.section_faculty} requires {@code acd05.*}. */
+    public void requireFacultyAllocationWrite(Connection conn) throws SQLException {
+        if (hasPermission(conn, "acd05.write")
+                || hasPermission(conn, "acd05.manage")
+                || hasPermission(conn, "acd05.write.own")) {
+            return;
+        }
+        if (role != null && "COLLEGE_ADMIN".equalsIgnoreCase(role.trim())) {
+            logger.warn("Decision-6 temporary R04 faculty-allocation write deviation; actor={}", userId);
+            return;
+        }
+        throw new TimetableForbiddenException("Missing or denied permission: acd05.write");
+    }
+
     /**
      * Applies the in-transaction least-privilege role switch and claims binding:
      * 1. {@code SET LOCAL ROLE authenticated}
@@ -103,16 +169,17 @@ public class UserSecurityContext {
             stmt.execute("SET LOCAL ROLE authenticated");
         }
 
+        String safeRole = role != null ? role.trim() : "authenticated";
         String claimsJson;
         if (tenantId != null) {
             claimsJson = String.format(
-                    "{\"sub\":\"%s\",\"role\":\"authenticated\",\"tenant_id\":\"%s\",\"app_metadata\":{\"tenant_id\":\"%s\"}}",
-                    userId, tenantId, tenantId
+                    "{\"sub\":\"%s\",\"role\":\"authenticated\",\"tenant_id\":\"%s\",\"user_role\":\"%s\",\"app_metadata\":{\"tenant_id\":\"%s\"},\"acd_resource_type\":\"TIMETABLE\"}",
+                    userId, tenantId, safeRole, tenantId
             );
         } else {
             claimsJson = String.format(
-                    "{\"sub\":\"%s\",\"role\":\"authenticated\"}",
-                    userId
+                    "{\"sub\":\"%s\",\"role\":\"authenticated\",\"user_role\":\"%s\",\"acd_resource_type\":\"TIMETABLE\"}",
+                    userId, safeRole
             );
         }
 

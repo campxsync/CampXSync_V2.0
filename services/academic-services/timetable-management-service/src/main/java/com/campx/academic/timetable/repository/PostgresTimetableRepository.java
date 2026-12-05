@@ -76,6 +76,7 @@ public class PostgresTimetableRepository implements TimetableRepository {
         if (timetable == null) throw new IllegalArgumentException("timetable cannot be null");
 
         return context.executeInTransaction(connectionManager, conn -> {
+            context.requireScheduleWrite(conn);
             TimetableEntity saved;
             if (timetable.getId() == null) {
                 saved = insertTimetable(conn, context, timetable);
@@ -404,6 +405,7 @@ public class PostgresTimetableRepository implements TimetableRepository {
         if (sectionId == null || employeeId == null) return;
 
         context.executeInTransaction(connectionManager, conn -> {
+            context.requireFacultyAllocationWrite(conn);
             String sql = "INSERT INTO acd.section_faculty (tenant_id, section_id, employee_id, role) " +
                     "VALUES (?, ?, ?, 'PRIMARY') " +
                     "ON CONFLICT DO NOTHING";
@@ -423,6 +425,7 @@ public class PostgresTimetableRepository implements TimetableRepository {
         if (entry == null) throw new IllegalArgumentException("entry cannot be null");
 
         return context.executeInTransaction(connectionManager, conn -> {
+            context.requireScheduleWrite(conn);
             TimetableEntryEntity saved;
             try {
                 if (entry.getId() == null) {
@@ -668,6 +671,7 @@ public class PostgresTimetableRepository implements TimetableRepository {
     public List<TimetableSlotResponse> findSlotResponsesByVersionId(UserSecurityContext context, UUID versionId) {
         assertContext(context);
         return context.executeInTransaction(connectionManager, conn -> {
+            context.requireScheduleView(conn);
             List<TimetableSlotResponse> list = new ArrayList<>();
             String sql = "SELECT " +
                     "tte.id, tte.tenant_id, tte.timetable_version_id, tte.section_id, tte.subject_id, tte.employee_id, tte.room_id, " +
@@ -758,6 +762,148 @@ public class PostgresTimetableRepository implements TimetableRepository {
         Timestamp uat = rs.getTimestamp("updated_at");
         if (uat != null) e.setUpdatedAt(uat.toInstant().atOffset(ZoneOffset.UTC));
         return e;
+    }
+
+    /**
+     * College desk bootstrap — replaces Next.js SSR {@code @/lib/db} reads.
+     * Requires {@code acd09.view*} (never {@code adm09.*}).
+     */
+    public Map<String, Object> loadCollegeDesk(UserSecurityContext context) {
+        assertContext(context);
+        return context.executeInTransaction(connectionManager, conn -> {
+            context.requireScheduleView(conn);
+            Map<String, Object> desk = new LinkedHashMap<>();
+            UUID timetableId = null;
+            UUID versionId = null;
+            String timetableName = null;
+
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT id, name, status FROM acd.timetables "
+                            + "WHERE tenant_id = ? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1")) {
+                ps.setObject(1, context.getTenantId());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        timetableId = (UUID) rs.getObject("id");
+                        timetableName = rs.getString("name");
+                        desk.put("timetableId", timetableId.toString());
+                        desk.put("timetableName", timetableName);
+                        desk.put("timetableStatus", rs.getString("status"));
+                    }
+                }
+            }
+
+            if (timetableId != null) {
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT id, version_no, status FROM acd.timetable_versions "
+                                + "WHERE timetable_id = ? AND deleted_at IS NULL "
+                                + "ORDER BY version_no DESC LIMIT 1")) {
+                    ps.setObject(1, timetableId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            versionId = (UUID) rs.getObject("id");
+                            desk.put("timetableVersionId", versionId.toString());
+                            desk.put("versionNo", rs.getInt("version_no"));
+                            desk.put("versionStatus", rs.getString("status"));
+                        }
+                    }
+                }
+            }
+
+            List<Map<String, Object>> entries = new ArrayList<>();
+            if (versionId != null) {
+                String entrySql = "SELECT tte.id, tte.day_of_week, tte.start_time, tte.end_time, tte.entry_type, "
+                        + "sub.name as subject_name, sub.code as subject_code, "
+                        + "p.display_name as faculty_name, sec.section_code "
+                        + "FROM acd.timetable_entries tte "
+                        + "LEFT JOIN acd.subjects sub ON sub.id = tte.subject_id AND sub.tenant_id = tte.tenant_id "
+                        + "LEFT JOIN hrm.employees emp ON emp.id = tte.employee_id AND emp.tenant_id = tte.tenant_id "
+                        + "LEFT JOIN core.persons p ON p.id = emp.person_id "
+                        + "LEFT JOIN acd.course_sections sec ON sec.id = tte.section_id AND sec.tenant_id = tte.tenant_id "
+                        + "WHERE tte.timetable_version_id = ? AND tte.tenant_id = ? AND tte.deleted_at IS NULL "
+                        + "ORDER BY tte.day_of_week, tte.start_time";
+                try (PreparedStatement ps = conn.prepareStatement(entrySql)) {
+                    ps.setObject(1, versionId);
+                    ps.setObject(2, context.getTenantId());
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            Map<String, Object> row = new LinkedHashMap<>();
+                            row.put("id", rs.getObject("id").toString());
+                            row.put("day_of_week", rs.getInt("day_of_week"));
+                            Time st = rs.getTime("start_time");
+                            Time et = rs.getTime("end_time");
+                            row.put("start_time", st != null ? st.toString() : null);
+                            row.put("end_time", et != null ? et.toString() : null);
+                            row.put("entry_type", rs.getString("entry_type"));
+                            row.put("subject_name", rs.getString("subject_name"));
+                            row.put("subject_code", rs.getString("subject_code"));
+                            row.put("faculty_name", rs.getString("faculty_name"));
+                            row.put("section_code", rs.getString("section_code"));
+                            entries.add(row);
+                        }
+                    }
+                }
+            }
+            desk.put("entries", entries);
+
+            List<Map<String, Object>> subjects = new ArrayList<>();
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT id, name, code FROM acd.subjects "
+                            + "WHERE tenant_id = ? AND deleted_at IS NULL ORDER BY name LIMIT 200")) {
+                ps.setObject(1, context.getTenantId());
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        Map<String, Object> row = new LinkedHashMap<>();
+                        row.put("id", rs.getObject("id").toString());
+                        row.put("name", rs.getString("name"));
+                        row.put("code", rs.getString("code"));
+                        subjects.add(row);
+                    }
+                }
+            }
+            desk.put("subjects", subjects);
+
+            List<Map<String, Object>> faculty = new ArrayList<>();
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT emp.id, emp.employee_no, p.display_name "
+                            + "FROM hrm.employees emp "
+                            + "LEFT JOIN core.persons p ON p.id = emp.person_id "
+                            + "WHERE emp.tenant_id = ? AND emp.deleted_at IS NULL "
+                            + "ORDER BY emp.created_at LIMIT 200")) {
+                ps.setObject(1, context.getTenantId());
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        Map<String, Object> row = new LinkedHashMap<>();
+                        row.put("id", rs.getObject("id").toString());
+                        row.put("employee_no", rs.getString("employee_no"));
+                        String display = rs.getString("display_name");
+                        row.put("display_name", display != null ? display : rs.getString("employee_no"));
+                        faculty.add(row);
+                    }
+                }
+            }
+            desk.put("faculty", faculty);
+
+            List<Map<String, Object>> sections = new ArrayList<>();
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT sec.id, sec.section_code, b.name as batch_name "
+                            + "FROM acd.course_sections sec "
+                            + "LEFT JOIN acd.batches b ON b.id = sec.batch_id "
+                            + "WHERE sec.tenant_id = ? AND sec.deleted_at IS NULL "
+                            + "ORDER BY sec.section_code LIMIT 200")) {
+                ps.setObject(1, context.getTenantId());
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        Map<String, Object> row = new LinkedHashMap<>();
+                        row.put("id", rs.getObject("id").toString());
+                        row.put("section_code", rs.getString("section_code"));
+                        row.put("batch_name", rs.getString("batch_name"));
+                        sections.add(row);
+                    }
+                }
+            }
+            desk.put("sections", sections);
+            return desk;
+        });
     }
 
     private void assertContext(UserSecurityContext context) {

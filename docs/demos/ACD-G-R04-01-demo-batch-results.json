@@ -1,0 +1,32 @@
+[
+    {
+        "Demo":  "ACD-G-R04-01-R07-DEAN",
+        "Pass":  true,
+        "Exit":  0
+    },
+    {
+        "Demo":  "ACD-G-R04-01-R09-COORDINATOR",
+        "Pass":  true,
+        "Exit":  0
+    },
+    {
+        "Demo":  "ACD-G-R04-01-R05-TIMETABLE",
+        "Pass":  true,
+        "Exit":  0
+    },
+    {
+        "Demo":  "ACD-G-R04-01-R08-BATCHES",
+        "Pass":  true,
+        "Exit":  0
+    },
+    {
+        "Demo":  "ACD-G-R04-01-R10-ATTENDANCE",
+        "Pass":  true,
+        "Exit":  0
+    },
+    {
+        "Demo":  "ACD-WAVE-E-R04-VIEW",
+        "Pass":  true,
+        "Exit":  0
+    }
+]

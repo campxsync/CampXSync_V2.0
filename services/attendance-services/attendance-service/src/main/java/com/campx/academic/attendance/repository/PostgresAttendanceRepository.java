@@ -71,6 +71,7 @@ public class PostgresAttendanceRepository implements AttendanceRepository {
         if (session == null) throw new IllegalArgumentException("session cannot be null");
 
         return context.executeInTransaction(connectionManager, conn -> {
+            context.requireAttendanceWrite(conn);
             AttendanceSessionEntity saved;
             if (session.getId() == null) {
                 session.setId(UUID.randomUUID());
@@ -231,6 +232,7 @@ public class PostgresAttendanceRepository implements AttendanceRepository {
     public List<AttendanceSessionEntity> listSessions(UserSecurityContext context, UUID sectionId, LocalDate fromDate, LocalDate toDate, int limit, int offset) {
         assertContext(context);
         return context.executeInTransaction(connectionManager, conn -> {
+            context.requireAttendanceView(conn);
             List<AttendanceSessionEntity> list = new ArrayList<>();
             StringBuilder sql = new StringBuilder("SELECT id, tenant_id, section_id, timetable_entry_id, employee_id, session_date, start_time, end_time, status, locked_at, created_at, updated_at, created_by, updated_by, row_version " +
                     "FROM acd.attendance_sessions WHERE tenant_id = ? AND deleted_at IS NULL ");
@@ -303,6 +305,7 @@ public class PostgresAttendanceRepository implements AttendanceRepository {
         if (items == null || items.isEmpty()) return Collections.emptyList();
 
         return context.executeInTransaction(connectionManager, conn -> {
+            context.requireAttendanceWrite(conn);
             // Check session exists under tenant
             String sessCheck = "SELECT id FROM acd.attendance_sessions WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL";
             try (PreparedStatement ps = conn.prepareStatement(sessCheck)) {
@@ -762,6 +765,133 @@ public class PostgresAttendanceRepository implements AttendanceRepository {
         c.setUpdatedBy((UUID) rs.getObject("updated_by"));
         c.setRowVersion(rs.getInt("row_version"));
         return c;
+    }
+
+    /**
+     * College desk cumulative report (replaces Next.js BFF {@code @/lib/db} SQL).
+     */
+    public Map<String, Object> generateStudentReport(UserSecurityContext context,
+                                                     UUID sectionId,
+                                                     UUID subjectId,
+                                                     UUID studentId,
+                                                     LocalDate fromDate,
+                                                     LocalDate toDate,
+                                                     boolean shortageOnly) {
+        assertContext(context);
+        final double SHORTAGE_THRESHOLD = 75.0;
+        return context.executeInTransaction(connectionManager, conn -> {
+            context.requireAttendanceView(conn);
+            StringBuilder sql = new StringBuilder();
+            sql.append("SELECT st.id as student_id, st.enrollment_no, p.display_name as student_name, ")
+                    .append("p.primary_email, prog.name as program_name, prog.code as program_code, ")
+                    .append("count(ar.id)::int as total_sessions, ")
+                    .append("count(CASE WHEN ar.status = 'PRESENT' THEN 1 END)::int as attended_sessions, ")
+                    .append("count(CASE WHEN ar.status = 'ABSENT' THEN 1 END)::int as absent_sessions, ")
+                    .append("count(CASE WHEN ar.status = 'LEAVE' THEN 1 END)::int as leave_sessions, ")
+                    .append("count(CASE WHEN ar.status = 'LATE' THEN 1 END)::int as late_sessions, ")
+                    .append("count(CASE WHEN ar.status = 'ON_DUTY' THEN 1 END)::int as on_duty_sessions ")
+                    .append("FROM stu.students st ")
+                    .append("JOIN core.persons p ON p.id = st.person_id ")
+                    .append("LEFT JOIN acd.programs prog ON prog.id = st.program_id ")
+                    .append("LEFT JOIN ( ")
+                    .append("  SELECT r.id, r.student_id, r.status ")
+                    .append("  FROM acd.attendance_records r ")
+                    .append("  JOIN acd.attendance_sessions s ON s.id = r.session_id ")
+                    .append("  LEFT JOIN acd.timetable_entries te ON te.id = s.timetable_entry_id ")
+                    .append("  WHERE s.tenant_id = ? AND s.deleted_at IS NULL AND r.deleted_at IS NULL ");
+            List<Object> params = new ArrayList<>();
+            params.add(context.getTenantId());
+            if (sectionId != null) {
+                sql.append(" AND s.section_id = ? ");
+                params.add(sectionId);
+            }
+            if (subjectId != null) {
+                sql.append(" AND te.subject_id = ? ");
+                params.add(subjectId);
+            }
+            if (fromDate != null) {
+                sql.append(" AND s.session_date >= ? ");
+                params.add(java.sql.Date.valueOf(fromDate));
+            }
+            if (toDate != null) {
+                sql.append(" AND s.session_date <= ? ");
+                params.add(java.sql.Date.valueOf(toDate));
+            }
+            sql.append(") ar ON ar.student_id = st.id ")
+                    .append("WHERE st.tenant_id = ? AND st.deleted_at IS NULL ");
+            params.add(context.getTenantId());
+            if (studentId != null) {
+                sql.append(" AND st.id = ? ");
+                params.add(studentId);
+            }
+            sql.append(" GROUP BY st.id, st.enrollment_no, p.display_name, p.primary_email, prog.name, prog.code ")
+                    .append(" ORDER BY st.enrollment_no ASC");
+
+            List<Map<String, Object>> students = new ArrayList<>();
+            try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+                for (int i = 0; i < params.size(); i++) {
+                    Object p = params.get(i);
+                    if (p instanceof UUID) {
+                        ps.setObject(i + 1, p);
+                    } else if (p instanceof java.sql.Date) {
+                        ps.setDate(i + 1, (java.sql.Date) p);
+                    } else {
+                        ps.setObject(i + 1, p);
+                    }
+                }
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        int total = rs.getInt("total_sessions");
+                        int attended = rs.getInt("attended_sessions");
+                        double percentage = total > 0 ? Math.round((attended * 1000.0) / total) / 10.0 : 100.0;
+                        boolean hasShortage = total > 0 && percentage < SHORTAGE_THRESHOLD;
+                        if (shortageOnly && !hasShortage) {
+                            continue;
+                        }
+                        Map<String, Object> row = new LinkedHashMap<>();
+                        row.put("studentId", rs.getObject("student_id").toString());
+                        row.put("enrollmentNo", rs.getString("enrollment_no"));
+                        row.put("studentName", rs.getString("student_name"));
+                        row.put("primaryEmail", rs.getString("primary_email") != null ? rs.getString("primary_email") : "");
+                        row.put("programName", rs.getString("program_name") != null ? rs.getString("program_name") : "General Program");
+                        row.put("programCode", rs.getString("program_code") != null ? rs.getString("program_code") : "GEN");
+                        row.put("totalSessions", total);
+                        row.put("attendedSessions", attended);
+                        row.put("absentSessions", rs.getInt("absent_sessions"));
+                        row.put("leaveSessions", rs.getInt("leave_sessions"));
+                        row.put("lateSessions", rs.getInt("late_sessions"));
+                        row.put("onDutySessions", rs.getInt("on_duty_sessions"));
+                        row.put("attendancePercentage", percentage);
+                        row.put("hasShortage", hasShortage);
+                        students.add(row);
+                    }
+                }
+            }
+
+            int totalStudents = students.size();
+            int shortageCount = 0;
+            double percentageSum = 0;
+            for (Map<String, Object> s : students) {
+                if (Boolean.TRUE.equals(s.get("hasShortage"))) {
+                    shortageCount++;
+                }
+                percentageSum += ((Number) s.get("attendancePercentage")).doubleValue();
+            }
+            Map<String, Object> summary = new LinkedHashMap<>();
+            summary.put("totalStudents", totalStudents);
+            summary.put("shortageCount", shortageCount);
+            summary.put("averageAttendance",
+                    totalStudents > 0 ? Math.round((percentageSum / totalStudents) * 10.0) / 10.0 : 0.0);
+            summary.put("shortagePercentage",
+                    totalStudents > 0 ? Math.round((shortageCount * 100.0) / totalStudents) : 0);
+
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("success", true);
+            out.put("threshold", (int) SHORTAGE_THRESHOLD);
+            out.put("summary", summary);
+            out.put("students", students);
+            return out;
+        });
     }
 
     private void assertContext(UserSecurityContext context) {

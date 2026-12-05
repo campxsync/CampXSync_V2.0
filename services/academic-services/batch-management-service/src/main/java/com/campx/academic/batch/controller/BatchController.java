@@ -246,7 +246,21 @@ public class BatchController implements HttpHandler {
 
         // Endpoint: POST / (Create Batch)
         if ("POST".equalsIgnoreCase(method) && ("/".equals(path) || path.isEmpty())) {
-            assertRole(userRole, "ACADEMIC_ADMIN", "DEPARTMENT_HEAD", "SUPER_ADMIN");
+            if (domainService.isRelationalMode()) {
+                String collegeId = exchange.getRequestHeaders().getFirst("X-College-Id");
+                UserSecurityContext ctx = UserSecurityContext.fromHeaders(userId, tenantId, collegeId, userRole);
+                Batch b = parseBatch(body);
+                b.setTenantId(tenantId);
+                Batch created = domainService.createBatchRelational(ctx, b);
+                String respJson = formatSuccessResponse(serializeBatch(created), exchange);
+                if (idempotencyKey != null) {
+                    domainService.saveIdempotencyRecord(idempotencyKey, tenantId, "CREATE_BATCH", 201, respJson);
+                }
+                sendJson(exchange, 201, respJson);
+                return;
+            }
+            assertRole(userRole, "ACADEMIC_ADMIN", "DEPARTMENT_HEAD", "SUPER_ADMIN", "COLLEGE_ADMIN",
+                    "PRINCIPAL", "DEAN", "HOD", "PROGRAM_COORDINATOR");
             Batch b = parseBatch(body);
             b.setTenantId(tenantId);
             Batch created = domainService.createBatch(b, userId, userRole, idempotencyKey);
@@ -264,8 +278,23 @@ public class BatchController implements HttpHandler {
             int page = parseQueryInt(queryParams, "page", 1);
             int pageSize = parseQueryInt(queryParams, "pageSize", 20);
 
-            List<Batch> results = domainService.searchBatches(queryParams, page, pageSize, userRole, userId);
-            int totalCount = domainService.countSearchResults(queryParams, userRole, userId);
+            List<Batch> results;
+            int totalCount;
+            if (domainService.isRelationalMode()) {
+                String collegeId = exchange.getRequestHeaders().getFirst("X-College-Id");
+                UserSecurityContext ctx = UserSecurityContext.fromHeaders(userId, tenantId, collegeId, userRole);
+                results = domainService.listBatchesRelational(ctx, pageSize);
+                totalCount = results.size();
+                int fromIndex = Math.max(0, (page - 1) * pageSize);
+                if (fromIndex >= results.size()) {
+                    results = Collections.emptyList();
+                } else {
+                    results = results.subList(fromIndex, Math.min(results.size(), fromIndex + pageSize));
+                }
+            } else {
+                results = domainService.searchBatches(queryParams, page, pageSize, userRole, userId);
+                totalCount = domainService.countSearchResults(queryParams, userRole, userId);
+            }
 
             StringBuilder sb = new StringBuilder("[");
             for (int i = 0; i < results.size(); i++) {
@@ -471,7 +500,7 @@ public class BatchController implements HttpHandler {
 
             // POST /{id}/students (Enroll student - Story 23 & Relational Batch Assignment)
             if ("POST".equalsIgnoreCase(method) && "/students".equals(subPath)) {
-                assertRole(userRole, "COLLEGE_ADMIN", "PRINCIPAL", "DEAN", "ACADEMIC_ADMIN", "DEPARTMENT_HEAD", "HOD", "SUPER_ADMIN");
+                assertRole(userRole, "COLLEGE_ADMIN", "PRINCIPAL", "DEAN", "ACADEMIC_ADMIN", "DEPARTMENT_HEAD", "HOD", "PROGRAM_COORDINATOR", "SUPER_ADMIN");
                 Map<String, String> stuPayload = parseSimpleJson(body);
                 String studentId = stuPayload.get("studentId");
                 String rollNo = stuPayload.get("rollNo");
@@ -515,7 +544,7 @@ public class BatchController implements HttpHandler {
 
             // DELETE /{id}/students/{studentId} (Remove student - Story 26)
             if ("DELETE".equalsIgnoreCase(method) && subPath.startsWith("/students/")) {
-                assertRole(userRole, "COLLEGE_ADMIN", "PRINCIPAL", "DEAN", "ACADEMIC_ADMIN", "DEPARTMENT_HEAD", "HOD", "SUPER_ADMIN");
+                assertRole(userRole, "COLLEGE_ADMIN", "PRINCIPAL", "DEAN", "ACADEMIC_ADMIN", "DEPARTMENT_HEAD", "HOD", "PROGRAM_COORDINATOR", "SUPER_ADMIN");
                 String studentId = subPath.substring("/students/".length());
                 Map<String, String> delPayload = parseSimpleJson(body);
                 String reason = delPayload.get("reason");

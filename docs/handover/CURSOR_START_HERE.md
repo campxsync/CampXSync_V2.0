@@ -2,15 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-05 (Wave D COMPLETE / PASS — G-RAM-01 + supervisor verified; no commit/push)
+**Last current-state refresh:** 2026-12-06 (`APPROVED ACD-G-R04-01` — replacement accepted; cutover held; no commit/push)
 
 ---
 
 ## What to do next
 
-1. Review `docs/reports/ACD_WAVE_D_IMPLEMENTATION_CLOSURE_REPORT.md` + `ACD_WAVE_D_G_RAM_01_CAPACITY.md` + demo `docs/demos/ACD-WAVE-D-ANALYTICS/`.
-2. Owner reply `APPROVED ACD-WAVE-D` or `APPROVED ACD-WAVE-D COMMIT` (or `CHANGES`).
-3. Wave E **not** started. Push **not** authorized unless the owner says so.
+1. G-R04-01 replacement desks are **owner-approved**. Cutover / commit / push still need explicit phrases.
+2. Choose next: `APPROVED ACD-G-R04-01 CUTOVER`, `APPROVED ACD-G-R04-01 COMMIT`, or a new story/prompt.
+3. See `docs/prompts/NEXT_TASK.md`.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 
@@ -27,7 +27,7 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 7. **Gap:** IADM-08 platform audit desk does not surface shared `CADM03_*` (`persistence=none`).
 8. **Delegation:** US-034…038 HOLD B1.
 9. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
-10. **Next:** Owner `APPROVED CADM-03-S4` / `CHANGES`; optional B1 confirmation.
+10. **Next:** G-R04-01 replacement **APPROVED**; await explicit cutover and/or COMMIT, or owner-directed next story.
 
 ---
 

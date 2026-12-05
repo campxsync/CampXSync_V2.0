@@ -184,6 +184,6 @@ See `docs/reports/ACD_WAVE_D_G_RAM_01_CAPACITY.md`.
 
 ## 15. Final Wave D closure decision
 
-**WAVE D COMPLETE / PASS**
+**WAVE D COMPLETE / PASS** — **Owner `APPROVED ACD-WAVE-D` (2026-12-06)**
 
-ACD-10 college Analytics is implemented, authorized, export-fail-closed, Stitch-designed, and headed-demo verified. G-RAM-01 capacity gate cleared with ≥3 GB free at start; supervisor expansion for Curriculum/Calendar/LR/Assessment verified (health + watchdog respawn + clean stop). Awaiting owner `APPROVED ACD-WAVE-D` (commit/push only if explicitly requested).
+ACD-10 college Analytics is implemented, authorized, export-fail-closed, Stitch-designed, and headed-demo verified. G-RAM-01 capacity gate cleared with ≥3 GB free at start; supervisor expansion for Curriculum/Calendar/LR/Assessment verified (health + watchdog respawn + clean stop). Commit/push **not** requested with this approval.

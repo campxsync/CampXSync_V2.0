@@ -1,0 +1,22 @@
+{
+  "storyId": "ACD-G-R04-01-R10-ATTENDANCE",
+  "title": "G-R04-01 R10 Faculty attendance capture desk",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate Faculty",
+      "description": "R10 opens faculty attendance capture desk (assigned academic operations)",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=faculty&returnTo=/faculty/attendance",
+      "highlight": null
+    },
+    {
+      "title": "Faculty Attendance Loaded",
+      "description": "Faculty attendance surface renders (acd08.write.own authorized in Java)",
+      "action": "wait_for",
+      "selector": "[data-testid=\"faculty-attendance-page\"]",
+      "highlight": "[data-testid=\"faculty-attendance-page\"]",
+      "timeout": 25000
+    }
+  ]
+}

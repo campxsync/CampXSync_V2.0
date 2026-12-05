@@ -48,6 +48,101 @@ export function canAccessCollegeOperationalBff(role: UserRole | string | null | 
   return role === 'college_admin' || role === 'platform_admin' || role === 'registrar';
 }
 
+/**
+ * G-R04-01 ACD academic desk prefixes for R05 Principal / R08 HOD replacement access.
+ * Matrix §11.1 + Owner Decisions V1.1 responsibility boundaries (not automatic grants —
+ * Java `iam.has_permission` remains authoritative). R04 college_admin retained until cutover.
+ */
+export const ACD_ACADEMIC_DESK_PREFIXES = [
+  '/college/batches',
+  '/college/timetable',
+  '/college/attendance',
+  '/college/students',
+] as const;
+
+/** R05 domain-admin academic desks (timetable A; batch/attendance via DEV grants + domain admin). */
+export function canPrincipalAccessAcdDesk(pathname: string): boolean {
+  return ACD_ACADEMIC_DESK_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
+/**
+ * R08 department ops: batch M + timetable M; attendance RV (view/report only at UI —
+ * write BFFs must not elevate HOD beyond acd08.review/view grants).
+ */
+export function canHodAccessAcdDesk(pathname: string): boolean {
+  return ACD_ACADEMIC_DESK_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
+/** Roles allowed to view college batch / timetable / attendance / students desks. */
+export function canAccessAcdAcademicDesk(role: UserRole | string | null | undefined): boolean {
+  return (
+    role === 'college_admin' ||
+    role === 'principal' ||
+    role === 'dean' ||
+    role === 'hod' ||
+    role === 'coordinator' ||
+    role === 'platform_admin'
+  );
+}
+
+/** Timetable slot write (matrix ACD-09: R05 A / R08 M / R09 W / R07 domain admin; R04 temporary deviation). */
+export function canWriteTimetableSlots(role: UserRole | string | null | undefined): boolean {
+  return (
+    role === 'college_admin' ||
+    role === 'principal' ||
+    role === 'dean' ||
+    role === 'hod' ||
+    role === 'coordinator' ||
+    role === 'platform_admin'
+  );
+}
+
+/** Batch master create/update (matrix ACD-07 M for R08/R09; R05/R07 domain admin; R04 temp). */
+export function canWriteBatchMaster(role: UserRole | string | null | undefined): boolean {
+  return (
+    role === 'college_admin' ||
+    role === 'principal' ||
+    role === 'dean' ||
+    role === 'hod' ||
+    role === 'coordinator' ||
+    role === 'platform_admin'
+  );
+}
+
+/** Batch assign / section ops write (matrix ACD-07: R08 M / R09 M; R05/R07 domain admin; R04 temp). */
+export function canWriteBatchAssignments(role: UserRole | string | null | undefined): boolean {
+  return canWriteBatchMaster(role);
+}
+
+/** Attendance capture/correct write (matrix ACD-08: R10 W; R09 W; R05/R07; not R08 — RV only). */
+export function canWriteAttendanceCapture(role: UserRole | string | null | undefined): boolean {
+  return (
+    role === 'college_admin' ||
+    role === 'principal' ||
+    role === 'dean' ||
+    role === 'coordinator' ||
+    role === 'faculty' ||
+    role === 'platform_admin'
+  );
+}
+
+/** Attendance report / session view (includes R08 RV). */
+export function canViewAttendanceDesk(role: UserRole | string | null | undefined): boolean {
+  return (
+    role === 'college_admin' ||
+    role === 'principal' ||
+    role === 'dean' ||
+    role === 'hod' ||
+    role === 'coordinator' ||
+    role === 'faculty' ||
+    role === 'platform_admin'
+  );
+}
+
 /** College Admin / Platform only — document types, requirements, org structure, admissions pipeline. */
 export function canAccessCollegeAdminOnlyBff(role: UserRole | string | null | undefined): boolean {
   return role === 'college_admin' || role === 'platform_admin';
@@ -71,8 +166,12 @@ export function gatewayActorRoleHint(uiRole: UserRole | string | null | undefine
       return 'REGISTRAR';
     case 'principal':
       return 'PRINCIPAL';
+    case 'dean':
+      return 'DEAN';
     case 'hod':
       return 'HOD';
+    case 'coordinator':
+      return 'PROGRAM_COORDINATOR';
     case 'faculty':
       return 'FACULTY';
     case 'student':
@@ -97,8 +196,12 @@ export function defaultDashboardForRole(role: UserRole): string {
       return '/college';
     case 'principal':
       return '/college/profile';
+    case 'dean':
+      return '/college/attendance';
     case 'hod':
-      return '/college/users';
+      return '/college/batches';
+    case 'coordinator':
+      return '/college/batches';
     case 'registrar':
       return REGISTRAR_HOME;
     case 'faculty':
@@ -157,15 +260,26 @@ export function isReturnToAuthorizedForRole(role: UserRole, returnTo: string): b
     (returnTo === '/college/profile' ||
       returnTo.startsWith('/college/profile/') ||
       returnTo === '/college/users' ||
-      returnTo.startsWith('/college/users/'))
+      returnTo.startsWith('/college/users/') ||
+      returnTo === '/college/access' ||
+      returnTo.startsWith('/college/access/') ||
+      canPrincipalAccessAcdDesk(returnTo))
   ) {
+    return true;
+  }
+  if (role === 'dean' && canPrincipalAccessAcdDesk(returnTo)) {
     return true;
   }
   if (
     role === 'hod' &&
-    (returnTo === '/college/users' || returnTo.startsWith('/college/users/'))
+    (returnTo === '/college/users' ||
+      returnTo.startsWith('/college/users/') ||
+      canHodAccessAcdDesk(returnTo))
   ) {
-    // CADM-02 R08 limited view — User Administration only; no faculty desks.
+    // CADM-02 R08 user admin + G-R04-01 ACD department desks (batch/timetable/attendance view).
+    return true;
+  }
+  if (role === 'coordinator' && canHodAccessAcdDesk(returnTo)) {
     return true;
   }
   if (role === 'registrar' && canRegistrarAccessCollegePath(returnTo)) return true;

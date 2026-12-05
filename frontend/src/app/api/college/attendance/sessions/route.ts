@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
+import { canViewAttendanceDesk, canWriteAttendanceCapture } from '@/lib/auth/role-policy';
 
 /**
  * Cutover ACD-06 Attendance Sessions Route.
@@ -26,16 +27,13 @@ export async function GET(req: NextRequest) {
     const supabase = await createClient();
     const resolution = await resolveUserRole(supabase);
 
-    if (
-      !resolution.success ||
-      (resolution.session.role !== 'college_admin' && resolution.session.role !== 'faculty')
-    ) {
+    if (!resolution.success || !canViewAttendanceDesk(resolution.session.role)) {
       return NextResponse.json(
         {
           type: 'https://campxsync.edu/errors/forbidden',
           title: 'Forbidden',
           status: 403,
-          detail: 'Unauthorized: only instructors and college administrators can view attendance sessions.',
+          detail: 'Unauthorized: insufficient privileges to view attendance sessions (matrix ACD-08).',
         },
         { status: 403 }
       );
@@ -108,16 +106,13 @@ export async function POST(req: NextRequest) {
     const supabase = await createClient();
     const resolution = await resolveUserRole(supabase);
 
-    if (
-      !resolution.success ||
-      (resolution.session.role !== 'college_admin' && resolution.session.role !== 'faculty')
-    ) {
+    if (!resolution.success || !canWriteAttendanceCapture(resolution.session.role)) {
       return NextResponse.json(
         {
           type: 'https://campxsync.edu/errors/forbidden',
           title: 'Forbidden',
           status: 403,
-          detail: 'Unauthorized: only instructors and college administrators can create attendance sessions.',
+          detail: 'Unauthorized: insufficient privileges to create attendance sessions (matrix ACD-08).',
         },
         { status: 403 }
       );

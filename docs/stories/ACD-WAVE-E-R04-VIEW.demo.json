@@ -1,0 +1,37 @@
+{
+  "storyId": "ACD-WAVE-E-R04-VIEW",
+  "title": "R04 College Admin view path — Wave E (cutover held)",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate College Admin",
+      "description": "R04 opens Batches desk (temporary write deviation still documented; cutover not authorized)",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=college_admin&returnTo=/college/batches",
+      "highlight": null
+    },
+    {
+      "title": "Batches View Loaded",
+      "description": "R04 can view batches desk",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-batches-heading\"]",
+      "highlight": "[data-testid=\"college-batches-heading\"]",
+      "timeout": 20000
+    },
+    {
+      "title": "Open Timetable View",
+      "description": "Navigate to timetable desk for view evidence",
+      "action": "goto",
+      "url": "http://localhost:3000/college/timetable",
+      "highlight": null
+    },
+    {
+      "title": "Timetable View Loaded",
+      "description": "R04 can view timetable desk via gateway bootstrap",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-timetable-heading\"]",
+      "highlight": "[data-testid=\"college-timetable-heading\"]",
+      "timeout": 20000
+    }
+  ]
+}

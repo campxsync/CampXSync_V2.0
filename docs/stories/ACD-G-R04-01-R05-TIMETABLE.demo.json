@@ -1,0 +1,30 @@
+{
+  "storyId": "ACD-G-R04-01-R05-TIMETABLE",
+  "title": "G-R04-01 R05 Principal timetable replacement desk",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate Principal",
+      "description": "R05 opens development test session onto Timetable desk (replacement for R04 write ownership)",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=principal&returnTo=/college/timetable",
+      "highlight": null
+    },
+    {
+      "title": "Timetable Desk Loaded",
+      "description": "Principal can view college timetable desk via Gateway bootstrap",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-timetable-heading\"]",
+      "highlight": "[data-testid=\"college-timetable-heading\"]",
+      "timeout": 25000
+    },
+    {
+      "title": "Schedule Control Visible",
+      "description": "Matrix ACD-09 Principal A / domain admin — schedule slot control present",
+      "action": "wait_for",
+      "selector": "[data-testid=\"timetable-schedule-slot\"]",
+      "highlight": "[data-testid=\"timetable-schedule-slot\"]",
+      "timeout": 15000
+    }
+  ]
+}

@@ -346,6 +346,17 @@ public class JdbcIdentityResolver implements IdentityResolver {
                         if (ra.departmentId != null)
                             matchedDeptId = ra.departmentId;
                     }
+                } else if (isProgramCoordinatorRole(code)) {
+                    // G-R04-01 R09 — assigned-program academic ops; must resolve or gateway returns 403.
+                    if (resolvedRole == null || isStudentRole(resolvedRole)
+                            || (resolvedRole != null && isFacultyRole(resolvedRole.toUpperCase(Locale.ROOT))
+                                    && !isDeanOrHodRole(resolvedRole.toUpperCase(Locale.ROOT)))) {
+                        resolvedRole = ra.roleCode != null ? ra.roleCode : "PROGRAM_COORDINATOR";
+                        if (ra.collegeId != null)
+                            matchedCollegeId = ra.collegeId;
+                        if (ra.departmentId != null)
+                            matchedDeptId = ra.departmentId;
+                    }
                 } else if (isFacultyRole(code)) {
                     if (resolvedRole == null || isStudentRole(resolvedRole)) {
                         resolvedRole = ra.roleCode != null ? ra.roleCode : "FACULTY";
@@ -433,7 +444,25 @@ public class JdbcIdentityResolver implements IdentityResolver {
             return false;
         String upper = code.toUpperCase(Locale.ROOT);
         return upper.equals("FACULTY") || upper.equals("HOD") || upper.equals("DEAN")
-                || upper.equals("TEACHER") || upper.equals("SECTION_COORDINATOR");
+                || upper.equals("TEACHER") || upper.equals("SECTION_COORDINATOR")
+                || upper.equals("R07") || upper.equals("R08")
+                || isProgramCoordinatorRole(upper);
+    }
+
+    /** G-R04-01 R09 Program Coordinator — recognised gateway identity (not invented grant). */
+    private static boolean isProgramCoordinatorRole(String code) {
+        if (code == null)
+            return false;
+        String upper = code.toUpperCase(Locale.ROOT);
+        return upper.equals("PROGRAM_COORDINATOR") || upper.equals("R09") || upper.equals("COORDINATOR");
+    }
+
+    private static boolean isDeanOrHodRole(String code) {
+        if (code == null)
+            return false;
+        String upper = code.toUpperCase(Locale.ROOT);
+        return upper.equals("DEAN") || upper.equals("R07") || upper.equals("HOD") || upper.equals("R08")
+                || upper.equals("DEPARTMENT_HEAD");
     }
 
     private static boolean isStudentRole(String code) {

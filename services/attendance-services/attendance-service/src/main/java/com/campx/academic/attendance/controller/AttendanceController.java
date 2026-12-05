@@ -108,7 +108,10 @@ public class AttendanceController implements HttpHandler {
             if (userRole != null && !userRole.trim().isEmpty()) {
                 LogContext.setUserRole(userRole);
             } else {
-                userRole = "ACADEMIC_ADMIN";
+                // G-ID-01: never elevate missing role to ACADEMIC_ADMIN
+                sendError(exchange, 401, "ACD_ATTENDANCE_UNAUTHORIZED",
+                        "Missing required authenticated role (X-User-Role)", null, fullPath);
+                return;
             }
 
             String idempotencyKey = exchange.getRequestHeaders().getFirst("Idempotency-Key");
@@ -322,8 +325,25 @@ public class AttendanceController implements HttpHandler {
             // Report: GET /report
             else if ("/report".equals(path) && "GET".equalsIgnoreCase(method)) {
                 Map<String, String> q = parseQuery(exchange.getRequestURI().getQuery());
-                Map<String, Object> report = domainService.generateReport(tenantId, q.get("batchId"), q.get("subjectId"), q.get("fromDate"), q.get("toDate"));
-                responseJson = buildSuccessEnvelope(report, "Attendance report generated", traceId);
+                if (domainService.isUsingPostgresRepository()) {
+                    UUID tUuid = parseUuidOrDefault(tenantId, UUID.fromString("a0000000-0000-0000-0000-000000000001"));
+                    UUID uUuid = parseUuidOrDefault(userId, UUID.randomUUID());
+                    UserSecurityContext ctx = new UserSecurityContext(uUuid, tUuid, userRole);
+                    // Desk contract expects top-level success/students/summary (not envelope.data).
+                    Map<String, Object> report = domainService.generateStudentReportRelational(
+                            ctx,
+                            q.get("sectionId"),
+                            q.get("subjectId"),
+                            q.get("studentId"),
+                            firstNonBlank(q.get("fromDate"), q.get("startDate")),
+                            firstNonBlank(q.get("toDate"), q.get("endDate")),
+                            "true".equalsIgnoreCase(q.get("shortageOnly")));
+                    responseJson = serializeAny(report);
+                } else {
+                    Map<String, Object> report = domainService.generateReport(
+                            tenantId, q.get("batchId"), q.get("subjectId"), q.get("fromDate"), q.get("toDate"));
+                    responseJson = buildSuccessEnvelope(report, "Attendance report generated", traceId);
+                }
             }
             // Export: GET /export
             else if ("/export".equals(path) && "GET".equalsIgnoreCase(method)) {
@@ -641,9 +661,11 @@ public class AttendanceController implements HttpHandler {
         }
         String role = userRole.toUpperCase();
 
-        // Super Admin, Academic Admin, College Admin, Institute Admin, Principal, Dean, HOD have full administrative access
+        // Super Admin, Academic Admin, College Admin, Institute Admin, Principal, Dean, HOD,
+        // Program Coordinator (R09 ACD-08 write) — PG still enforces acd08.* grants.
         if ("SUPER_ADMIN".equals(role) || "ACADEMIC_ADMIN".equals(role) || "COLLEGE_ADMIN".equals(role) || "INSTITUTE_ADMIN".equals(role)
-                || "PRINCIPAL".equals(role) || "DEAN".equals(role) || "HOD".equals(role)) {
+                || "PRINCIPAL".equals(role) || "DEAN".equals(role) || "HOD".equals(role)
+                || "PROGRAM_COORDINATOR".equals(role)) {
             return true;
         }
 
@@ -1170,5 +1192,11 @@ public class AttendanceController implements HttpHandler {
             logger.warn("Could not resolve employee_id for user {}: {}", ctx.getUserId(), e.getMessage());
             return null;
         }
+    }
+
+    private static String firstNonBlank(String a, String b) {
+        if (a != null && !a.trim().isEmpty()) return a.trim();
+        if (b != null && !b.trim().isEmpty()) return b.trim();
+        return null;
     }
 }

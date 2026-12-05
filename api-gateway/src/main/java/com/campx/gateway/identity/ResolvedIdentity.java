@@ -91,14 +91,25 @@ public class ResolvedIdentity {
             return "auditor";
         }
         if (upper.equals("COLLEGE_ADMIN") || upper.equals("INSTITUTION_ADMIN")
-                || upper.equals("PRINCIPAL") || upper.equals("ACADEMIC_ADMIN")) {
+                || upper.equals("ACADEMIC_ADMIN")) {
             return "college_admin";
+        }
+        if (upper.equals("PRINCIPAL") || upper.equals("R05")) {
+            return "principal";
+        }
+        if (upper.equals("DEAN") || upper.equals("R07")) {
+            return "dean";
+        }
+        if (upper.equals("HOD") || upper.equals("R08") || upper.equals("DEPARTMENT_HEAD")) {
+            return "hod";
+        }
+        if (upper.equals("PROGRAM_COORDINATOR") || upper.equals("R09") || upper.equals("COORDINATOR")) {
+            return "coordinator";
         }
         if (upper.equals("REGISTRAR") || upper.equals("R31")) {
             return "registrar";
         }
-        if (upper.equals("FACULTY") || upper.equals("HOD") || upper.equals("DEAN")
-                || upper.equals("TEACHER") || upper.equals("SECTION_COORDINATOR")) {
+        if (upper.equals("FACULTY") || upper.equals("TEACHER") || upper.equals("SECTION_COORDINATOR")) {
             return "faculty";
         }
         if (upper.equals("STUDENT")) {

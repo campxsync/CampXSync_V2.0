@@ -1,0 +1,60 @@
+{
+  "storyId": "ACD-G-R04-01-R09-COORDINATOR",
+  "title": "G-R04-01 R09 Program Coordinator assigned-program desks",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate Coordinator",
+      "description": "R09 opens development test session onto Batches desk (assigned-program ops)",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=coordinator&returnTo=/college/batches",
+      "highlight": null
+    },
+    {
+      "title": "Batches Desk Loaded",
+      "description": "Coordinator can view batches desk (matrix ACD-07 M)",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-batches-heading\"]",
+      "highlight": "[data-testid=\"college-batches-heading\"]",
+      "timeout": 30000
+    },
+    {
+      "title": "Create Form Visible",
+      "description": "Coordinator has batch create control (ACD-07 Manage/Write)",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-batches-create-card\"]",
+      "highlight": "[data-testid=\"college-batches-create-card\"]",
+      "timeout": 15000
+    },
+    {
+      "title": "Open Attendance Desk",
+      "description": "Coordinator opens attendance desk (matrix ACD-08 W)",
+      "action": "goto",
+      "url": "http://localhost:3000/college/attendance",
+      "highlight": null
+    },
+    {
+      "title": "Attendance Desk Loaded",
+      "description": "Coordinator attendance desk loads without 502",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-attendance-heading\"]",
+      "highlight": "[data-testid=\"college-attendance-heading\"]",
+      "timeout": 30000
+    },
+    {
+      "title": "Open Timetable Desk",
+      "description": "Coordinator opens timetable desk (matrix ACD-09 W)",
+      "action": "goto",
+      "url": "http://localhost:3000/college/timetable",
+      "highlight": null
+    },
+    {
+      "title": "Timetable Desk Loaded",
+      "description": "Coordinator timetable desk loads via Gateway",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-timetable-heading\"]",
+      "highlight": "[data-testid=\"college-timetable-heading\"]",
+      "timeout": 30000
+    }
+  ]
+}

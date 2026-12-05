@@ -652,6 +652,7 @@ $gwProc = Start-Process -FilePath "java" -ArgumentList @(
     "-Dcampx.persistence.mode=postgres",
     "-Dcampx.internal.auth.enabled=true",
     "-Dcampx.gateway.connect.timeout.local.ms=3000",
+    "-Dcampx.gateway.read.timeout.local.ms=30000",
     "-cp",
     "target\classes;$gwCp",
     "com.campx.gateway.ApiGatewayApplication",
@@ -1123,6 +1124,7 @@ while ($true) {
             "-Dcampx.persistence.mode=postgres",
             "-Dcampx.internal.auth.enabled=true",
             "-Dcampx.gateway.connect.timeout.local.ms=3000",
+            "-Dcampx.gateway.read.timeout.local.ms=30000",
             "-cp", "target\classes;$gwCp",
             "com.campx.gateway.ApiGatewayApplication", "8080"
         ) -WorkingDirectory $gwDir -RedirectStandardOutput "$logDir\api-gateway.log" -RedirectStandardError "$logDir\api-gateway.err" -WindowStyle Minimized

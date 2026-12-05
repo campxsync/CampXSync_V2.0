@@ -60,6 +60,20 @@ function buildLegacySession(role: string, authUserId?: string, email?: string) {
       },
     };
   }
+  if (role === 'dean') {
+    return {
+      id: authUserId || 'd07a0000-0000-4000-8000-000000000007',
+      email: email || 'dean@campx-demo.test',
+      app_metadata: {
+        tenant_id: 'a0000000-0000-0000-0000-000000000001',
+        college_id: 'a0000000-0000-0000-0000-000000000002',
+        role: 'DEAN',
+      },
+      user_metadata: {
+        full_name: 'Dev Dean (R07)',
+      },
+    };
+  }
   if (role === 'hod') {
     return {
       id: authUserId || 'c08a0000-0000-4000-8000-000000000008',
@@ -71,6 +85,20 @@ function buildLegacySession(role: string, authUserId?: string, email?: string) {
       },
       user_metadata: {
         full_name: 'Dev Head of Department (R08)',
+      },
+    };
+  }
+  if (role === 'coordinator') {
+    return {
+      id: authUserId || 'd09a0000-0000-4000-8000-000000000009',
+      email: email || 'program.coordinator@campx-demo.test',
+      app_metadata: {
+        tenant_id: 'a0000000-0000-0000-0000-000000000001',
+        college_id: 'a0000000-0000-0000-0000-000000000002',
+        role: 'PROGRAM_COORDINATOR',
+      },
+      user_metadata: {
+        full_name: 'Dev Program Coordinator (R09)',
       },
     };
   }
@@ -168,7 +196,9 @@ export async function POST(req: NextRequest) {
     role === 'institution_admin' ||
     role === 'registrar' ||
     role === 'principal' ||
+    role === 'dean' ||
     role === 'hod' ||
+    role === 'coordinator' ||
     role === 'faculty' ||
     role === 'student'
       ? role
@@ -182,8 +212,12 @@ export async function POST(req: NextRequest) {
         ? '/platform'
         : persona === 'institution_admin' || persona === 'principal'
           ? '/college/profile'
+        : persona === 'dean'
+          ? '/college/attendance'
         : persona === 'hod'
-          ? '/college/users'
+          ? '/college/batches'
+        : persona === 'coordinator'
+          ? '/college/batches'
         : persona === 'faculty'
           ? '/faculty/advisees'
           : persona === 'student'
@@ -230,7 +264,9 @@ export async function GET(req: NextRequest) {
     role === 'institution_admin' ||
     role === 'registrar' ||
     role === 'principal' ||
+    role === 'dean' ||
     role === 'hod' ||
+    role === 'coordinator' ||
     role === 'faculty' ||
     role === 'student'
       ? role

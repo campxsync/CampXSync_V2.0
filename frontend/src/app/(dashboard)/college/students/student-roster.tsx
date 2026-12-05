@@ -51,9 +51,16 @@ interface Props {
   initialStudents: Student[];
   programs: Program[];
   batches?: Batch[];
+  /** G-R04-01: batch assignment write for R05/R08/R04. */
+  canAssignBatch?: boolean;
 }
 
-export function StudentRoster({ initialStudents, programs, batches = [] }: Props) {
+export function StudentRoster({
+  initialStudents,
+  programs,
+  batches = [],
+  canAssignBatch = true,
+}: Props) {
   const router = useRouter();
   const [showAddModal, setShowAddModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -541,7 +548,7 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
                             <Layers className="h-3 w-3" />
                             {stu.batch_code}
                           </span>
-                        ) : (
+                        ) : canAssignBatch ? (
                           <button
                             type="button"
                             onClick={() => {
@@ -549,10 +556,13 @@ export function StudentRoster({ initialStudents, programs, batches = [] }: Props
                               setAssignBatchId(batches[0]?.id || '');
                             }}
                             className="text-[11px] text-cx-muted hover:text-cx-primary underline decoration-dashed flex items-center gap-1"
+                            data-testid="student-assign-batch"
                           >
                             <UserPlus className="h-3 w-3" />
                             Assign Batch
                           </button>
+                        ) : (
+                          <span className="text-[11px] text-cx-muted">Unassigned</span>
                         )}
                       </td>
                       <td className="py-3.5 text-cx-muted">

@@ -67,6 +67,18 @@ const PERSONAS = [
     fullName: '[DEMO] Dean (R07)',
   },
   {
+    rCode: 'R09',
+    plain: 'Program Coordinator',
+    email: 'program.coordinator@campx-demo.test',
+    emailKey: 'COORDINATOR_EMAIL',
+    pwKey: 'COORDINATOR_PW',
+    roleCode: 'PROGRAM_COORDINATOR',
+    roleId: '2d4f6213-6fdd-46b0-837f-64bf31b9ff72',
+    profileId: 'd09a0000-0000-4000-8000-000000000009',
+    scope: 'college',
+    fullName: '[DEMO] Program Coordinator (R09)',
+  },
+  {
     rCode: 'R24',
     plain: 'Facility Manager',
     email: 'facility.manager@campx-demo.test',

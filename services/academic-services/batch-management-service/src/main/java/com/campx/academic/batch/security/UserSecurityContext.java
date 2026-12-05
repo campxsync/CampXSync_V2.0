@@ -2,13 +2,14 @@ package com.campx.academic.batch.security;
 
 import com.campx.academic.batch.config.DatabaseConnectionManager;
 import com.campx.academic.batch.exception.BatchForbiddenException;
+import com.campx.academic.batch.exception.BatchSecurityException;
 import com.campx.academic.batch.exception.BatchUnauthorizedException;
 import com.campx.logger.CampXLogger;
 import com.campx.logger.CampXLoggerFactory;
 
-import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.UUID;
@@ -93,6 +94,70 @@ public class UserSecurityContext {
 
         String role = roleHeader != null && !roleHeader.trim().isEmpty() ? roleHeader.trim() : "COLLEGE_ADMIN";
         return new UserSecurityContext(userUuid, tenantUuid, collegeUuid, null, role, false);
+    }
+
+    public boolean hasPermission(Connection conn, String permissionCode) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT iam.has_permission(?)")) {
+            ps.setString(1, permissionCode);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getBoolean(1);
+            }
+        }
+    }
+
+    public void requirePermission(Connection conn, String permissionCode) throws SQLException {
+        rejectAdm09(permissionCode);
+        requireBatchFamily(permissionCode);
+        if (!hasPermission(conn, permissionCode)) {
+            throw BatchSecurityException.permissionDenied(permissionCode);
+        }
+    }
+
+    /**
+     * G-AUTH-01: Batch master/assignment ops require {@code acd07.*}.
+     * Decision 6 temporary R04 write deviation: COLLEGE_ADMIN may write when acd07.write/manage
+     * is absent, but never via {@code adm09.*}.
+     */
+    public void requireBatchView(Connection conn) throws SQLException {
+        if (hasPermission(conn, "acd07.view")
+                || hasPermission(conn, "acd07.view.all")
+                || hasPermission(conn, "acd07.view.own")
+                || hasPermission(conn, "acd07.manage")
+                || hasPermission(conn, "acd07.write")
+                || hasPermission(conn, "acd07.review")) {
+            return;
+        }
+        throw BatchSecurityException.permissionDenied("acd07.view");
+    }
+
+    public void requireBatchWrite(Connection conn) throws SQLException {
+        if (hasPermission(conn, "acd07.write")
+                || hasPermission(conn, "acd07.manage")
+                || hasPermission(conn, "acd07.write.own")) {
+            return;
+        }
+        if (isTemporaryCollegeAdminWriteDeviation()) {
+            logger.warn("Decision-6 temporary R04 write deviation active for batch write; actor={}", userId);
+            return;
+        }
+        throw BatchSecurityException.permissionDenied("acd07.write");
+    }
+
+    public boolean isTemporaryCollegeAdminWriteDeviation() {
+        return role != null && "COLLEGE_ADMIN".equalsIgnoreCase(role.trim());
+    }
+
+    private static void rejectAdm09(String permissionCode) {
+        if (permissionCode != null && permissionCode.trim().toLowerCase().startsWith("adm09.")) {
+            throw BatchSecurityException.adm09BypassRejected(permissionCode.trim());
+        }
+    }
+
+    private static void requireBatchFamily(String permissionCode) {
+        if (permissionCode == null || !permissionCode.trim().startsWith("acd07.")) {
+            throw BatchSecurityException.wrongPermissionFamily(
+                    permissionCode == null ? "null" : permissionCode.trim());
+        }
     }
 
     /**

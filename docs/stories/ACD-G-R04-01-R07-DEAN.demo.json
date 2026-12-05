@@ -1,0 +1,52 @@
+{
+  "storyId": "ACD-G-R04-01-R07-DEAN",
+  "title": "G-R04-01 R07 Dean academic administration desks",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate Dean",
+      "description": "R07 opens development test session onto Attendance desk (distinct from R05 profile-first nav)",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=dean&returnTo=/college/attendance",
+      "highlight": null
+    },
+    {
+      "title": "Attendance Desk Loaded",
+      "description": "Dean can open college attendance desk (matrix ACD-08 domain admin)",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-attendance-heading\"]",
+      "highlight": "[data-testid=\"college-attendance-heading\"]",
+      "timeout": 30000
+    },
+    {
+      "title": "Open Batches Desk",
+      "description": "Dean navigates to batches desk for academic administration",
+      "action": "goto",
+      "url": "http://localhost:3000/college/batches",
+      "highlight": null
+    },
+    {
+      "title": "Batches Desk Loaded",
+      "description": "Dean batches desk renders without HTTP 502 / access denial",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-batches-heading\"]",
+      "highlight": "[data-testid=\"college-batches-heading\"]",
+      "timeout": 30000
+    },
+    {
+      "title": "Open Timetable Desk",
+      "description": "Dean opens timetable academic administration desk",
+      "action": "goto",
+      "url": "http://localhost:3000/college/timetable",
+      "highlight": null
+    },
+    {
+      "title": "Timetable Desk Loaded",
+      "description": "Dean timetable desk loads via Gateway → ACD-05",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-timetable-heading\"]",
+      "highlight": "[data-testid=\"college-timetable-heading\"]",
+      "timeout": 30000
+    }
+  ]
+}

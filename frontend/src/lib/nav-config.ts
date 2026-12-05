@@ -97,14 +97,36 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'Document Verification', href: '/college/documents', icon: FileText },
     { title: 'Guardians', href: '/college/guardians', icon: Users },
   ],
-  /** R05 Principal — CADM-01 profile view + CADM-02 User Administration view (no manage). */
+  /** R05 Principal — CADM desks + G-R04-01 ACD academic administration desks. */
   principal: [
     { title: 'College Profile', href: '/college/profile', icon: Building2 },
     { title: 'User Administration', href: '/college/users', icon: Users },
+    { title: 'Batches & Subjects', href: '/college/batches', icon: Layers },
+    { title: 'Student Roster', href: '/college/students', icon: GraduationCap },
+    { title: 'Timetable', href: '/college/timetable', icon: Calendar },
+    { title: 'Attendance', href: '/college/attendance', icon: ClipboardCheck },
   ],
-  /** R08 HOD — CADM-02 limited department User Administration only (no faculty desks). */
+  /** R07 Dean — academic administration (attendance/batch/timetable; distinct from R05 profile-first). */
+  dean: [
+    { title: 'Attendance', href: '/college/attendance', icon: ClipboardCheck },
+    { title: 'Batches & Subjects', href: '/college/batches', icon: Layers },
+    { title: 'Student Roster', href: '/college/students', icon: GraduationCap },
+    { title: 'Timetable', href: '/college/timetable', icon: Calendar },
+  ],
+  /** R08 HOD — CADM-02 user admin + G-R04-01 department ACD desks (no faculty route inheritance). */
   hod: [
     { title: 'User Administration', href: '/college/users', icon: Users },
+    { title: 'Batches & Subjects', href: '/college/batches', icon: Layers },
+    { title: 'Student Roster', href: '/college/students', icon: GraduationCap },
+    { title: 'Timetable', href: '/college/timetable', icon: Calendar },
+    { title: 'Attendance', href: '/college/attendance', icon: ClipboardCheck },
+  ],
+  /** R09 Program Coordinator — assigned-program academic ops. */
+  coordinator: [
+    { title: 'Batches & Subjects', href: '/college/batches', icon: Layers },
+    { title: 'Student Roster', href: '/college/students', icon: GraduationCap },
+    { title: 'Attendance', href: '/college/attendance', icon: ClipboardCheck },
+    { title: 'Timetable', href: '/college/timetable', icon: Calendar },
   ],
   faculty: [
     { title: 'Today', href: '/faculty', icon: Clock },

@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-05T10:27:55.437Z",
+  "at": "2026-12-05T19:11:45.422Z",
   "project": {
     "name": "CampXSync-Architecture-Dev",
     "ref": "azulbaxszsqxymqmlwfe"
@@ -35,6 +35,20 @@
       "signInOk": true,
       "emailKey": "DEAN_EMAIL",
       "pwKey": "DEAN_PW",
+      "passwordPresent": true
+    },
+    {
+      "rCode": "R09",
+      "plain": "Program Coordinator",
+      "email": "program.coordinator@campx-demo.test",
+      "userId": "d09a0000-0000-4000-8000-000000000009",
+      "created": true,
+      "remapped": false,
+      "scope": "college",
+      "roleCode": "PROGRAM_COORDINATOR",
+      "signInOk": true,
+      "emailKey": "COORDINATOR_EMAIL",
+      "pwKey": "COORDINATOR_PW",
       "passwordPresent": true
     },
     {

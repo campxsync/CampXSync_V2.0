@@ -1,7 +1,44 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-05 (ACD Wave D COMPLETE / PASS — G-RAM-01 + supervisor verified; no commit/push)
+**Updated:** 2026-12-06 (`APPROVED ACD-G-R04-01` — replacement E2E accepted; cutover held; no commit/push)
+
+## ACD G-R04-01 — Owner approval (06-12-2026)
+
+**Authorized by:** owner `APPROVED ACD-G-R04-01` (replacement E2E only). DEV only; **no commit**; **not pushed**; **no R04 cutover** (Decision 6 still requires explicit `… CUTOVER`).
+
+| Item | Result |
+|---|---|
+| Overall | **Owner-approved replacement PASS; cutover HELD** — `docs/reports/ACD_G_R04_01_IMPLEMENTATION_EVIDENCE_REPORT.md` |
+| Impl | R05/R07/R08/R09/R10 desks; R08 batch create→PG; gateway R09 identity; 502 timeout/identity fixes |
+| Demos | R05 / R07 / R08 / R08-BATCH-CREATE / R09 / R10 / R04-VIEW **PASS** |
+| Cutover | **Held** until explicit cutover authorization |
+| Next | Cutover auth and/or `… COMMIT`, or owner-directed next story — `docs/prompts/NEXT_TASK.md` |
+
+## ACD Wave E — Batch + Timetable + Attendance + R04 gates (06-12-2026)
+
+**Authorized by:** owner Wave E Final Implementation & Closure IMPLEMENT prompt. DEV only; **no commit**; **not pushed**.
+
+| Item | Result |
+|---|---|
+| Overall | **PARTIAL** — `docs/reports/ACD_WAVE_E_IMPLEMENTATION_CLOSURE_REPORT.md` |
+| ACD-04/05/06 desks | Headed demos PASS (`ACD-WAVE-E-BATCHES/TIMETABLE/ATTENDANCE`) |
+| Carry-over | Batch master PG list/create; Timetable SSR off `@/lib/db` via `/desk` |
+| Auth | `acd07` / `acd09`+`acd05` / `acd08`; G-R04-02 adm09 reject PASS |
+| G-R04-01 | Inventory + R04 view demo PASS; write cutover **held** (Decision 6) |
+| Suites | Batch/Timetable targeted Maven EXIT=0; `tsc --noEmit` 0 |
+| Residual | Empty-role → 401; attendance report BFF off `@/lib/db` via Gateway `/report`; attendance-service rebuilt/healthy `:8088` |
+| Waves A–D | Unchanged COMPLETE / PASS |
+
+## ACD Wave D — Owner approval (06-12-2026)
+
+**Authorized by:** owner “Wave D approved” = `APPROVED ACD-WAVE-D` (no COMMIT). DEV only; **no commit**; **not pushed**.
+
+| Item | Result |
+|---|---|
+| Decision | Wave D **owner-approved** COMPLETE / PASS |
+| Next | Wave E IMPLEMENT delivered PARTIAL — await `APPROVED ACD-WAVE-E` / cutover auth |
+| Commit/push | Not performed |
 
 ## ACD Wave D — Monitoring & Analytics + capacity gate (05-12-2026)
 
@@ -9,7 +46,7 @@
 
 | Item | Result |
 |---|---|
-| Overall | **COMPLETE / PASS** — `docs/reports/ACD_WAVE_D_IMPLEMENTATION_CLOSURE_REPORT.md` |
+| Overall | **COMPLETE / PASS** — `docs/reports/ACD_WAVE_D_IMPLEMENTATION_CLOSURE_REPORT.md` (owner-approved 2026-12-06) |
 | ACD-10 | College `/college/academic-analytics`; `acd10.view` on PG dashboards; G-EXP-01 export fail-closed; headed demo PASS |
 | Suites | Analytics targeted Maven EXIT=0; `tsc --noEmit` 0 |
 | Stitch | Project `11332964713137795863` — `docs/design/stitch/acd-wave-d/INDEX.md` |

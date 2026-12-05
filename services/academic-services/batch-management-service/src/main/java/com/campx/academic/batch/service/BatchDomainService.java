@@ -6,6 +6,7 @@ import com.campx.academic.batch.repository.BatchAssignmentEntity;
 import com.campx.academic.batch.repository.BatchAssignmentRepository;
 import com.campx.academic.batch.repository.InMemoryBatchAssignmentRepository;
 import com.campx.academic.batch.repository.PostgresBatchAssignmentRepository;
+import com.campx.academic.batch.repository.PostgresBatchRepository;
 import com.campx.academic.batch.security.UserSecurityContext;
 import com.campx.logger.CampXLogger;
 import com.campx.logger.CampXLoggerFactory;
@@ -25,6 +26,7 @@ public class BatchDomainService {
     private static final CampXLogger logger = CampXLoggerFactory.getLogger(BatchDomainService.class);
 
     private final BatchAssignmentRepository assignmentRepository;
+    private final PostgresBatchRepository batchMasterRepository;
 
     // Primary In-Memory Collections (simulating MongoDB collections)
     private final Map<String, Batch> batches = new ConcurrentHashMap<>();
@@ -64,6 +66,9 @@ public class BatchDomainService {
 
     public BatchDomainService(BatchAssignmentRepository assignmentRepository) {
         this.assignmentRepository = assignmentRepository != null ? assignmentRepository : resolveDefaultRepository();
+        this.batchMasterRepository = this.assignmentRepository instanceof PostgresBatchAssignmentRepository
+                ? new PostgresBatchRepository()
+                : null;
         seedSampleData();
     }
 
@@ -71,8 +76,26 @@ public class BatchDomainService {
         return assignmentRepository;
     }
 
+    public PostgresBatchRepository getBatchMasterRepository() {
+        return batchMasterRepository;
+    }
+
     public boolean isRelationalMode() {
         return assignmentRepository instanceof PostgresBatchAssignmentRepository;
+    }
+
+    public List<Batch> listBatchesRelational(UserSecurityContext ctx, int pageSize) {
+        if (batchMasterRepository == null) {
+            throw new IllegalStateException("Relational batch master repository is not available");
+        }
+        return batchMasterRepository.listByTenant(ctx, pageSize);
+    }
+
+    public Batch createBatchRelational(UserSecurityContext ctx, Batch batch) {
+        if (batchMasterRepository == null) {
+            throw new IllegalStateException("Relational batch master repository is not available");
+        }
+        return batchMasterRepository.create(ctx, batch);
     }
 
     public static boolean isDeployedEnvironment() {
@@ -1689,6 +1712,7 @@ public class BatchDomainService {
             !"ACADEMIC_ADMIN".equalsIgnoreCase(role) &&
             !"DEPARTMENT_HEAD".equalsIgnoreCase(role) &&
             !"HOD".equalsIgnoreCase(role) &&
+            !"PROGRAM_COORDINATOR".equalsIgnoreCase(role) &&
             !"SUPER_ADMIN".equalsIgnoreCase(role)) {
             throw new BatchForbiddenException("Caller role '" + role + "' is not authorized for batch assignment");
         }
@@ -1728,6 +1752,7 @@ public class BatchDomainService {
             !"ACADEMIC_ADMIN".equalsIgnoreCase(role) &&
             !"DEPARTMENT_HEAD".equalsIgnoreCase(role) &&
             !"HOD".equalsIgnoreCase(role) &&
+            !"PROGRAM_COORDINATOR".equalsIgnoreCase(role) &&
             !"SUPER_ADMIN".equalsIgnoreCase(role)) {
             throw new BatchForbiddenException("Caller role '" + role + "' is not authorized for batch assignment removal");
         }
