@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-05T09:45:00.000Z",
+  "mode": "upsert",
+  "sqlFile": "scripts/dev/cadm_hod_r08_seed.sql",
+  "rollbackFile": "scripts/dev/cadm_hod_r08_seed_rollback.sql",
+  "driver": "scripts/dev/cadm_hod_r08_seed.mjs",
+  "authEmail": "hod.campx@gmail.com",
+  "authUserId": "c08a0000-0000-4000-8000-000000000008",
+  "personId": "c08a0000-0000-4000-8000-000000000081",
+  "employeeId": "c08a0000-0000-4000-8000-000000000082",
+  "ownDepartmentId": "c08a0000-0000-4000-8000-0000000000d1",
+  "otherDepartmentId": "c08a0000-0000-4000-8000-0000000000d2",
+  "otherProfileId": "c08a0000-0000-4000-8000-0000000000e2",
+  "syntheticMarker": {
+    "campx_synthetic": true,
+    "seed": "cadm_hod_r08"
+  },
+  "note": "DEV-only; Auth account pre-existed (not created); no HRM schema change; applied via Supabase MCP execute_sql in this session",
+  "headedProof": {
+    "at": "2026-12-05T09:51:45.567Z",
+    "runner": "scripts/demo/hod_department_scope_headed.mjs",
+    "evidence": "docs/cadm/evidence/hod_department_scope/DEMO.md",
+    "result": "16 PASS / 0 FAIL"
+  }
+}
