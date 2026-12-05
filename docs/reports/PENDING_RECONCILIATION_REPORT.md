@@ -164,7 +164,7 @@ Documented only in `OWNER_DECISIONS_NEEDED.md`. **Delegation addendum reconcile:
 | 1A | `ff17412` = Gateway in-memory CADM route-group rate limiter (HTTP 429 + Retry-After, health exempt, per-user) | Closes CADM-05-US-029 / CADM-06-US-028 Gateway carry-over |
 | 1C / 1E / docs | `e2637a7` = Reporting BFF rejects client college id; log-leak positive control; ACD-01 in start_stack; 109-story reconciliation files | Wave 1C–1E + Wave 2/3 documentation |
 
-**Ahead of origin:** recount after HOD wiring commits (`git rev-list --count origin/feature/java-backend-integration..HEAD`). **Nothing pushed.**
+**Ahead of origin:** **16** (`git rev-list --count origin/feature/java-backend-integration..HEAD`). **Nothing pushed.**
 
 ### HOD department-scope pass (2026-12-05)
 
@@ -175,6 +175,8 @@ Documented only in `OWNER_DECISIONS_NEEDED.md`. **Delegation addendum reconcile:
 | DEV seed | Link existing `hod.campx@gmail.com` to one real college department; mark synthetic; rollback script | Applied (`HOD_R08_SEED_LEDGER.json`) |
 | Headed 1440×900 | R08 proof for CADM-02 US-009/015/018/019/031/035/037 and CADM-04 US-013/040 | Demo-verified (`hod_department_scope` 16/16) |
 | CADM-06 report run | Real definition for HOD | Carry-over (none exists; synthetic desk open only) |
+
+Local commits (this pass): `9903f3a` CADM-06 ACD-01 pull · `230a3a8` DEV synthetic seed · `ceeffcf` headed proof · `497888a` PENDING Demo-verified labels.
 
 ---
 
