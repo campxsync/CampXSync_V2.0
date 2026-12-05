@@ -1,0 +1,44 @@
+{
+  "status": 200,
+  "body": {
+    "collegeId": "a0000000-0000-0000-0000-000000000002",
+    "collegeName": null,
+    "profileStore": "iam.user_profiles",
+    "viewerPosture": "Limited view",
+    "viewerReadOnly": true,
+    "viewerLimitedScope": true,
+    "accountCategoryStatus": "OWNER-OPEN",
+    "includedScope": "staff_faculty_default",
+    "excludedRoles": [
+      "STUDENT",
+      "PARENT",
+      "GUARDIAN"
+    ],
+    "filterableFields": [
+      "fullName",
+      "email",
+      "status",
+      "username"
+    ],
+    "contactMask": "DEFAULT first-local-char***@domain",
+    "departmentScopeSource": "GET /api/v1/courses/hod-department-scope (ACD-01; core.departments.head_employee_id → hrm.employees → iam.user_profiles)",
+    "itemCount": 1,
+    "items": [
+      {
+        "id": "c08a0000-0000-4000-8000-000000000008",
+        "tenantId": "a0000000-0000-0000-0000-000000000001",
+        "collegeId": "a0000000-0000-0000-0000-000000000002",
+        "departmentId": "c08a0000-0000-4000-8000-0000000000d1",
+        "personId": "c08a0000-0000-4000-8000-000000000081",
+        "email": "h***@gmail.com",
+        "fullName": "Dr. Dev HOD (R08)",
+        "username": null,
+        "status": "ACTIVE",
+        "rowVersion": 2,
+        "contactMasked": true,
+        "accountCategory": null,
+        "accountCategoryStatus": "OWNER-OPEN"
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "step": "R08 reaches User Administration",
+    "ok": true,
+    "detail": "http://localhost:3000/college/users",
+    "story": "CADM-02-US-015"
+  },
+  {
+    "step": "R08 list HTTP OK",
+    "ok": true,
+    "detail": "status=200 count=1",
+    "story": "CADM-02-US-019"
+  },
+  {
+    "step": "R08 limited scope flag",
+    "ok": true,
+    "detail": "true",
+    "story": "CADM-02-US-019"
+  },
+  {
+    "step": "R08 departmentScopeSource names ACD-01",
+    "ok": true,
+    "detail": "GET /api/v1/courses/hod-department-scope (ACD-01; core.departments.head_employee_id → hrm.employees → iam.user_profiles)",
+    "story": "CADM-02-US-019"
+  },
+  {
+    "step": "R08 does not list other-department user",
+    "ok": true,
+    "detail": "items=1",
+    "story": "CADM-02-US-019"
+  },
+  {
+    "step": "R08 contacts masked or empty list",
+    "ok": true,
+    "detail": "count=1",
+    "story": "CADM-02-US-019"
+  },
+  {
+    "step": "R08 out-of-department detail does not reveal existence",
+    "ok": true,
+    "detail": "status=404",
+    "story": "CADM-02-US-018"
+  },
+  {
+    "step": "R08 College Admin invite nav not available",
+    "ok": true,
+    "detail": "inviteNav=0",
+    "story": "CADM-02-US-009"
+  },
+  {
+    "step": "R08 posture is limited/view (not Manage)",
+    "ok": true,
+    "detail": "YOUR POSTURE\n\nLimited view\n\nHOD",
+    "story": "CADM-02-US-009"
+  },
+  {
+    "step": "R08 required UI states rendered",
+    "ok": true,
+    "detail": "overview/list present",
+    "story": "CADM-02-US-031"
+  },
+  {
+    "step": "R08 persona security pack live cells",
+    "ok": true,
+    "detail": "list scoped",
+    "story": "CADM-02-US-035"
+  },
+  {
+    "step": "R08 headed checklist film captured",
+    "ok": true,
+    "detail": "screens + video",
+    "story": "CADM-02-US-037"
+  },
+  {
+    "step": "R08 directory own-department scope (no unresolved fail-closed when seed linked)",
+    "ok": true,
+    "detail": "status=200 items=0 err=",
+    "story": "CADM-04-US-013"
+  },
+  {
+    "step": "R08 raises finding for own department",
+    "ok": true,
+    "detail": "status=201 id=6dddb299-abca-46e0-b5d3-56c7cfbcfaf6",
+    "story": "CADM-04-US-040"
+  },
+  {
+    "step": "R08 cannot raise finding for other department",
+    "ok": true,
+    "detail": "status=403",
+    "story": "CADM-04-US-040"
+  },
+  {
+    "step": "R08 reports desk opens (no owner-approved definition — synthetic path only)",
+    "ok": true,
+    "detail": "http://localhost:3000/college/reports | CampXSync\nCAMPX ARCHITECTURE DEV TEST INSTITUTE\nHead of Department\nSYSTEM DESKS\n",
+    "story": "CADM-06-synthetic"
+  }
+]
