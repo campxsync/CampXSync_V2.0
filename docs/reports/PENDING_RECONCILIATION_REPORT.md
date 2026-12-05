@@ -10,17 +10,30 @@
 
 ## Before / after totals
 
-### By allowed new status label (after)
+### By allowed new status label
 
-| Label | Count |
-|---|---|
-| Test-verified (technical story) | 43 |
-| Partial | 32 |
-| HELD | 14 |
-| API-ready | 13 |
-| Demo-verified | 6 |
-| Screen-ready | 1 |
-| **Total** | **109** |
+| Label | Before this pass (approx. after HOD wiring) | After demo-personas + owner defaults (2026-12-05 evening) |
+|---|---|---|
+| Test-verified (technical story) | 43 | 43 |
+| Partial | 22 | 17 |
+| HELD | 14 | 14 |
+| API-ready | 13 | 13 |
+| Demo-verified | 16 | 21 |
+| Screen-ready | 1 | 1 |
+| **Total** | **109** | **109** |
+
+### Stories whose status changed this pass
+
+| Story | Plain-language | Was | Now | Evidence |
+|---|---|---|---|---|
+| CADM-05-US-025 | Nine roles denied on Campus Resources | Partial | Demo-verified | `demo_personas_denial_headed.mjs` named R07/R24/R28/R34/R35/R38/R39 steps |
+| CADM-06-US-012 | Only eligible roles get Reporting | Partial | Demo-verified | same runner + System Admin (R02); allowlist empty by default in code |
+| IADM-02-US-033 | Delegation Step 0 inventory | Partial | Demo-verified | Owner close-out on existing `DELEGATION_CLOSE_OUT.md` |
+| IADM-02-US-042 | Renew an expiring delegation | Partial | Demo-verified | Named renew step `05a_r01_renew.png` |
+| IADM-02-US-047 | Headed delegation demo | Partial | Demo-verified | `evidence/delegation/DEMO.md` 8/8; CADM-01 live lookup |
+| IADM-02-US-048 | Close-out hand-off to CADM-01 | Partial | Demo-verified | Owner section 5 defaults 2026-12-05 |
+
+CADM-04-US-009 and US-049 stay **Partial** (assigned-classes gap / no operator queue). HELD stories keep HELD; Notes updated with “default accepted 2026-12-05”.
 
 ### Fix-pass relabel (2026-12-05)
 
@@ -182,16 +195,17 @@ Local commits (this pass): `9903f3a` CADM-06 ACD-01 pull · `230a3a8` DEV synthe
 
 ## Carry-over (honest remainder)
 
-1. **Owner seed personas** — `PERSONAS_TO_SEED.md` (blocks Wave 2 headed denial packs for R02/R07/R24/R28/R34/R35/R38/R39). Head of Department (R08) department seed is done (`docs/reports/HOD_R08_SEED_LEDGER.json`).
-2. **HOD department-scope (CADM-02 / CADM-04)** — **closed this pass** (Demo-verified). Consumers pull `GET /api/v1/courses/hod-department-scope` from Course Management (ACD-01); Gateway still forwards **no** department header. Evidence: `docs/cadm/evidence/hod_department_scope/DEMO.md` (16/16).
-3. **CADM-06 Reporting positive path for R08** — **carry-over**. No owner-approved report definition (CR-01/02/03 remain HELD). Headed step only proved desk open on synthetic fixture (`CADM-06-synthetic`); do **not** claim Demo-verified for report runs.
-4. **HRM-01 / source intakes / owned attributes** — Wave 3 §2.
-5. **Rooms ownership / DECOMMISSIONED / availability** — Wave 3 §3.
-6. **First report definitions + export policy** — Wave 3 §4.
-7. **Delegation addendum owner approval phrase** — Wave 3 §5 (built; awaiting phrase).
-8. **Cross-service consumers / enforcers** — Wave 3 §6 (ACD-01 HOD scope consumers for CADM-02/04/06 wired; other modules still open).
-9. **STM-07…10 readiness + live AV** — Wave 3 §7.
-10. **Gateway suite pre-existing order-dependent / assertion failures** — do not paper over.
+1. **Wave-2 demo personas** — **done** (`@campx-demo.test`; proof `DEMO_PERSONAS_PROOF.md`).
+2. **HOD department-scope (CADM-02 / CADM-04)** — **closed** (Demo-verified earlier today).
+3. **College delegation addendum (IADM-02 US-033…048)** — **closed** on existing evidence; **US-038 stays HELD/deferred**.
+4. **CADM-04-US-009** — Partial: Academic assigned-classes contract still absent.
+5. **CADM-04-US-049** — Partial: no CADM-02 operator link-request queue.
+6. **CADM-06 R08 report-run / CR-01…03 / export policy** — HELD by owner default (section 4); do not build.
+7. **HRM-01 / source intakes / owned attributes** — HELD by owner default (section 2); do not build.
+8. **Rooms ownership / DECOMMISSIONED / availability** — HELD by owner default (section 3); do not build.
+9. **Cross-service consumers / enforcers** — HELD by owner default (section 6); do not build.
+10. **STM-07…10 readiness + live antivirus** — HELD by owner default (section 7); do not build.
+11. **Gateway suite pre-existing 2 failures / 0 errors** (194 tests on fix-pass runs) — do not paper over.
 
 ---
 

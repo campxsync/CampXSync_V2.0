@@ -2,14 +2,14 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-05 (HOD department-scope wiring Demo-verified for CADM-02/04; local commits only; not pushed)
+**Last current-state refresh:** 2026-12-05 (DEV demo personas seeded; owner defaults recorded; IADM-02 delegation closed; local commits; not pushed)
 
 ---
 
 ## What to do next
 
-1. Owner review of HOD pass evidence: `docs/cadm/evidence/hod_department_scope/DEMO.md` (16/16) and `docs/reports/PENDING_RECONCILIATION.csv` Demo-verified rows.
-2. Carry-over: CADM-06 R08 report-run needs owner-approved definitions (CR-01/02/03 HELD); remaining Wave 3 items in `OWNER_DECISIONS_NEEDED.md`.
+1. Review `docs/reports/DEMO_PERSONAS_PROOF.md` and denial evidence `docs/reports/evidence/demo_personas_denial/`.
+2. Carry-over stays in `PENDING_RECONCILIATION_REPORT.md` (HRM, rooms, report defs, CADM-04-US-009/049, live AV).
 3. Push **not** authorized unless the owner says so.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.

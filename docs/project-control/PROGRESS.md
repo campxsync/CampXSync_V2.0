@@ -1,7 +1,19 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-05 (HOD department-scope wiring; CADM-02/04 Demo-verified; local commits; not pushed)
+**Updated:** 2026-12-05 (DEV demo personas + owner defaults + delegation close-out; local commits; not pushed)
+
+## DEV demo personas + owner defaults + delegation close-out (05-12-2026)
+
+**Authorized by:** owner prompt 2026-12-05 (create eight `@campx-demo.test` accounts; accept OWNER_DECISIONS defaults; close IADM-02 delegation on existing evidence; US-038 deferred).
+
+| Item | Result |
+|---|---|
+| DEV project | CampXSync-Architecture-Dev (`azulbaxszsqxymqmlwfe`) |
+| Eight personas | Auth Admin create-user + MCP profile/role links; grant hash unchanged |
+| Headed denials | CADM-05-US-025 + CADM-06-US-012 Demo-verified; CADM-04-US-009/049 remain Partial |
+| Owner defaults | All seven OWNER_DECISIONS sections recorded; no builds for §2–4/6–7 |
+| Delegation §5 | Close-out on existing film (`05a_r01_renew.png`, DEMO 8/8); CADM-01 live `HttpIadm02DelegationLookup` |
 
 ## HOD department-scope wiring (05-12-2026)
 
