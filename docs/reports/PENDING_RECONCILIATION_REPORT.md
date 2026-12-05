@@ -14,13 +14,25 @@
 
 | Label | Count |
 |---|---|
-| Test-verified (technical story) | 46 |
+| Test-verified (technical story) | 43 |
 | Partial | 32 |
 | HELD | 14 |
-| API-ready | 9 |
-| Demo-verified | 8 |
-| Screen-ready | 0 |
+| API-ready | 13 |
+| Demo-verified | 6 |
+| Screen-ready | 1 |
 | **Total** | **109** |
+
+### Fix-pass relabel (2026-12-05)
+
+| Story | Was | Now | Why |
+|---|---|---|---|
+| CADM-06-US-011 | Test-verified (technical story) | API-ready | Catalogue/empty-state screen; no US-011-named headed step |
+| CADM-06-US-022 | Test-verified (technical story) | API-ready | Run-result screen; no US-022-named headed step |
+| CADM-06-US-030 | Test-verified (technical story) | API-ready | Controls screen; no US-030-named headed step |
+| CADM-01-US-007 | Demo-verified | API-ready | No headed step owned by US-007 (S03 belongs to US-014/US-019) |
+| CADM-04-US-039 | Demo-verified | Screen-ready | Unit lifecycle proven; headed RESULTS only names "R04 Quality finding raised", not a lifecycle transition |
+| CADM-02 User Management | — | unchanged | Test-verified rows are technical (no screen) |
+| CADM-04 Directory | — | other Demo-verified rows keep named headed evidence (US-024/034/037) |
 
 ### By prior pending-CSV status (before — raw labels)
 
@@ -65,18 +77,38 @@ Built an **in-memory, per-Gateway-instance** limiter keyed by authenticated user
 | Run | Result |
 |---|---|
 | **Before** | Tests run: **183**, Failures: **2**, Errors: **0**, Skipped: **2** — log `docs/reports/_gw_tests_before_w1a.txt` |
-| **After** | Tests run: **163**, Failures: **2**, Errors: **2**, Skipped: **2** — log `docs/reports/_gw_tests_after_w1a.txt` |
-| Dedicated new tests | `GatewayRateLimiterTest` + `GatewayRateLimitIntegrationTest` — **all PASS** (`docs/reports/_gw_rate_limit_tests.txt`) |
+| **After (polluted)** | Tests run: **163**, Failures: **2**, Errors: **2**, Skipped: **2** — log `docs/reports/_gw_tests_after_w1a.txt` |
+| Dedicated new tests | `GatewayRateLimiterTest` + `GatewayRateLimitIntegrationTest` — **all PASS** |
 
 **Pre-existing failures (not fixed, per instruction):**
 
-1. `GatewaySubjectIntegrationTest.testRouteSubjectVersionDiffViaGateway` — order-dependent; expected HTTP 201, got 422 (before and after).
-2. `GatewayInstituteAdminIntegrationTest.testNonPlatformRoleRejectedForOnboarding` — assertion text mismatch (before and after).
+1. `GatewaySubjectIntegrationTest.testRouteSubjectVersionDiffViaGateway` — plain language: “subject version-diff via Gateway” — expected HTTP 201, got 422.
+2. `GatewayInstituteAdminIntegrationTest.testNonPlatformRoleRejectedForOnboarding` — plain language: “non-platform role must be rejected for onboarding” — assertion text mismatch.
 
-**After-only environment errors (not treated as Wave 1A product regressions):**
+**After-only errors (fixed in fix-pass):**
 
-3. `LiveG1GrantsExecutionTest` — PostgreSQL `prepared statement "S_1" already exists` (live DB flakiness).
-4. `GatewaySecurityTest.setup` — persistence-mode / JDBC config when suite order clears properties.
+3. `GatewaySecurityTest.setup` — caused by rate-limit tests clearing `campx.persistence.mode` (dropped ~20 Security tests). **Fixed:** teardown always restores mode to prior value or surefire default `test`.
+4. `LiveG1GrantsExecutionTest` — PostgreSQL `prepared statement "S_1" already exists` (live DB flakiness; intermittent).
+
+### Fix-pass Gateway suite (property restore + identity keying)
+
+| Run | Result | Log |
+|---|---|---|
+| **Run 1** | Tests run: **194**, Failures: **2**, Errors: **0**, Skipped: **2** | `docs/reports/_gw_tests_fixpass_run1.txt` |
+| **Run 2** | Tests run: **194**, Failures: **2**, Errors: **1** (LiveG1 prepared-statement flake only; `GatewaySecurityTest` 30/30 PASS), Skipped: **2** | `docs/reports/_gw_tests_fixpass_run2.txt` |
+| **Confirm** | Tests run: **194**, Failures: **2**, Errors: **0**, Skipped: **2** | `docs/reports/_gw_tests_fixpass_run3_confirm.txt` |
+
+Target met: ≥183 + new rate-limit tests (**194**), same 2 pre-existing failures, **0 new product errors** from rate-limit pollution.
+
+**Limiter key safety**
+
+| Proof | Test (plain language) |
+|---|---|
+| Production keys on verified JWT `sub` only; rotating client `X-User-Id` still 429 | `verifiedIdentityIgnoresRotatingClientUserIdHeader` — “Same real session keeps hitting 429 even if the client lies about X-User-Id” |
+| Test-mode `X-User-Id` key unreachable in production mode | `productionModeDoesNotUseClientUserIdHeader` — “Without a verified JWT in production mode, every caller shares the anon bucket” |
+| Test-mode burst / health exempt | `burstReturns429WithRetryAfterAndHealthExempt` |
+
+**Default limits (when env/props unset):** window **60 seconds**, **120** requests per window for each of `cadm01`…`cadm06`. Headed CADM-05/CADM-06 proofs and normal screens stay under that budget (no accidental 429 in those packs).
 
 ### Wave 1B — prove existing work
 
@@ -104,7 +136,7 @@ User-facing stories with existing headed evidence were upgraded to **Demo-verifi
 
 | Story | Outcome |
 |---|---|
-| CADM-01-US-007 | **Demo-verified** — IADM-02 `HttpIadm02EffectiveConfigClient` / `cfg.effective.college.view` exists; S03 already Demo-verified in CADM-01 close-out |
+| CADM-01-US-007 | **API-ready** (fix-pass relabel) — IADM-02 effective-config client exists; no US-007-owned headed step |
 | CADM-04-US-047 | **Partial** — CADM-04 stores link requests locally; **no** CADM-02/shared-IAM operator queue; R38 not in `.env.audit` |
 
 ### Wave 1E — Course Management (ACD-01) in `start_stack.ps1`
@@ -132,7 +164,7 @@ Documented only in `OWNER_DECISIONS_NEEDED.md`. **Delegation addendum reconcile:
 | 1A | `ff17412` = Gateway in-memory CADM route-group rate limiter (HTTP 429 + Retry-After, health exempt, per-user) | Closes CADM-05-US-029 / CADM-06-US-028 Gateway carry-over |
 | 1C / 1E / docs | `e2637a7` = Reporting BFF rejects client college id; log-leak positive control; ACD-01 in start_stack; 109-story reconciliation files | Wave 1C–1E + Wave 2/3 documentation |
 
-**Ahead of origin:** **8** commits (`git rev-list --count origin/feature/java-backend-integration..HEAD`). **Nothing pushed.**
+**Ahead of origin:** **9** commits at last count (`git rev-list --count origin/feature/java-backend-integration..HEAD`; includes small report hash/count follow-ups). **Nothing pushed.**
 
 ---
 
