@@ -34,7 +34,7 @@ catch {
 }
 
 # 2. Stop old listeners on core + academic ports
-$targetPorts = @(8080, 8081, 8093, 8098, 8096, 8083, 8085, 8088, 8092, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 3000)
+$targetPorts = @(8080, 8081, 8093, 8098, 8096, 8083, 8085, 8086, 8087, 8088, 8092, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 3000)
 foreach ($p in $targetPorts) {
     $conns = Get-NetTCPConnection -LocalPort $p -ErrorAction SilentlyContinue
     if ($conns) {
@@ -460,6 +460,48 @@ else {
     Write-Host "ACD-01 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
 }
 
+# 3b3. Launch ACD-04 Batch Management Service on port 8086 (startup-script only)
+Write-Host "Starting ACD-04 Batch Management Service on port 8086 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$batchDir = "$baseDir\services\academic-services\batch-management-service"
+if (Test-Path "$batchDir\classpath.txt") {
+    $batchCp = (Get-Content "$batchDir\classpath.txt" -Raw).Trim()
+    $batchProc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-cp",
+        "target\classes;$batchCp",
+        "com.campx.academic.batch.BatchManagementApplication",
+        "8086"
+    ) -WorkingDirectory $batchDir -RedirectStandardOutput "$logDir\acd-04.log" -RedirectStandardError "$logDir\acd-04.err" -WindowStyle Minimized -PassThru
+    Write-Host "ACD-04 launched with PID $($batchProc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "ACD-04 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+}
+
+# 3b4. Launch ACD-05 Timetable Management Service on port 8087 (startup-script only)
+Write-Host "Starting ACD-05 Timetable Management Service on port 8087 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$ttDir = "$baseDir\services\academic-services\timetable-management-service"
+if (Test-Path "$ttDir\classpath.txt") {
+    $ttCp = (Get-Content "$ttDir\classpath.txt" -Raw).Trim()
+    $ttProc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-cp",
+        "target\classes;$ttCp",
+        "com.campx.academic.timetable.TimetableManagementApplication",
+        "8087"
+    ) -WorkingDirectory $ttDir -RedirectStandardOutput "$logDir\acd-05.log" -RedirectStandardError "$logDir\acd-05.err" -WindowStyle Minimized -PassThru
+    Write-Host "ACD-05 launched with PID $($ttProc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "ACD-05 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+}
+
 # 3c. Launch ACD-03 Subject Management Service on port 8085
 Write-Host "Starting ACD-03 Subject Management Service on port 8085 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
 $subjDir = "$baseDir\services\academic-services\subject-management-service"
@@ -556,6 +598,8 @@ $iamReady = $false
 $stuReady = $false
 $lifeReady = $false
 $crsReady = $false
+$batchReady = $false
+$ttReady = $false
 $subjReady = $false
 $attReady = $false
 $anlReady = $false
@@ -563,7 +607,7 @@ $gwReady = $false
 $feReady = $false
 $timeout = [DateTime]::Now.AddSeconds(90)
 
-while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or -not $stuReady -or -not $lifeReady -or -not $crsReady -or -not $subjReady -or -not $attReady -or -not $anlReady -or -not $gwReady -or -not $feReady)) {
+while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or -not $stuReady -or -not $lifeReady -or -not $crsReady -or -not $batchReady -or -not $ttReady -or -not $subjReady -or -not $attReady -or -not $anlReady -or -not $gwReady -or -not $feReady)) {
     Start-Sleep -Seconds 2
 
     if (-not $iamReady) {
@@ -619,6 +663,38 @@ while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or 
         if ($conn) {
             $crsReady = $true
             Write-Host "[+] Course Management / ACD-01 (8083) is LISTENING" -ForegroundColor Green
+        }
+    }
+
+    if (-not $batchReady) {
+        if (-not (Test-Path "$batchDir\classpath.txt")) {
+            $batchReady = $true
+        }
+        else {
+            try {
+                $r = Invoke-WebRequest -Uri "http://127.0.0.1:8086/actuator/health" -UseBasicParsing -TimeoutSec 2 -ErrorAction SilentlyContinue
+                if ($r -and $r.StatusCode -eq 200) {
+                    $batchReady = $true
+                    Write-Host "[+] Batch Management / ACD-04 (8086) is HEALTHY" -ForegroundColor Green
+                }
+            }
+            catch {}
+        }
+    }
+
+    if (-not $ttReady) {
+        if (-not (Test-Path "$ttDir\classpath.txt")) {
+            $ttReady = $true
+        }
+        else {
+            try {
+                $r = Invoke-WebRequest -Uri "http://127.0.0.1:8087/actuator/health" -UseBasicParsing -TimeoutSec 2 -ErrorAction SilentlyContinue
+                if ($r -and $r.StatusCode -eq 200) {
+                    $ttReady = $true
+                    Write-Host "[+] Timetable Management / ACD-05 (8087) is HEALTHY" -ForegroundColor Green
+                }
+            }
+            catch {}
         }
     }
 
@@ -759,6 +835,32 @@ while ($true) {
                 "com.campx.academic.course.CourseManagementApplication", "8083"
             ) -WorkingDirectory $crsDir -RedirectStandardOutput "$logDir\acd-01.log" -RedirectStandardError "$logDir\acd-01.err" -WindowStyle Minimized
         } "Course Management"
+    }
+
+    # Watch Batch Management Service (8086)
+    if (Test-Path "$batchDir\classpath.txt") {
+        Ensure-Service 8086 {
+            Start-Process -FilePath "java" -ArgumentList @(
+                "-Xms32m", "-Xmx96m",
+                "-Dcampx.persistence.mode=postgres",
+                "-Dcampx.internal.auth.enabled=true",
+                "-cp", "target\classes;$batchCp",
+                "com.campx.academic.batch.BatchManagementApplication", "8086"
+            ) -WorkingDirectory $batchDir -RedirectStandardOutput "$logDir\acd-04.log" -RedirectStandardError "$logDir\acd-04.err" -WindowStyle Minimized
+        } "Batch Management"
+    }
+
+    # Watch Timetable Management Service (8087)
+    if (Test-Path "$ttDir\classpath.txt") {
+        Ensure-Service 8087 {
+            Start-Process -FilePath "java" -ArgumentList @(
+                "-Xms32m", "-Xmx96m",
+                "-Dcampx.persistence.mode=postgres",
+                "-Dcampx.internal.auth.enabled=true",
+                "-cp", "target\classes;$ttCp",
+                "com.campx.academic.timetable.TimetableManagementApplication", "8087"
+            ) -WorkingDirectory $ttDir -RedirectStandardOutput "$logDir\acd-05.log" -RedirectStandardError "$logDir\acd-05.err" -WindowStyle Minimized
+        } "Timetable Management"
     }
 
     # Watch Subject Service (8085)
