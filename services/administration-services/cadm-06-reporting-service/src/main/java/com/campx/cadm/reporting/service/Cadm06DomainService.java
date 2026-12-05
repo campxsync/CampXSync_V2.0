@@ -10,6 +10,8 @@ import com.campx.cadm.reporting.registry.ReportDefinition;
 import com.campx.cadm.reporting.repository.Cadm06Repository;
 import com.campx.cadm.reporting.repository.InMemoryCadm06Repository;
 import com.campx.cadm.reporting.repository.PostgresCadm06Repository;
+import com.campx.cadm.reporting.scope.HodDepartmentScopeClient;
+import com.campx.cadm.reporting.scope.HttpHodDepartmentScopeClient;
 import com.campx.cadm.reporting.security.Cadm06PermissionMatrix;
 import com.campx.cadm.reporting.security.CollegeScopeGuard;
 import com.campx.cadm.reporting.security.UserSecurityContext;
@@ -26,30 +28,43 @@ import java.util.UUID;
 public class Cadm06DomainService {
 
     public static final String EMPTY_CATALOGUE_MESSAGE = "No reports published for this scope.";
+    public static final String DEPARTMENT_SCOPE_SOURCE =
+            "GET /api/v1/courses/hod-department-scope (ACD-01; core.departments.head_employee_id → hrm.employees → iam.user_profiles)";
     public static final int DEFAULT_PAGE_SIZE = 25;
     public static final int MAX_PAGE_SIZE = 100;
 
     private final DatabaseConnectionManager db;
     private final ApprovedReportRegistry registry;
     private final Cadm06Repository repository;
+    private final HodDepartmentScopeClient hodDepartmentScopeClient;
     private volatile boolean dbPermissionCheckEnabled = true;
 
     public Cadm06DomainService() {
-        this(DatabaseConnectionManager.getInstance(), new ApprovedReportRegistry(), new PostgresCadm06Repository());
+        this(DatabaseConnectionManager.getInstance(), new ApprovedReportRegistry(), new PostgresCadm06Repository(),
+                new HttpHodDepartmentScopeClient());
     }
 
     public Cadm06DomainService(DatabaseConnectionManager db) {
-        this(db, new ApprovedReportRegistry(), db == null ? new InMemoryCadm06Repository() : new PostgresCadm06Repository());
+        this(db, new ApprovedReportRegistry(), db == null ? new InMemoryCadm06Repository() : new PostgresCadm06Repository(),
+                new HttpHodDepartmentScopeClient());
     }
 
     public Cadm06DomainService(DatabaseConnectionManager db, ApprovedReportRegistry registry) {
-        this(db, registry, db == null ? new InMemoryCadm06Repository() : new PostgresCadm06Repository());
+        this(db, registry, db == null ? new InMemoryCadm06Repository() : new PostgresCadm06Repository(),
+                new HttpHodDepartmentScopeClient());
     }
 
     public Cadm06DomainService(DatabaseConnectionManager db, ApprovedReportRegistry registry, Cadm06Repository repository) {
+        this(db, registry, repository, new HttpHodDepartmentScopeClient());
+    }
+
+    public Cadm06DomainService(DatabaseConnectionManager db, ApprovedReportRegistry registry,
+                               Cadm06Repository repository, HodDepartmentScopeClient hodDepartmentScopeClient) {
         this.db = db;
         this.registry = registry;
         this.repository = repository;
+        this.hodDepartmentScopeClient = hodDepartmentScopeClient == null
+                ? new HttpHodDepartmentScopeClient() : hodDepartmentScopeClient;
     }
 
     public ApprovedReportRegistry getRegistry() {
@@ -161,8 +176,8 @@ public class Cadm06DomainService {
         }
         ParameterValidator.validate(def, params);
         if ("R08".equals(scope.roleCode)) {
-            throw new CollegeScopeGuard.ScopeException("CADM06_DEPARTMENT_SCOPE_UNAVAILABLE",
-                    "Department scope contract is unavailable in live DEV; report withheld.");
+            // Resolve scope from ACD-01; still no owner-approved source contract for live reports.
+            resolveHodDepartmentScopeOrFail(scope, clientDepartmentId);
         }
         throw new IllegalStateException("CADM06_NO_SOURCE_CONTRACT:No approved source contract is configured.");
     }
@@ -173,7 +188,6 @@ public class Cadm06DomainService {
             Integer requestedPage,
             Integer requestedPageSize,
             final String clientDepartmentId,
-            final UUID trustedTestDepartmentId,
             final String correlationId) {
         requireDbPermission(scope, Cadm06PermissionMatrix.RUN);
         if (!SyntheticStubSource.isEnabled()) {
@@ -185,24 +199,7 @@ public class Cadm06DomainService {
         UUID effectiveDeptId = null;
         String scopeType = "COLLEGE";
         if ("R08".equals(scope.roleCode)) {
-            if (trustedTestDepartmentId == null) {
-                throw new CollegeScopeGuard.ScopeException("CADM06_DEPARTMENT_SCOPE_UNAVAILABLE",
-                        "Trusted department scope is not available for Head of Department; report withheld.");
-            }
-            if (clientDepartmentId != null && !clientDepartmentId.trim().isEmpty()) {
-                UUID claimedDept;
-                try {
-                    claimedDept = UUID.fromString(clientDepartmentId.trim());
-                } catch (IllegalArgumentException e) {
-                    throw new CollegeScopeGuard.ScopeException("CADM06_DEPARTMENT_SCOPE_DENIED",
-                            "Client-supplied department identifier is invalid.");
-                }
-                if (!trustedTestDepartmentId.equals(claimedDept)) {
-                    throw new CollegeScopeGuard.ScopeException("CADM06_DEPARTMENT_SCOPE_DENIED",
-                            "Client-supplied department identifier does not match trusted Head of Department scope.");
-                }
-            }
-            effectiveDeptId = trustedTestDepartmentId;
+            effectiveDeptId = resolveHodDepartmentScopeOrFail(scope, clientDepartmentId);
             scopeType = "DEPARTMENT";
         }
 
@@ -260,6 +257,9 @@ public class Cadm06DomainService {
         out.put("scopeType", scopeType);
         out.put("collegeId", scope.collegeId.toString());
         out.put("departmentId", effectiveDeptId == null ? null : effectiveDeptId.toString());
+        if ("R08".equals(scope.roleCode)) {
+            out.put("departmentScopeSource", DEPARTMENT_SCOPE_SOURCE);
+        }
         out.put("runState", result.runState);
         out.put("sourceStatus", result.sourceStatus);
         out.put("partial", Boolean.valueOf(result.partial));
@@ -504,6 +504,35 @@ public class Cadm06DomainService {
         out.put("schedulingEnabled", Boolean.FALSE);
         out.put("message", "Scheduled reports are not enabled.");
         return out;
+    }
+
+    /**
+     * Resolves HOD scope from ACD-01 using verified identity only.
+     * Client-supplied departmentId is compared against that list and never trusted alone.
+     * Empty/failed ACD-01 response ⇒ fail closed.
+     */
+    private UUID resolveHodDepartmentScopeOrFail(CollegeScopeGuard.Scope scope, String clientDepartmentId) {
+        List<UUID> trusted = hodDepartmentScopeClient.listDepartmentIds(
+                scope.tenantId, scope.collegeId, scope.userId, scope.roleCode);
+        if (trusted == null || trusted.isEmpty()) {
+            throw new CollegeScopeGuard.ScopeException("CADM06_DEPARTMENT_SCOPE_UNAVAILABLE",
+                    "Trusted department scope is not available for Head of Department; report withheld.");
+        }
+        if (clientDepartmentId != null && !clientDepartmentId.trim().isEmpty()) {
+            UUID claimedDept;
+            try {
+                claimedDept = UUID.fromString(clientDepartmentId.trim());
+            } catch (IllegalArgumentException e) {
+                throw new CollegeScopeGuard.ScopeException("CADM06_DEPARTMENT_SCOPE_DENIED",
+                        "Client-supplied department identifier is invalid.");
+            }
+            if (!trusted.contains(claimedDept)) {
+                throw new CollegeScopeGuard.ScopeException("CADM06_DEPARTMENT_SCOPE_DENIED",
+                        "Client-supplied department identifier does not match trusted Head of Department scope.");
+            }
+            return claimedDept;
+        }
+        return trusted.get(0);
     }
 
     private interface DbWork<T> {

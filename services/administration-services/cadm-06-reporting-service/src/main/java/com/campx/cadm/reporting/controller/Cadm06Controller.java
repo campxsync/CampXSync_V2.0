@@ -173,9 +173,9 @@ public class Cadm06Controller implements HttpHandler {
                 if (clientDept == null && bodyMap.get("departmentId") != null) {
                     clientDept = String.valueOf(bodyMap.get("departmentId"));
                 }
-                UUID trustedTestDept = parseUuidOrNull(header(exchange, "X-Test-Department-Id"));
+                // Department scope for R08 comes from ACD-01 via verified identity — never X-Test-Department-Id.
                 sendJson(exchange, 200, SimpleJsonWriter.toJson(service.runSyntheticReport(
-                        scope, params, page, pageSize, clientDept, trustedTestDept, traceId)));
+                        scope, params, page, pageSize, clientDept, traceId)));
                 return;
             }
             if ("POST".equalsIgnoreCase(method) && path.contains("/reports/") && path.endsWith("/run")) {

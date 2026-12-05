@@ -3,6 +3,10 @@ package com.campx.cadm.reporting;
 import com.campx.cadm.reporting.allowlist.FirstReleaseAllowlist;
 import com.campx.cadm.reporting.controller.Cadm06Controller;
 import com.campx.cadm.reporting.fixture.SyntheticStubSource;
+import com.campx.cadm.reporting.registry.ApprovedReportRegistry;
+import com.campx.cadm.reporting.repository.InMemoryCadm06Repository;
+import com.campx.cadm.reporting.scope.HodDepartmentScopeClient;
+import com.campx.cadm.reporting.scope.StaticHodDepartmentScopeClient;
 import com.campx.cadm.reporting.security.Cadm06RateLimiter;
 import com.campx.cadm.reporting.security.GatewayHmacVerifier;
 import com.campx.cadm.reporting.server.Cadm06Server;
@@ -22,6 +26,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.Assert.*;
 
@@ -31,6 +36,8 @@ public class Cadm06S2RunHistoryAndPerfTest {
     private int port = 18114;
     private String prevAuth;
     private Cadm06RateLimiter rateLimiter;
+    private final AtomicReference<List<UUID>> hodDepartments =
+            new AtomicReference<List<UUID>>(Collections.<UUID>emptyList());
 
     @Before
     public void setUp() throws Exception {
@@ -38,9 +45,18 @@ public class Cadm06S2RunHistoryAndPerfTest {
         System.setProperty("campx.internal.auth.enabled", "false");
         FirstReleaseAllowlist.setTestOverrideAllowlist("R04,R05,R08,R31");
         SyntheticStubSource.setTestProfileOverride(Boolean.TRUE);
+        hodDepartments.set(Collections.<UUID>emptyList());
 
         rateLimiter = new Cadm06RateLimiter(60, 60_000L);
-        Cadm06DomainService svc = new Cadm06DomainService(null);
+        HodDepartmentScopeClient mutableClient = new HodDepartmentScopeClient() {
+            @Override
+            public List<UUID> listDepartmentIds(UUID tenantId, UUID collegeId, UUID userId, String role) {
+                List<UUID> ids = hodDepartments.get();
+                return ids == null ? Collections.<UUID>emptyList() : ids;
+            }
+        };
+        Cadm06DomainService svc = new Cadm06DomainService(null, new ApprovedReportRegistry(),
+                new InMemoryCadm06Repository(), mutableClient);
         svc.setDbPermissionCheckEnabled(false);
         Cadm06Controller ctrl = new Cadm06Controller(svc, new GatewayHmacVerifier(), rateLimiter);
         server = new Cadm06Server(ctrl, 0);
@@ -64,12 +80,12 @@ public class Cadm06S2RunHistoryAndPerfTest {
         String r08 = UUID.randomUUID().toString();
         String t = UUID.randomUUID().toString();
         String c = UUID.randomUUID().toString();
-        String dept = UUID.randomUUID().toString();
-        String otherDept = UUID.randomUUID().toString();
+        UUID dept = UUID.randomUUID();
+        UUID otherDept = UUID.randomUUID();
 
         // 1. Default page size 25, hard cap 100
         HttpResp okDefault = post("/api/v1/cadm/06/synthetic/run",
-                "{\"scenario\":\"SUCCESS\",\"maxRows\":30}", r04, t, c, "R04", null);
+                "{\"scenario\":\"SUCCESS\",\"maxRows\":30}", r04, t, c, "R04");
         assertEquals(200, okDefault.status);
         Map<String, Object> m = SimpleJsonParser.parseObject(okDefault.body);
         assertEquals("COMPLETED", m.get("runState"));
@@ -79,36 +95,45 @@ public class Cadm06S2RunHistoryAndPerfTest {
         assertEquals(25, ((List<?>) m.get("rows")).size());
 
         HttpResp okCap = post("/api/v1/cadm/06/synthetic/run?page=1&pageSize=200",
-                "{\"scenario\":\"SUCCESS\",\"maxRows\":30}", r04, t, c, "R04", null);
+                "{\"scenario\":\"SUCCESS\",\"maxRows\":30}", r04, t, c, "R04");
         assertEquals(200, okCap.status);
         Map<String, Object> mCap = SimpleJsonParser.parseObject(okCap.body);
         assertEquals(Integer.valueOf(100), Integer.valueOf(((Number) mCap.get("pageSize")).intValue()));
 
         // 2. No data, source unavailable, timeout, oversized, partial
-        HttpResp noData = post("/api/v1/cadm/06/synthetic/run", "{\"scenario\":\"NO_DATA\"}", r05, t, c, "R05", null);
+        HttpResp noData = post("/api/v1/cadm/06/synthetic/run", "{\"scenario\":\"NO_DATA\"}", r05, t, c, "R05");
         assertTrue(noData.body.contains("No report data available for the selected scope and period."));
         assertTrue(noData.body.contains("COMPLETED"));
 
-        HttpResp unavail = post("/api/v1/cadm/06/synthetic/run", "{\"scenario\":\"SOURCE_UNAVAILABLE\"}", r05, t, c, "R05", null);
+        HttpResp unavail = post("/api/v1/cadm/06/synthetic/run", "{\"scenario\":\"SOURCE_UNAVAILABLE\"}", r05, t, c, "R05");
         assertTrue(unavail.body.contains("FAILED"));
 
-        HttpResp timeout = post("/api/v1/cadm/06/synthetic/run", "{\"scenario\":\"TIMEOUT\"}", r05, t, c, "R05", null);
+        HttpResp timeout = post("/api/v1/cadm/06/synthetic/run", "{\"scenario\":\"TIMEOUT\"}", r05, t, c, "R05");
         assertTrue(timeout.body.contains("TIMED_OUT"));
 
-        HttpResp partial = post("/api/v1/cadm/06/synthetic/run", "{\"scenario\":\"PARTIAL\"}", r05, t, c, "R05", null);
+        HttpResp partial = post("/api/v1/cadm/06/synthetic/run", "{\"scenario\":\"PARTIAL\"}", r05, t, c, "R05");
         assertTrue(partial.body.contains("PARTIAL_SOURCE_DATA"));
 
-        // 3. HOD department scope: positive with trusted header, denied on mismatch
-        HttpResp hodOk = post("/api/v1/cadm/06/synthetic/run", "{\"scenario\":\"SUCCESS\"}", r08, t, c, "R08", dept);
+        // 3. HOD department scope from ACD-01 double (not client header): positive + mismatch deny
+        hodDepartments.set(Collections.singletonList(dept));
+        HttpResp hodOk = post("/api/v1/cadm/06/synthetic/run", "{\"scenario\":\"SUCCESS\"}", r08, t, c, "R08");
         assertEquals(200, hodOk.status);
         assertTrue(hodOk.body.contains("DEPARTMENT"));
+        assertTrue(hodOk.body.contains("hod-department-scope") || hodOk.body.contains("ACD-01"));
 
         HttpResp hodMismatch = post("/api/v1/cadm/06/synthetic/run?departmentId=" + otherDept,
-                "{\"scenario\":\"SUCCESS\"}", r08, t, c, "R08", dept);
+                "{\"scenario\":\"SUCCESS\"}", r08, t, c, "R08");
         assertEquals(403, hodMismatch.status);
         assertTrue(hodMismatch.body.contains("CADM06_DEPARTMENT_SCOPE_DENIED"));
 
-        // 4. History visibility: R04 sees all 7 runs, R05 sees only its 4 runs
+        // Empty ACD-01 response fail-closes
+        hodDepartments.set(Collections.<UUID>emptyList());
+        HttpResp hodEmpty = post("/api/v1/cadm/06/synthetic/run", "{\"scenario\":\"SUCCESS\"}", r08, t, c, "R08");
+        assertEquals(403, hodEmpty.status);
+        assertTrue(hodEmpty.body.contains("CADM06_DEPARTMENT_SCOPE_UNAVAILABLE"));
+        hodDepartments.set(Collections.singletonList(dept));
+
+        // 4. History visibility: R04 sees all runs so far, R05 sees only its runs
         HttpResp histR04 = get("/api/v1/cadm/06/history", r04, t, c, "R04");
         assertEquals(200, histR04.status);
         assertEquals(7, ((List<?>) SimpleJsonParser.parseObject(histR04.body).get("items")).size());
@@ -127,7 +152,7 @@ public class Cadm06S2RunHistoryAndPerfTest {
         List<Long> latencies = new ArrayList<Long>();
         for (int i = 0; i < 20; i++) {
             long s = System.nanoTime();
-            HttpResp r = post("/api/v1/cadm/06/synthetic/run?pageSize=25", "{\"scenario\":\"SUCCESS\"}", u, t, c, "R04", null);
+            HttpResp r = post("/api/v1/cadm/06/synthetic/run?pageSize=25", "{\"scenario\":\"SUCCESS\"}", u, t, c, "R04");
             assertEquals(200, r.status);
             latencies.add(Long.valueOf((System.nanoTime() - s) / 1_000_000L));
         }
@@ -136,10 +161,9 @@ public class Cadm06S2RunHistoryAndPerfTest {
         System.out.println("CADM-06 Synthetic 25-row Run unit p95=" + p95 + "ms");
         assertTrue("Expected p95 <= 2000ms, got " + p95, p95 <= 2000L);
 
-        // Trigger 429 burst
         boolean hit429 = false;
         for (int i = 0; i < 50; i++) {
-            HttpResp r = post("/api/v1/cadm/06/synthetic/run?pageSize=25", "{\"scenario\":\"SUCCESS\"}", u, t, c, "R04", null);
+            HttpResp r = post("/api/v1/cadm/06/synthetic/run?pageSize=25", "{\"scenario\":\"SUCCESS\"}", u, t, c, "R04");
             if (r.status == 429) {
                 hit429 = true;
                 assertTrue(r.body.contains("CADM06_RATE_LIMITED"));
@@ -165,7 +189,7 @@ public class Cadm06S2RunHistoryAndPerfTest {
         return readResp(conn);
     }
 
-    private HttpResp post(String path, String json, String u, String t, String c, String role, String testDept) throws Exception {
+    private HttpResp post(String path, String json, String u, String t, String c, String role) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL("http://127.0.0.1:" + port + path).openConnection();
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
@@ -174,7 +198,6 @@ public class Cadm06S2RunHistoryAndPerfTest {
         conn.setRequestProperty("X-Tenant-Id", t);
         conn.setRequestProperty("X-College-Id", c);
         conn.setRequestProperty("X-User-Role", role);
-        if (testDept != null) conn.setRequestProperty("X-Test-Department-Id", testDept);
         try (OutputStream os = conn.getOutputStream()) {
             os.write(json.getBytes("UTF-8"));
         }
