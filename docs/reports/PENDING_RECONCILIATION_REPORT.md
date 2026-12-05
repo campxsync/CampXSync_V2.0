@@ -132,7 +132,7 @@ Documented only in `OWNER_DECISIONS_NEEDED.md`. **Delegation addendum reconcile:
 | 1A | `ff17412` = Gateway in-memory CADM route-group rate limiter (HTTP 429 + Retry-After, health exempt, per-user) | Closes CADM-05-US-029 / CADM-06-US-028 Gateway carry-over |
 | 1C / 1E / docs | `e2637a7` = Reporting BFF rejects client college id; log-leak positive control; ACD-01 in start_stack; 109-story reconciliation files | Wave 1C–1E + Wave 2/3 documentation |
 
-**Ahead of origin:** **7** commits (`git rev-list --count origin/feature/java-backend-integration..HEAD`). **Nothing pushed.**
+**Ahead of origin:** **8** commits (`git rev-list --count origin/feature/java-backend-integration..HEAD`). **Nothing pushed.**
 
 ---
 
