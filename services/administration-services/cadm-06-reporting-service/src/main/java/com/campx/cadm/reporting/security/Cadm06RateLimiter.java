@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * In-service sliding-window rate limiter (US-028, CO-15).
- * API Gateway has no rate limiter today (carry-over).
+ * Defence-in-depth: API Gateway also rate-limits CADM-06 route group in-memory per instance.
  */
 public final class Cadm06RateLimiter {
 

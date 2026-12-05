@@ -7,7 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * In-service sliding-window rate limiter per (collegeId, userId) against scraping (CADM-05-US-029).
- * Note: api-gateway has no built-in rate limiter today; CADM-05 enforces this at service ingress.
+ * Defence-in-depth: API Gateway also rate-limits CADM-05 route group in-memory per instance.
  */
 public final class Cadm05RateLimiter {
 

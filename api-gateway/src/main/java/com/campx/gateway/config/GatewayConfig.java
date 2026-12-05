@@ -459,6 +459,12 @@ public class GatewayConfig {
     private Boolean identityResolutionEnabled;
 
     /**
+     * In-memory per-instance rate limiter for college-service (CADM-01…CADM-06) route groups.
+     * Limits are configuration-driven; each Gateway JVM keeps its own counters.
+     */
+    private com.campx.gateway.security.GatewayRateLimiter rateLimiter;
+
+    /**
      * Checks if the runtime is explicitly configured in test persistence mode.
      * In-memory identity resolution is permitted ONLY when this method returns {@code true}.
      */
@@ -549,6 +555,21 @@ public class GatewayConfig {
 
     public void setIdentityResolutionEnabled(boolean identityResolutionEnabled) {
         this.identityResolutionEnabled = identityResolutionEnabled;
+    }
+
+    public com.campx.gateway.security.GatewayRateLimiter getRateLimiter() {
+        if (rateLimiter == null) {
+            synchronized (this) {
+                if (rateLimiter == null) {
+                    rateLimiter = new com.campx.gateway.security.GatewayRateLimiter();
+                }
+            }
+        }
+        return rateLimiter;
+    }
+
+    public void setRateLimiter(com.campx.gateway.security.GatewayRateLimiter rateLimiter) {
+        this.rateLimiter = rateLimiter;
     }
 
     public static boolean isDatabaseConfigured() {

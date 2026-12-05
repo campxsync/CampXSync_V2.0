@@ -3,6 +3,7 @@ package com.campx.gateway.router;
 import com.campx.gateway.config.GatewayConfig;
 import com.campx.gateway.filter.CorrelationFilter;
 import com.campx.gateway.model.ErrorResponse;
+import com.campx.gateway.security.GatewayRateLimiter;
 import com.campx.gateway.security.SupabaseJwtValidator;
 import com.campx.gateway.security.JwtValidationException;
 import com.campx.gateway.identity.IdentityResolutionResult;
@@ -283,6 +284,21 @@ public class ReverseProxyHandler implements HttpHandler {
                         identity.getTenantId() != null ? identity.getTenantId() : "",
                         identity.getBusinessRole(),
                         identity.getCollegeId());
+            }
+
+            // 7b. In-memory rate limit for CADM-01…CADM-06 route groups (health already returned above).
+            // Counters are per Gateway instance only — not shared across JVMs.
+            String rateGroup = GatewayRateLimiter.resolveRouteGroup(path);
+            if (rateGroup != null) {
+                GatewayRateLimiter limiter = config.getRateLimiter();
+                String rateUser = resolveRateLimitUserId(verifiedClaims, exchange);
+                if (!limiter.tryAcquire(rateUser, rateGroup)) {
+                    int retryAfter = limiter.retryAfterSeconds(rateUser, rateGroup);
+                    logger.warn("Gateway rate limit exceeded for user={} group={} path={}",
+                            rateUser, rateGroup, path);
+                    sendRateLimited(exchange, path, retryAfter);
+                    return;
+                }
             }
 
             logger.debug("Proxying [{}] {} -> {}", method, path, destinationUrlStr);
@@ -656,6 +672,48 @@ public class ReverseProxyHandler implements HttpHandler {
         logger.info("Successfully resolved authoritative identity for user {} (role: {}, tenant: {})",
                 identity.getUserId(), identity.getBusinessRole(), identity.getTenantId());
         sendJson(exchange, 200, identity.toJson());
+    }
+
+    /**
+     * Resolves the rate-limit subject: verified JWT user id, else trusted gateway identity header.
+     */
+    private static String resolveRateLimitUserId(SupabaseJwtValidator.VerifiedClaims claims, HttpExchange exchange) {
+        if (claims != null && claims.getUserId() != null && !claims.getUserId().trim().isEmpty()) {
+            return claims.getUserId().trim();
+        }
+        String headerUser = exchange.getRequestHeaders().getFirst("X-User-Id");
+        if (headerUser != null && !headerUser.trim().isEmpty()) {
+            return headerUser.trim();
+        }
+        return "anon";
+    }
+
+    /**
+     * HTTP 429 with Retry-After for CADM route-group bursts.
+     */
+    private void sendRateLimited(HttpExchange exchange, String path, int retryAfterSeconds) {
+        try {
+            String traceId = LogContext.getTraceId();
+            if (traceId == null || traceId.isEmpty()) {
+                traceId = exchange.getResponseHeaders().getFirst("X-Trace-Id");
+            }
+            ErrorResponse errorResponse = new ErrorResponse(429, "Too Many Requests", "GATEWAY_RATE_LIMITED",
+                    "Request rate limit exceeded for this route group. Retry after the indicated delay.",
+                    path, traceId);
+            byte[] bytes = errorResponse.toBytes();
+            exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
+            exchange.getResponseHeaders().set("Retry-After", String.valueOf(Math.max(1, retryAfterSeconds)));
+            applyCorsHeaders(exchange);
+            if (traceId != null && !traceId.isEmpty()) {
+                exchange.getResponseHeaders().set("X-Trace-Id", traceId);
+            }
+            exchange.sendResponseHeaders(429, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+        } catch (IOException ioException) {
+            logger.warn("Failed to send rate-limit response to client: {}", ioException.getMessage());
+        }
     }
 
     /**
