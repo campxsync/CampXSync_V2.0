@@ -1,0 +1,26 @@
+{
+  "routePath": "frontend/src/app/api/college/reports/route.ts",
+  "checks": [
+    {
+      "name": "GET rejects client collegeId",
+      "ok": true,
+      "detail": "GET must return 400 CADM06_CLIENT_COLLEGE_ID_REJECTED when collegeId is present"
+    },
+    {
+      "name": "POST rejects body collegeId",
+      "ok": true,
+      "detail": "POST must refuse body.collegeId / payload.collegeId"
+    },
+    {
+      "name": "Gateway path does not use client collegeId",
+      "ok": true,
+      "detail": "fetchFromGateway must not interpolate a client collegeId into the path"
+    },
+    {
+      "name": "Trusted scope note present",
+      "ok": true,
+      "detail": "Plain-language rejection message required"
+    }
+  ],
+  "passed": true
+}

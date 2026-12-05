@@ -92,6 +92,13 @@ public class Cadm06S4ExportScheduleAndLogTest {
         String t = UUID.randomUUID().toString();
         String c = UUID.randomUUID().toString();
 
+        // Positive control: markers must appear in the API response payload first.
+        HttpResp success = req("POST", "/api/v1/cadm/06/synthetic/run", "{\"scenario\":\"SUCCESS\"}", u, t, c, "R04");
+        assertEquals(200, success.status);
+        assertTrue(
+                "Positive control failed: synthetic marker must appear in the API response before log-leak assertion",
+                success.body.contains(SyntheticStubSource.MARKER_PREFIX));
+
         PrintStream origOut = System.out;
         PrintStream origErr = System.err;
         ByteArrayOutputStream capOut = new ByteArrayOutputStream();

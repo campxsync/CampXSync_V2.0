@@ -19,6 +19,18 @@ export async function GET(req: NextRequest) {
   }
 
   const { searchParams } = new URL(req.url);
+  // Never accept a client-supplied college identifier (tenant sweep / Wave 1C).
+  // Department identifier case is already refused as an unknown parameter downstream.
+  if (searchParams.has('collegeId') || searchParams.has('college_id')) {
+    return NextResponse.json(
+      {
+        error: 'CADM06_CLIENT_COLLEGE_ID_REJECTED',
+        message: 'Client-supplied college identifiers are ignored. College scope comes only from verified identity.',
+      },
+      { status: 400 }
+    );
+  }
+
   const view = searchParams.get('view') || 'overview';
   const page = searchParams.get('page') || '1';
   const pageSize = searchParams.get('pageSize') || '25';
@@ -79,12 +91,29 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const body = await req.json().catch(() => ({}));
+  const body = await req.json().catch(() => ({} as Record<string, unknown>));
+  if (
+    Object.prototype.hasOwnProperty.call(body, 'collegeId') ||
+    Object.prototype.hasOwnProperty.call(body, 'college_id') ||
+    (body.payload &&
+      typeof body.payload === 'object' &&
+      (Object.prototype.hasOwnProperty.call(body.payload as object, 'collegeId') ||
+        Object.prototype.hasOwnProperty.call(body.payload as object, 'college_id')))
+  ) {
+    return NextResponse.json(
+      {
+        error: 'CADM06_CLIENT_COLLEGE_ID_REJECTED',
+        message: 'Client-supplied college identifiers are ignored. College scope comes only from verified identity.',
+      },
+      { status: 400 }
+    );
+  }
+
   const action = String(body.action || '');
   const reportCode = String(body.reportCode || '');
 
   let path = '';
-  let payload: Record<string, unknown> = body.payload && typeof body.payload === 'object' ? body.payload : {};
+  let payload: Record<string, unknown> = body.payload && typeof body.payload === 'object' ? (body.payload as Record<string, unknown>) : {};
 
   switch (action) {
     case 'synthetic-run':

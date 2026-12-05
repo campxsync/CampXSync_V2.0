@@ -1,4 +1,4 @@
-﻿# scripts/dev/start_stack.ps1
+# scripts/dev/start_stack.ps1
 $ErrorActionPreference = "Stop"
 
 $baseDir = "D:\CampXSync\CampXSync_V2.0"
@@ -34,7 +34,7 @@ catch {
 }
 
 # 2. Stop old listeners on core + academic ports
-$targetPorts = @(8080, 8081, 8093, 8098, 8096, 8085, 8088, 8092, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 3000)
+$targetPorts = @(8080, 8081, 8093, 8098, 8096, 8083, 8085, 8088, 8092, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 3000)
 foreach ($p in $targetPorts) {
     $conns = Get-NetTCPConnection -LocalPort $p -ErrorAction SilentlyContinue
     if ($conns) {
@@ -439,6 +439,27 @@ $lifeProc = Start-Process -FilePath "java" -ArgumentList @(
 
 Write-Host "STM-04 launched with PID $($lifeProc.Id)" -ForegroundColor DarkGray
 
+# 3b2. Launch ACD-01 Course Management Service on port 8083 (startup-script only; no service code change)
+Write-Host "Starting ACD-01 Course Management Service on port 8083 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$crsDir = "$baseDir\services\academic-services\course-management-service"
+if (Test-Path "$crsDir\classpath.txt") {
+    $crsCp = (Get-Content "$crsDir\classpath.txt" -Raw).Trim()
+    $crsProc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-cp",
+        "target\classes;$crsCp",
+        "com.campx.academic.course.CourseManagementApplication",
+        "8083"
+    ) -WorkingDirectory $crsDir -RedirectStandardOutput "$logDir\acd-01.log" -RedirectStandardError "$logDir\acd-01.err" -WindowStyle Minimized -PassThru
+    Write-Host "ACD-01 launched with PID $($crsProc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "ACD-01 classpath.txt missing — skip launch (build module first)" -ForegroundColor Yellow
+}
+
 # 3c. Launch ACD-03 Subject Management Service on port 8085
 Write-Host "Starting ACD-03 Subject Management Service on port 8085 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
 $subjDir = "$baseDir\services\academic-services\subject-management-service"
@@ -534,6 +555,7 @@ $docReady = $false
 $iamReady = $false
 $stuReady = $false
 $lifeReady = $false
+$crsReady = $false
 $subjReady = $false
 $attReady = $false
 $anlReady = $false
@@ -541,7 +563,7 @@ $gwReady = $false
 $feReady = $false
 $timeout = [DateTime]::Now.AddSeconds(90)
 
-while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or -not $stuReady -or -not $lifeReady -or -not $subjReady -or -not $attReady -or -not $anlReady -or -not $gwReady -or -not $feReady)) {
+while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or -not $stuReady -or -not $lifeReady -or -not $crsReady -or -not $subjReady -or -not $attReady -or -not $anlReady -or -not $gwReady -or -not $feReady)) {
     Start-Sleep -Seconds 2
 
     if (-not $iamReady) {
@@ -590,6 +612,14 @@ while ([DateTime]::Now -lt $timeout -and (-not $docReady -or -not $iamReady -or 
             }
         }
         catch {}
+    }
+
+    if (-not $crsReady) {
+        $conn = Get-NetTCPConnection -LocalPort 8083 -State Listen -ErrorAction SilentlyContinue
+        if ($conn) {
+            $crsReady = $true
+            Write-Host "[+] Course Management / ACD-01 (8083) is LISTENING" -ForegroundColor Green
+        }
     }
 
     if (-not $subjReady) {
@@ -717,6 +747,19 @@ while ($true) {
             "com.campx.document.DocumentApplication", "8098"
         ) -WorkingDirectory $docDir -RedirectStandardOutput "$logDir\stm-06.log" -RedirectStandardError "$logDir\stm-06.err" -WindowStyle Minimized
     } "Document Service"
+
+    # Watch Course Management Service (8083)
+    if (Test-Path "$crsDir\classpath.txt") {
+        Ensure-Service 8083 {
+            Start-Process -FilePath "java" -ArgumentList @(
+                "-Xms32m", "-Xmx96m",
+                "-Dcampx.persistence.mode=postgres",
+                "-Dcampx.internal.auth.enabled=true",
+                "-cp", "target\classes;$crsCp",
+                "com.campx.academic.course.CourseManagementApplication", "8083"
+            ) -WorkingDirectory $crsDir -RedirectStandardOutput "$logDir\acd-01.log" -RedirectStandardError "$logDir\acd-01.err" -WindowStyle Minimized
+        } "Course Management"
+    }
 
     # Watch Subject Service (8085)
     Ensure-Service 8085 {
