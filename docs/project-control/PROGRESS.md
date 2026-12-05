@@ -1,7 +1,7 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-06 (`APPROVED ACD-G-R04-01` — replacement E2E accepted; cutover held; no commit/push)
+**Updated:** 2026-12-06 (`APPROVED ACD-G-R04-01` + commit/push `7d65aed0`; cutover held)
 
 ## ACD G-R04-01 — Owner approval (06-12-2026)
 

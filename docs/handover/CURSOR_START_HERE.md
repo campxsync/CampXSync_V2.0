@@ -2,7 +2,7 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-06 (`APPROVED ACD-G-R04-01` — replacement accepted; cutover held; no commit/push)
+**Last current-state refresh:** 2026-12-06 (`APPROVED ACD-G-R04-01` + pushed `7d65aed0`; cutover held)
 
 ---
 
