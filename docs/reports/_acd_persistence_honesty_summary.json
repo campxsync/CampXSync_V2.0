@@ -1,0 +1,452 @@
+{
+  "before": {
+    "API-ready": 262,
+    "Test-verified (technical story)": 48,
+    "Partial": 163,
+    "Screen-ready": 196
+  },
+  "after": {
+    "API-ready": 120,
+    "Test-verified (technical story)": 48,
+    "Partial": 317,
+    "Screen-ready": 184
+  },
+  "perModule": {
+    "ACD-01": {
+      "API-ready": 21,
+      "Test-verified (technical story)": 3,
+      "Partial": 42
+    },
+    "ACD-02": {
+      "Partial": 55,
+      "API-ready": 10,
+      "Test-verified (technical story)": 2
+    },
+    "ACD-03": {
+      "API-ready": 64,
+      "Test-verified (technical story)": 2
+    },
+    "ACD-04": {
+      "Screen-ready": 51,
+      "Test-verified (technical story)": 2,
+      "Partial": 5,
+      "API-ready": 5
+    },
+    "ACD-05": {
+      "Screen-ready": 61,
+      "Test-verified (technical story)": 1,
+      "API-ready": 4
+    },
+    "ACD-06": {
+      "Screen-ready": 72,
+      "Partial": 7,
+      "Test-verified (technical story)": 3
+    },
+    "ACD-07": {
+      "Partial": 46,
+      "Test-verified (technical story)": 18
+    },
+    "ACD-08": {
+      "Partial": 55,
+      "API-ready": 2,
+      "Test-verified (technical story)": 8
+    },
+    "ACD-09": {
+      "Partial": 60,
+      "API-ready": 8,
+      "Test-verified (technical story)": 2
+    },
+    "ACD-10": {
+      "Test-verified (technical story)": 7,
+      "API-ready": 6,
+      "Partial": 47
+    }
+  },
+  "demotedToPartial": 142,
+  "noteAppends": 94,
+  "techFixed": [
+    {
+      "id": "ACD-04-US-038",
+      "mod": "ACD-04",
+      "name": "Support idempotent create, roster and lifecycle requests",
+      "from": "Screen-ready",
+      "to": "Partial"
+    },
+    {
+      "id": "ACD-04-US-046",
+      "mod": "ACD-04",
+      "name": "Classify and protect batch data by sensitivity level",
+      "from": "Screen-ready",
+      "to": "Partial"
+    },
+    {
+      "id": "ACD-04-US-048",
+      "mod": "ACD-04",
+      "name": "Emit structured logs with correlation context",
+      "from": "Screen-ready",
+      "to": "Partial"
+    },
+    {
+      "id": "ACD-04-US-050",
+      "mod": "ACD-04",
+      "name": "Alert on SLO-breaching and reliability signals, including roster reconciliation",
+      "from": "Screen-ready",
+      "to": "Partial"
+    },
+    {
+      "id": "ACD-04-US-051",
+      "mod": "ACD-04",
+      "name": "Apply bounded retry with exponential backoff for transient failures",
+      "from": "Screen-ready",
+      "to": "Partial"
+    },
+    {
+      "id": "ACD-06-US-029",
+      "mod": "ACD-06",
+      "name": "Expose summary freshness and support asynchronous materialization at scale",
+      "from": "Screen-ready",
+      "to": "Partial"
+    },
+    {
+      "id": "ACD-06-US-050",
+      "mod": "ACD-06",
+      "name": "Support idempotent create, mark and correct requests",
+      "from": "Screen-ready",
+      "to": "Partial"
+    },
+    {
+      "id": "ACD-06-US-062",
+      "mod": "ACD-06",
+      "name": "Classify, encrypt and protect attendance data",
+      "from": "Screen-ready",
+      "to": "Partial"
+    },
+    {
+      "id": "ACD-06-US-063",
+      "mod": "ACD-06",
+      "name": "Emit structured logs, metrics and traces",
+      "from": "Screen-ready",
+      "to": "Partial"
+    },
+    {
+      "id": "ACD-06-US-064",
+      "mod": "ACD-06",
+      "name": "Alert on reliability and drift signals",
+      "from": "Screen-ready",
+      "to": "Partial"
+    },
+    {
+      "id": "ACD-06-US-066",
+      "mod": "ACD-06",
+      "name": "Apply bounded exponential backoff to transient failures",
+      "from": "Screen-ready",
+      "to": "Partial"
+    },
+    {
+      "id": "ACD-06-US-069",
+      "mod": "ACD-06",
+      "name": "Recover from disaster with post-restore reconciliation",
+      "from": "Screen-ready",
+      "to": "Partial"
+    }
+  ],
+  "changedSample": [
+    {
+      "id": "ACD-01-US-009",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-011",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-013",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-014",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-015",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-016",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-017",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-018",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-019",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-020",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-021",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-022",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-023",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-024",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-029",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-030",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-031",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-033",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-035",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-036",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-039",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-041",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-042",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-046",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-049",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-052",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-053",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-056",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-057",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-060",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-061",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-01-US-063",
+      "mod": "ACD-01",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-02-US-001",
+      "mod": "ACD-02",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-02-US-004",
+      "mod": "ACD-02",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-02-US-006",
+      "mod": "ACD-02",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-02-US-007",
+      "mod": "ACD-02",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-02-US-008",
+      "mod": "ACD-02",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-02-US-009",
+      "mod": "ACD-02",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-02-US-010",
+      "mod": "ACD-02",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    },
+    {
+      "id": "ACD-02-US-011",
+      "mod": "ACD-02",
+      "from": "API-ready",
+      "to": "Partial",
+      "reason": "in-memory only, not persisted"
+    }
+  ],
+  "acd01KeptPg": [
+    "ACD-01-US-001",
+    "ACD-01-US-004",
+    "ACD-01-US-005",
+    "ACD-01-US-006",
+    "ACD-01-US-007",
+    "ACD-01-US-008",
+    "ACD-01-US-010",
+    "ACD-01-US-025",
+    "ACD-01-US-026",
+    "ACD-01-US-027",
+    "ACD-01-US-043",
+    "ACD-01-US-044",
+    "ACD-01-US-047",
+    "ACD-01-US-048",
+    "ACD-01-US-064"
+  ]
+}

@@ -25,9 +25,9 @@
         {
           "storyId": "ACD-01-US-049",
           "name": "Retrieve change history for a course",
-          "status": "API-ready",
+          "status": "Partial",
           "holds": true,
-          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
           "evidence": "Gateway /api/v1/courses, /api/v1/academics/courses → :8083; HodDepartmentScopeTest; PostgresHodDepartmentScopeTest"
         },
         {
@@ -36,14 +36,14 @@
           "status": "API-ready",
           "holds": true,
           "detail": "API-ready: evidence names test/repo/gateway/API",
-          "evidence": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV MongoDB wording updated 2026-12-05"
+          "evidence": "Java tests: HodDepartmentScopeTest; gateway /api/v1/courses, /api/v1/academics/courses; story CSV MongoDB wording updated 2026-12-05; PostgresCourseRepositoryTe"
         },
         {
           "storyId": "ACD-01-US-046",
           "name": "Query archived/retired courses for audit and reporting",
-          "status": "API-ready",
+          "status": "Partial",
           "holds": true,
-          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
           "evidence": "Gateway /api/v1/courses, /api/v1/academics/courses → :8083; HodDepartmentScopeTest; PostgresHodDepartmentScopeTest"
         }
       ]
@@ -56,17 +56,17 @@
         {
           "storyId": "ACD-02-US-017",
           "name": "Enforce unique semester sequence numbers within a version",
-          "status": "API-ready",
+          "status": "Partial",
           "holds": true,
-          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
           "evidence": "Gateway /api/v1/curricula, /api/v1/academics/curricula → :8084; CurriculumControllerIntegrationTest; CurriculumDomainServiceTest"
         },
         {
           "storyId": "ACD-02-US-012",
           "name": "Retrieve version history for a curriculum",
-          "status": "API-ready",
+          "status": "Partial",
           "holds": true,
-          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
           "evidence": "Gateway /api/v1/curricula, /api/v1/academics/curricula → :8084; CurriculumControllerIntegrationTest; CurriculumDomainServiceTest"
         },
         {
@@ -80,17 +80,17 @@
         {
           "storyId": "ACD-02-US-022",
           "name": "Flag mappings when a referenced subject is deactivated",
-          "status": "API-ready",
+          "status": "Partial",
           "holds": true,
-          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
           "evidence": "Gateway /api/v1/curricula, /api/v1/academics/curricula → :8084; CurriculumControllerIntegrationTest; CurriculumDomainServiceTest"
         },
         {
           "storyId": "ACD-02-US-021",
           "name": "Remove a subject-to-semester mapping",
-          "status": "API-ready",
+          "status": "Partial",
           "holds": true,
-          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
           "evidence": "Gateway /api/v1/curricula, /api/v1/academics/curricula → :8084; CurriculumControllerIntegrationTest; CurriculumDomainServiceTest"
         }
       ]
@@ -393,33 +393,33 @@
         {
           "storyId": "ACD09-US-027",
           "name": "Retrieve approved assessment context for examination execution.",
-          "status": "API-ready",
+          "status": "Partial",
           "holds": true,
-          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
           "evidence": "Gateway /api/v1/assessments, /api/v1/academics/assessments → :8091; AssessmentControllerIntegrationTest; AssessmentServiceTest"
         },
         {
           "storyId": "ACD09-US-025",
           "name": "Retrieve assessment outcome mappings.",
-          "status": "API-ready",
+          "status": "Partial",
           "holds": true,
-          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
           "evidence": "Gateway /api/v1/assessments, /api/v1/academics/assessments → :8091; AssessmentControllerIntegrationTest; AssessmentServiceTest"
         },
         {
           "storyId": "ACD09-US-058",
           "name": "Validate subject, course, curriculum and outcome references.",
-          "status": "API-ready",
+          "status": "Partial",
           "holds": true,
-          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
           "evidence": "Gateway /api/v1/assessments, /api/v1/academics/assessments → :8091; AssessmentControllerIntegrationTest; AssessmentServiceTest"
         },
         {
           "storyId": "ACD09-US-024",
           "name": "Prevent duplicate outcome mappings.",
-          "status": "API-ready",
+          "status": "Partial",
           "holds": true,
-          "detail": "API-ready: evidence names test/repo/gateway/API",
+          "detail": "Partial/HELD label matches a named gap in note/evidence",
           "evidence": "Gateway /api/v1/assessments, /api/v1/academics/assessments → :8091; AssessmentControllerIntegrationTest; AssessmentServiceTest"
         }
       ]

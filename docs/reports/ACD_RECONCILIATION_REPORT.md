@@ -1,9 +1,48 @@
 # Academic Modules Reconciliation (ACD-01 to ACD-10)
 
 **Date:** 2026-12-05  
-**Mode (this wording pass):** documents only — story CSV technology wording, reconciliation re-label, change log. No product code, migration, permission, or schema changes. Local commits only; nothing pushed.  
+**Mode:** documents only (`docs/reports/*`). No product code, migration, permission, or schema changes. Local commits only; nothing pushed.  
 **Outputs:** `docs/reports/ACD_RECONCILIATION.csv`, `docs/reports/ACD_WORDING_CHANGE_LOG.csv`, this report  
 **Allowed statuses:** Demo-verified | Screen-ready | API-ready | Test-verified (technical story) | Partial | HELD | Not built  
+
+---
+
+## Persistence (honesty pass 2026-12-05)
+
+Code evidence only (no live restart experiment this pass). Default mode when `campx.persistence.mode` / `CAMPX_PERSISTENCE_MODE` is unset is **in-memory** for Course Management; `scripts/dev/start_stack.ps1` sets `-Dcampx.persistence.mode=postgres` for services it launches.
+
+| Module | Plain-language name | Default persistence | PostgreSQL repository class? | Migrations / tables (DEV `acd.*`) | Survives process restart with data? |
+|---|---|---|---|---|---|
+| ACD-01 | Course Management | **postgres** when started via `start_stack.ps1`; otherwise **inmemory** (`CourseDomainService.getPersistenceMode`) | **Yes** — `PostgresCourseRepository` (+ `InMemoryCourseRepository` fallback). Live proof: `PostgresCourseRepositoryTest` (create/retrieve/list/update on `acd.courses`) | **Yes** — `acd.courses`, `acd.course_program_map`, `acd.course_versions`, `acd.course_prerequisites`, `acd.course_offerings` (repo uses courses + program map + HOD via `core.departments`; satellites still ConcurrentHashMap) | **Partial** — core course rows yes; accreditation/policies/documents/catalog/batch-offerings/idempotency/history **no** (maps in `CourseDomainService`) |
+| ACD-02 | Curriculum Management | In-memory only (no mode switch) | **No** `Postgres*Repository` | Tables exist unused by this service: `acd.curricula`, `acd.curriculum_versions`, `acd.curriculum_subjects` | **No** — `ConcurrentHashMap` in `CurriculumDomainService` |
+| ACD-07 | Academic Calendar | In-memory only | **No** | `acd.calendar_terms` exists; calendar/event root tables not wired | **No** — `ConcurrentHashMap` in `CalendarDomainService` |
+| ACD-08 | Learning Resources | In-memory only | **No** | **No** learning-resource tables under `acd` in DEV | **No** — maps in `ResourceDomainService` / `ResourceVersionManager` / `ResourceAccessPolicyService` |
+| ACD-09 | Assessment Mapping | In-memory only | **No** | Tables exist unused: `acd.assessment_structures`, `acd.assessment_components` | **No** — `ConcurrentHashMap` in `AssessmentDomainService` |
+
+### Estimated build size to give each in-memory module real PostgreSQL persistence (do not build)
+
+| Module | Domain entities to persist (from `*Models.java` + service maps) | Migrations (estimate) | Repository classes (estimate) |
+|---|---|---|---|
+| Curriculum Management (ACD-02) | ~8 durable: Curriculum, CurriculumVersion, CurriculumSubject, CurriculumOutcome, CurriculumPrerequisite, CurriculumHistory, IdempotencyRecord, OutboxEvent | ~3–5 (wire existing curricula* + add outcome/prerequisite/history/outbox/idempotency) | 1 primary `PostgresCurriculumRepository` (+ optional outbox/idempotency helpers) |
+| Academic Calendar (ACD-07) | ~6 durable: AcademicCalendar, CalendarTerm, CalendarEvent, CalendarHistory, IdempotencyRecord, OutboxEvent | ~3–4 (calendars + events + history/outbox; terms table may extend) | 1 `PostgresCalendarRepository` |
+| Learning Resources (ACD-08) | ~6 durable: LearningResource, ResourceVersion, ResourceAccessGrant, ResourceHistory, IdempotencyRecord, OutboxEvent | ~4–6 (**new** tables; none present in DEV `acd`) | 1–2 (`PostgresResourceRepository`, access/version) |
+| Assessment Mapping (ACD-09) | ~4 durable: AssessmentStructure, AssessmentComponent, OutcomeMapping, IdempotencyRecord (+ outbox/DLQ) | ~2–3 (wire existing assessment_* + mapping/outbox) | 1 `PostgresAssessmentRepository` |
+| Course Management satellites (ACD-01) | ~8+ maps still in-memory: accreditation, attendance/evaluation policy, documents, batch offerings, catalog, versions, prerequisites, history, idempotency | ~4–6 (wire `course_versions` / `course_prerequisites` / `course_offerings` + new policy/doc/history tables) | Extend `PostgresCourseRepository` or 2–3 satellite repos |
+
+Reconciliation effect: **142** API-ready → Partial with reason `in-memory only, not persisted` (unless `PostgresCourseRepositoryTest` whitelist for ACD-01 core course stories). **12** Screen-ready technical stories on Batch/Attendance → Partial (no named test proving those ACs).
+
+### Overall status totals — after persistence honesty
+
+| Status | After wording pass | After persistence honesty |
+|---|---|---|
+| Demo-verified | 0 | **0** |
+| Screen-ready | 196 | **184** (−12 technical mislabels) |
+| API-ready | 262 | **120** (−142 in-memory stored-data stories) |
+| Test-verified (technical story) | 48 | **48** |
+| Partial | 163 | **317** |
+| HELD | 0 | **0** |
+| Not built | 0 | **0** |
+| **Total** | 669 | **669** |
 
 ---
 
@@ -131,10 +170,10 @@ ACD-01…06 story CSVs have **no implementation-status column**. Statuses below 
 | Status | Count | Meaning in this pass |
 |---|---|---|
 | Demo-verified | **0** | No `scripts/demo/acd*.mjs` and no `docs/demos/ACD-*` headed packs found |
-| Screen-ready | **196** | Module-owned page exists (Batch / Timetable / Attendance); no headed ACD demo |
-| API-ready | **262** | Gateway + Java service + named tests; includes +19 after verified Mongo→PG wording |
-| Test-verified (technical story) | **48** | Technical story type / gateway-isolation / uniqueness style; named automated test |
-| Partial | **163** | In-memory / Mongo gap left in story text, ACD-01 satellite behaviour gaps, or **no** module `/college/*` page |
+| Screen-ready | **184** | Module-owned page exists (Batch / Timetable / Attendance); technical non-UI stories removed from Screen-ready |
+| API-ready | **120** | Gateway + Java + tests **and** durable PostgreSQL path proven (or non-stored technical API) |
+| Test-verified (technical story) | **48** | Technical story type with named automated test |
+| Partial | **317** | In-memory only (not persisted), Mongo wording left, satellite gaps, no college page, or technical Screen-ready mislabel |
 | HELD | **0** | — |
 | Not built | **0** | All ten Java services exist in the repo |
 
@@ -167,41 +206,51 @@ ACD-01…06 story CSVs have **no implementation-status column**. Statuses below 
 
 ---
 
-## Status counts by module (after wording pass)
+## Status counts by module (after persistence honesty)
 
 | Module | Demo | Screen-ready | API-ready | Test-verified | Partial | HELD | Not built | Total |
 |---|---|---|---|---|---|---|---|---|
-| ACD-01 Course Management | 0 | 0 | **53** | 3 | **10** | 0 | 0 | 66 |
-| ACD-02 Curriculum Management | 0 | 0 | 58 | 2 | 7 | 0 | 0 | 67 |
-| ACD-03 Subject Management | 0 | 0 | **64** | 2 | **0** | 0 | 0 | 66 |
-| ACD-04 Batch Management | 0 | 56 | **5** | 2 | **0** | 0 | 0 | 63 |
-| ACD-05 Timetable Management | 0 | 61 | **4** | 1 | **0** | 0 | 0 | 66 |
-| ACD-06 Attendance Management | 0 | 79 | 0 | 3 | 0 | 0 | 0 | 82 |
+| ACD-01 Course Management | 0 | 0 | **21** | 3 | **42** | 0 | 0 | 66 |
+| ACD-02 Curriculum Management | 0 | 0 | **10** | 2 | **55** | 0 | 0 | 67 |
+| ACD-03 Subject Management | 0 | 0 | 64 | 2 | 0 | 0 | 0 | 66 |
+| ACD-04 Batch Management | 0 | **51** | 5 | 2 | **5** | 0 | 0 | 63 |
+| ACD-05 Timetable Management | 0 | 61 | 4 | 1 | 0 | 0 | 0 | 66 |
+| ACD-06 Attendance Management | 0 | **72** | 0 | 3 | **7** | 0 | 0 | 82 |
 | ACD-07 Academic Calendar | 0 | 0 | 0 | 18 | 46 | 0 | 0 | 64 |
-| ACD-08 Learning Resources | 0 | 0 | 6 | 8 | 51 | 0 | 0 | 65 |
-| ACD-09 Assessment Mapping | 0 | 0 | 66 | 2 | 2 | 0 | 0 | 70 |
+| ACD-08 Learning Resources | 0 | 0 | **2** | 8 | **55** | 0 | 0 | 65 |
+| ACD-09 Assessment Mapping | 0 | 0 | **8** | 2 | **60** | 0 | 0 | 70 |
 | ACD-10 Academic Reporting and Analytics | 0 | 0 | 6 | 7 | 47 | 0 | 0 | 60 |
 
 Evidence for each story row is in `ACD_RECONCILIATION.csv` (named test class, gateway route family, and/or page route).
 
-### Before → after Partial (module)
+### Screen-ready technical stories re-labelled (Batch Management / Attendance Management)
 
-| Module | Partial before | Partial after | Notes |
+| Story ID | Module | Plain-language name | New status |
 |---|---|---|---|
-| ACD-01 | 13 | 10 | 3 verified rewords promoted; 10 behaviour gaps remain |
-| ACD-02 | 7 | 7 | In-memory; Mongo text unchanged |
-| ACD-03 | 7 | 0 | All Mongo Partial reasons were wording-only |
-| ACD-04 | 5 | 0 | All Mongo Partial reasons were wording-only |
-| ACD-05 | 4 | 0 | All Mongo Partial reasons were wording-only |
-| ACD-06 | 0 | 0 | — |
-| ACD-07 | 46 | 46 | In-memory + no `/college/calendars` |
-| ACD-08 | 51 | 51 | In-memory + no learning-resources college page |
-| ACD-09 | 2 | 2 | No-page / residual gaps |
-| ACD-10 | 47 | 47 | CSV wording updated; Partial stays (no ACD-10 college page) |
+| ACD-04-US-038 | Batch Management | Support idempotent create, roster and lifecycle requests | Partial |
+| ACD-04-US-046 | Batch Management | Classify and protect batch data by sensitivity level | Partial |
+| ACD-04-US-048 | Batch Management | Emit structured logs with correlation context | Partial |
+| ACD-04-US-050 | Batch Management | Alert on SLO-breaching and reliability signals… | Partial |
+| ACD-04-US-051 | Batch Management | Apply bounded retry with exponential backoff… | Partial |
+| ACD-06-US-029 | Attendance Management | Expose summary freshness and asynchronous materialization… | Partial |
+| ACD-06-US-050 | Attendance Management | Support idempotent create, mark and correct requests | Partial |
+| ACD-06-US-062 | Attendance Management | Classify, encrypt and protect attendance data | Partial |
+| ACD-06-US-063 | Attendance Management | Emit structured logs, metrics and traces | Partial |
+| ACD-06-US-064 | Attendance Management | Alert on reliability and drift signals | Partial |
+| ACD-06-US-066 | Attendance Management | Apply bounded exponential backoff to transient failures | Partial |
+| ACD-06-US-069 | Attendance Management | Recover from disaster with post-restore reconciliation | Partial |
+
+None had a named automated test proving the technical AC → **Partial** (not Test-verified).
+
+### Carry-over after this pass (no fix rounds)
+
+- Remaining API-ready on in-memory modules that are validation/scope/envelope (not demoted): e.g. ACD-02-US-002/003/005/…, ACD-08-US-033/042, ACD-09-US-010/017/… — treat as **upper-bound API-ready**; many still lack durable store.
+- ACD-04 API-ready technical rows from earlier wording (encrypt / metrics / DR / performance) still API-ready — not in Screen-ready fix scope; carry-over to re-label later.
+- Build PostgreSQL repos for ACD-02/07/08/09 and ACD-01 satellites (estimates above) — **not built** this pass.
 
 ---
 
-## Spot check (Task 6)
+## Spot check (re-run after persistence honesty)
 
 **Method:** Deterministic sample — sort Story IDs ascending; Mulberry32 PRNG seeded by SHA-256(`ACD-spot-2026-12-05|<module>`) first 4 bytes; draw 5 unique indices. Full sample: `docs/reports/_acd_spot_check.json`.
 
@@ -210,15 +259,13 @@ Evidence for each story row is in `ACD_RECONCILIATION.csv` (named test class, ga
 | ACD-01 Course Management | 5/5 | No (for this draw) |
 | ACD-02 Curriculum Management | 5/5 | No (for this draw) |
 | ACD-03 Subject Management | 5/5 | No (for this draw) |
-| ACD-04 Batch Management | 5/5 | **Yes (module-level caution)** — e.g. ACD-04-US-050 (SLO alerts) is Screen-ready via `/college/batches` but page cannot cover that AC; sample missed it |
+| ACD-04 Batch Management | 5/5 | No (for this draw; prior SLO Screen-ready mislabels fixed) |
 | ACD-05 Timetable Management | 5/5 | No (for this draw) |
-| ACD-06 Attendance Management | 5/5 | **Yes (module-level caution)** — e.g. ACD-06-US-062 (encrypt) and ACD-06-US-069 (disaster recovery) are Screen-ready; page evidence does not cover those ACs |
-| ACD-07 Academic Calendar | 5/5 | No (for this draw) — Partial notes correctly cite no module college page |
+| ACD-06 Attendance Management | 5/5 | No (for this draw; prior encrypt/DR Screen-ready mislabels fixed) |
+| ACD-07 Academic Calendar | 5/5 | No (for this draw) |
 | ACD-08 Learning Resources | 5/5 | No (for this draw) |
 | ACD-09 Assessment Mapping | 5/5 | No (for this draw) |
 | ACD-10 Academic Reporting and Analytics | 5/5 | No (for this draw) |
-
-**Do not fix Screen-ready over-claim in this pass** — listed as carry-over.
 
 ---
 
@@ -262,11 +309,13 @@ Other department filters on Course Management (query/body, **not** a trusted dep
 1. **Headed ACD demos** — none; blocks Demo-verified for all ten modules.
 2. **College UI gaps** — Curriculum (ACD-02), Subject (ACD-03), Calendar (ACD-07), Learning Resources (ACD-08), Assessment (ACD-09), Academic Analytics (ACD-10).
 3. **Default startup gaps** — Curriculum (8084), Batch (8086), Timetable (8087), Calendar (8089), Learning Resources (8090), Assessment (8091) not launched by `start_stack.ps1`.
-4. **Remaining Mongo wording** — ACD-02 / ACD-07 / ACD-08 / ACD-09 (in-memory services); ACD-01 US-012/028/032/034/037/038/040/045/054/058 (ConcurrentHashMap or missing tables). Do not claim PostgreSQL until repositories exist.
-5. **Screen-ready upper bound** — Batch (ACD-04) and Attendance (ACD-06) module-level Screen-ready includes technical stories a college page cannot prove (SLO/encrypt/DR examples above).
-6. **Registry accuracy** — stale ACD-01 startup note; wrong directories for Attendance and Learning Resources; CADM pages mistaken for ACD-08/ACD-10.
-7. **Gateway department header** — still absent; HOD scope is pull-from-ACD-01, not push-via-Gateway.
-8. **Stale twin CSVs** — `ACD-07_academic_calendar_user_stories.csv`, `ACD-08_learning_resources_user_stories.csv` (authoritative twins edited only).
+4. **Remaining Mongo wording** — ACD-02 / ACD-07 / ACD-08 / ACD-09 (in-memory services); ACD-01 satellite stories. Do not claim PostgreSQL until repositories exist.
+5. **PostgreSQL persistence builds** — estimates in Persistence section; not started.
+6. **Residual API-ready on in-memory modules** — validation/envelope stories still API-ready (carry-over honesty).
+7. **ACD-04 API-ready technical** — encrypt/metrics/DR/performance still API-ready from wording pass (carry-over).
+8. **Registry accuracy** — stale ACD-01 startup note; wrong directories for Attendance and Learning Resources; CADM pages mistaken for ACD-08/ACD-10.
+9. **Gateway department header** — still absent; HOD scope is pull-from-ACD-01, not push-via-Gateway.
+10. **Stale twin CSVs** — `ACD-07_academic_calendar_user_stories.csv`, `ACD-08_learning_resources_user_stories.csv`.
 
 ---
 
