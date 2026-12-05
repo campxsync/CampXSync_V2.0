@@ -288,6 +288,7 @@ public class ReverseProxyHandler implements HttpHandler {
 
             // 7b. In-memory rate limit for CADM-01…CADM-06 route groups (health already returned above).
             // Counters are per Gateway instance only — not shared across JVMs.
+            // Production keys ONLY on verified JWT identity; client X-User-Id is ignored.
             String rateGroup = GatewayRateLimiter.resolveRouteGroup(path);
             if (rateGroup != null) {
                 GatewayRateLimiter limiter = config.getRateLimiter();
@@ -675,15 +676,25 @@ public class ReverseProxyHandler implements HttpHandler {
     }
 
     /**
-     * Resolves the rate-limit subject: verified JWT user id, else trusted gateway identity header.
+     * Resolves the rate-limit subject.
+     * <p>
+     * Production / normal mode: verified JWT {@code sub} only. A client-sent
+     * {@code X-User-Id} header is never trusted for the limiter key.
+     * Explicit test persistence mode ({@code campx.persistence.mode=test}) may use
+     * {@code X-User-Id} when there is no verified JWT — that path is not reachable
+     * in production.
+     * </p>
      */
-    private static String resolveRateLimitUserId(SupabaseJwtValidator.VerifiedClaims claims, HttpExchange exchange) {
+    private String resolveRateLimitUserId(SupabaseJwtValidator.VerifiedClaims claims, HttpExchange exchange) {
         if (claims != null && claims.getUserId() != null && !claims.getUserId().trim().isEmpty()) {
             return claims.getUserId().trim();
         }
-        String headerUser = exchange.getRequestHeaders().getFirst("X-User-Id");
-        if (headerUser != null && !headerUser.trim().isEmpty()) {
-            return headerUser.trim();
+        // Test-mode-only fallback for headless rate-limit unit tests (auth often off).
+        if (GatewayConfig.isTestPersistenceMode() && !config.isInternalAuthEnabled()) {
+            String headerUser = exchange.getRequestHeaders().getFirst("X-User-Id");
+            if (headerUser != null && !headerUser.trim().isEmpty()) {
+                return headerUser.trim();
+            }
         }
         return "anon";
     }
