@@ -32,14 +32,14 @@ Wave 2 headed proofs for Campus Resources (CADM-05), Reporting (CADM-06), and Di
 | **R38** | Provisioning / Identity and Access Management Operator | `IAM_OPERATOR_EMAIL` or `PROVISIONING_EMAIL` | CADM-04-US-009 / US-049 and CADM-05/06 denial packs |
 | **R39** | Faculty Advisor (directory/resources allowlist context) | `FACULTY_ADVISOR_EMAIL` (distinct from STM `FACULTY_EMAIL` if role codes differ) | CADM-05-US-025 / CADM-06-US-012 headed denials |
 
-## Head of Department (R08) — email present, department seed incomplete
+## Head of Department (R08) — email present, department seed applied (DEV synthetic)
 
 | Item | Status | Needed for |
 |---|---|---|
-| `HOD_EMAIL=hod.campx@gmail.com` | Present in `.env.audit` | Sign-in possible |
-| Department membership / department-scope seed for that account | **Still missing / not verified** as a complete Head of Department (R08) department seed | CADM-04-US-009, US-013, US-040, US-049; CADM-02 HOD-scope stories; CADM-06 HOD withholding proofs that need a real department |
+| `HOD_EMAIL=hod.campx@gmail.com` | Present in `.env.audit` | Sign-in |
+| Department membership / department-scope seed | **Applied** — profile ↔ employee ↔ `core.departments.head_employee_id`; synthetic markers; ledger `docs/reports/HOD_R08_SEED_LEDGER.json`; scripts `scripts/dev/cadm_hod_r08_seed.{sql,mjs}` + rollback | CADM-02 / CADM-04 HOD Demo-verified proofs |
 
-Owner action: seed a Head of Department (R08) user linked to a known college department in DEV (and document the department UUID in a gitignored seed note if needed). Without that department seed, HOD-scoped headed proofs remain carry-over even though the email key exists.
+Auth account was **not** created (pre-existing). No HRM schema change. Rollback: `scripts/dev/cadm_hod_r08_seed_rollback.sql`.
 
 ## Wave 2 end check
 

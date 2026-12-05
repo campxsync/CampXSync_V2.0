@@ -2,16 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-02 (Handoff to Antigravity; await `APPROVED CADM-03-S4`; not pushed)
+**Last current-state refresh:** 2026-12-05 (HOD department-scope wiring Demo-verified for CADM-02/04; local commits only; not pushed)
 
 ---
 
 ## What to do next
 
-1. Read **`docs/HANDOFF_CURSOR_TO_ANTIGRAVITY.md`** (full Cursor → Antigravity inventory).
-2. **CADM-03 owner approval** for the CHANGES S4 slice (`APPROVED CADM-03-S4` or `CHANGES`).
-3. Next engineering job after approval: CADM-03 proof pass gaps in the handoff §6 (US-023/025/026/028/029/030/037/013).
-4. Push **not** authorized unless the owner says so.
+1. Owner review of HOD pass evidence: `docs/cadm/evidence/hod_department_scope/DEMO.md` (16/16) and `docs/reports/PENDING_RECONCILIATION.csv` Demo-verified rows.
+2. Carry-over: CADM-06 R08 report-run needs owner-approved definitions (CR-01/02/03 HELD); remaining Wave 3 items in `OWNER_DECISIONS_NEEDED.md`.
+3. Push **not** authorized unless the owner says so.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 

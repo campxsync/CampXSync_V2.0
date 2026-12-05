@@ -164,21 +164,32 @@ Documented only in `OWNER_DECISIONS_NEEDED.md`. **Delegation addendum reconcile:
 | 1A | `ff17412` = Gateway in-memory CADM route-group rate limiter (HTTP 429 + Retry-After, health exempt, per-user) | Closes CADM-05-US-029 / CADM-06-US-028 Gateway carry-over |
 | 1C / 1E / docs | `e2637a7` = Reporting BFF rejects client college id; log-leak positive control; ACD-01 in start_stack; 109-story reconciliation files | Wave 1C–1E + Wave 2/3 documentation |
 
-**Ahead of origin:** **9** commits at last count (`git rev-list --count origin/feature/java-backend-integration..HEAD`; includes small report hash/count follow-ups). **Nothing pushed.**
+**Ahead of origin:** recount after HOD wiring commits (`git rev-list --count origin/feature/java-backend-integration..HEAD`). **Nothing pushed.**
+
+### HOD department-scope pass (2026-12-05)
+
+| Item | Plain-language label | Status |
+|---|---|---|
+| ACD-01 contract | Course Management publishes Head of Department departments | Already present; consumers pull |
+| CADM-02 / CADM-04 / CADM-06 clients | User Management, Directory, Reporting ask ACD-01 with verified identity; fail closed if empty/error | Wired |
+| DEV seed | Link existing `hod.campx@gmail.com` to one real college department; mark synthetic; rollback script | Applied (`HOD_R08_SEED_LEDGER.json`) |
+| Headed 1440×900 | R08 proof for CADM-02 US-009/015/018/019/031/035/037 and CADM-04 US-013/040 | Demo-verified (`hod_department_scope` 16/16) |
+| CADM-06 report run | Real definition for HOD | Carry-over (none exists; synthetic desk open only) |
 
 ---
 
 ## Carry-over (honest remainder)
 
-1. **Owner seed personas** — `PERSONAS_TO_SEED.md` (blocks Wave 2 headed denial packs).
-2. **HOD department-scope contract** — Wave 3 §1 (CADM-02 / CADM-04 Partials).
-3. **HRM-01 / source intakes / owned attributes** — Wave 3 §2.
-4. **Rooms ownership / DECOMMISSIONED / availability** — Wave 3 §3.
-5. **First report definitions + export policy** — Wave 3 §4.
-6. **Delegation addendum owner approval phrase** — Wave 3 §5 (built; awaiting phrase).
-7. **Cross-service consumers / enforcers** — Wave 3 §6.
-8. **STM-07…10 readiness + live AV** — Wave 3 §7.
-9. **Gateway suite pre-existing order-dependent / assertion failures** — do not paper over.
+1. **Owner seed personas** — `PERSONAS_TO_SEED.md` (blocks Wave 2 headed denial packs for R02/R07/R24/R28/R34/R35/R38/R39). Head of Department (R08) department seed is done (`docs/reports/HOD_R08_SEED_LEDGER.json`).
+2. **HOD department-scope (CADM-02 / CADM-04)** — **closed this pass** (Demo-verified). Consumers pull `GET /api/v1/courses/hod-department-scope` from Course Management (ACD-01); Gateway still forwards **no** department header. Evidence: `docs/cadm/evidence/hod_department_scope/DEMO.md` (16/16).
+3. **CADM-06 Reporting positive path for R08** — **carry-over**. No owner-approved report definition (CR-01/02/03 remain HELD). Headed step only proved desk open on synthetic fixture (`CADM-06-synthetic`); do **not** claim Demo-verified for report runs.
+4. **HRM-01 / source intakes / owned attributes** — Wave 3 §2.
+5. **Rooms ownership / DECOMMISSIONED / availability** — Wave 3 §3.
+6. **First report definitions + export policy** — Wave 3 §4.
+7. **Delegation addendum owner approval phrase** — Wave 3 §5 (built; awaiting phrase).
+8. **Cross-service consumers / enforcers** — Wave 3 §6 (ACD-01 HOD scope consumers for CADM-02/04/06 wired; other modules still open).
+9. **STM-07…10 readiness + live AV** — Wave 3 §7.
+10. **Gateway suite pre-existing order-dependent / assertion failures** — do not paper over.
 
 ---
 

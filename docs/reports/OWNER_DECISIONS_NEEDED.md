@@ -8,15 +8,11 @@
 
 ## 1. Head of Department (R08) department-scope contract
 
-**Decision needed:** Who publishes the authoritative department list for a Head of Department (R08), and how does the API Gateway pass it?
+**Status (2026-12-05):** **Resolved for CADM-02 / CADM-04 Demo-verified path.** Course Management (ACD-01, :8083) owns `GET /api/v1/courses/hod-department-scope`. Gateway still forwards **no** department header — consumers pull with the caller's verified identity and fail closed. Owner approved DEV-only synthetic seed for existing `hod.campx@gmail.com` (see `HOD_R08_SEED_LEDGER.json`). CADM-02 US-009/015/018/019/031/035/037 and CADM-04 US-013/040 are Demo-verified (`docs/cadm/evidence/hod_department_scope/`).
 
-**Recommended default:** Course Management (ACD-01, port 8083) owns `GET …/hod-department-scope` (or equivalent). Gateway forwards a trusted department header derived from that contract (never from the browser). Seed one Head of Department (R08) account with a real department membership in DEV.
+**Still open (optional later):** Whether Gateway should later *push* a trusted department header (not required by current contract). CADM-06 R08 **report-run** positive path stays carry-over until owner publishes CR-01/02/03 definitions.
 
-**Unblocks:** College User Management CADM-02-US-009, US-015, US-018, US-019, US-031, US-035, US-037; Directory CADM-04-US-013, US-040.
-
-**Risk if skipped:** HOD desks stay Partial; department-scoped invites and directory findings cannot be Demo-verified without inventing scope.
-
-**Note:** Wave 1E only added ACD-01 to `start_stack.ps1`. That does **not** deliver the department-scope contract.
+**Original decision text (kept for history):** Who publishes the authoritative department list for a Head of Department (R08), and how does the API Gateway pass it? Recommended default was ACD-01 ownership + seed; Gateway header was aspirational — implemented path is **pull**, not push.
 
 ---
 

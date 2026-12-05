@@ -1,7 +1,20 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-03 (CADM-03 Owner Sign-Off & Close-Out: 41 Demo-verified, 1 Test-verified)
+**Updated:** 2026-12-05 (HOD department-scope wiring; CADM-02/04 Demo-verified; local commits; not pushed)
+
+## HOD department-scope wiring (05-12-2026)
+
+**Authorized by:** owner prompt — DEV synthetic seed for existing `hod.campx@gmail.com`; ACD-01 pull contract; local commits only.
+
+| Item | Result |
+|---|---|
+| Contract | ACD-01 `GET /api/v1/courses/hod-department-scope`; Gateway sends no department header |
+| CADM-02 / CADM-04 / CADM-06 | Pull scope with verified identity; fail closed |
+| Seed | `scripts/dev/cadm_hod_r08_seed*` + `HOD_R08_SEED_LEDGER.json` (synthetic; no Auth create; no HRM DDL) |
+| Headed 1440×900 | `docs/cadm/evidence/hod_department_scope/DEMO.md` **16/16** |
+| Demo-verified | CADM-02-US-009,015,018,019,031,035,037; CADM-04-US-013,040 |
+| Carry-over | CADM-06 R08 report-run (no owner definition; synthetic desk only) |
 
 ## CADM-03 Owner Sign-Off & Module Close-Out (03-12-2026)
 
