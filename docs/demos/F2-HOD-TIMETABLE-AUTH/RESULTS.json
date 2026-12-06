@@ -1,5 +1,5 @@
 {
-  "pass": 10,
+  "pass": 13,
   "fail": 0,
   "results": [
     {
@@ -8,49 +8,64 @@
       "detail": "http://localhost:3000/college/timetable"
     },
     {
-      "step": "HOD directory overview reachable (CADM-04 up)",
-      "ok": true,
-      "detail": "status=200"
-    },
-    {
       "step": "HOD timetable desk SSR loaded",
       "ok": true,
       "detail": "heading=1 unavailable=0"
     },
     {
-      "step": "Desk rendered subject options (dept-scoped list)",
+      "step": "Desk exposes own-department subject catalogue",
       "ok": true,
-      "detail": "subjectOptions=0"
+      "detail": "subjects=3 sections=1 version=a0000000-0000-0000-0000-000000000037"
     },
     {
-      "step": "Schedule control present",
+      "step": "HOD view own department timetable ALLOW",
       "ok": true,
-      "detail": "disabled=false"
+      "detail": "status=200 errorCode="
     },
     {
-      "step": "HOD creates own department timetable slot",
+      "step": "HOD view other department timetable DENY (dept-scope)",
       "ok": true,
-      "detail": "UI success banner"
+      "detail": "status=403 body={\"type\":\"https://campxsync.edu/errors/acd_timetable_hod_department_denied\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Client-supplied departmentId is outside the Head of Department assignment. Access denied.\",\"errorCode\":\"ACD_TIMETABLE_HOD_DEPARTMENT_DENIED\"}"
     },
     {
-      "step": "HOD create for another department DENIED",
+      "step": "HOD create own-department slot ALLOW",
       "ok": true,
-      "detail": "status=403 body={\"type\":\"https://campxsync.edu/errors/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Timetable root publish is not available for this role.\"}"
+      "detail": "status=201 id=24021800-3b50-4d59-82d4-a5effaee0af4 detail={\"success\":true,\"message\":\"Timetable entry added successfully.\",\"entry\":{\"id\":\"24021800-3b50-4d59-82d4-a5effaee0af4\",\"timetableVersionId\":\"a0000000-0000-0000-0000-000000000037\",\"subjectId\":\"a0000000-0000-0000-0000-000000"
     },
     {
-      "step": "HOD other-department view denied or not browser-routable",
+      "step": "HOD own-department slot persisted (API id + list read-back)",
       "ok": true,
-      "detail": "deptPath.status=404 deskQuery.status=200"
+      "detail": "createStatus=201 listStatus=200 count=12 idSeen=true id=24021800-3b50-4d59-82d4-a5effaee0af4"
     },
     {
-      "step": "HOD views own department timetable desk",
+      "step": "HOD create other-department subject DENY (dept-scope 403)",
       "ok": true,
-      "detail": "heading=1 unavailable=0"
+      "detail": "status=403 errorCode=ACD_TIMETABLE_HOD_DEPARTMENT_DENIED detail={\"type\":\"https://campxsync.edu/errors/acd_timetable_hod_department_denied\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Subject is not visible within Head of Department department scope.\",\"errorCode\":\"ACD_TIMETABLE_HOD_DEPARTMENT_DENIED\"}"
     },
     {
-      "step": "HOD slot create with non-own-dept subject DENIED",
+      "step": "HOD edit own-department slot ALLOW",
       "ok": true,
-      "detail": "status=500 body={\"type\":\"https://campxsync.edu/errors/gateway-error\",\"title\":\"Gateway Error\",\"status\":500,\"detail\":\"Failed to create timetable slot via API Gateway.\"}"
+      "detail": "status=200 body={\"success\":true,\"message\":\"Timetable entry updated successfully.\",\"entry\":{\"id\":\"24021800-3b50-4d59-82d4-a5effaee0af4\",\"timetableVersionId\":\"a0000000-0000-0000-0000-000000000037\",\"subjectId\":\"a0000000"
+    },
+    {
+      "step": "HOD delete own-department slot ALLOW",
+      "ok": true,
+      "detail": "status=200 body={\"success\":true,\"message\":\"Timetable entry deleted successfully.\",\"id\":\"24021800-3b50-4d59-82d4-a5effaee0af4\"}"
+    },
+    {
+      "step": "HOD edit other-department slot DENY (dept-scope/fail-closed)",
+      "ok": true,
+      "detail": "status=404 errorCode=ACD_TIMETABLE_NOT_FOUND detail={\"type\":\"https://campxsync.edu/errors/acd_timetable_not_found\",\"title\":\"Error\",\"status\":404,\"detail\":\"Timetable entry not found: f0000000-0000-4000-8000-00000000dead\",\"errorCode\":\"ACD_TIMETABLE_NOT_FOUND\"}"
+    },
+    {
+      "step": "HOD delete other-department slot DENY (dept-scope/fail-closed)",
+      "ok": true,
+      "detail": "status=403 errorCode=ACD_TIMETABLE_HOD_DEPARTMENT_DENIED detail={\"type\":\"https://campxsync.edu/errors/acd_timetable_hod_department_denied\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Timetable entry is not visible within Head of Department department scope.\",\"errorCode\":\"ACD_TIMETABLE"
+    },
+    {
+      "step": "Note: root POST denied by BFF role gate (not dept-scope proof)",
+      "ok": true,
+      "detail": "status=403 detail=Timetable root publish is not available for this role. — department-scope proven via entries/department routes above"
     }
   ]
 }

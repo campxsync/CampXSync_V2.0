@@ -1,22 +1,31 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-06 (F2 HOD department mapping + timetable authorization IMPLEMENT)
+**Updated:** 2026-12-06 (F2 corrective pass — HTTP 500→403 + CRUD matrix)
 
-## F2 — HOD Department Mapping & Timetable Authorization (06-12-2026)
+## F2 Corrective Pass — HOD Dept Auth (06-12-2026)
 
-**Authorized by:** owner F2 Closure IMPLEMENT prompt. DEV only; **no commit**; **not pushed**.
+**Authorized by:** owner F2 Post-Commit Corrective Pass IMPLEMENT. DEV only. Baseline `14a01f2a` preserved.
 
 | Item | Result |
 |---|---|
-| Overall | **PARTIAL (await owner)** — headed DEV proof **10/10 PASS** — `docs/demos/F2-HOD-TIMETABLE-AUTH/DEMO.md` |
-| CADM-04 | Authoritative resolve + `GET /api/v1/cadm/04/hod-department-scope`; fail closed missing/inactive/ambiguous |
-| Timetable (`acd09.*`) | Consumes CADM-04; HOD CRUD dept-scoped; client dept ID not trusted |
-| RBAC | Seed already grants HOD view/write/manage — `docs/reports/F2_RBAC_CROSSWALK_RECONCILIATION.md` |
-| Suites | F2 unit + CADM-04 EXIT=0; integration EXIT=0 (targeted) |
-| Headed | `node scripts/demo/f2_hod_timetable_auth_headed.mjs` — HOD desk + slot create + other-dept DENY |
-| Residual | CADM-02/06 still on legacy ACD-01 scope endpoint; no commit |
-| Next | `APPROVED F2` / `APPROVED F2 COMMIT` / `CHANGES F2: …` |
+| Overall | **PARTIAL (await owner)** — corrective headed **13/13 PASS** — `docs/demos/F2-HOD-TIMETABLE-AUTH/DEMO.md` |
+| HTTP 500 root cause | `ensureSectionFaculty` before dept gate → fixed; foreign subject now **403** `ACD_TIMETABLE_HOD_DEPARTMENT_DENIED` |
+| Dept-scope proof | Department BFF + entries APIs (not root publish role-gate) |
+| HOD CRUD matrix | Own allow / other deny verified; DB soft-delete read-back |
+| Report | `docs/reports/F2_CORRECTIVE_PASS_REPORT.md` |
+| Suites | F2 + CADM-04 + relational + `tsc` PASS |
+| Commit | Corrective changes **uncommitted**; say `APPROVED F2-CORRECTIVE COMMIT` |
+
+## F2 — HOD Department Mapping & Timetable Authorization (06-12-2026)
+
+**Authorized by:** owner F2 Closure IMPLEMENT prompt. Committed as `14a01f2a`.
+
+| Item | Result |
+|---|---|
+| Overall | **Committed baseline** — then corrective pass above |
+| CADM-04 | Authoritative resolve + `GET /api/v1/cadm/04/hod-department-scope` |
+| Residual | CADM-02/06 still on legacy ACD-01 scope endpoint |
 
 ## ACD G-R04-01 — Owner approval (06-12-2026)
 

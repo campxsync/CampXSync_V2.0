@@ -1608,10 +1608,10 @@ public class TimetableDomainService {
             throw new TimetableValidationException("Slot end time must be after start time");
         }
 
-        // Trigger compliance: ensure prerequisite section_faculty assignment exists
-        if (req.getSectionId() != null && req.getEmployeeId() != null) {
-            repository.ensureSectionFacultyAssignment(scoped, req.getSectionId(), req.getEmployeeId());
-        }
+        // F2: do NOT call ensureSectionFacultyAssignment before department scope.
+        // That side-effect previously ran first and turned FK/SQL failures into HTTP 500
+        // instead of a typed HOD department 403. PostgresTimetableRepository.saveEntry
+        // enforces CADM-04 department scope, then ensures section_faculty in the same txn.
 
         TimetableEntryEntity entry = new TimetableEntryEntity();
         entry.setTimetableVersionId(req.getTimetableVersionId());
@@ -1635,6 +1635,58 @@ public class TimetableDomainService {
             } catch (DateTimeParseException ignored) {}
         }
 
+        return repository.saveEntry(scoped, entry);
+    }
+
+    public TimetableEntryEntity updateSlotRelational(UserSecurityContext context, UUID slotId,
+                                                     CreateTimetableSlotRequest req) {
+        if (slotId == null) {
+            throw new TimetableBadRequestException("Slot id is required");
+        }
+        if (req == null) {
+            throw new IllegalArgumentException("Slot request cannot be null");
+        }
+        UserSecurityContext scoped = bindHodDepartmentScope(context);
+        TimetableEntryEntity existing = repository.findEntryById(scoped, slotId)
+                .orElseThrow(() -> new TimetableNotFoundException("Timetable entry not found: " + slotId));
+
+        LocalTime start = existing.getStartTime();
+        LocalTime end = existing.getEndTime();
+        if (req.getStartTime() != null && !req.getStartTime().trim().isEmpty()) {
+            try {
+                start = LocalTime.parse(req.getStartTime().trim());
+            } catch (DateTimeParseException e) {
+                throw new TimetableValidationException("Invalid start time: " + e.getMessage());
+            }
+        }
+        if (req.getEndTime() != null && !req.getEndTime().trim().isEmpty()) {
+            try {
+                end = LocalTime.parse(req.getEndTime().trim());
+            } catch (DateTimeParseException e) {
+                throw new TimetableValidationException("Invalid end time: " + e.getMessage());
+            }
+        }
+        if (start != null && end != null && !end.isAfter(start)) {
+            throw new TimetableValidationException("Slot end time must be after start time");
+        }
+
+        TimetableEntryEntity entry = new TimetableEntryEntity();
+        entry.setId(slotId);
+        entry.setTimetableVersionId(
+                req.getTimetableVersionId() != null ? req.getTimetableVersionId() : existing.getTimetableVersionId());
+        entry.setSectionId(req.getSectionId() != null ? req.getSectionId() : existing.getSectionId());
+        entry.setSubjectId(req.getSubjectId() != null ? req.getSubjectId() : existing.getSubjectId());
+        entry.setEmployeeId(req.getEmployeeId() != null ? req.getEmployeeId() : existing.getEmployeeId());
+        entry.setRoomId(req.getRoomId() != null ? req.getRoomId() : existing.getRoomId());
+        // dayOfWeek is primitive (defaults 0); keep existing unless the client sent schedule fields.
+        entry.setDayOfWeek(req.getStartTime() != null || req.getEndTime() != null
+                ? req.getDayOfWeek()
+                : existing.getDayOfWeek());
+        entry.setStartTime(start);
+        entry.setEndTime(end);
+        entry.setEntryType(req.getEntryType() != null ? req.getEntryType() : existing.getEntryType());
+        entry.setValidFrom(existing.getValidFrom());
+        entry.setValidTo(existing.getValidTo());
         return repository.saveEntry(scoped, entry);
     }
 

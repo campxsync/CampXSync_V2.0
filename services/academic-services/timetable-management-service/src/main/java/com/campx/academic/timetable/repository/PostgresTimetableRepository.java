@@ -406,18 +406,37 @@ public class PostgresTimetableRepository implements TimetableRepository {
         if (sectionId == null || employeeId == null) return;
 
         context.executeInTransaction(connectionManager, conn -> {
-            context.requireFacultyAllocationWrite(conn);
-            String sql = "INSERT INTO acd.section_faculty (tenant_id, section_id, employee_id, role) " +
-                    "VALUES (?, ?, ?, 'PRIMARY') " +
-                    "ON CONFLICT DO NOTHING";
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setObject(1, context.getTenantId());
-                ps.setObject(2, sectionId);
-                ps.setObject(3, employeeId);
-                ps.executeUpdate();
-            }
+            ensureSectionFacultyOnConnection(conn, context, sectionId, employeeId);
             return null;
         });
+    }
+
+    /**
+     * Same-connection section_faculty upsert. Must only run after HOD department scope is enforced.
+     */
+    private void ensureSectionFacultyOnConnection(Connection conn, UserSecurityContext context,
+                                                  UUID sectionId, UUID employeeId) throws SQLException {
+        if (sectionId == null || employeeId == null) {
+            return;
+        }
+        context.requireFacultyAllocationWrite(conn);
+        String sql = "INSERT INTO acd.section_faculty (tenant_id, section_id, employee_id, role) " +
+                "VALUES (?, ?, ?, 'PRIMARY') " +
+                "ON CONFLICT DO NOTHING";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, context.getTenantId());
+            ps.setObject(2, sectionId);
+            ps.setObject(3, employeeId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            // Fail closed as authorization/reference denial — never promote FK noise to opaque 500 for HOD probes.
+            if (context.getDepartmentId() != null) {
+                throw new TimetableForbiddenException(
+                        "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                        "Section or faculty reference is outside Head of Department department scope.");
+            }
+            throw e;
+        }
     }
 
     @Override
@@ -427,13 +446,18 @@ public class PostgresTimetableRepository implements TimetableRepository {
 
         return context.executeInTransaction(connectionManager, conn -> {
             context.requireScheduleWrite(conn);
+            // F2: department-scope authorization BEFORE any section_faculty / insert side effects.
+            // Ordering bug previously caused FK failures on foreign subject/section to surface as HTTP 500.
             enforceHodDepartmentOnEntry(conn, context, entry);
+            if (entry.getId() != null) {
+                assertHodOwnsExistingEntry(conn, context, entry.getId());
+            }
+            ensureSectionFacultyOnConnection(conn, context, entry.getSectionId(), entry.getEmployeeId());
             TimetableEntryEntity saved;
             try {
                 if (entry.getId() == null) {
                     saved = insertEntry(conn, context, entry);
                 } else {
-                    assertHodOwnsExistingEntry(conn, context, entry.getId());
                     saved = updateEntry(conn, context, entry);
                 }
             } catch (SQLException e) {
@@ -682,7 +706,7 @@ public class PostgresTimetableRepository implements TimetableRepository {
                     "sub.name as subject_name, sub.code as subject_code, " +
                     "p.display_name as faculty_name, " +
                     "sec.section_code, " +
-                    "r.room_number as room_code " +
+                    "COALESCE(r.code, r.name) as room_code " +
                     "FROM acd.timetable_entries tte " +
                     "LEFT JOIN acd.subjects sub ON sub.id = tte.subject_id AND sub.tenant_id = tte.tenant_id " +
                     "LEFT JOIN hrm.employees emp ON emp.id = tte.employee_id AND emp.tenant_id = tte.tenant_id " +

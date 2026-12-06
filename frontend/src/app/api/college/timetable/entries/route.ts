@@ -162,12 +162,22 @@ export async function POST(req: NextRequest) {
     const data = await gatewayResponse.json();
 
     if (!gatewayResponse.ok) {
+      const nested = data?.error && typeof data.error === 'object' ? data.error : {};
+      const errorCode = nested.errorCode || nested.code || data.errorCode || data.code;
+      const detail =
+        data.detail ||
+        nested.message ||
+        data.message ||
+        'Failed to create timetable slot via API Gateway.';
       return NextResponse.json(
         {
-          type: data.type || 'https://campxsync.edu/errors/gateway-error',
-          title: data.title || 'Gateway Error',
+          type: data.type || (errorCode
+            ? `https://campxsync.edu/errors/${String(errorCode).toLowerCase()}`
+            : 'https://campxsync.edu/errors/gateway-error'),
+          title: data.title || (gatewayResponse.status === 403 ? 'Forbidden' : 'Gateway Error'),
           status: gatewayResponse.status,
-          detail: data.detail || data.message || 'Failed to create timetable slot via API Gateway.',
+          detail,
+          errorCode: errorCode || undefined,
         },
         { status: gatewayResponse.status }
       );

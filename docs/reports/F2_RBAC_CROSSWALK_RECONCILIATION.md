@@ -1,71 +1,83 @@
 # F2 RBAC Crosswalk Reconciliation
 
-**Date:** 2026-12-06  
+**Date:** 2026-12-06 (re-verified for F2 corrective closure evidence)  
 **Scope:** HOD (R08) timetable CRUD + CADM-04 assignment ownership  
-**Sources:** Enterprise RBAC Matrix v3.0 §11.1; `80_seed.sql`; Part-B permission map; live Java gates
+**Sources:** Enterprise RBAC Matrix v3.0 §11.1; Part-B permission catalogue; `database/migrations/Scripts_V3.0/80_seed.sql`; live Java gates  
+**Seed invent?** **No** — keys and HOD grants pre-existed; F2 adds resource-level dept gate only
 
 ---
 
-## A. Existing RBAC crosswalk verification
+## A. Triangulation — Matrix ↔ catalogue ↔ seed
 
-| Check | Evidence | Result |
+| Artifact | HOD / ACD-09 fact | Evidence locus |
 |---|---|---|
-| Canonical HOD role | `iam.roles` seed `('HOD', 'Head of Department', 'R08', ...)` | **Exact** |
-| Gateway aliases | `HOD` / `R08` / `DEPARTMENT_HEAD` | **Exact** |
-| Matrix ACD-09 Academic Planning — HOD | **M** (Manage) | **Aligned** with write+manage grants |
-| Seed HOD `acd09.*` | `view`, `view.all`, `write`, `manage`, `review` | **Exact** in `80_seed.sql` |
-| Permission ownership | Module `acd09` Academic Planning | **Exact** |
-| CRUD coverage | view / write / write / manage | **All four covered** |
-| Department scope in matrix | Role note: “Department (assign with department_id)” | **Documented**; enforced in F2 Java |
-| Tenant/college isolation | RLS + JWT claims + CADM-04 predicates | **Preserved** |
-| Matrix vs seed consistency for HOD `acd09` | Keys present in both catalogue and grants | **Exact consistency** |
+| Enterprise Matrix §11.1 | Academic Planning (**ACD-09** keys) — HOD **M** (Manage); department-scoped note | Matrix role posture R08 |
+| Part-B / permission catalogue | Module `acd09` = Academic Planning; keys `view`, `view.all`, `view.own`, `write`, `write.own`, `manage`, `review`, `approve` | Catalogue module map (see `docs/reports/ACD_RBAC_CROSSWALK_VERIFICATION.md`) |
+| `80_seed.sql` permission catalogue | Same `acd09.*` keys inserted | Lines **66–73** |
+| `80_seed.sql` role identity | `('HOD', 'Head of Department', 'R08', 'staff', 'Department (assign with department_id)')` | Line **563** |
+| `80_seed.sql` HOD→acd09 grants | `manage`, `review`, `view`, `view.all`, `write` | Lines **1581–1585** |
+| Repo service numbering note | Timetable **service** is ACD-05 (:8087); matrix/RLS key family for timetable tables is **`acd09.*`** (Academic Planning) | `ACD_RBAC_CROSSWALK_VERIFICATION.md` §timetable dual-ID note — **keys follow matrix** |
 
-**Important:** `acd09.view` / `acd09.view.all` do **not** imply college-wide HOD access after F2. Resource-level CADM-04 department gate is independent.
+### Exact HOD `acd09` grant set (seed)
 
----
+```
+('HOD', 'acd09.manage'),
+('HOD', 'acd09.review'),
+('HOD', 'acd09.view'),
+('HOD', 'acd09.view.all'),
+('HOD', 'acd09.write'),
+```
 
-## B. Permission-to-service mapping (evidence-backed)
+| Operation | Matrix posture | Seed keys that satisfy Java gate | College-wide? |
+|---|---|---|---|
+| View | M includes view | `acd09.view` / `view.all` (+ write/manage supersets) | **No** — CADM-04 dept gate |
+| Create | M | `acd09.write` / `manage` | **No** |
+| Update | M | `acd09.write` / `manage` | **No** |
+| Delete | M | `acd09.write` / `manage` (+ soft-delete path) | **No** |
 
-| Capability | Permission family (canonical keys) | Enforcement |
-|---|---|---|
-| View timetable | `acd09.view` \| `acd09.view.all` \| `acd09.view.own` (+ write/manage/review as supersets) | Timetable `requireScheduleView` + HOD dept gate |
-| Create timetable / slots | `acd09.write` \| `acd09.manage` \| `acd09.write.own` | `requireScheduleWrite` + HOD dept gate |
-| Edit timetable / slots | `acd09.write` \| `acd09.manage` \| `acd09.write.own` | Same + existing-entry dept assert |
-| Delete timetable / slots | `acd09.manage` (delete policy) / write path for soft-delete entry | `requireScheduleWrite`/`manage` + HOD dept gate |
-| Resolve HOD department | CADM-04 assignment contract (not an `acd09` key) | CADM-04 `GET .../hod-department-scope` |
+**Not invented:** `acd09.write.own` exists in catalogue (line 73) but is **not** granted to HOD in seed — HOD uses `write`/`manage`. F2 did not add grants.
 
-No new permission keys invented.
-
----
-
-## C. Two authorization layers (F2)
-
-1. **RBAC permission** — Does the HOD hold `acd09.*` for the operation?  
-2. **Resource-level** — Does the timetable resource belong to the CADM-04 assigned department?
-
-Both must succeed. A valid CRUD permission never opens another department.
+**Important:** `acd09.view` / `acd09.view.all` do **not** imply college-wide HOD timetable access after F2. Layer-2 CADM-04 department authorization is mandatory.
 
 ---
 
-## D. Seed / matrix deltas
+## B. Two authorization layers (must both pass)
+
+1. **RBAC (Layer 1):** `UserSecurityContext.requireScheduleView|Write` → `iam.has_permission('acd09.*')`  
+2. **Resource (Layer 2):** CADM-04 `hod-department-scope` → bind `departmentId` → subject/section/entry must match
+
+Gateway aliases accepted for HOD identity: `HOD` / `R08` / `DEPARTMENT_HEAD` (and frontend bucket `hod`).
+
+---
+
+## C. D3 — Root timetable publish (documented limitation)
+
+| Item | Status |
+|---|---|
+| Decision | Root `POST /api/college/timetable` remains **platform_admin-only** BFF role gate |
+| Message | `Timetable root publish is not available for this role.` |
+| F2 proof | **Must not** be cited as department-scope evidence |
+| HOD publish path | Slot CRUD via `/api/college/timetable/entries` (+ department view BFF) under CADM-04 scope |
+
+---
+
+## D. Seed / matrix deltas applied by F2
 
 | Change | Applied? |
 |---|---|
 | New permission keys | **No** |
-| HOD grant additions | **No** (already complete) |
+| HOD grant additions/removals | **No** |
 | Unrelated role grant edits | **No** |
-| Remove `acd09.view.all` from HOD | **No** — retained for RLS draft visibility; Java dept gate constrains HOD |
 
 ---
 
-## E. Verification table
+## E. Verification table (re-check)
 
 | Verification | Expected | Actual |
 |---|---|---|
-| RBAC Matrix vs seed (HOD acd09) | Exact consistency | **PASS** |
-| HOD CRUD permissions | All four covered | **PASS** |
-| Department scope | Explicitly enforced | **PASS** (Java F2) |
-| CADM-04 mapping ownership | Documented | **PASS** |
-| ACD-09 (timetable) enforcement | Documented + tested | **PASS** (unit) |
-| Other role grants | No unintended changes | **PASS** |
-| Tenant isolation | Verified | **PASS** (predicates; live pen suite not re-run) |
+| Matrix vs catalogue vs seed (HOD acd09) | Exact consistency | **PASS** |
+| HOD CRUD permission coverage | View/create/update/delete keys present | **PASS** |
+| No college-wide HOD timetable via view.all alone | Dept gate required | **PASS** |
+| No duplicate / invented keys | None | **PASS** |
+| CADM-04 mapping not an acd09 key | Separate contract | **PASS** |
+| D3 root publish separated | Documented limitation | **PASS** |

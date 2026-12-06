@@ -2,14 +2,14 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-06 (F2 headed DEV proof 10/10 PASS — await owner approval)
+**Last current-state refresh:** 2026-12-06 (F2-CORRECTIVE approved; final evidence pack — await COMMIT phrase)
 
 ---
 
 ## What to do next
 
-1. Review F2 headed evidence: `docs/demos/F2-HOD-TIMETABLE-AUTH/DEMO.md` (+ report / RBAC reconciliation).
-2. Choose next: `APPROVED F2`, `APPROVED F2 COMMIT`, or `CHANGES F2: …`.
+1. Review `docs/reports/F2_FINAL_EVIDENCE_FOR_COMMIT.md` (RBAC + fail-closed + isolation).
+2. Commit only on `APPROVED F2-CORRECTIVE COMMIT` (no push unless asked).
 3. See `docs/prompts/NEXT_TASK.md`.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
@@ -18,16 +18,16 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 
 ## 1. Current State in 10 Bullets (context)
 
-1. **Branch:** `feature/java-backend-integration` — up to date with origin; F2 changes **uncommitted**.
-2. **F2:** CADM-04 owns HOD→dept contract; timetable consumes it; HOD CRUD dept-scoped (unit PASS).
-3. **Contract:** `GET /api/v1/cadm/04/hod-department-scope` — fail closed missing/inactive/ambiguous.
-4. **RBAC:** HOD already has `acd09.view|write|manage`; no seed invent — reconciliation doc PASS.
-5. **G-R04-01:** Replacement desks owner-approved earlier; R04 write cutover applied in prior commits.
-6. **CADM-02/06:** Still on legacy ACD-01 hod-department-scope (migrate later if owner wants).
+1. **Branch:** `feature/java-backend-integration` — baseline F2 commit `14a01f2a`; corrective delta **uncommitted**.
+2. **F2 corrective:** HTTP 500 foreign-subject create fixed → typed **403** `ACD_TIMETABLE_HOD_DEPARTMENT_DENIED`.
+3. **Dept-scope proof:** department + entries APIs (not BFF root-publish role gate).
+4. **HOD CRUD:** own allow / other deny; list read-back + soft-delete DB verified.
+5. **Contract:** CADM-04 `hod-department-scope` unchanged ownership.
+6. **CADM-02/06:** Still on legacy ACD-01 scope host (residual).
 7. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
-8. **No commit/push** for F2 without explicit owner phrase.
-9. **Headed F2:** `docs/demos/F2-HOD-TIMETABLE-AUTH/` **10 PASS / 0 FAIL** (HOD desk + slot create + denies).
-10. **Next:** `APPROVED F2` / `APPROVED F2 COMMIT`, or `CHANGES F2`.
+8. **No push** without explicit owner phrase.
+9. **Headed corrective:** `docs/demos/F2-HOD-TIMETABLE-AUTH/` **13 PASS / 0 FAIL**.
+10. **Next:** `APPROVED F2-CORRECTIVE` / `… COMMIT`, or `CHANGES F2-CORRECTIVE`.
 
 ---
 

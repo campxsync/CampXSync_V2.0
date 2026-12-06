@@ -153,7 +153,11 @@ export function TimetableGrid({
   };
 
   return (
-    <div className="space-y-6" data-testid="college-timetable-manager">
+    <div
+      className="space-y-6"
+      data-testid="college-timetable-manager"
+      data-version-id={timetableVersionId || ''}
+    >
       {/* Controls Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
@@ -270,6 +274,8 @@ export function TimetableGrid({
                     value={subjectId}
                     onChange={(e) => setSubjectId(e.target.value)}
                     required
+                    data-testid="timetable-slot-subject"
+                    name="subjectId"
                   >
                     {subjects.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -287,6 +293,8 @@ export function TimetableGrid({
                     value={employeeId}
                     onChange={(e) => setEmployeeId(e.target.value)}
                     required
+                    data-testid="timetable-slot-faculty"
+                    name="employeeId"
                   >
                     {faculty.map((f) => (
                       <option key={f.id} value={f.id}>
@@ -304,6 +312,8 @@ export function TimetableGrid({
                     value={sectionId}
                     onChange={(e) => setSectionId(e.target.value)}
                     required
+                    data-testid="timetable-slot-section"
+                    name="sectionId"
                   >
                     {sections.map((sec) => (
                       <option key={sec.id} value={sec.id}>

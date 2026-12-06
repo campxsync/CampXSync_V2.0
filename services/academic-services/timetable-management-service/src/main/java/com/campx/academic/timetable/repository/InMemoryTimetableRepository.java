@@ -1,6 +1,7 @@
 package com.campx.academic.timetable.repository;
 
 import com.campx.academic.timetable.exception.TimetableConflictException;
+import com.campx.academic.timetable.exception.TimetableForbiddenException;
 import com.campx.academic.timetable.model.*;
 import com.campx.academic.timetable.security.UserSecurityContext;
 
@@ -19,6 +20,46 @@ public class InMemoryTimetableRepository implements TimetableRepository {
     private final Map<UUID, TimetableVersionEntity> versions = new ConcurrentHashMap<>();
     private final Map<UUID, TimetableEntryEntity> entries = new ConcurrentHashMap<>();
     private final Set<String> sectionFacultyAssignments = Collections.synchronizedSet(new HashSet<>());
+    /** Optional subjectId → departmentId map for F2 HOD resource-gate unit tests. */
+    private final Map<UUID, UUID> subjectDepartments = new ConcurrentHashMap<>();
+
+    public void putSubjectDepartment(UUID subjectId, UUID departmentId) {
+        if (subjectId != null && departmentId != null) {
+            subjectDepartments.put(subjectId, departmentId);
+        }
+    }
+
+    private void enforceHodDepartmentOnEntry(UserSecurityContext context, TimetableEntryEntity entry) {
+        UUID authorizedDept = context.getDepartmentId();
+        if (authorizedDept == null) {
+            return;
+        }
+        if (entry.getSubjectId() == null) {
+            throw new TimetableForbiddenException(
+                    "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                    "Subject is required to verify Head of Department department scope.");
+        }
+        UUID subjectDept = subjectDepartments.get(entry.getSubjectId());
+        if (subjectDept == null || !authorizedDept.equals(subjectDept)) {
+            throw new TimetableForbiddenException(
+                    "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                    "Subject belongs to another department. Head of Department access denied.");
+        }
+    }
+
+    private void assertHodOwnsExistingEntry(UserSecurityContext context, UUID entryId) {
+        UUID authorizedDept = context.getDepartmentId();
+        if (authorizedDept == null || entryId == null) {
+            return;
+        }
+        TimetableEntryEntity existing = entries.get(entryId);
+        if (existing == null || existing.getDeletedAt() != null) {
+            throw new TimetableForbiddenException(
+                    "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                    "Timetable entry is not visible within Head of Department department scope.");
+        }
+        enforceHodDepartmentOnEntry(context, existing);
+    }
 
     @Override
     public TimetableEntity saveTimetable(UserSecurityContext context, TimetableEntity timetable) {
@@ -80,6 +121,13 @@ public class InMemoryTimetableRepository implements TimetableRepository {
 
     @Override
     public TimetableEntryEntity saveEntry(UserSecurityContext context, TimetableEntryEntity entry) {
+        enforceHodDepartmentOnEntry(context, entry);
+        if (entry.getId() != null) {
+            assertHodOwnsExistingEntry(context, entry.getId());
+        }
+        if (entry.getSectionId() != null && entry.getEmployeeId() != null) {
+            ensureSectionFacultyAssignment(context, entry.getSectionId(), entry.getEmployeeId());
+        }
         if (entry.getId() == null) {
             entry.setId(UUID.randomUUID());
         }
@@ -163,6 +211,7 @@ public class InMemoryTimetableRepository implements TimetableRepository {
     public boolean deleteEntry(UserSecurityContext context, UUID entryId) {
         TimetableEntryEntity e = entries.get(entryId);
         if (e != null && e.getTenantId().equals(context.getTenantId())) {
+            assertHodOwnsExistingEntry(context, entryId);
             e.setDeletedAt(OffsetDateTime.now(ZoneOffset.UTC));
             return true;
         }

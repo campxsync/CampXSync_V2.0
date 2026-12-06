@@ -1,28 +1,25 @@
 ﻿# Next Task
 
-**STATUS: F2 headed DEV proof PASS (2026-12-06). Awaiting owner approval. No F2 commit.**
+**STATUS: F2-CORRECTIVE owner-approved. Final evidence pack ready. Awaiting commit phrase. No commit/push yet.**
 
 ## Ready for owner decision
 
 | Item | Result |
 |---|---|
-| F2 implementation | Code + unit + RBAC reconciliation |
-| Headed DEV proof | **10 PASS / 0 FAIL** — `docs/demos/F2-HOD-TIMETABLE-AUTH/DEMO.md` |
-| Report | `docs/reports/F2_HOD_DEPARTMENT_TIMETABLE_AUTHORIZATION_REPORT.md` |
+| Baseline | `14a01f2a` preserved |
+| Owner | `APPROVED F2-CORRECTIVE` |
+| Final evidence | `docs/reports/F2_FINAL_EVIDENCE_FOR_COMMIT.md` |
+| RBAC crosswalk | `docs/reports/F2_RBAC_CROSSWALK_RECONCILIATION.md` (seed lines 66–73, 563, 1581–1585) |
+| Fail-closed / isolation suites | F2 **22/0/0**, CADM-04 **8/0/0** |
 | Commit / push | **Not done** |
 
 ## Suggested owner phrases
 
 | Action | Phrase |
 |---|---|
-| Accept F2 | `APPROVED F2` |
-| Accept + commit | `APPROVED F2 COMMIT` |
-| Request rework | `CHANGES F2: <feedback>` |
+| Commit corrective delta | `APPROVED F2-CORRECTIVE COMMIT` |
+| Request rework | `CHANGES F2-CORRECTIVE: <feedback>` |
 
-## Honesty notes from headed run
-
-- Own-dept slot create: UI success banner (live).
-- Other-dept root POST: BFF 403 (role gate — still DENY).
-- Foreign-subject slot: non-201 fail-closed (gateway 500 detail).
+**D3:** Root timetable publish remains BFF platform_admin role-gate — not dept-scope proof.
 
 **Do not** commit or push without explicit owner authorization.

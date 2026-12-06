@@ -38,7 +38,9 @@ public class TimetableController implements HttpHandler {
     private final TimetableDomainService domainService;
     private final RateLimiter rateLimiter;
     private final MetricsCollector metricsCollector = MetricsCollector.getInstance();
-    private final ObjectMapper objectMapper = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private final ObjectMapper objectMapper = new ObjectMapper()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+            .findAndRegisterModules(); // OffsetDateTime etc. for relational slot list (F2 read-back)
 
     public TimetableController(TimetableDomainService domainService) {
         this(domainService, new RateLimiter());
@@ -231,20 +233,8 @@ public class TimetableController implements HttpHandler {
                     }
                     CreateTimetableSlotRequest slotReq = objectMapper.readValue(requestBody, CreateTimetableSlotRequest.class);
                     TimetableEntryEntity createdEntry = domainService.createSlotRelational(secContext, slotReq);
-                    Map<String, Object> entryDto = new LinkedHashMap<>();
-                    if (createdEntry.getId() != null) entryDto.put("id", createdEntry.getId().toString());
-                    if (createdEntry.getTimetableVersionId() != null) {
-                        entryDto.put("timetableVersionId", createdEntry.getTimetableVersionId().toString());
-                    }
-                    entryDto.put("dayOfWeek", createdEntry.getDayOfWeek());
-                    entryDto.put("startTime", createdEntry.getStartTime() != null ? createdEntry.getStartTime().toString() : null);
-                    entryDto.put("endTime", createdEntry.getEndTime() != null ? createdEntry.getEndTime().toString() : null);
-                    entryDto.put("entryType", createdEntry.getEntryType());
-                    Map<String, Object> respMap = new LinkedHashMap<>();
-                    respMap.put("success", true);
-                    respMap.put("message", "Timetable entry added successfully.");
-                    respMap.put("entry", entryDto);
-                    responseJson = objectMapper.writeValueAsString(respMap);
+                    responseJson = objectMapper.writeValueAsString(buildRelationalEntryResponse(
+                            createdEntry, "Timetable entry added successfully."));
                     responseCode = 201;
                 } else if ("GET".equalsIgnoreCase(method)) {
                     String collegeIdHdr = exchange.getRequestHeaders().getFirst("X-College-Id");
@@ -260,8 +250,71 @@ public class TimetableController implements HttpHandler {
                     }
                     UUID versionId = UUID.fromString(versionIdStr.trim());
                     List<TimetableSlotResponse> slots = domainService.findSlotResponsesByVersionRelational(secContext, versionId);
-                    responseJson = objectMapper.writeValueAsString(slots);
+                    // Map to plain JSON (avoid OffsetDateTime Jackson module gaps on JDK8 classpath).
+                    List<Map<String, Object>> slotDtos = new ArrayList<>();
+                    for (TimetableSlotResponse s : slots) {
+                        Map<String, Object> row = new LinkedHashMap<>();
+                        if (s.getId() != null) row.put("id", s.getId().toString());
+                        if (s.getTimetableVersionId() != null) row.put("timetableVersionId", s.getTimetableVersionId().toString());
+                        if (s.getSubjectId() != null) row.put("subjectId", s.getSubjectId().toString());
+                        if (s.getSectionId() != null) row.put("sectionId", s.getSectionId().toString());
+                        if (s.getEmployeeId() != null) row.put("employeeId", s.getEmployeeId().toString());
+                        row.put("subjectName", s.getSubjectName());
+                        row.put("subjectCode", s.getSubjectCode());
+                        row.put("sectionCode", s.getSectionCode());
+                        row.put("facultyName", s.getFacultyName());
+                        row.put("dayOfWeek", s.getDayOfWeek());
+                        row.put("startTime", s.getStartTime());
+                        row.put("endTime", s.getEndTime());
+                        row.put("entryType", s.getEntryType());
+                        if (s.getCreatedAt() != null) row.put("createdAt", s.getCreatedAt().toString());
+                        slotDtos.add(row);
+                    }
+                    responseJson = objectMapper.writeValueAsString(slotDtos);
                     responseCode = 200;
+                } else {
+                    sendError(exchange, 405, "ACD_TIMETABLE_METHOD_NOT_ALLOWED", "Method not allowed", null, fullPath);
+                    return;
+                }
+            }
+            // 0b. Relational slot item: /entries/{slotId} (PUT update, DELETE soft-delete) — F2 HOD CRUD
+            else if (path.startsWith("/entries/") && path.length() > "/entries/".length()) {
+                String slotIdStr = path.substring("/entries/".length());
+                if (slotIdStr.endsWith("/")) {
+                    slotIdStr = slotIdStr.substring(0, slotIdStr.length() - 1);
+                }
+                if (slotIdStr.contains("/")) {
+                    sendError(exchange, 404, "ACD_TIMETABLE_NOT_FOUND", "Unknown timetable entries path", null, fullPath);
+                    return;
+                }
+                String collegeIdHdr = exchange.getRequestHeaders().getFirst("X-College-Id");
+                UserSecurityContext secContext = tryActorContext(userId, tenantId, collegeIdHdr, userRole);
+                if (secContext == null) {
+                    throw new TimetableUnauthorizedException(
+                            "Valid X-User-Id and X-Tenant-Id UUIDs are required for relational slot mutation");
+                }
+                UUID slotId = UUID.fromString(slotIdStr.trim());
+                if ("PUT".equalsIgnoreCase(method)) {
+                    CreateTimetableSlotRequest slotReq = objectMapper.readValue(requestBody, CreateTimetableSlotRequest.class);
+                    TimetableEntryEntity updated = domainService.updateSlotRelational(secContext, slotId, slotReq);
+                    responseJson = objectMapper.writeValueAsString(buildRelationalEntryResponse(
+                            updated, "Timetable entry updated successfully."));
+                    responseCode = 200;
+                } else if ("DELETE".equalsIgnoreCase(method)) {
+                    boolean deleted = domainService.deleteSlotRelational(secContext, slotId);
+                    if (!deleted) {
+                        throw new TimetableNotFoundException("Timetable entry not found: " + slotId);
+                    }
+                    Map<String, Object> respMap = new LinkedHashMap<>();
+                    respMap.put("success", true);
+                    respMap.put("message", "Timetable entry deleted successfully.");
+                    respMap.put("id", slotId.toString());
+                    responseJson = objectMapper.writeValueAsString(respMap);
+                    responseCode = 200;
+                } else if ("GET".equalsIgnoreCase(method)) {
+                    sendError(exchange, 405, "ACD_TIMETABLE_METHOD_NOT_ALLOWED",
+                            "Use GET /entries?timetableVersionId=... to list slots", null, fullPath);
+                    return;
                 } else {
                     sendError(exchange, 405, "ACD_TIMETABLE_METHOD_NOT_ALLOWED", "Method not allowed", null, fullPath);
                     return;
@@ -668,12 +721,36 @@ public class TimetableController implements HttpHandler {
         }
     }
 
+    private Map<String, Object> buildRelationalEntryResponse(TimetableEntryEntity entry, String message) {
+        Map<String, Object> entryDto = new LinkedHashMap<>();
+        if (entry.getId() != null) entryDto.put("id", entry.getId().toString());
+        if (entry.getTimetableVersionId() != null) {
+            entryDto.put("timetableVersionId", entry.getTimetableVersionId().toString());
+        }
+        if (entry.getSubjectId() != null) entryDto.put("subjectId", entry.getSubjectId().toString());
+        if (entry.getSectionId() != null) entryDto.put("sectionId", entry.getSectionId().toString());
+        entryDto.put("dayOfWeek", entry.getDayOfWeek());
+        entryDto.put("startTime", entry.getStartTime() != null ? entry.getStartTime().toString() : null);
+        entryDto.put("endTime", entry.getEndTime() != null ? entry.getEndTime().toString() : null);
+        entryDto.put("entryType", entry.getEntryType());
+        Map<String, Object> respMap = new LinkedHashMap<>();
+        respMap.put("success", true);
+        respMap.put("message", message);
+        respMap.put("entry", entryDto);
+        return respMap;
+    }
+
     private void sendError(HttpExchange exchange, int statusCode, String errorCode, String message, Object details, String path) throws IOException {
         String traceId = exchange.getResponseHeaders().getFirst("X-Trace-Id");
         if (traceId == null) traceId = "TRACE-DEFAULT";
 
         StringBuilder sb = new StringBuilder();
         sb.append("{");
+        // RFC 7807-compatible fields so BFF can surface typed authorization denials (F2).
+        sb.append("\"type\":\"https://campxsync.edu/errors/").append(escape(errorCode.toLowerCase(Locale.ROOT))).append("\",");
+        sb.append("\"title\":\"").append(statusCode == 403 ? "Forbidden" : "Error").append("\",");
+        sb.append("\"status\":").append(statusCode).append(",");
+        sb.append("\"detail\":\"").append(escape(message)).append("\",");
         sb.append("\"success\":false,");
         sb.append("\"error\":{");
         sb.append("\"code\":\"").append(escape(errorCode)).append("\",");

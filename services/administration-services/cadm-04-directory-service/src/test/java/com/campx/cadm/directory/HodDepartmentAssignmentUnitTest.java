@@ -106,4 +106,70 @@ public class HodDepartmentAssignmentUnitTest {
             assertEquals("CADM04_HOD_SCOPE_AMBIGUOUS", ex.getErrorCode());
         }
     }
+
+    @Test
+    public void crossTenantResolve_failClosedMissing() {
+        // Repository SQL predicates tenant_id + college_id + user; a foreign tenant must not resolve.
+        final UUID foreignTenant = UUID.randomUUID();
+        HodScopeAdapter adapter = new HodScopeAdapter(new HodDepartmentAssignmentRepository() {
+            @Override
+            public HodDepartmentAssignment resolve(UUID tenantId, UUID collegeId, UUID userId) {
+                if (!tenant.equals(tenantId)) {
+                    return new HodDepartmentAssignment(tenantId, collegeId, userId,
+                            Collections.<UUID>emptyList(), Collections.<UUID>emptyList(),
+                            HodDepartmentAssignment.Resolution.MISSING);
+                }
+                return new HodDepartmentAssignment(tenantId, collegeId, userId,
+                        Collections.singletonList(dept), Collections.<UUID>emptyList(),
+                        HodDepartmentAssignment.Resolution.RESOLVED);
+            }
+        });
+        Cadm04DomainService svc = new Cadm04DomainService(null, null, null, adapter);
+        CollegeScopeGuard.Scope foreign = new CollegeScopeGuard.Scope(user, foreignTenant, college, "HOD", "R08");
+        try {
+            svc.resolveHodDepartmentScope(foreign);
+            fail("Expected cross-tenant assignment resolve to fail closed");
+        } catch (HodAssignmentException ex) {
+            assertEquals("CADM04_HOD_SCOPE_MISSING", ex.getErrorCode());
+        }
+    }
+
+    @Test
+    public void crossCollegeResolve_failClosedMissing() {
+        final UUID foreignCollege = UUID.randomUUID();
+        HodScopeAdapter adapter = new HodScopeAdapter(new HodDepartmentAssignmentRepository() {
+            @Override
+            public HodDepartmentAssignment resolve(UUID tenantId, UUID collegeId, UUID userId) {
+                if (!college.equals(collegeId)) {
+                    return new HodDepartmentAssignment(tenantId, collegeId, userId,
+                            Collections.<UUID>emptyList(), Collections.<UUID>emptyList(),
+                            HodDepartmentAssignment.Resolution.MISSING);
+                }
+                return new HodDepartmentAssignment(tenantId, collegeId, userId,
+                        Collections.singletonList(dept), Collections.<UUID>emptyList(),
+                        HodDepartmentAssignment.Resolution.RESOLVED);
+            }
+        });
+        Cadm04DomainService svc = new Cadm04DomainService(null, null, null, adapter);
+        CollegeScopeGuard.Scope foreign = new CollegeScopeGuard.Scope(user, tenant, foreignCollege, "HOD", "R08");
+        try {
+            svc.resolveHodDepartmentScope(foreign);
+            fail("Expected cross-college assignment resolve to fail closed");
+        } catch (HodAssignmentException ex) {
+            assertEquals("CADM04_HOD_SCOPE_MISSING", ex.getErrorCode());
+        }
+    }
+
+    @Test
+    public void nullIdentityContext_failClosedMissing() {
+        HodDepartmentAssignment a = new HodDepartmentAssignment(
+                null, college, user, Collections.<UUID>emptyList(), Collections.<UUID>emptyList(),
+                HodDepartmentAssignment.Resolution.MISSING);
+        try {
+            a.requireSingleDepartmentId();
+            fail();
+        } catch (HodAssignmentException ex) {
+            assertEquals("CADM04_HOD_SCOPE_MISSING", ex.getErrorCode());
+        }
+    }
 }

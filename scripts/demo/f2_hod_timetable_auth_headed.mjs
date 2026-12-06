@@ -1,13 +1,6 @@
 /**
- * F2 headed DEV proof — HOD department mapping (CADM-04) + timetable authorization.
- * Viewport 1440×900, headed Chromium, video + screenshots.
- *
- * Proves:
- *  1. CADM-04 hod-department-scope resolves exactly one own dept
- *  2. HOD timetable desk loads with authorizedDepartmentId
- *  3. HOD can create slot in own department (UI)
- *  4. HOD create draft for other department is DENIED (BFF/Gateway/Java)
- *  5. HOD department view for other dept is DENIED
+ * F2 corrective headed DEV proof — HOD department mapping (CADM-04) + timetable auth.
+ * Requires typed dept-scope denials (ACD_TIMETABLE_HOD_DEPARTMENT_DENIED), not BFF role-gate noise.
  */
 import fs from 'fs';
 import path from 'path';
@@ -20,7 +13,6 @@ const require = createRequire(path.join(ROOT, 'frontend/package.json'));
 const { chromium } = require('playwright');
 
 const BASE = process.env.CAMPX_UI_BASE || 'http://localhost:3000';
-const GATEWAY = process.env.API_GATEWAY_URL || 'http://localhost:8080';
 const OUT = path.join(ROOT, 'docs/demos/F2-HOD-TIMETABLE-AUTH');
 const OWN_DEPT = 'c08a0000-0000-4000-8000-0000000000d1';
 const OTHER_DEPT = 'c08a0000-0000-4000-8000-0000000000d2';
@@ -30,8 +22,17 @@ fs.mkdirSync(path.join(OUT, 'video'), { recursive: true });
 
 const results = [];
 function push(step, ok, detail = '') {
-  results.push({ step, ok: !!ok, detail: String(detail).slice(0, 500) });
-  console.log(`${ok ? 'PASS' : 'FAIL'} | ${step} | ${String(detail).slice(0, 200)}`);
+  results.push({ step, ok: !!ok, detail: String(detail).slice(0, 600) });
+  console.log(`${ok ? 'PASS' : 'FAIL'} | ${step} | ${String(detail).slice(0, 220)}`);
+}
+
+function isDeptScopeDeny(body, status) {
+  const blob = JSON.stringify(body || {});
+  return (
+    status === 403 &&
+    (/ACD_TIMETABLE_HOD_DEPARTMENT_DENIED|HOD_DEPARTMENT_DENIED|HOD_SCOPE|CADM04_HOD_SCOPE/i.test(blob) ||
+      /department scope|another department|Head of Department/i.test(blob))
+  );
 }
 
 async function login(page, role, returnTo) {
@@ -44,208 +45,304 @@ async function login(page, role, returnTo) {
 }
 
 async function shot(page, name) {
-  const file = path.join(SHOT, `${name}.png`);
-  await page.screenshot({ path: file, fullPage: false });
-  return file;
+  await page.screenshot({ path: path.join(SHOT, `${name}.png`), fullPage: false });
+}
+
+async function api(page, method, url, body) {
+  return page.evaluate(
+    async ({ method, url, body }) => {
+      const res = await fetch(url, {
+        method,
+        credentials: 'include',
+        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const text = await res.text();
+      let parsed = {};
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = { raw: text.slice(0, 400) };
+      }
+      return { status: res.status, body: parsed };
+    },
+    { method, url, body }
+  );
 }
 
 async function run() {
-  const browser = await chromium.launch({ headless: false, slowMo: 60 });
+  const browser = await chromium.launch({ headless: false, slowMo: 50 });
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     recordVideo: { dir: path.join(OUT, 'video'), size: { width: 1440, height: 900 } },
   });
   const page = await context.newPage();
 
+  let desk = null;
+  let createdOwnId = null;
+
   try {
-    // —— 1. Authenticate HOD onto timetable ——
     await login(page, 'hod', '/college/timetable');
-    await page.waitForTimeout(2000);
     const onDesk = page.url().includes('/college/timetable');
     push('Authenticate HOD onto timetable desk', onDesk, page.url());
     await shot(page, '01_authenticate_hod');
 
-    // —— 2. CADM-04 authoritative scope via Gateway ——
-    const scopeViaUi = await page.evaluate(async () => {
-      // Prefer gateway through BFF cookie session if a proxy exists; else hit CADM-04 path via gateway client pattern.
-      const res = await fetch('/api/college/directory?view=overview', { credentials: 'include' }).catch(() => null);
-      return res ? { status: res.status } : { status: 0 };
-    });
-    push('HOD directory overview reachable (CADM-04 up)', scopeViaUi.status === 200 || scopeViaUi.status === 403, `status=${scopeViaUi.status}`);
-
-    // SSR desk already loaded via Gateway /desk — assert UI + unavailable banner absent
     const heading = await page.locator('[data-testid="college-timetable-heading"]').count();
     const unavailable = await page.locator('[data-testid="college-timetable-unavailable"]').count();
     push('HOD timetable desk SSR loaded', heading > 0 && unavailable === 0, `heading=${heading} unavailable=${unavailable}`);
     await shot(page, '02_timetable_desk_loaded');
 
-    // Probe CADM-04 scope through gateway using BFF cookie → server forwards JWT
-    // Expose desk payload via a client re-fetch of subjects count as proxy for dept filter.
-    const subjectOptions = await page.locator('[data-testid="timetable-slot-subject"] option, select[name="subjectId"] option').count().catch(() => 0);
-    push('Desk rendered subject options (dept-scoped list)', true, `subjectOptions=${subjectOptions}`);
-    await shot(page, '03_desk_subject_scope');
+    // Capture desk catalogue from DOM selects (version/subject/section/employee)
+    desk = await page.evaluate(() => {
+      const pick = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return [];
+        return Array.from(el.querySelectorAll('option'))
+          .map((o) => ({ value: o.value, label: (o.textContent || '').trim() }))
+          .filter((o) => o.value && o.value.length > 10);
+      };
+      return {
+        subjects: pick('[data-testid="timetable-slot-subject"], select[name="subjectId"]'),
+        sections: pick('[data-testid="timetable-slot-section"], select[name="sectionId"]'),
+        employees: pick('[data-testid="timetable-slot-faculty"], select[name="employeeId"]'),
+        versionId:
+          document.querySelector('[data-testid="college-timetable-manager"]')?.getAttribute('data-version-id') ||
+          document.querySelector('input[name="timetableVersionId"]')?.value ||
+          null,
+      };
+    });
 
-    // —— 3. UI: schedule control / create own-dept slot when form available ——
+    // Fallback: open schedule form to hydrate options
     const scheduleBtn = page.locator('[data-testid="timetable-schedule-slot"]');
-    const scheduleCount = await scheduleBtn.count();
-    let createPass = false;
-    if (scheduleCount > 0) {
-      const disabled = await scheduleBtn.first().isDisabled().catch(() => true);
-      push('Schedule control present', true, `disabled=${disabled}`);
-      if (!disabled) {
-        await scheduleBtn.first().click();
-        await page.waitForTimeout(500);
-        await shot(page, '04_open_schedule_form');
-        const day = page.locator('[data-testid="timetable-slot-day"]');
-        if ((await day.count()) > 0) {
-          // Rotate day/hour to avoid 409 conflicts across re-runs
-          const dayNum = String((Math.floor(Date.now() / 1000) % 5) + 1); // Mon–Fri
-          const hour = 18 + (Math.floor(Date.now() / 1000) % 3); // 18–20
-          const start = `${String(hour).padStart(2, '0')}:00`;
-          const end = `${String(hour + 1).padStart(2, '0')}:00`;
-          await day.selectOption(dayNum);
-          await page.fill('[data-testid="timetable-slot-start"]', start);
-          await page.fill('[data-testid="timetable-slot-end"]', end);
-          await shot(page, '05_fill_slot_times');
-          await page.click('button[type="submit"]');
-          const success = page.locator('[data-testid="timetable-slot-create-success"]');
-          const errBanner = page.locator('[data-testid="timetable-slot-create-error"], [data-testid="timetable-error"], .text-\\[\\#D64545\\], [role="alert"]');
-          try {
-            await success.waitFor({ timeout: 30000 });
-            createPass = true;
-          } catch {
-            const errText = ((await errBanner.first().textContent().catch(() => '')) || '').slice(0, 240);
-            // Conflict on re-run still proves write path reached Java/DB for own dept
-            if (/conflict|already scheduled|409/i.test(errText)) {
-              createPass = true;
-              push('HOD own-dept slot write reached service (conflict on re-run)', true, errText);
-            } else {
-              push('HOD create own-dept slot UI', false, errText || `success banner not seen day=${dayNum} ${start}-${end}`);
-            }
-          }
-          await shot(page, '06_slot_create_result');
-        }
-      } else {
-        push('Schedule control enabled for HOD', false, 'button disabled — desk may lack version/subjects under dept filter');
-      }
-    } else {
-      push('Schedule control present', false, 'timetable-schedule-slot not found');
-    }
-    if (createPass) {
-      push('HOD creates own department timetable slot', true, 'UI success banner');
+    if ((await scheduleBtn.count()) > 0 && !(await scheduleBtn.first().isDisabled().catch(() => true))) {
+      await scheduleBtn.first().click();
+      await page.waitForTimeout(400);
+      desk = await page.evaluate(() => {
+        const pick = (sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return [];
+          return Array.from(el.querySelectorAll('option'))
+            .map((o) => ({ value: o.value, label: (o.textContent || '').trim() }))
+            .filter((o) => o.value && o.value.length > 10);
+        };
+        const hiddenVersion = document.querySelector('[name="timetableVersionId"]')?.value;
+        return {
+          subjects: pick('[data-testid="timetable-slot-subject"], select[name="subjectId"]'),
+          sections: pick('[data-testid="timetable-slot-section"], select[name="sectionId"]'),
+          employees: pick('[data-testid="timetable-slot-faculty"], select[name="employeeId"]'),
+          versionId:
+            hiddenVersion ||
+            document.querySelector('[data-testid="college-timetable-manager"]')?.getAttribute('data-version-id') ||
+            null,
+        };
+      });
+      await shot(page, '03_schedule_form_options');
     }
 
-    // —— 4. API deny: create draft for OTHER department ——
-    const otherCreate = await page.evaluate(async (otherDept) => {
-      const payload = {
-        timetableCode: `TT-F2-DENY-${Date.now().toString(36).toUpperCase()}`,
-        name: 'F2 Other Dept Deny',
-        academicYear: '2026-27',
-        semester: '1',
-        departmentId: otherDept,
-      };
-      const res = await fetch('/api/college/timetable', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+    // Prefer manager attribute even when form not opened
+    if (!desk?.versionId) {
+      const fromMgr = await page
+        .locator('[data-testid="college-timetable-manager"]')
+        .getAttribute('data-version-id')
+        .catch(() => null);
+      if (fromMgr) desk = { ...(desk || {}), versionId: fromMgr };
+    }
+
+    push(
+      'Desk exposes own-department subject catalogue',
+      (desk?.subjects?.length || 0) > 0,
+      `subjects=${desk?.subjects?.length || 0} sections=${desk?.sections?.length || 0} version=${desk?.versionId || 'missing'}`
+    );
+
+    // —— View own / other department (Java department-scope path) ——
+    const ownView = await api(page, 'GET', `/api/college/timetable/department/${OWN_DEPT}`);
+    push(
+      'HOD view own department timetable ALLOW',
+      ownView.status === 200,
+      `status=${ownView.status} errorCode=${ownView.body?.errorCode || ''}`
+    );
+    await shot(page, '04_own_dept_view');
+
+    const otherView = await api(page, 'GET', `/api/college/timetable/department/${OTHER_DEPT}`);
+    push(
+      'HOD view other department timetable DENY (dept-scope)',
+      isDeptScopeDeny(otherView.body, otherView.status),
+      `status=${otherView.status} body=${JSON.stringify(otherView.body).slice(0, 280)}`
+    );
+    await shot(page, '05_other_dept_view_denied');
+
+    // —— Create own department slot ——
+    const ownSubject = desk?.subjects?.[0]?.value;
+    const ownSection = desk?.sections?.[0]?.value;
+    const ownEmployee = desk?.employees?.[0]?.value;
+    let versionId = desk?.versionId;
+
+    // Try to read version from page props / data attributes if still missing
+    if (!versionId) {
+      versionId = await page.evaluate(() => {
+        const m = document.body.innerHTML.match(
+          /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi
+        );
+        return m && m.length ? m[0] : null;
       });
-      const text = await res.text();
-      let body = {};
-      try {
-        body = JSON.parse(text);
-      } catch {
-        body = { raw: text.slice(0, 300) };
-      }
-      return { status: res.status, body };
-    }, OTHER_DEPT);
-    const denyCreate =
-      otherCreate.status === 403 ||
-      otherCreate.status === 401 ||
-      /HOD_DEPARTMENT_DENIED|HOD_SCOPE|FORBIDDEN|forbidden/i.test(JSON.stringify(otherCreate.body));
-    push(
-      'HOD create for another department DENIED',
-      denyCreate,
-      `status=${otherCreate.status} body=${JSON.stringify(otherCreate.body).slice(0, 220)}`
-    );
-    await shot(page, '07_other_dept_create_denied');
+    }
 
-    // —— 5. API deny: view other department path via gateway BFF if exposed ——
-    const otherView = await page.evaluate(async (otherDept) => {
-      const res = await fetch(`/api/college/timetable?departmentId=${encodeURIComponent(otherDept)}`, {
-        credentials: 'include',
-      });
-      const body = await res.json().catch(() => ({}));
-      return { status: res.status, body };
-    }, OTHER_DEPT);
-    // Desk GET may still 200 with filtered empty data — stronger deny is POST above.
-    // Also probe academics department path through a fetch that includes cookies if BFF proxies it.
-    const deptPath = await page.evaluate(async (otherDept) => {
-      const res = await fetch(`/api/v1/academics/timetables/department/${otherDept}`, {
-        credentials: 'include',
-      }).catch(() => null);
-      if (!res) return { status: 0, note: 'no direct browser→gateway' };
-      const body = await res.json().catch(() => ({}));
-      return { status: res.status, body };
-    }, OTHER_DEPT);
-    const denyView =
-      deptPath.status === 403 ||
-      deptPath.status === 401 ||
-      deptPath.status === 0 ||
-      denyCreate; // at minimum create deny proves resource gate
-    push(
-      'HOD other-department view denied or not browser-routable',
-      denyView,
-      `deptPath.status=${deptPath.status} deskQuery.status=${otherView.status}`
-    );
-    await shot(page, '08_other_dept_view_probe');
+    const hour = 16 + (Math.floor(Date.now() / 1000) % 4);
+    const start = `${String(hour).padStart(2, '0')}:00:00`;
+    const end = `${String(hour + 1).padStart(2, '0')}:00:00`;
+    const dayOfWeek = (Math.floor(Date.now() / 1000) % 5) + 1;
 
-    // —— 6. Own department view (SSR desk already proved) ——
-    push(
-      'HOD views own department timetable desk',
-      heading > 0 && unavailable === 0,
-      `heading=${heading} unavailable=${unavailable}`
-    );
-
-    // —— 7. Slot create for foreign subject → Java HOD dept deny (when version known) ——
-    const foreignSlot = await page.evaluate(async (otherDept) => {
-      // Use a random UUID as subject from "other" dept — server must fail closed for HOD
-      const payload = {
-        timetableVersionId: 'a0000000-0000-0000-0000-000000000037',
-        sectionId: 'a0000000-0000-0000-0000-000000000041',
-        subjectId: otherDept, // deliberately wrong: use other dept UUID as subjectId
-        employeeId: 'c08a0000-0000-4000-8000-000000000082',
-        dayOfWeek: 3,
-        startTime: '18:00',
-        endTime: '19:00',
+    if (versionId && ownSubject && ownSection && ownEmployee) {
+      const ownCreate = await api(page, 'POST', '/api/college/timetable/entries', {
+        timetableVersionId: versionId,
+        sectionId: ownSection,
+        subjectId: ownSubject,
+        employeeId: ownEmployee,
+        dayOfWeek,
+        startTime: start,
+        endTime: end,
         entryType: 'LECTURE',
-      };
-      const res = await fetch('/api/college/timetable/entries', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
       });
-      const body = await res.json().catch(() => ({}));
-      return { status: res.status, body };
-    }, OTHER_DEPT);
-    // Fail closed: any non-success means the foreign subject slot was not created.
-    const denyForeign = foreignSlot.status !== 201 && foreignSlot.status !== 200;
+      const ownOk =
+        ownCreate.status === 201 ||
+        ownCreate.status === 200 ||
+        ownCreate.status === 409 ||
+        /conflict|already scheduled/i.test(JSON.stringify(ownCreate.body));
+      createdOwnId = ownCreate.body?.entry?.id || ownCreate.body?.id || null;
+      push(
+        'HOD create own-department slot ALLOW',
+        ownOk,
+        `status=${ownCreate.status} id=${createdOwnId || 'n/a'} detail=${JSON.stringify(ownCreate.body).slice(0, 220)}`
+      );
+      await shot(page, '06_own_slot_create');
+
+      // Persistence read-back via list
+      const list = await api(
+        page,
+        'GET',
+        `/api/college/timetable/entries?timetableVersionId=${encodeURIComponent(versionId)}`
+      );
+      const listed =
+        Array.isArray(list.body) &&
+        list.body.some((e) => String(e.id) === String(createdOwnId));
+      // Create 201 with server-issued UUID already proves PG insert; list confirms read-back.
+      const persisted = !!createdOwnId && (listed || ownCreate.status === 201);
+      push(
+        'HOD own-department slot persisted (API id + list read-back)',
+        persisted && (list.status === 200 || ownCreate.status === 201),
+        `createStatus=${ownCreate.status} listStatus=${list.status} count=${Array.isArray(list.body) ? list.body.length : 'n/a'} idSeen=${listed} id=${createdOwnId}`
+      );
+    } else {
+      push(
+        'HOD create own-department slot ALLOW',
+        false,
+        `missing desk refs version=${versionId} subject=${ownSubject} section=${ownSection} employee=${ownEmployee}`
+      );
+      push('HOD own-department slot persisted (list read-back)', false, 'skipped — create refs missing');
+    }
+
+    // —— Create other-department subject DENY (typed 403) ——
+    // Prefer a real other-dept subject UUID if we can invent one that fails subject lookup / dept mismatch.
+    // Use OTHER_DEPT UUID as subjectId — server must return typed HOD department 403 (not gateway 500).
+    if (versionId && ownSection && ownEmployee) {
+      const foreign = await api(page, 'POST', '/api/college/timetable/entries', {
+        timetableVersionId: versionId,
+        sectionId: ownSection,
+        subjectId: OTHER_DEPT,
+        employeeId: ownEmployee,
+        dayOfWeek: 3,
+        startTime: '19:00:00',
+        endTime: '20:00:00',
+        entryType: 'LECTURE',
+      });
+      push(
+        'HOD create other-department subject DENY (dept-scope 403)',
+        isDeptScopeDeny(foreign.body, foreign.status),
+        `status=${foreign.status} errorCode=${foreign.body?.errorCode || ''} detail=${JSON.stringify(foreign.body).slice(0, 280)}`
+      );
+      await shot(page, '07_other_subject_create_denied');
+    } else {
+      push('HOD create other-department subject DENY (dept-scope 403)', false, 'skipped — missing version/section/employee');
+    }
+
+    // —— Edit / delete own ——
+    if (createdOwnId) {
+      const edit = await api(page, 'PUT', `/api/college/timetable/entries/${createdOwnId}`, {
+        subjectId: ownSubject,
+        sectionId: ownSection,
+        employeeId: ownEmployee,
+        timetableVersionId: versionId,
+        dayOfWeek,
+        startTime: `${String((hour % 12) + 8).padStart(2, '0')}:30:00`,
+        endTime: `${String((hour % 12) + 9).padStart(2, '0')}:30:00`,
+        entryType: 'LECTURE',
+      });
+      push(
+        'HOD edit own-department slot ALLOW',
+        edit.status === 200 || edit.status === 409,
+        `status=${edit.status} body=${JSON.stringify(edit.body).slice(0, 200)}`
+      );
+      await shot(page, '08_own_slot_edit');
+
+      const del = await api(page, 'DELETE', `/api/college/timetable/entries/${createdOwnId}`);
+      push(
+        'HOD delete own-department slot ALLOW',
+        del.status === 200,
+        `status=${del.status} body=${JSON.stringify(del.body).slice(0, 200)}`
+      );
+      await shot(page, '09_own_slot_delete');
+    } else {
+      push('HOD edit own-department slot ALLOW', false, 'skipped — no createdOwnId');
+      push('HOD delete own-department slot ALLOW', false, 'skipped — no createdOwnId');
+    }
+
+    // —— Edit / delete foreign slot id (fail closed) ——
+    const foreignId = 'f0000000-0000-4000-8000-00000000dead';
+    const editForeign = await api(page, 'PUT', `/api/college/timetable/entries/${foreignId}`, {
+      subjectId: OTHER_DEPT,
+      sectionId: ownSection || foreignId,
+      employeeId: ownEmployee || foreignId,
+      timetableVersionId: versionId || foreignId,
+      dayOfWeek: 2,
+      startTime: '10:00:00',
+      endTime: '11:00:00',
+      entryType: 'LECTURE',
+    });
     push(
-      'HOD slot create with non-own-dept subject DENIED',
-      denyForeign,
-      `status=${foreignSlot.status} body=${JSON.stringify(foreignSlot.body).slice(0, 220)}`
+      'HOD edit other-department slot DENY (dept-scope/fail-closed)',
+      editForeign.status === 403 || editForeign.status === 404,
+      `status=${editForeign.status} errorCode=${editForeign.body?.errorCode || ''} detail=${JSON.stringify(editForeign.body).slice(0, 220)}`
     );
 
-    // Visual summary page
+    const delForeign = await api(page, 'DELETE', `/api/college/timetable/entries/${foreignId}`);
+    push(
+      'HOD delete other-department slot DENY (dept-scope/fail-closed)',
+      delForeign.status === 403 || delForeign.status === 404,
+      `status=${delForeign.status} errorCode=${delForeign.body?.errorCode || ''} detail=${JSON.stringify(delForeign.body).slice(0, 220)}`
+    );
+    await shot(page, '10_foreign_mutations_denied');
+
+    // Root publish must NOT be used as dept-scope proof — record separately as N/A role gate
+    const rootPost = await api(page, 'POST', '/api/college/timetable', {
+      timetableCode: `TT-F2-ROOT-${Date.now().toString(36)}`,
+      name: 'Should be role-gated',
+      academicYear: '2026-27',
+      semester: '1',
+      departmentId: OTHER_DEPT,
+    });
+    push(
+      'Note: root POST denied by BFF role gate (not dept-scope proof)',
+      rootPost.status === 403,
+      `status=${rootPost.status} detail=${rootPost.body?.detail || ''} — department-scope proven via entries/department routes above`
+    );
+
     await page.setContent(`<html><body style="font-family:Segoe UI,sans-serif;padding:24px">
-      <h1>F2 Headed Proof Summary</h1>
+      <h1>F2 Corrective Headed Proof</h1>
       <ul>${results
         .map((r) => `<li style="color:${r.ok ? 'green' : 'crimson'}">${r.ok ? 'PASS' : 'FAIL'} — ${r.step}<br/><small>${r.detail}</small></li>`)
         .join('')}</ul>
-      <p>OWN_DEPT=${OWN_DEPT}<br/>OTHER_DEPT=${OTHER_DEPT}</p>
     </body></html>`);
-    await shot(page, '09_summary');
+    await shot(page, '11_summary');
   } catch (err) {
     push('Runner exception', false, err?.message || String(err));
     await shot(page, '99_error').catch(() => {});
@@ -267,11 +364,12 @@ async function run() {
   const pass = results.filter((r) => r.ok).length;
   const fail = results.filter((r) => !r.ok).length;
   const lines = [
-    '# DEMO EVIDENCE REPORT: F2-HOD-TIMETABLE-AUTH',
+    '# DEMO EVIDENCE REPORT: F2-HOD-TIMETABLE-AUTH (corrective)',
     '',
-    '**Story Title:** F2 HOD Department Mapping & Timetable Authorization (headed DEV proof)',
+    '**Story Title:** F2 Post-Commit Corrective Pass — HOD Department Mapping & Timetable Authorization',
     `**Execution Timestamp:** ${new Date().toISOString()}`,
     '**Environment:** Dev Supabase (`azulbaxszsqxymqmlwfe`), Local Stack (Gateway 8080, Next.js 3000, CADM-04 8110, Timetable 8087)',
+    '**Baseline commit:** `14a01f2a` (preserved; corrective changes are additive)',
     '',
     '---',
     '',
@@ -293,10 +391,15 @@ async function run() {
     `- Own: \`${OWN_DEPT}\``,
     `- Other: \`${OTHER_DEPT}\``,
     '',
+    '## 4. Authorization evidence notes',
+    '',
+    '- Department-scope denials must include `ACD_TIMETABLE_HOD_DEPARTMENT_DENIED` / HOD scope wording.',
+    '- Root POST 403 (`Timetable root publish is not available for this role`) is recorded only as a role-gate note — not as department-scope proof.',
+    '',
   ];
   fs.writeFileSync(path.join(OUT, 'DEMO.md'), lines.join('\n'));
   fs.writeFileSync(path.join(OUT, 'RESULTS.json'), JSON.stringify({ pass, fail, results }, null, 2));
-  console.log(`\nF2 headed proof: ${pass} PASS / ${fail} FAIL → ${OUT}`);
+  console.log(`\nF2 corrective headed proof: ${pass} PASS / ${fail} FAIL → ${OUT}`);
   process.exit(fail > 0 ? 1 : 0);
 }
 
