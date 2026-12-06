@@ -9,6 +9,9 @@ import com.campx.academic.timetable.port.StudentBatchMembershipPort;
 import com.campx.academic.timetable.repository.InMemoryTimetableRepository;
 import com.campx.academic.timetable.repository.PostgresTimetableRepository;
 import com.campx.academic.timetable.repository.TimetableRepository;
+import com.campx.academic.timetable.scope.HodDepartmentAuthorization;
+import com.campx.academic.timetable.scope.HodDepartmentScopeClient;
+import com.campx.academic.timetable.scope.HttpCadm04HodDepartmentScopeClient;
 import com.campx.academic.timetable.security.UserSecurityContext;
 import com.campx.logger.CampXLogger;
 import com.campx.logger.CampXLoggerFactory;
@@ -33,6 +36,7 @@ public class TimetableDomainService {
 
     private TimetableRepository repository;
     private StudentBatchMembershipPort studentBatchMembershipPort;
+    private HodDepartmentAuthorization hodDepartmentAuthorization;
 
     public TimetableRepository getRepository() {
         return repository;
@@ -50,6 +54,20 @@ public class TimetableDomainService {
         this.studentBatchMembershipPort = studentBatchMembershipPort != null
                 ? studentBatchMembershipPort
                 : new FakeStudentBatchMembershipPort();
+    }
+
+    public HodDepartmentAuthorization getHodDepartmentAuthorization() {
+        return hodDepartmentAuthorization;
+    }
+
+    public void setHodDepartmentAuthorization(HodDepartmentAuthorization hodDepartmentAuthorization) {
+        this.hodDepartmentAuthorization = hodDepartmentAuthorization != null
+                ? hodDepartmentAuthorization
+                : new HodDepartmentAuthorization(new HttpCadm04HodDepartmentScopeClient());
+    }
+
+    public void setHodDepartmentScopeClient(HodDepartmentScopeClient client) {
+        this.hodDepartmentAuthorization = new HodDepartmentAuthorization(client);
     }
 
     // =========================================================================
@@ -157,7 +175,31 @@ public class TimetableDomainService {
         this.studentBatchMembershipPort = membershipPort != null
                 ? membershipPort
                 : new FakeStudentBatchMembershipPort();
+        this.hodDepartmentAuthorization = new HodDepartmentAuthorization(new HttpCadm04HodDepartmentScopeClient());
         seedDefaults();
+    }
+
+    /**
+     * F2: For HOD/R08, bind CADM-04 authoritative department (fail closed). Other roles unchanged.
+     * Never binds a client-supplied department id.
+     */
+    public UserSecurityContext bindHodDepartmentScope(UserSecurityContext context) {
+        if (context == null) {
+            throw new TimetableForbiddenException("Missing security context");
+        }
+        if (!HodDepartmentAuthorization.isHodRole(context.getRole())) {
+            return context;
+        }
+        if (context.getDepartmentId() != null) {
+            return context;
+        }
+        UUID authorized = hodDepartmentAuthorization.resolveAuthorizedDepartmentOrNull(context);
+        if (authorized == null) {
+            throw new TimetableForbiddenException(
+                    "ACD_TIMETABLE_HOD_SCOPE_MISSING",
+                    "Head of Department assignment could not be resolved. Access fails closed.");
+        }
+        return context.withDepartment(authorized);
     }
 
     /**
@@ -203,6 +245,11 @@ public class TimetableDomainService {
     // =========================================================================
 
     public Timetable createDraft(CreateTimetableRequest req, String tenantId, String userId) {
+        return createDraft(req, tenantId, userId, null);
+    }
+
+    public Timetable createDraft(CreateTimetableRequest req, String tenantId, String userId,
+                                 UserSecurityContext actorContext) {
         if (req == null) {
             throw new TimetableBadRequestException("Timetable creation payload is required");
         }
@@ -217,6 +264,25 @@ public class TimetableDomainService {
         }
         if (req.departmentId == null || req.departmentId.trim().isEmpty()) {
             throw new TimetableBadRequestException("departmentId is required");
+        }
+
+        if (actorContext != null && HodDepartmentAuthorization.isHodRole(actorContext.getRole())) {
+            UserSecurityContext scoped = bindHodDepartmentScope(actorContext);
+            UUID authorized = scoped.getDepartmentId();
+            UUID clientDept;
+            try {
+                clientDept = UUID.fromString(req.departmentId.trim());
+            } catch (IllegalArgumentException ex) {
+                throw new TimetableForbiddenException(
+                        "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                        "Client-supplied departmentId is invalid for Head of Department create.");
+            }
+            hodDepartmentAuthorization.assertClientDepartmentNotTrusted(authorized, clientDept);
+            if (!authorized.equals(clientDept)) {
+                throw new TimetableForbiddenException(
+                        "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                        "Cannot create timetable for another department.");
+            }
         }
 
         // Duplicate code check within tenant
@@ -284,6 +350,11 @@ public class TimetableDomainService {
     }
 
     public Timetable updateDraftMetadata(String id, UpdateTimetableRequest req, String tenantId, String userId) {
+        return updateDraftMetadata(id, req, tenantId, userId, null);
+    }
+
+    public Timetable updateDraftMetadata(String id, UpdateTimetableRequest req, String tenantId, String userId,
+                                         UserSecurityContext actorContext) {
         Timetable tt = getTimetableOrThrow(id, tenantId);
 
         // Immutable check (BR-05, Story 2)
@@ -294,6 +365,34 @@ public class TimetableDomainService {
         // Optimistic concurrency check (BR-10, Story 35)
         if (req.version != null && !req.version.equals(tt.getVersion())) {
             throw new TimetableStaleVersionException("Stale timetable version. Current version: " + tt.getVersion() + ", submitted: " + req.version);
+        }
+
+        if (actorContext != null && HodDepartmentAuthorization.isHodRole(actorContext.getRole())) {
+            UserSecurityContext scoped = bindHodDepartmentScope(actorContext);
+            UUID authorized = scoped.getDepartmentId();
+            if (tt.getDepartmentId() != null) {
+                try {
+                    UUID existing = UUID.fromString(tt.getDepartmentId().trim());
+                    hodDepartmentAuthorization.assertClientDepartmentNotTrusted(authorized, existing);
+                } catch (IllegalArgumentException ignored) {
+                    // Non-UUID sandbox department codes in unit tests — require exact string match
+                    if (!authorized.toString().equalsIgnoreCase(tt.getDepartmentId().trim())) {
+                        throw new TimetableForbiddenException(
+                                "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                                "Cannot edit another department's timetable.");
+                    }
+                }
+            }
+            if (req.departmentId != null) {
+                try {
+                    UUID clientDept = UUID.fromString(req.departmentId.trim());
+                    hodDepartmentAuthorization.assertClientDepartmentNotTrusted(authorized, clientDept);
+                } catch (IllegalArgumentException ex) {
+                    throw new TimetableForbiddenException(
+                            "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                            "Client-supplied departmentId is invalid for Head of Department edit.");
+                }
+            }
         }
 
         if (req.name != null && !req.name.trim().isEmpty()) {
@@ -332,7 +431,28 @@ public class TimetableDomainService {
     }
 
     public void deleteDraft(String id, String tenantId, String userId) {
+        deleteDraft(id, tenantId, userId, null);
+    }
+
+    public void deleteDraft(String id, String tenantId, String userId, UserSecurityContext actorContext) {
         Timetable tt = getTimetableOrThrow(id, tenantId);
+
+        if (actorContext != null && HodDepartmentAuthorization.isHodRole(actorContext.getRole())) {
+            UserSecurityContext scoped = bindHodDepartmentScope(actorContext);
+            UUID authorized = scoped.getDepartmentId();
+            if (tt.getDepartmentId() != null) {
+                try {
+                    UUID existing = UUID.fromString(tt.getDepartmentId().trim());
+                    hodDepartmentAuthorization.assertClientDepartmentNotTrusted(authorized, existing);
+                } catch (IllegalArgumentException ex) {
+                    if (!authorized.toString().equalsIgnoreCase(tt.getDepartmentId().trim())) {
+                        throw new TimetableForbiddenException(
+                                "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                                "Cannot delete another department's timetable.");
+                    }
+                }
+            }
+        }
 
         // Story 4: Soft delete if draft and has NEVER been published
         for (TimetableVersion v : timetableVersions.values()) {
@@ -1437,7 +1557,8 @@ public class TimetableDomainService {
         if (timetable.getTermId() == null) {
             throw new TimetableValidationException("Term ID is required");
         }
-        return repository.saveTimetable(context, timetable);
+        UserSecurityContext scoped = bindHodDepartmentScope(context);
+        return repository.saveTimetable(scoped, timetable);
     }
 
     public Optional<TimetableEntity> findTimetableByIdRelational(UserSecurityContext context, UUID timetableId) {
@@ -1472,6 +1593,8 @@ public class TimetableDomainService {
             throw new TimetableValidationException("Start time and end time are required");
         }
 
+        UserSecurityContext scoped = bindHodDepartmentScope(context);
+
         LocalTime start;
         LocalTime end;
         try {
@@ -1487,7 +1610,7 @@ public class TimetableDomainService {
 
         // Trigger compliance: ensure prerequisite section_faculty assignment exists
         if (req.getSectionId() != null && req.getEmployeeId() != null) {
-            repository.ensureSectionFacultyAssignment(context, req.getSectionId(), req.getEmployeeId());
+            repository.ensureSectionFacultyAssignment(scoped, req.getSectionId(), req.getEmployeeId());
         }
 
         TimetableEntryEntity entry = new TimetableEntryEntity();
@@ -1512,23 +1635,48 @@ public class TimetableDomainService {
             } catch (DateTimeParseException ignored) {}
         }
 
-        return repository.saveEntry(context, entry);
+        return repository.saveEntry(scoped, entry);
     }
 
     public List<TimetableSlotResponse> findSlotResponsesByVersionRelational(UserSecurityContext context, UUID versionId) {
-        return repository.findSlotResponsesByVersionId(context, versionId);
+        UserSecurityContext scoped = bindHodDepartmentScope(context);
+        return repository.findSlotResponsesByVersionId(scoped, versionId);
     }
 
     public Map<String, Object> loadCollegeDeskRelational(UserSecurityContext context) {
-        return repository.loadCollegeDesk(context);
+        UserSecurityContext scoped = bindHodDepartmentScope(context);
+        return repository.loadCollegeDesk(scoped);
     }
 
     public List<TimetableEntryEntity> findEntriesByVersionRelational(UserSecurityContext context, UUID versionId) {
-        return repository.findEntriesByVersionId(context, versionId);
+        UserSecurityContext scoped = bindHodDepartmentScope(context);
+        return repository.findEntriesByVersionId(scoped, versionId);
     }
 
     public boolean deleteSlotRelational(UserSecurityContext context, UUID slotId) {
-        return repository.deleteEntry(context, slotId);
+        UserSecurityContext scoped = bindHodDepartmentScope(context);
+        return repository.deleteEntry(scoped, slotId);
+    }
+
+    /**
+     * F2: HOD department timetable view — client departmentId must match CADM-04 assignment.
+     */
+    public List<Timetable> getDepartmentTimetablesScoped(String departmentId, String tenantId,
+                                                        UserSecurityContext actorContext) {
+        if (actorContext != null && HodDepartmentAuthorization.isHodRole(actorContext.getRole())) {
+            UserSecurityContext scoped = bindHodDepartmentScope(actorContext);
+            UUID authorized = scoped.getDepartmentId();
+            UUID clientDept;
+            try {
+                clientDept = UUID.fromString(departmentId.trim());
+            } catch (Exception ex) {
+                throw new TimetableForbiddenException(
+                        "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                        "Client-supplied departmentId is invalid.");
+            }
+            hodDepartmentAuthorization.assertClientDepartmentNotTrusted(authorized, clientDept);
+        }
+        return getDepartmentTimetables(departmentId, tenantId);
     }
 
     public static class MapBuilder {

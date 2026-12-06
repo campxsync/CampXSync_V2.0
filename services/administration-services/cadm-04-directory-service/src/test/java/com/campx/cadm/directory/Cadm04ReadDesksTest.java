@@ -65,17 +65,29 @@ public class Cadm04ReadDesksTest {
     }
 
     @Test
-    public void hodFailsClosedWhenScopeEndpointUnavailable() {
+    public void hodFailsClosedWhenAssignmentMissing() {
+        HodScopeAdapter missingHod = new HodScopeAdapter(
+                new com.campx.cadm.directory.assignment.HodDepartmentAssignmentRepository() {
+                    @Override
+                    public com.campx.cadm.directory.assignment.HodDepartmentAssignment resolve(
+                            UUID tenantId, UUID collegeId, UUID userId) {
+                        return new com.campx.cadm.directory.assignment.HodDepartmentAssignment(
+                                tenantId, collegeId, userId,
+                                java.util.Collections.<UUID>emptyList(),
+                                java.util.Collections.<UUID>emptyList(),
+                                com.campx.cadm.directory.assignment.HodDepartmentAssignment.Resolution.MISSING);
+                    }
+                });
         Cadm04DomainService svc = new Cadm04DomainService(
                 new DatabaseConnectionManager(),
                 new StudentSourceAdapter(),
                 new HrmSourceAdapter(false),
-                new HodScopeAdapter("http://127.0.0.1:59997", 200));
+                missingHod);
         try {
             svc.searchStudents(scope("R08"), "asha", null, 25);
             fail("Expected HOD fail-closed");
         } catch (SourceAdapterException ex) {
-            assertEquals("CADM04_HOD_SCOPE_UNRESOLVED", ex.getErrorCode());
+            assertTrue(ex.getErrorCode().startsWith("CADM04_HOD_SCOPE_"));
             assertEquals(403, ex.getHttpStatus());
         }
     }

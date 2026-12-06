@@ -5,6 +5,8 @@ import com.campx.cadm.directory.adapter.HrmSourceAdapter;
 import com.campx.cadm.directory.adapter.SourceAdapterException;
 import com.campx.cadm.directory.adapter.StudentSourceAdapter;
 import com.campx.cadm.directory.allowlist.FirstReleaseAllowlist;
+import com.campx.cadm.directory.assignment.HodAssignmentException;
+import com.campx.cadm.directory.assignment.HodDepartmentAssignment;
 import com.campx.cadm.directory.audit.DurableAuditWriter;
 import com.campx.cadm.directory.config.DatabaseConnectionManager;
 import com.campx.cadm.directory.repository.PostgresCadm04Repository;
@@ -126,7 +128,7 @@ public class Cadm04DomainService {
         }
         int limit = requestedLimit == null ? DEFAULT_PAGE_SIZE : Math.max(1, Math.min(requestedLimit.intValue(), MAX_PAGE_SIZE));
 
-        // US-013 / US-014: HOD scope reuses CADM-02 D-02 endpoint and fails closed
+        // US-013 / US-014 / F2: HOD scope from CADM-04 authoritative assignment; fail closed
         List<UUID> hodDepartments = null;
         if ("R08".equals(scope.roleCode)) {
             hodDepartments = hodScopeAdapter.resolveHodDepartments(scope);
@@ -395,4 +397,43 @@ public class Cadm04DomainService {
     public StudentSourceAdapter getStudentAdapter() { return studentAdapter; }
     public HrmSourceAdapter getHrmAdapter() { return hrmAdapter; }
     public HodScopeAdapter getHodScopeAdapter() { return hodScopeAdapter; }
+
+    /**
+     * F2 consumption contract: resolve authoritative HOD→department assignment for the verified actor.
+     * Fail closed on missing / inactive / ambiguous. College admins may inspect own college mapping.
+     */
+    public Map<String, Object> resolveHodDepartmentScope(CollegeScopeGuard.Scope scope) {
+        if (scope == null) {
+            throw new HodAssignmentException(HodDepartmentAssignment.Resolution.MISSING);
+        }
+        String role = scope.roleCode == null ? "" : scope.roleCode.trim().toUpperCase();
+        boolean allowed =
+                "R08".equals(role) || "HOD".equals(role) || "DEPARTMENT_HEAD".equals(role)
+                        || "R04".equals(role) || "COLLEGE_ADMIN".equals(role)
+                        || "R01".equals(role) || "SUPER_ADMIN".equals(role)
+                        || "PLATFORM_ADMIN".equals(role);
+        if (!allowed) {
+            throw new Cadm04PermissionDeniedException("cadm04.hod.scope");
+        }
+
+        HodDepartmentAssignment assignment = hodScopeAdapter.resolveAssignment(scope);
+        if (assignment.getResolution() != HodDepartmentAssignment.Resolution.RESOLVED
+                || !assignment.isResolvedExactlyOne()) {
+            throw new HodAssignmentException(assignment.getResolution());
+        }
+
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("tenantId", scope.tenantId.toString());
+        out.put("collegeId", scope.collegeId.toString());
+        out.put("userId", scope.userId.toString());
+        List<String> deptIds = new ArrayList<String>();
+        for (UUID id : assignment.getActiveDepartmentIds()) {
+            deptIds.add(id.toString());
+        }
+        out.put("departmentIds", deptIds);
+        out.put("resolution", assignment.getResolution().name());
+        out.put("source",
+                "CADM-04; core.departments.head_employee_id → hrm.employees → iam.user_profiles");
+        return out;
+    }
 }

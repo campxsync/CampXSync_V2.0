@@ -1,6 +1,7 @@
 package com.campx.cadm.directory.controller;
 
 import com.campx.cadm.directory.adapter.SourceAdapterException;
+import com.campx.cadm.directory.assignment.HodAssignmentException;
 import com.campx.cadm.directory.audit.DurableAuditWriter;
 import com.campx.cadm.directory.security.Cadm04PermissionDeniedException;
 import com.campx.cadm.directory.security.Cadm04PermissionMatrix;
@@ -85,6 +86,13 @@ public class Cadm04Controller implements HttpHandler {
             if (path.contains("/bulk") || path.endsWith("/import")) {
                 sendSafeError(exchange, 403, "CADM04_BULK_DISABLED",
                         "Bulk directory maintenance is deferred and disabled in V1.", method, path, traceId);
+                return;
+            }
+
+            // F2: Authoritative HOD→department consumption contract (no CADM04.* catalogue key required;
+            // identity + role allowlist + assignment validity gate the response).
+            if ("GET".equalsIgnoreCase(method) && path.endsWith("/hod-department-scope")) {
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.resolveHodDepartmentScope(scope)));
                 return;
             }
 
@@ -253,6 +261,8 @@ public class Cadm04Controller implements HttpHandler {
             sendSafeError(exchange, 503, "CADM04_AUDIT_UNAVAILABLE",
                     "Shared audit is unavailable; audited directory detail reads and mutations are blocked.",
                     method, path, traceId);
+        } catch (HodAssignmentException hodEx) {
+            sendSafeError(exchange, hodEx.getHttpStatus(), hodEx.getErrorCode(), hodEx.getMessage(), method, path, traceId);
         } catch (SourceAdapterException srcEx) {
             sendSafeError(exchange, srcEx.getHttpStatus(), srcEx.getErrorCode(), srcEx.getMessage(), method, path, traceId);
         } catch (SecurityException secEx) {

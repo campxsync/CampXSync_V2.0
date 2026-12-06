@@ -57,6 +57,11 @@ public class UserSecurityContext {
     public String getRole() { return role; }
     public boolean isPlatformScope() { return platformScope; }
 
+    /** Returns a copy with CADM-04-resolved department scope bound (never from client input). */
+    public UserSecurityContext withDepartment(UUID resolvedDepartmentId) {
+        return new UserSecurityContext(userId, tenantId, collegeId, resolvedDepartmentId, role, platformScope);
+    }
+
     public static UserSecurityContext fromHeaders(String userIdHeader, String tenantIdHeader, String collegeIdHeader, String roleHeader) {
         if (userIdHeader == null || userIdHeader.trim().isEmpty()) {
             throw new TimetableUnauthorizedException("Missing required authenticated user ID (X-User-Id)");

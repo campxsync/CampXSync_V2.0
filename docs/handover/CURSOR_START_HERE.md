@@ -2,14 +2,14 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-06 (`APPROVED ACD-G-R04-01` + pushed `7d65aed0`; cutover held)
+**Last current-state refresh:** 2026-12-06 (F2 headed DEV proof 10/10 PASS — await owner approval)
 
 ---
 
 ## What to do next
 
-1. G-R04-01 replacement desks are **owner-approved**. Cutover / commit / push still need explicit phrases.
-2. Choose next: `APPROVED ACD-G-R04-01 CUTOVER`, `APPROVED ACD-G-R04-01 COMMIT`, or a new story/prompt.
+1. Review F2 headed evidence: `docs/demos/F2-HOD-TIMETABLE-AUTH/DEMO.md` (+ report / RBAC reconciliation).
+2. Choose next: `APPROVED F2`, `APPROVED F2 COMMIT`, or `CHANGES F2: …`.
 3. See `docs/prompts/NEXT_TASK.md`.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
@@ -18,16 +18,16 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 
 ## 1. Current State in 10 Bullets (context)
 
-1. **Branch:** `feature/java-backend-integration` — CADM-03 S0–S4 local commits; **not pushed**.
-2. **CADM-03:** `:8109` `/api/v1/cadm/03`; `cadm03` FORCE RLS; additive keys + schema grants for `authenticated`.
-3. **Shared IAM:** `plat.cadm03_assign_role` / `revoke` on DEV; hash MATCH; live request `b77c549b-…` ACTIVE→REVOKED.
-4. **B3 allowlist:** nine codes; R09/R10/R11 not FIN/HR; R33 inside R04 ceiling; none dropped.
-5. **Evidence:** `docs/cadm/cadm-03/evidence/{s1,s2,s4,live}/` + `US027_SHARED_IAM.md`.
-6. **CADM-02 counts (unchanged):** **31 COMPLETE / 7 PARTIAL / 3 HELD / 1 N/A**.
-7. **Gap:** IADM-08 platform audit desk does not surface shared `CADM03_*` (`persistence=none`).
-8. **Delegation:** US-034…038 HOLD B1.
-9. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
-10. **Next:** G-R04-01 replacement **APPROVED**; await explicit cutover and/or COMMIT, or owner-directed next story.
+1. **Branch:** `feature/java-backend-integration` — up to date with origin; F2 changes **uncommitted**.
+2. **F2:** CADM-04 owns HOD→dept contract; timetable consumes it; HOD CRUD dept-scoped (unit PASS).
+3. **Contract:** `GET /api/v1/cadm/04/hod-department-scope` — fail closed missing/inactive/ambiguous.
+4. **RBAC:** HOD already has `acd09.view|write|manage`; no seed invent — reconciliation doc PASS.
+5. **G-R04-01:** Replacement desks owner-approved earlier; R04 write cutover applied in prior commits.
+6. **CADM-02/06:** Still on legacy ACD-01 hod-department-scope (migrate later if owner wants).
+7. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
+8. **No commit/push** for F2 without explicit owner phrase.
+9. **Headed F2:** `docs/demos/F2-HOD-TIMETABLE-AUTH/` **10 PASS / 0 FAIL** (HOD desk + slot create + denies).
+10. **Next:** `APPROVED F2` / `APPROVED F2 COMMIT`, or `CHANGES F2`.
 
 ---
 

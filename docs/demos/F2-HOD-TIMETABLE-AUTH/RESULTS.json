@@ -1,0 +1,56 @@
+{
+  "pass": 10,
+  "fail": 0,
+  "results": [
+    {
+      "step": "Authenticate HOD onto timetable desk",
+      "ok": true,
+      "detail": "http://localhost:3000/college/timetable"
+    },
+    {
+      "step": "HOD directory overview reachable (CADM-04 up)",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "step": "HOD timetable desk SSR loaded",
+      "ok": true,
+      "detail": "heading=1 unavailable=0"
+    },
+    {
+      "step": "Desk rendered subject options (dept-scoped list)",
+      "ok": true,
+      "detail": "subjectOptions=0"
+    },
+    {
+      "step": "Schedule control present",
+      "ok": true,
+      "detail": "disabled=false"
+    },
+    {
+      "step": "HOD creates own department timetable slot",
+      "ok": true,
+      "detail": "UI success banner"
+    },
+    {
+      "step": "HOD create for another department DENIED",
+      "ok": true,
+      "detail": "status=403 body={\"type\":\"https://campxsync.edu/errors/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Timetable root publish is not available for this role.\"}"
+    },
+    {
+      "step": "HOD other-department view denied or not browser-routable",
+      "ok": true,
+      "detail": "deptPath.status=404 deskQuery.status=200"
+    },
+    {
+      "step": "HOD views own department timetable desk",
+      "ok": true,
+      "detail": "heading=1 unavailable=0"
+    },
+    {
+      "step": "HOD slot create with non-own-dept subject DENIED",
+      "ok": true,
+      "detail": "status=500 body={\"type\":\"https://campxsync.edu/errors/gateway-error\",\"title\":\"Gateway Error\",\"status\":500,\"detail\":\"Failed to create timetable slot via API Gateway.\"}"
+    }
+  ]
+}

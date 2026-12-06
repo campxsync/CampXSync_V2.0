@@ -3,6 +3,7 @@ package com.campx.academic.timetable.repository;
 import com.campx.academic.timetable.config.DatabaseConnectionManager;
 import com.campx.academic.timetable.exception.InvalidReferenceException;
 import com.campx.academic.timetable.exception.TimetableConflictException;
+import com.campx.academic.timetable.exception.TimetableForbiddenException;
 import com.campx.academic.timetable.exception.TimetableValidationException;
 import com.campx.academic.timetable.model.*;
 import com.campx.academic.timetable.security.UserSecurityContext;
@@ -426,11 +427,13 @@ public class PostgresTimetableRepository implements TimetableRepository {
 
         return context.executeInTransaction(connectionManager, conn -> {
             context.requireScheduleWrite(conn);
+            enforceHodDepartmentOnEntry(conn, context, entry);
             TimetableEntryEntity saved;
             try {
                 if (entry.getId() == null) {
                     saved = insertEntry(conn, context, entry);
                 } else {
+                    assertHodOwnsExistingEntry(conn, context, entry.getId());
                     saved = updateEntry(conn, context, entry);
                 }
             } catch (SQLException e) {
@@ -727,6 +730,8 @@ public class PostgresTimetableRepository implements TimetableRepository {
     public boolean deleteEntry(UserSecurityContext context, UUID entryId) {
         assertContext(context);
         return context.executeInTransaction(connectionManager, conn -> {
+            context.requireScheduleWrite(conn);
+            assertHodOwnsExistingEntry(conn, context, entryId);
             String sql = "UPDATE acd.timetable_entries SET deleted_at = now(), updated_by = ? " +
                     "WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -736,6 +741,112 @@ public class PostgresTimetableRepository implements TimetableRepository {
                 return ps.executeUpdate() > 0;
             }
         });
+    }
+
+    /**
+     * F2 resource-level gate: when CADM-04 department is bound on the context, subject/section
+     * must belong to that department. Client department headers are never consulted here.
+     */
+    private void enforceHodDepartmentOnEntry(Connection conn, UserSecurityContext context, TimetableEntryEntity entry)
+            throws SQLException {
+        UUID authorizedDept = context.getDepartmentId();
+        if (authorizedDept == null) {
+            return;
+        }
+        if (entry.getSubjectId() != null) {
+            assertSubjectDepartment(conn, context.getTenantId(), entry.getSubjectId(), authorizedDept);
+        } else {
+            throw new TimetableForbiddenException(
+                    "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                    "Subject is required to verify Head of Department department scope.");
+        }
+        if (entry.getSectionId() != null) {
+            assertSectionDepartment(conn, context.getTenantId(), entry.getSectionId(), authorizedDept);
+        }
+    }
+
+    private void assertHodOwnsExistingEntry(Connection conn, UserSecurityContext context, UUID entryId)
+            throws SQLException {
+        UUID authorizedDept = context.getDepartmentId();
+        if (authorizedDept == null || entryId == null) {
+            return;
+        }
+        String sql = "SELECT sub.department_id AS subject_dept, p.department_id AS section_dept "
+                + "FROM acd.timetable_entries tte "
+                + "LEFT JOIN acd.subjects sub ON sub.id = tte.subject_id AND sub.tenant_id = tte.tenant_id "
+                + "LEFT JOIN acd.course_sections sec ON sec.id = tte.section_id AND sec.tenant_id = tte.tenant_id "
+                + "LEFT JOIN acd.batches b ON b.id = sec.batch_id AND b.tenant_id = sec.tenant_id "
+                + "LEFT JOIN acd.programs p ON p.id = b.program_id AND p.tenant_id = b.tenant_id "
+                + "WHERE tte.id = ? AND tte.tenant_id = ? AND tte.deleted_at IS NULL";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, entryId);
+            ps.setObject(2, context.getTenantId());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new TimetableForbiddenException(
+                            "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                            "Timetable entry is not visible within Head of Department department scope.");
+                }
+                UUID subjectDept = (UUID) rs.getObject("subject_dept");
+                UUID sectionDept = (UUID) rs.getObject("section_dept");
+                boolean ok = (subjectDept != null && authorizedDept.equals(subjectDept))
+                        || (sectionDept != null && authorizedDept.equals(sectionDept));
+                if (!ok) {
+                    throw new TimetableForbiddenException(
+                            "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                            "Timetable entry belongs to another department. Head of Department access denied.");
+                }
+            }
+        }
+    }
+
+    private void assertSubjectDepartment(Connection conn, UUID tenantId, UUID subjectId, UUID authorizedDept)
+            throws SQLException {
+        String sql = "SELECT department_id FROM acd.subjects WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, subjectId);
+            ps.setObject(2, tenantId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new TimetableForbiddenException(
+                            "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                            "Subject is not visible within Head of Department department scope.");
+                }
+                UUID dept = (UUID) rs.getObject("department_id");
+                if (dept == null || !authorizedDept.equals(dept)) {
+                    throw new TimetableForbiddenException(
+                            "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                            "Subject belongs to another department. Head of Department access denied.");
+                }
+            }
+        }
+    }
+
+    private void assertSectionDepartment(Connection conn, UUID tenantId, UUID sectionId, UUID authorizedDept)
+            throws SQLException {
+        String sql = "SELECT p.department_id "
+                + "FROM acd.course_sections sec "
+                + "INNER JOIN acd.batches b ON b.id = sec.batch_id AND b.tenant_id = sec.tenant_id "
+                + "INNER JOIN acd.programs p ON p.id = b.program_id AND p.tenant_id = b.tenant_id "
+                + "WHERE sec.id = ? AND sec.tenant_id = ? AND sec.deleted_at IS NULL "
+                + "  AND b.deleted_at IS NULL AND p.deleted_at IS NULL";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, sectionId);
+            ps.setObject(2, tenantId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new TimetableForbiddenException(
+                            "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                            "Section is not visible within Head of Department department scope.");
+                }
+                UUID dept = (UUID) rs.getObject("department_id");
+                if (dept == null || !authorizedDept.equals(dept)) {
+                    throw new TimetableForbiddenException(
+                            "ACD_TIMETABLE_HOD_DEPARTMENT_DENIED",
+                            "Section belongs to another department. Head of Department access denied.");
+                }
+            }
+        }
     }
 
     private TimetableEntryEntity mapEntry(ResultSet rs) throws SQLException {
@@ -855,10 +966,17 @@ public class PostgresTimetableRepository implements TimetableRepository {
             desk.put("entries", entries);
 
             List<Map<String, Object>> subjects = new ArrayList<>();
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT id, name, code FROM acd.subjects "
-                            + "WHERE tenant_id = ? AND deleted_at IS NULL ORDER BY name LIMIT 200")) {
+            UUID hodDept = context.getDepartmentId();
+            String subjectSql = hodDept == null
+                    ? "SELECT id, name, code FROM acd.subjects "
+                    + "WHERE tenant_id = ? AND deleted_at IS NULL ORDER BY name LIMIT 200"
+                    : "SELECT id, name, code FROM acd.subjects "
+                    + "WHERE tenant_id = ? AND department_id = ? AND deleted_at IS NULL ORDER BY name LIMIT 200";
+            try (PreparedStatement ps = conn.prepareStatement(subjectSql)) {
                 ps.setObject(1, context.getTenantId());
+                if (hodDept != null) {
+                    ps.setObject(2, hodDept);
+                }
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         Map<String, Object> row = new LinkedHashMap<>();
@@ -870,6 +988,9 @@ public class PostgresTimetableRepository implements TimetableRepository {
                 }
             }
             desk.put("subjects", subjects);
+            if (hodDept != null) {
+                desk.put("authorizedDepartmentId", hodDept.toString());
+            }
 
             List<Map<String, Object>> faculty = new ArrayList<>();
             try (PreparedStatement ps = conn.prepareStatement(
@@ -893,13 +1014,24 @@ public class PostgresTimetableRepository implements TimetableRepository {
             desk.put("faculty", faculty);
 
             List<Map<String, Object>> sections = new ArrayList<>();
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT sec.id, sec.section_code, b.name as batch_name "
-                            + "FROM acd.course_sections sec "
-                            + "LEFT JOIN acd.batches b ON b.id = sec.batch_id "
-                            + "WHERE sec.tenant_id = ? AND sec.deleted_at IS NULL "
-                            + "ORDER BY sec.section_code LIMIT 200")) {
+            String sectionSql = hodDept == null
+                    ? "SELECT sec.id, sec.section_code, b.name as batch_name "
+                    + "FROM acd.course_sections sec "
+                    + "LEFT JOIN acd.batches b ON b.id = sec.batch_id "
+                    + "WHERE sec.tenant_id = ? AND sec.deleted_at IS NULL "
+                    + "ORDER BY sec.section_code LIMIT 200"
+                    : "SELECT sec.id, sec.section_code, b.name as batch_name "
+                    + "FROM acd.course_sections sec "
+                    + "INNER JOIN acd.batches b ON b.id = sec.batch_id AND b.tenant_id = sec.tenant_id "
+                    + "INNER JOIN acd.programs p ON p.id = b.program_id AND p.tenant_id = b.tenant_id "
+                    + "WHERE sec.tenant_id = ? AND p.department_id = ? AND sec.deleted_at IS NULL "
+                    + "  AND b.deleted_at IS NULL AND p.deleted_at IS NULL "
+                    + "ORDER BY sec.section_code LIMIT 200";
+            try (PreparedStatement ps = conn.prepareStatement(sectionSql)) {
                 ps.setObject(1, context.getTenantId());
+                if (hodDept != null) {
+                    ps.setObject(2, hodDept);
+                }
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         Map<String, Object> row = new LinkedHashMap<>();

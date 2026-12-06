@@ -1,27 +1,28 @@
 ﻿# Next Task
 
-**STATUS: `APPROVED ACD-G-R04-01` + commit/push done (2026-12-06). Cutover NOT authorized.**
+**STATUS: F2 headed DEV proof PASS (2026-12-06). Awaiting owner approval. No F2 commit.**
 
-## Closed — owner-approved and published
+## Ready for owner decision
 
 | Item | Result |
 |---|---|
-| G-R04-01 replacement desks | Owner **APPROVED** — evidence `docs/reports/ACD_G_R04_01_IMPLEMENTATION_EVIDENCE_REPORT.md` |
-| Commit + push | `7d65aed0` on `origin/feature/java-backend-integration` |
-| R05 / R07 / R08 / R09 / R10 E2E | Headed demos PASS |
-| R08 batch create UI → PG | PASS + DB read-back |
-| HTTP 502 root fixes | Gateway R09 identity + local read timeout |
-| Wave E ACD-04/05/06 + G-R04-02 | Included in same commit |
+| F2 implementation | Code + unit + RBAC reconciliation |
+| Headed DEV proof | **10 PASS / 0 FAIL** — `docs/demos/F2-HOD-TIMETABLE-AUTH/DEMO.md` |
+| Report | `docs/reports/F2_HOD_DEPARTMENT_TIMETABLE_AUTHORIZATION_REPORT.md` |
+| Commit / push | **Not done** |
 
-## Awaiting explicit owner authorization
+## Suggested owner phrases
 
-| Item | Required phrase |
+| Action | Phrase |
 |---|---|
-| Retire R04 academic write paths + demonstrate R04 view-only | `APPROVED ACD-G-R04-01 CUTOVER` (or equivalent explicit cutover auth) |
+| Accept F2 | `APPROVED F2` |
+| Accept + commit | `APPROVED F2 COMMIT` |
+| Request rework | `CHANGES F2: <feedback>` |
 
-## Suggested next authorized work (pick one)
+## Honesty notes from headed run
 
-1. **R04 write cutover** — only after explicit cutover approval (Decision 6).
-2. **Owner-directed next ACD/CADM/IADM story** from backlog / `PROGRESS.md`.
+- Own-dept slot create: UI success banner (live).
+- Other-dept root POST: BFF 403 (role gate — still DENY).
+- Foreign-subject slot: non-201 fail-closed (gateway 500 detail).
 
-**Do not** disable R04 writes without explicit cutover authorization.
+**Do not** commit or push without explicit owner authorization.

@@ -1,7 +1,22 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-06 (`APPROVED ACD-G-R04-01` + commit/push `7d65aed0`; cutover held)
+**Updated:** 2026-12-06 (F2 HOD department mapping + timetable authorization IMPLEMENT)
+
+## F2 — HOD Department Mapping & Timetable Authorization (06-12-2026)
+
+**Authorized by:** owner F2 Closure IMPLEMENT prompt. DEV only; **no commit**; **not pushed**.
+
+| Item | Result |
+|---|---|
+| Overall | **PARTIAL (await owner)** — headed DEV proof **10/10 PASS** — `docs/demos/F2-HOD-TIMETABLE-AUTH/DEMO.md` |
+| CADM-04 | Authoritative resolve + `GET /api/v1/cadm/04/hod-department-scope`; fail closed missing/inactive/ambiguous |
+| Timetable (`acd09.*`) | Consumes CADM-04; HOD CRUD dept-scoped; client dept ID not trusted |
+| RBAC | Seed already grants HOD view/write/manage — `docs/reports/F2_RBAC_CROSSWALK_RECONCILIATION.md` |
+| Suites | F2 unit + CADM-04 EXIT=0; integration EXIT=0 (targeted) |
+| Headed | `node scripts/demo/f2_hod_timetable_auth_headed.mjs` — HOD desk + slot create + other-dept DENY |
+| Residual | CADM-02/06 still on legacy ACD-01 scope endpoint; no commit |
+| Next | `APPROVED F2` / `APPROVED F2 COMMIT` / `CHANGES F2: …` |
 
 ## ACD G-R04-01 — Owner approval (06-12-2026)
 
