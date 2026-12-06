@@ -40,4 +40,7 @@ public interface TimetableRepository {
 
     /** College timetable desk bootstrap payload (ACD-09 view family). */
     Map<String, Object> loadCollegeDesk(UserSecurityContext context);
+
+    /** Assert {@code acd09.write|manage|write.own} (used by legacy createDraft path). */
+    void assertScheduleWrite(UserSecurityContext context);
 }

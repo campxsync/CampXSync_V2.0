@@ -1,0 +1,21 @@
+﻿PASS  token acquired (college_admin) — present
+PASS  token acquired (principal) — present
+PASS  token acquired (dean) — present
+PASS  token acquired (hod) — present
+PASS  token acquired (coordinator) — present
+PASS  token acquired (faculty) — present
+PASS  E4 cutover R04 batch create refused — Java HTTP 422
+PASS  E4 cutover R04 batch update refused — Java HTTP 403
+PASS  E4 cutover R04 student assign refused — Java HTTP 422
+PASS  E4 cutover R04 student removal refused — HTTP 403
+PASS  E4 cutover R04 timetable slot refused — Java HTTP 403
+PASS  E4 cutover R04 timetable root relational refused — Java HTTP 403
+PASS  E4 cutover R04 timetable root legacy draft refused — Java HTTP 403
+PASS  E4 cutover R04 attendance session refused — Java HTTP 400
+PASS  E4 cutover R04 attendance mark refused — Java HTTP 400
+PASS  E4 cutover R04 attendance correction refused — Java HTTP 500
+PASS  E4 replacement R08 batch not 401/403 — HTTP 422
+PASS  E5 cross-tenant header HOD batch refused — Java HTTP 422
+PASS  E5 out-of-scope HOD slot refused — Java HTTP 500
+
+=== E4/E5 cutover 19/19 ===

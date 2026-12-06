@@ -89,10 +89,9 @@ export function canAccessAcdAcademicDesk(role: UserRole | string | null | undefi
   );
 }
 
-/** Timetable slot write (matrix ACD-09: R05 A / R08 M / R09 W / R07 domain admin; R04 temporary deviation). */
+/** Timetable slot write (matrix ACD-09: R05 A / R08 M / R09 W / R07 domain admin). R04 cutover: view only. */
 export function canWriteTimetableSlots(role: UserRole | string | null | undefined): boolean {
   return (
-    role === 'college_admin' ||
     role === 'principal' ||
     role === 'dean' ||
     role === 'hod' ||
@@ -101,10 +100,9 @@ export function canWriteTimetableSlots(role: UserRole | string | null | undefine
   );
 }
 
-/** Batch master create/update (matrix ACD-07 M for R08/R09; R05/R07 domain admin; R04 temp). */
+/** Batch master create/update (matrix ACD-07 M for R08/R09; R05/R07 domain admin). R04 cutover: view only. */
 export function canWriteBatchMaster(role: UserRole | string | null | undefined): boolean {
   return (
-    role === 'college_admin' ||
     role === 'principal' ||
     role === 'dean' ||
     role === 'hod' ||
@@ -118,10 +116,9 @@ export function canWriteBatchAssignments(role: UserRole | string | null | undefi
   return canWriteBatchMaster(role);
 }
 
-/** Attendance capture/correct write (matrix ACD-08: R10 W; R09 W; R05/R07; not R08 — RV only). */
+/** Attendance capture/correct write (matrix ACD-08: R10 W; R09 W; R05/R07; not R08 — RV only). R04 cutover: view only. */
 export function canWriteAttendanceCapture(role: UserRole | string | null | undefined): boolean {
   return (
-    role === 'college_admin' ||
     role === 'principal' ||
     role === 'dean' ||
     role === 'coordinator' ||

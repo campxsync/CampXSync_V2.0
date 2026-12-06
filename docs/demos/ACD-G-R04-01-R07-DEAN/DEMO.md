@@ -1,7 +1,7 @@
 # DEMO EVIDENCE REPORT: ACD-G-R04-01-R07-DEAN
 
 **Story Title:** G-R04-01 R07 Dean academic administration desks
-**Execution Timestamp:** 2026-12-05T19:26:12.137Z
+**Execution Timestamp:** 2026-12-06T05:20:34.375Z
 **Environment:** Dev Supabase Database (`azulbaxszsqxymqmlwfe`), Local Stack (API Gateway: 8080, Next.js: 3000)
 
 ---
@@ -26,15 +26,15 @@
 
 ## 3. Demo Records Created
 
-- **Tag:** `DEMO-ACD-G-R04-01-R07-DEAN-747230`
+- **Tag:** `DEMO-ACD-G-R04-01-R07-DEAN-420685`
 
 ---
 
 ## 4. Performance & Timings
 
-- **Authenticate Dean:** 8150 ms (Target <= 1500 ms: **WARN**)
-- **Open Batches Desk:** 3702 ms (Target <= 1500 ms: **WARN**)
-- **Open Timetable Desk:** 7025 ms (Target <= 1500 ms: **WARN**)
+- **Authenticate Dean:** 2622 ms (Target <= 1500 ms: **WARN**)
+- **Open Batches Desk:** 3531 ms (Target <= 1500 ms: **WARN**)
+- **Open Timetable Desk:** 1902 ms (Target <= 1500 ms: **WARN**)
 
 ---
 

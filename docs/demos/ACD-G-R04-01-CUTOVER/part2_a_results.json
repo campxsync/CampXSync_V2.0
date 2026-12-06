@@ -1,0 +1,101 @@
+{
+  "results": [
+    {
+      "name": "token faculty",
+      "ok": true,
+      "detail": "acquired (not printed)"
+    },
+    {
+      "name": "token principal",
+      "ok": true,
+      "detail": "acquired (not printed)"
+    },
+    {
+      "name": "token coordinator",
+      "ok": true,
+      "detail": "acquired (not printed)"
+    },
+    {
+      "name": "A R10 Faculty create session",
+      "ok": true,
+      "detail": "HTTP 201 Attendance session created id=4d80681d-cf04-4f67-b526-03517bebb064 key=acd08.write.own"
+    },
+    {
+      "name": "A R10 Faculty mark",
+      "ok": true,
+      "detail": "HTTP 201 Attendance marked successfully records=3 key=acd08.write.own"
+    },
+    {
+      "name": "A R10 Faculty submit",
+      "ok": true,
+      "detail": "HTTP 200 Session submitted successfully key=acd08.write.own"
+    },
+    {
+      "name": "A R10 Faculty correction",
+      "ok": true,
+      "detail": "HTTP 201 Correction requested successfully key=acd08.write.own recordId=54d1d5d2-6603-443b-8a2a-7ac84cdec64f"
+    },
+    {
+      "name": "A R05 Principal correction",
+      "ok": true,
+      "detail": "HTTP 201 Correction requested successfully key=acd08.write|manage recordId=dc7747d1-a13d-4675-beca-548cf213eb4f"
+    },
+    {
+      "name": "A R09 Program Coordinator correction",
+      "ok": true,
+      "detail": "HTTP 201 Correction requested successfully key=acd08.write recordId=504dcab3-9e66-4895-85c4-9ac510465474"
+    }
+  ],
+  "created": {
+    "sessions": [
+      {
+        "id": "4d80681d-cf04-4f67-b526-03517bebb064",
+        "table": "acd.attendance_sessions",
+        "role": "R10"
+      }
+    ],
+    "records": [
+      {
+        "id": "54d1d5d2-6603-443b-8a2a-7ac84cdec64f",
+        "table": "acd.attendance_records",
+        "role": "R10",
+        "sessionId": "4d80681d-cf04-4f67-b526-03517bebb064"
+      },
+      {
+        "id": "dc7747d1-a13d-4675-beca-548cf213eb4f",
+        "table": "acd.attendance_records",
+        "role": "R10",
+        "sessionId": "4d80681d-cf04-4f67-b526-03517bebb064"
+      },
+      {
+        "id": "504dcab3-9e66-4895-85c4-9ac510465474",
+        "table": "acd.attendance_records",
+        "role": "R10",
+        "sessionId": "4d80681d-cf04-4f67-b526-03517bebb064"
+      }
+    ],
+    "corrections": [
+      {
+        "id": "ce4f58de-4ded-4418-b7b4-fcb4e4c81e90",
+        "table": "acd.attendance_corrections",
+        "role": "R10 Faculty",
+        "key": "acd08.write.own",
+        "recordId": "54d1d5d2-6603-443b-8a2a-7ac84cdec64f"
+      },
+      {
+        "id": "d9dec400-9ec7-42e8-b2c6-faa7d2cf0486",
+        "table": "acd.attendance_corrections",
+        "role": "R05 Principal",
+        "key": "acd08.write|manage",
+        "recordId": "dc7747d1-a13d-4675-beca-548cf213eb4f"
+      },
+      {
+        "id": "47a810e8-a8aa-4afe-b875-07202e513fdf",
+        "table": "acd.attendance_corrections",
+        "role": "R09 Program Coordinator",
+        "key": "acd08.write",
+        "recordId": "504dcab3-9e66-4895-85c4-9ac510465474"
+      }
+    ]
+  }
+}

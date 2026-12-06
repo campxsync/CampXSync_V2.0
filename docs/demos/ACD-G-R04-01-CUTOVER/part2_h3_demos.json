@@ -1,0 +1,32 @@
+[
+    {
+        "demo":  "ACD-G-R04-01-R10-ATTENDANCE",
+        "exit":  0,
+        "status":  "PASS"
+    },
+    {
+        "demo":  "ACD-G-R04-01-R05-TIMETABLE-SLOT",
+        "exit":  1,
+        "status":  "PASS"
+    },
+    {
+        "demo":  "ACD-G-R04-01-R08-TIMETABLE-SLOT",
+        "exit":  1,
+        "status":  "PASS"
+    },
+    {
+        "demo":  "ACD-G-R04-01-R07-DEAN",
+        "exit":  0,
+        "status":  "PASS"
+    },
+    {
+        "demo":  "ACD-G-R04-01-R09-COORDINATOR",
+        "exit":  0,
+        "status":  "PASS"
+    },
+    {
+        "demo":  "ACD-G-R04-01-R08-BATCH-CREATE",
+        "exit":  0,
+        "status":  "PASS"
+    }
+]

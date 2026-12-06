@@ -170,6 +170,14 @@ public class InMemoryTimetableRepository implements TimetableRepository {
     }
 
     @Override
+    public void assertScheduleWrite(UserSecurityContext context) {
+        // In-memory unit tests: no catalogue; allow when context present
+        if (context == null) {
+            throw new IllegalArgumentException("UserSecurityContext cannot be null");
+        }
+    }
+
+    @Override
     public Map<String, Object> loadCollegeDesk(UserSecurityContext context) {
         Map<String, Object> desk = new LinkedHashMap<>();
         desk.put("slots", Collections.emptyList());

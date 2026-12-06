@@ -1,0 +1,441 @@
+{
+  "story": "ACD-G-R04-01 G1",
+  "role": "R08 HOD (Head of Department)",
+  "gateway": "http://localhost:8080",
+  "totalCalls": 64,
+  "statusCounts": {
+    "200": 36,
+    "201": 28
+  },
+  "http500": 0,
+  "poolerPreparedStmtFailures": 0,
+  "concurrentWave1Jobs": 22,
+  "createdBatches": [
+    "44b168f0-839e-48e9-9e83-f205a0d924fa",
+    "6d77927e-e8df-4c77-829d-1680dc9522e4",
+    "3fc93c27-bb81-4377-a4f7-3e07357583ca",
+    "abe179fb-3f17-4834-9390-e1248f625342",
+    "e54bb0e3-2f4a-4fc9-b0cc-194ff967c11a",
+    "b7b9fc0d-594b-48e2-ac2c-0863aaacdfa2",
+    "1664d603-7083-48ef-b185-89196d0ffcb8",
+    "bd4a413a-6073-41e9-8c04-9800441e6578",
+    "7ca98e58-b2f2-4a53-9080-55aac44cff05",
+    "e1e2c822-baf8-4a0e-b01e-67b1c9fe0aec",
+    "445844b4-276e-48f1-8e86-ff4872a6b75e",
+    "ee390ded-64e7-4b22-b6d9-a0e63e00a3be",
+    "189186b5-91f6-4e0f-ad11-b2185c0dd4e8",
+    "4eb76f76-848e-49e8-9acd-c259bfa6fc3e",
+    "bcaf3380-db40-4b3e-ae9c-c07211e4875f",
+    "77606fa2-92b9-4830-913b-142baaa1f03d",
+    "3a5a6463-0667-49e1-9026-615de8dc172b"
+  ],
+  "pass": true,
+  "calls": [
+    {
+      "kind": "list",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "create",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"44b168f0-839e-48e9-9e83-f205a0d924fa\",\"batchId\":\"44b168f0-839e-48e9-9e83-f205a0d924fa\",\"batchCode\":\"G1-SEQ-MXBD38C9-0\",\"name\":\"G1 sequential 0\",\"cours"
+    },
+    {
+      "kind": "create",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"6d77927e-e8df-4c77-829d-1680dc9522e4\",\"batchId\":\"6d77927e-e8df-4c77-829d-1680dc9522e4\",\"batchCode\":\"G1-SEQ-MXBD38C9-1\",\"name\":\"G1 sequential 1\",\"cours"
+    },
+    {
+      "kind": "create",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"3fc93c27-bb81-4377-a4f7-3e07357583ca\",\"batchId\":\"3fc93c27-bb81-4377-a4f7-3e07357583ca\",\"batchCode\":\"G1-SEQ-MXBD38C9-2\",\"name\":\"G1 sequential 2\",\"cours"
+    },
+    {
+      "kind": "create",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"abe179fb-3f17-4834-9390-e1248f625342\",\"batchId\":\"abe179fb-3f17-4834-9390-e1248f625342\",\"batchCode\":\"G1-SEQ-MXBD38C9-3\",\"name\":\"G1 sequential 3\",\"cours"
+    },
+    {
+      "kind": "create",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"e54bb0e3-2f4a-4fc9-b0cc-194ff967c11a\",\"batchId\":\"e54bb0e3-2f4a-4fc9-b0cc-194ff967c11a\",\"batchCode\":\"G1-SEQ-MXBD38C9-4\",\"name\":\"G1 sequential 4\",\"cours"
+    },
+    {
+      "kind": "assign",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"0b1b49f2-9b2a-4402-b84b-34408e5b433f\",\"membershipId\":\"0b1b49f2-9b2a-4402-b84b-34408e5b433f\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "44b168f0-839e-48e9-9e83-f205a0d924fa"
+    },
+    {
+      "kind": "remove",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"0b1b49f2-9b2a-4402-b84b-34408e5b433f\",\"membershipId\":\"0b1b49f2-9b2a-4402-b84b-34408e5b433f\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "44b168f0-839e-48e9-9e83-f205a0d924fa"
+    },
+    {
+      "kind": "assign",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"2b2bca32-ce00-4fa8-b121-480531b2f170\",\"membershipId\":\"2b2bca32-ce00-4fa8-b121-480531b2f170\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "44b168f0-839e-48e9-9e83-f205a0d924fa"
+    },
+    {
+      "kind": "remove",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"2b2bca32-ce00-4fa8-b121-480531b2f170\",\"membershipId\":\"2b2bca32-ce00-4fa8-b121-480531b2f170\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "44b168f0-839e-48e9-9e83-f205a0d924fa"
+    },
+    {
+      "kind": "assign",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"030671ec-01bc-4108-9ea6-e5a1179d8891\",\"membershipId\":\"030671ec-01bc-4108-9ea6-e5a1179d8891\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "44b168f0-839e-48e9-9e83-f205a0d924fa"
+    },
+    {
+      "kind": "remove",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"030671ec-01bc-4108-9ea6-e5a1179d8891\",\"membershipId\":\"030671ec-01bc-4108-9ea6-e5a1179d8891\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "44b168f0-839e-48e9-9e83-f205a0d924fa"
+    },
+    {
+      "kind": "create-concurrent",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"b7b9fc0d-594b-48e2-ac2c-0863aaacdfa2\",\"batchId\":\"b7b9fc0d-594b-48e2-ac2c-0863aaacdfa2\",\"batchCode\":\"G1-CON-MXBD38C9-0\",\"name\":\"G1 concurrent 0\",\"cours"
+    },
+    {
+      "kind": "list-concurrent",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list-concurrent",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list-concurrent",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list-concurrent",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list-concurrent",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list-concurrent",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list-concurrent",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list-concurrent",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "create-concurrent",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"1664d603-7083-48ef-b185-89196d0ffcb8\",\"batchId\":\"1664d603-7083-48ef-b185-89196d0ffcb8\",\"batchCode\":\"G1-CON-MXBD38C9-3\",\"name\":\"G1 concurrent 3\",\"cours"
+    },
+    {
+      "kind": "list-concurrent",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list-concurrent",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "create-concurrent",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"bd4a413a-6073-41e9-8c04-9800441e6578\",\"batchId\":\"bd4a413a-6073-41e9-8c04-9800441e6578\",\"batchCode\":\"G1-CON-MXBD38C9-9\",\"name\":\"G1 concurrent 9\",\"cours"
+    },
+    {
+      "kind": "create-concurrent",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"7ca98e58-b2f2-4a53-9080-55aac44cff05\",\"batchId\":\"7ca98e58-b2f2-4a53-9080-55aac44cff05\",\"batchCode\":\"G1-CON-MXBD38C9-2\",\"name\":\"G1 concurrent 2\",\"cours"
+    },
+    {
+      "kind": "create-concurrent",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"e1e2c822-baf8-4a0e-b01e-67b1c9fe0aec\",\"batchId\":\"e1e2c822-baf8-4a0e-b01e-67b1c9fe0aec\",\"batchCode\":\"G1-CON-MXBD38C9-1\",\"name\":\"G1 concurrent 1\",\"cours"
+    },
+    {
+      "kind": "create-concurrent",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"445844b4-276e-48f1-8e86-ff4872a6b75e\",\"batchId\":\"445844b4-276e-48f1-8e86-ff4872a6b75e\",\"batchCode\":\"G1-CON-MXBD38C9-6\",\"name\":\"G1 concurrent 6\",\"cours"
+    },
+    {
+      "kind": "create-concurrent",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"ee390ded-64e7-4b22-b6d9-a0e63e00a3be\",\"batchId\":\"ee390ded-64e7-4b22-b6d9-a0e63e00a3be\",\"batchCode\":\"G1-CON-MXBD38C9-7\",\"name\":\"G1 concurrent 7\",\"cours"
+    },
+    {
+      "kind": "create-concurrent",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"189186b5-91f6-4e0f-ad11-b2185c0dd4e8\",\"batchId\":\"189186b5-91f6-4e0f-ad11-b2185c0dd4e8\",\"batchCode\":\"G1-CON-MXBD38C9-4\",\"name\":\"G1 concurrent 4\",\"cours"
+    },
+    {
+      "kind": "create-concurrent",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"4eb76f76-848e-49e8-9acd-c259bfa6fc3e\",\"batchId\":\"4eb76f76-848e-49e8-9acd-c259bfa6fc3e\",\"batchCode\":\"G1-CON-MXBD38C9-11\",\"name\":\"G1 concurrent 11\",\"cou"
+    },
+    {
+      "kind": "create-concurrent",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"bcaf3380-db40-4b3e-ae9c-c07211e4875f\",\"batchId\":\"bcaf3380-db40-4b3e-ae9c-c07211e4875f\",\"batchCode\":\"G1-CON-MXBD38C9-10\",\"name\":\"G1 concurrent 10\",\"cou"
+    },
+    {
+      "kind": "create-concurrent",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"77606fa2-92b9-4830-913b-142baaa1f03d\",\"batchId\":\"77606fa2-92b9-4830-913b-142baaa1f03d\",\"batchCode\":\"G1-CON-MXBD38C9-5\",\"name\":\"G1 concurrent 5\",\"cours"
+    },
+    {
+      "kind": "create-concurrent",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"3a5a6463-0667-49e1-9026-615de8dc172b\",\"batchId\":\"3a5a6463-0667-49e1-9026-615de8dc172b\",\"batchCode\":\"G1-CON-MXBD38C9-8\",\"name\":\"G1 concurrent 8\",\"cours"
+    },
+    {
+      "kind": "list-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "assign-wave2",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"ea29510b-4772-4375-89c0-642af8a64ae4\",\"membershipId\":\"ea29510b-4772-4375-89c0-642af8a64ae4\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "bd4a413a-6073-41e9-8c04-9800441e6578"
+    },
+    {
+      "kind": "list-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "list-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "remove-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"ea29510b-4772-4375-89c0-642af8a64ae4\",\"membershipId\":\"ea29510b-4772-4375-89c0-642af8a64ae4\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "bd4a413a-6073-41e9-8c04-9800441e6578"
+    },
+    {
+      "kind": "assign-wave2",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"a1bfe96d-4d55-4c87-b0ba-76b34372535c\",\"membershipId\":\"a1bfe96d-4d55-4c87-b0ba-76b34372535c\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "b7b9fc0d-594b-48e2-ac2c-0863aaacdfa2"
+    },
+    {
+      "kind": "list-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "remove-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"a1bfe96d-4d55-4c87-b0ba-76b34372535c\",\"membershipId\":\"a1bfe96d-4d55-4c87-b0ba-76b34372535c\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "b7b9fc0d-594b-48e2-ac2c-0863aaacdfa2"
+    },
+    {
+      "kind": "assign-wave2",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"53bbac1e-834d-4537-ac6c-e82a6a0a3240\",\"membershipId\":\"53bbac1e-834d-4537-ac6c-e82a6a0a3240\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "6d77927e-e8df-4c77-829d-1680dc9522e4"
+    },
+    {
+      "kind": "assign-wave2",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"b84c1994-6922-4391-b52c-3277ab656696\",\"membershipId\":\"b84c1994-6922-4391-b52c-3277ab656696\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "3fc93c27-bb81-4377-a4f7-3e07357583ca"
+    },
+    {
+      "kind": "remove-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"53bbac1e-834d-4537-ac6c-e82a6a0a3240\",\"membershipId\":\"53bbac1e-834d-4537-ac6c-e82a6a0a3240\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "6d77927e-e8df-4c77-829d-1680dc9522e4"
+    },
+    {
+      "kind": "list-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "assign-wave2",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"f2b578fd-ec11-4d36-a645-c8ef1d848a29\",\"membershipId\":\"f2b578fd-ec11-4d36-a645-c8ef1d848a29\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "e54bb0e3-2f4a-4fc9-b0cc-194ff967c11a"
+    },
+    {
+      "kind": "remove-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"b84c1994-6922-4391-b52c-3277ab656696\",\"membershipId\":\"b84c1994-6922-4391-b52c-3277ab656696\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "3fc93c27-bb81-4377-a4f7-3e07357583ca"
+    },
+    {
+      "kind": "remove-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"f2b578fd-ec11-4d36-a645-c8ef1d848a29\",\"membershipId\":\"f2b578fd-ec11-4d36-a645-c8ef1d848a29\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "e54bb0e3-2f4a-4fc9-b0cc-194ff967c11a"
+    },
+    {
+      "kind": "assign-wave2",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"36c4c50a-3e48-4a11-9248-576b95f3609b\",\"membershipId\":\"36c4c50a-3e48-4a11-9248-576b95f3609b\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "abe179fb-3f17-4834-9390-e1248f625342"
+    },
+    {
+      "kind": "list-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":[{\"id\":\"a0000000-0000-0000-0000-000000000060\",\"batchId\":\"a0000000-0000-0000-0000-000000000060\",\"batchCode\":\"BATCH-2026-A\",\"name\":\"Section A (2026-2030)\",\"cou"
+    },
+    {
+      "kind": "assign-wave2",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"afb4e80e-96fd-4d30-8fb8-407c5ba246e4\",\"membershipId\":\"afb4e80e-96fd-4d30-8fb8-407c5ba246e4\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "1664d603-7083-48ef-b185-89196d0ffcb8"
+    },
+    {
+      "kind": "remove-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"36c4c50a-3e48-4a11-9248-576b95f3609b\",\"membershipId\":\"36c4c50a-3e48-4a11-9248-576b95f3609b\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "abe179fb-3f17-4834-9390-e1248f625342"
+    },
+    {
+      "kind": "remove-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"afb4e80e-96fd-4d30-8fb8-407c5ba246e4\",\"membershipId\":\"afb4e80e-96fd-4d30-8fb8-407c5ba246e4\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "1664d603-7083-48ef-b185-89196d0ffcb8"
+    },
+    {
+      "kind": "assign-wave2",
+      "status": 201,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"ae55b657-fc31-4b20-93ca-181504ea9f96\",\"membershipId\":\"ae55b657-fc31-4b20-93ca-181504ea9f96\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "44b168f0-839e-48e9-9e83-f205a0d924fa"
+    },
+    {
+      "kind": "remove-wave2",
+      "status": 200,
+      "pooler": false,
+      "snippet": "{\"success\":true,\"data\":{\"id\":\"ae55b657-fc31-4b20-93ca-181504ea9f96\",\"membershipId\":\"ae55b657-fc31-4b20-93ca-181504ea9f96\",\"tenantId\":\"a0000000-0000-0000-0000-000000000001\",\"batchId",
+      "batchId": "44b168f0-839e-48e9-9e83-f205a0d924fa"
+    }
+  ]
+}

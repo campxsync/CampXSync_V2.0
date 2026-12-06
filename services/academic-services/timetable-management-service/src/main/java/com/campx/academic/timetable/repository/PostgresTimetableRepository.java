@@ -764,6 +764,15 @@ public class PostgresTimetableRepository implements TimetableRepository {
         return e;
     }
 
+    @Override
+    public void assertScheduleWrite(UserSecurityContext context) {
+        assertContext(context);
+        context.executeInTransaction(connectionManager, conn -> {
+            context.requireScheduleWrite(conn);
+            return null;
+        });
+    }
+
     /**
      * College desk bootstrap — replaces Next.js SSR {@code @/lib/db} reads.
      * Requires {@code acd09.view*} (never {@code adm09.*}).

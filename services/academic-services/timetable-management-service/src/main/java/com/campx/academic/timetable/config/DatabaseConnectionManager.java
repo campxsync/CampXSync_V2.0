@@ -84,9 +84,11 @@ public class DatabaseConnectionManager implements AutoCloseable {
             hikariConfig.setMaxLifetime(config.getMaxLifetimeMs());
             hikariConfig.setPoolName(config.getPoolName());
 
-            hikariConfig.addDataSourceProperty("cachePrepStmts", "true");
-            hikariConfig.addDataSourceProperty("prepStmtCacheSize", "250");
-            hikariConfig.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
+            // PgBouncer transaction pooling (Supabase pooler :6543) rejects named prepared
+            // statements — desk bootstrap otherwise fails with "prepared statement S_N already exists"
+            // and leaves Schedule Class Slot disabled (empty version/subjects/faculty).
+            hikariConfig.addDataSourceProperty("prepareThreshold", "0");
+            hikariConfig.addDataSourceProperty("cachePrepStmts", "false");
 
             this.dataSource = new HikariDataSource(hikariConfig);
             this.initialized = true;

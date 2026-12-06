@@ -1,0 +1,58 @@
+{
+  "mode": "baseline",
+  "results": [
+    {
+      "name": "token acquired (college_admin)",
+      "ok": true,
+      "detail": "present (value not printed)"
+    },
+    {
+      "name": "token acquired (hod)",
+      "ok": true,
+      "detail": "present (value not printed)"
+    },
+    {
+      "name": "token acquired (faculty)",
+      "ok": true,
+      "detail": "present (value not printed)"
+    },
+    {
+      "name": "F1.1 baseline R04 batch create accepted",
+      "ok": false,
+      "detail": "Java service HTTP 500 body={\"success\":false,\"status\":500,\"error\":{\"code\":\"ACD_INTERNAL_SERVER_ERROR\",\"errorCode\":\"ACD_INTERNAL_SERVER_ERROR\",\"message\":\"Internal Server Error: Database operation failed: ERROR: new row violates row-level security po id=n/a"
+    },
+    {
+      "name": "F1.1 baseline R04 student assign accepted",
+      "ok": false,
+      "detail": "Java service HTTP 500 body={\"success\":false,\"status\":500,\"error\":{\"code\":\"ACD_INTERNAL_SERVER_ERROR\",\"errorCode\":\"ACD_INTERNAL_SERVER_ERROR\",\"message\":\"Internal Server Error: Database operation failed: ERROR: new row violates row-level security po"
+    },
+    {
+      "name": "F1.1 baseline R04 attendance create accepted",
+      "ok": false,
+      "detail": "Java service HTTP 500 body={\"code\":\"ACD_ATTENDANCE_INTERNAL_ERROR\",\"errorCode\":\"ACD_ATTENDANCE_INTERNAL_ERROR\",\"title\":\"ACD_ATTENDANCE_INTERNAL_ERROR\",\"detail\":\"Internal Server Error: Database operation failed: ERROR: new row violates row-level se id=n/a"
+    },
+    {
+      "name": "F1.1 baseline R04 attendance mark accepted",
+      "ok": false,
+      "detail": "Java service HTTP 500 body={\"code\":\"ACD_ATTENDANCE_INTERNAL_ERROR\",\"errorCode\":\"ACD_ATTENDANCE_INTERNAL_ERROR\",\"title\":\"ACD_ATTENDANCE_INTERNAL_ERROR\",\"detail\":\"Internal Server Error: Database operation failed: ERROR: new row violates row-level se"
+    },
+    {
+      "name": "F1.1 baseline R04 attendance submit accepted",
+      "ok": false,
+      "detail": "Java service HTTP 404 body={\"code\":\"ACD_ATTENDANCE_NOT_FOUND\",\"errorCode\":\"ACD_ATTENDANCE_NOT_FOUND\",\"title\":\"ACD_ATTENDANCE_NOT_FOUND\",\"detail\":\"Attendance session not found: a0000000-0000-0000-0000-000000000081\",\"status\":404,\"instance\":\"/api/v1/"
+    },
+    {
+      "name": "F1.1 baseline R04 attendance correction reached domain",
+      "ok": true,
+      "detail": "Java service HTTP 500 body={\"code\":\"ACD_ATTENDANCE_INTERNAL_ERROR\",\"errorCode\":\"ACD_ATTENDANCE_INTERNAL_ERROR\",\"title\":\"ACD_ATTENDANCE_INTERNAL_ERROR\",\"detail\":\"Internal Server Error: Database operation failed: ERROR: new row violates row-level se"
+    }
+  ],
+  "created": {
+    "batches": [],
+    "assignments": [],
+    "sessions": [],
+    "records": [],
+    "corrections": [],
+    "entries": []
+  }
+}

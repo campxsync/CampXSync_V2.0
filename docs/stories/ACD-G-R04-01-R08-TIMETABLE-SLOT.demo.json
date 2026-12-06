@@ -1,0 +1,83 @@
+{
+  "storyId": "ACD-G-R04-01-R08-TIMETABLE-SLOT",
+  "title": "G-R04-01 R08 HOD creates a timetable slot (final readiness E3)",
+  "slowMo": 400,
+  "steps": [
+    {
+      "title": "Authenticate HOD",
+      "description": "R08 Head of Department opens development test session onto Timetable desk",
+      "action": "goto",
+      "url": "http://localhost:3000/api/auth/test-session?role=hod&returnTo=/college/timetable",
+      "highlight": null
+    },
+    {
+      "title": "Timetable Desk Loaded",
+      "description": "HOD can view college timetable desk via Gateway desk bootstrap",
+      "action": "wait_for",
+      "selector": "[data-testid=\"college-timetable-heading\"]",
+      "highlight": "[data-testid=\"college-timetable-heading\"]",
+      "timeout": 25000
+    },
+    {
+      "title": "Schedule Control Enabled",
+      "description": "Schedule Class Slot enabled (version + subjects + faculty from desk)",
+      "action": "wait_for",
+      "selector": "[data-testid=\"timetable-schedule-slot\"]:not([disabled])",
+      "highlight": "[data-testid=\"timetable-schedule-slot\"]",
+      "timeout": 15000
+    },
+    {
+      "title": "Open Schedule Form",
+      "description": "HOD opens Schedule Class Slot form",
+      "action": "click",
+      "selector": "[data-testid=\"timetable-schedule-slot\"]",
+      "highlight": "[data-testid=\"timetable-schedule-slot\"]"
+    },
+    {
+      "title": "Set Day Monday",
+      "description": "Monday 16:00–17:00 — free window (avoids 409 conflict with prior demo slots)",
+      "action": "select",
+      "selector": "[data-testid=\"timetable-slot-day\"]",
+      "value": "1",
+      "highlight": "[data-testid=\"timetable-slot-day\"]"
+    },
+    {
+      "title": "Set Start Time",
+      "description": "Free start time for HOD slot proof",
+      "action": "fill",
+      "selector": "[data-testid=\"timetable-slot-start\"]",
+      "value": "16:00",
+      "highlight": "[data-testid=\"timetable-slot-start\"]"
+    },
+    {
+      "title": "Set End Time",
+      "description": "End time after start for HOD slot",
+      "action": "fill",
+      "selector": "[data-testid=\"timetable-slot-end\"]",
+      "value": "17:00",
+      "highlight": "[data-testid=\"timetable-slot-end\"]"
+    },
+    {
+      "title": "Submit Slot Create",
+      "description": "POST /api/college/timetable/entries → Gateway → acd09 schedule write",
+      "action": "click",
+      "selector": "button[type=\"submit\"]",
+      "highlight": "button[type=\"submit\"]"
+    },
+    {
+      "title": "Slot Create Success",
+      "description": "UI shows persisted create success (not fabricated 200)",
+      "action": "wait_for",
+      "selector": "[data-testid=\"timetable-slot-create-success\"]",
+      "highlight": "[data-testid=\"timetable-slot-create-success\"]",
+      "timeout": 30000
+    },
+    {
+      "title": "DB Read-back",
+      "description": "Confirm acd.timetable_entries row for demo version",
+      "action": "db_check",
+      "query": "SELECT id::text, timetable_version_id::text, subject_id::text, employee_id::text FROM acd.timetable_entries WHERE tenant_id = 'a0000000-0000-0000-0000-000000000001' AND timetable_version_id = 'a0000000-0000-0000-0000-000000000037' AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 5",
+      "minCount": 1
+    }
+  ]
+}

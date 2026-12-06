@@ -1,7 +1,7 @@
 # DEMO EVIDENCE REPORT: ACD-G-R04-01-R09-COORDINATOR
 
 **Story Title:** G-R04-01 R09 Program Coordinator assigned-program desks
-**Execution Timestamp:** 2026-12-05T19:26:27.416Z
+**Execution Timestamp:** 2026-12-06T05:20:47.175Z
 **Environment:** Dev Supabase Database (`azulbaxszsqxymqmlwfe`), Local Stack (API Gateway: 8080, Next.js: 3000)
 
 ---
@@ -27,15 +27,15 @@
 
 ## 3. Demo Records Created
 
-- **Tag:** `DEMO-ACD-G-R04-01-R09-COORDINATOR-772837`
+- **Tag:** `DEMO-ACD-G-R04-01-R09-COORDINATOR-434969`
 
 ---
 
 ## 4. Performance & Timings
 
-- **Authenticate Coordinator:** 4347 ms (Target <= 1500 ms: **WARN**)
-- **Open Attendance Desk:** 1745 ms (Target <= 1500 ms: **WARN**)
-- **Open Timetable Desk:** 1573 ms (Target <= 1500 ms: **WARN**)
+- **Authenticate Coordinator:** 2542 ms (Target <= 1500 ms: **WARN**)
+- **Open Attendance Desk:** 1527 ms (Target <= 1500 ms: **WARN**)
+- **Open Timetable Desk:** 1583 ms (Target <= 1500 ms: **WARN**)
 
 ---
 

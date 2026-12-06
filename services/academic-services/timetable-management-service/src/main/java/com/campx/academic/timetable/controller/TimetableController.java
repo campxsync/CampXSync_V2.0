@@ -226,10 +226,19 @@ public class TimetableController implements HttpHandler {
                     UserSecurityContext secContext = UserSecurityContext.fromHeaders(userId, tenantId, null, userRole);
                     CreateTimetableSlotRequest slotReq = objectMapper.readValue(requestBody, CreateTimetableSlotRequest.class);
                     TimetableEntryEntity createdEntry = domainService.createSlotRelational(secContext, slotReq);
+                    Map<String, Object> entryDto = new LinkedHashMap<>();
+                    if (createdEntry.getId() != null) entryDto.put("id", createdEntry.getId().toString());
+                    if (createdEntry.getTimetableVersionId() != null) {
+                        entryDto.put("timetableVersionId", createdEntry.getTimetableVersionId().toString());
+                    }
+                    entryDto.put("dayOfWeek", createdEntry.getDayOfWeek());
+                    entryDto.put("startTime", createdEntry.getStartTime() != null ? createdEntry.getStartTime().toString() : null);
+                    entryDto.put("endTime", createdEntry.getEndTime() != null ? createdEntry.getEndTime().toString() : null);
+                    entryDto.put("entryType", createdEntry.getEntryType());
                     Map<String, Object> respMap = new LinkedHashMap<>();
                     respMap.put("success", true);
                     respMap.put("message", "Timetable entry added successfully.");
-                    respMap.put("entry", createdEntry);
+                    respMap.put("entry", entryDto);
                     responseJson = objectMapper.writeValueAsString(respMap);
                     responseCode = 201;
                 } else if ("GET".equalsIgnoreCase(method)) {
@@ -258,6 +267,9 @@ public class TimetableController implements HttpHandler {
                         responseJson = objectMapper.writeValueAsString(saved);
                         responseCode = 201;
                     } else {
+                        // ACD-G-R04-01 E2: legacy createDraft had no catalogue gate — require acd09 write first
+                        UserSecurityContext draftCtx = UserSecurityContext.fromHeaders(userId, tenantId, null, userRole);
+                        domainService.assertScheduleWrite(draftCtx);
                         CreateTimetableRequest req = parseCreateTimetableRequest(requestBody);
                         Timetable created = domainService.createDraft(req, tenantId, userId);
                         responseJson = buildSuccessEnvelope(created, "Timetable draft created successfully", traceId);

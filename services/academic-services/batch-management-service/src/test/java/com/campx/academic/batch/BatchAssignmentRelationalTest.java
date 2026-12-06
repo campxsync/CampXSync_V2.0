@@ -52,10 +52,14 @@ public class BatchAssignmentRelationalTest {
 
     private InMemoryBatchAssignmentRepository repository;
     private BatchDomainService domainService;
+    /** Replacement writer (R08 HOD) — COLLEGE_ADMIN (R04) write retired for acd07 assign/remove. */
+    private UserSecurityContext hodContext;
+    /** R04 College Admin — expect domain assign/remove refusal after cutover. */
     private UserSecurityContext collegeAdminContext;
 
     private static BatchServer httpTestServer;
-    private static final int HTTP_PORT = 8097;
+    /** Free port — avoid clash with guardian (:8097) / documents (:8098) when stack is up. */
+    private static final int HTTP_PORT = 18297;
 
     @BeforeClass
     public static void startHttpServer() throws Exception {
@@ -78,6 +82,7 @@ public class BatchAssignmentRelationalTest {
     public void setUp() {
         repository = new InMemoryBatchAssignmentRepository();
         domainService = new BatchDomainService(repository);
+        hodContext = new UserSecurityContext(ADMIN_USER, TENANT_A, COLLEGE_A, null, "HOD", false);
         collegeAdminContext = new UserSecurityContext(ADMIN_USER, TENANT_A, COLLEGE_A, null, "COLLEGE_ADMIN", false);
     }
 
@@ -89,7 +94,7 @@ public class BatchAssignmentRelationalTest {
         entity.setStudentId(STUDENT_A1);
         entity.setRollNo("2024-CSE-010");
 
-        BatchAssignmentEntity saved = repository.assignStudent(collegeAdminContext, entity);
+        BatchAssignmentEntity saved = repository.assignStudent(hodContext, entity);
 
         assertNotNull(saved);
         assertNotNull(saved.getId());
@@ -103,7 +108,7 @@ public class BatchAssignmentRelationalTest {
         assertEquals(1, saved.getRowVersion());
 
         // Verify retrieval
-        Optional<BatchAssignmentEntity> found = repository.findAssignment(collegeAdminContext, BATCH_A, STUDENT_A1);
+        Optional<BatchAssignmentEntity> found = repository.findAssignment(hodContext, BATCH_A, STUDENT_A1);
         assertTrue(found.isPresent());
         assertEquals("ACTIVE", found.get().getStatus());
         assertEquals("2024-CSE-010", found.get().getRollNo());
@@ -117,7 +122,7 @@ public class BatchAssignmentRelationalTest {
         entity1.setStudentId(STUDENT_A1);
         entity1.setRollNo("ROLL-ORIGINAL");
 
-        BatchAssignmentEntity saved1 = repository.assignStudent(collegeAdminContext, entity1);
+        BatchAssignmentEntity saved1 = repository.assignStudent(hodContext, entity1);
         assertEquals(1, saved1.getRowVersion());
         assertEquals("ROLL-ORIGINAL", saved1.getRollNo());
 
@@ -128,7 +133,7 @@ public class BatchAssignmentRelationalTest {
         entity2.setStudentId(STUDENT_A1);
         entity2.setRollNo("ROLL-UPDATED");
 
-        BatchAssignmentEntity saved2 = repository.assignStudent(collegeAdminContext, entity2);
+        BatchAssignmentEntity saved2 = repository.assignStudent(hodContext, entity2);
 
         // Conflict semantics: status stays ACTIVE, row_version increments, roll_no updates
         assertEquals("ACTIVE", saved2.getStatus());
@@ -136,7 +141,7 @@ public class BatchAssignmentRelationalTest {
         assertEquals("ROLL-UPDATED", saved2.getRollNo());
 
         // Confirm only 1 active assignment exists for this batch
-        List<BatchAssignmentEntity> list = repository.listAssignmentsByBatch(collegeAdminContext, BATCH_A);
+        List<BatchAssignmentEntity> list = repository.listAssignmentsByBatch(hodContext, BATCH_A);
         assertEquals(1, list.size());
         assertEquals(saved1.getId(), list.get(0).getId());
     }
@@ -150,7 +155,7 @@ public class BatchAssignmentRelationalTest {
         crossTenantAssignment.setStudentId(STUDENT_B1);
 
         try {
-            repository.assignStudent(collegeAdminContext, crossTenantAssignment);
+            repository.assignStudent(hodContext, crossTenantAssignment);
             fail("Expected BatchNotFoundException for cross-tenant student assignment");
         } catch (BatchNotFoundException e) {
             assertTrue(e.getMessage().contains("Student not found in tenant workspace"));
@@ -166,7 +171,7 @@ public class BatchAssignmentRelationalTest {
         crossTenantBatch.setStudentId(STUDENT_A1);
 
         try {
-            repository.assignStudent(collegeAdminContext, crossTenantBatch);
+            repository.assignStudent(hodContext, crossTenantBatch);
             fail("Expected BatchNotFoundException for cross-tenant batch modification");
         } catch (BatchNotFoundException e) {
             assertTrue(e.getMessage().contains("Batch not found in tenant workspace"));
@@ -191,6 +196,32 @@ public class BatchAssignmentRelationalTest {
         } catch (BatchForbiddenException e) {
             assertTrue(e.getMessage().contains("is not authorized"));
         }
+
+        // ACD-G-R04-01 cutover APPLIED: R04 College Admin assign refused (acd07 allowlist / write retirement)
+        try {
+            domainService.assignStudentRelational(collegeAdminContext, BATCH_A, STUDENT_A1, "ROLL-R04");
+            fail("Expected BatchForbiddenException for COLLEGE_ADMIN (R04) assign after cutover");
+        } catch (BatchForbiddenException e) {
+            assertTrue(e.getMessage().contains("is not authorized") || e.getMessage().contains("COLLEGE_ADMIN"));
+        }
+    }
+
+    @Test
+    public void testCollegeAdminR04RemovalRefusedAfterCutover() {
+        // Seed an ACTIVE assignment as HOD (R08), then R04 College Admin must be refused on remove
+        BatchAssignmentEntity entity = new BatchAssignmentEntity();
+        entity.setTenantId(TENANT_A);
+        entity.setBatchId(BATCH_A);
+        entity.setStudentId(STUDENT_A1);
+        entity.setRollNo("2024-CSE-R04-REM");
+        repository.assignStudent(hodContext, entity);
+
+        try {
+            domainService.removeRelationalAssignment(collegeAdminContext, BATCH_A, STUDENT_A1, "R04 must not remove");
+            fail("Expected BatchForbiddenException for COLLEGE_ADMIN (R04) removal after cutover");
+        } catch (BatchForbiddenException e) {
+            assertTrue(e.getMessage().contains("is not authorized") || e.getMessage().contains("COLLEGE_ADMIN"));
+        }
     }
 
     @Test
@@ -200,7 +231,7 @@ public class BatchAssignmentRelationalTest {
 
         // Nonexistent batch
         try {
-            domainService.assignStudentRelational(collegeAdminContext, nonexistentBatch, STUDENT_A1, "ROLL-1");
+            domainService.assignStudentRelational(hodContext, nonexistentBatch, STUDENT_A1, "ROLL-1");
             fail("Expected BatchNotFoundException for nonexistent batch");
         } catch (BatchNotFoundException e) {
             assertTrue(e.getMessage().contains("Batch not found"));
@@ -208,7 +239,7 @@ public class BatchAssignmentRelationalTest {
 
         // Nonexistent student
         try {
-            domainService.assignStudentRelational(collegeAdminContext, BATCH_A, nonexistentStudent, "ROLL-1");
+            domainService.assignStudentRelational(hodContext, BATCH_A, nonexistentStudent, "ROLL-1");
             fail("Expected BatchNotFoundException for nonexistent student");
         } catch (BatchNotFoundException e) {
             assertTrue(e.getMessage().contains("Student not found"));
@@ -226,14 +257,14 @@ public class BatchAssignmentRelationalTest {
         entity.setRollNo("2024-CSE-002");
 
         try {
-            repository.assignStudent(collegeAdminContext, entity);
+            repository.assignStudent(hodContext, entity);
             fail("Expected database failure to be thrown");
         } catch (RuntimeException e) {
             assertTrue(e.getMessage().contains("Simulated database failure"));
         }
 
         // Verify that NO assignment was saved
-        Optional<BatchAssignmentEntity> notFound = repository.findAssignment(collegeAdminContext, BATCH_A, STUDENT_A2);
+        Optional<BatchAssignmentEntity> notFound = repository.findAssignment(hodContext, BATCH_A, STUDENT_A2);
         assertFalse(notFound.isPresent());
 
         // Verify that NO audit event was logged for the failed assignment
@@ -248,7 +279,7 @@ public class BatchAssignmentRelationalTest {
         entity.setStudentId(STUDENT_A1);
         entity.setRollNo("2024-CSE-001");
 
-        repository.assignStudent(collegeAdminContext, entity);
+        repository.assignStudent(hodContext, entity);
 
         assertEquals(1, repository.getAuditLogs().size());
         InMemoryBatchAssignmentRepository.InMemoryAuditEntry log1 = repository.getAuditLogs().get(0);
@@ -259,7 +290,7 @@ public class BatchAssignmentRelationalTest {
         assertTrue(log1.getDetail().contains("2024-CSE-001"));
 
         // Remove assignment
-        repository.removeAssignment(collegeAdminContext, BATCH_A, STUDENT_A1, "Transfer to other college");
+        repository.removeAssignment(hodContext, BATCH_A, STUDENT_A1, "Transfer to other college");
 
         assertEquals(2, repository.getAuditLogs().size());
         InMemoryBatchAssignmentRepository.InMemoryAuditEntry log2 = repository.getAuditLogs().get(1);
@@ -279,7 +310,7 @@ public class BatchAssignmentRelationalTest {
         conn.setRequestProperty("Accept", "application/json");
         conn.setRequestProperty("X-User-Id", ADMIN_USER.toString());
         conn.setRequestProperty("X-Tenant-Id", TENANT_A.toString());
-        conn.setRequestProperty("X-User-Role", "COLLEGE_ADMIN");
+        conn.setRequestProperty("X-User-Role", "HOD");
         conn.setRequestProperty("X-College-Id", COLLEGE_A.toString());
 
         String payload = "{\"studentId\":\"" + STUDENT_A1 + "\",\"rollNo\":\"2024-CSE-001\"}";
@@ -440,7 +471,7 @@ public class BatchAssignmentRelationalTest {
         BatchDomainService relDomainService = new BatchDomainService(pgRepo);
         assertTrue(relDomainService.isRelationalMode());
 
-        int port = 8098;
+        int port = 18298;
         BatchServer relServer = new BatchServer(port, relDomainService);
         relServer.start();
         try {
@@ -452,7 +483,8 @@ public class BatchAssignmentRelationalTest {
             conn.setRequestProperty("Content-Type", "application/json");
             conn.setRequestProperty("X-User-Id", ADMIN_USER.toString());
             conn.setRequestProperty("X-Tenant-Id", TENANT_A.toString());
-            conn.setRequestProperty("X-User-Role", "COLLEGE_ADMIN");
+            // Use HOD (R08) so allowlist passes and legacy-ID validation (422) is what we assert
+            conn.setRequestProperty("X-User-Role", "HOD");
 
             String payload = "{\"studentId\":\"STU-1001\",\"rollNo\":\"2024-CSE-001\"}";
             try (OutputStream os = conn.getOutputStream()) {
@@ -475,16 +507,16 @@ public class BatchAssignmentRelationalTest {
         entity.setStudentId(STUDENT_A1);
         entity.setRollNo("ROLL-V1");
 
-        BatchAssignmentEntity created = repository.assignStudent(collegeAdminContext, entity);
+        BatchAssignmentEntity created = repository.assignStudent(hodContext, entity);
         assertEquals("ACTIVE", created.getStatus());
         assertEquals(1, created.getRowVersion());
 
         // Remove assignment (soft-delete)
-        BatchAssignmentEntity removed = repository.removeAssignment(collegeAdminContext, BATCH_A, STUDENT_A1, "Graduated early");
+        BatchAssignmentEntity removed = repository.removeAssignment(hodContext, BATCH_A, STUDENT_A1, "Graduated early");
         assertEquals("ENDED", removed.getStatus());
 
         // Verify findAssignment returns empty for active assignments
-        Optional<BatchAssignmentEntity> activeSearch = repository.findAssignment(collegeAdminContext, BATCH_A, STUDENT_A1);
+        Optional<BatchAssignmentEntity> activeSearch = repository.findAssignment(hodContext, BATCH_A, STUDENT_A1);
         assertFalse(activeSearch.isPresent());
 
         // Re-assign same student to same batch -> reactivates assignment
@@ -494,13 +526,13 @@ public class BatchAssignmentRelationalTest {
         reactivatedEntity.setStudentId(STUDENT_A1);
         reactivatedEntity.setRollNo("ROLL-REACTIVATED");
 
-        BatchAssignmentEntity reactivated = repository.assignStudent(collegeAdminContext, reactivatedEntity);
+        BatchAssignmentEntity reactivated = repository.assignStudent(hodContext, reactivatedEntity);
         assertEquals("ACTIVE", reactivated.getStatus());
         assertEquals("ROLL-REACTIVATED", reactivated.getRollNo());
         assertEquals(3, reactivated.getRowVersion());
 
         // Verify active assignment is found again
-        Optional<BatchAssignmentEntity> reactivatedSearch = repository.findAssignment(collegeAdminContext, BATCH_A, STUDENT_A1);
+        Optional<BatchAssignmentEntity> reactivatedSearch = repository.findAssignment(hodContext, BATCH_A, STUDENT_A1);
         assertTrue(reactivatedSearch.isPresent());
         assertEquals("ACTIVE", reactivatedSearch.get().getStatus());
     }
@@ -527,7 +559,7 @@ public class BatchAssignmentRelationalTest {
         entity.setRollNo("ROLL-PG-FAIL");
 
         try {
-            failRepo.assignStudent(collegeAdminContext, entity);
+            failRepo.assignStudent(hodContext, entity);
             fail("Expected database connection failure to throw RuntimeException / fail closed");
         } catch (RuntimeException e) {
             // Verifies connection failure occurred and was surfaced

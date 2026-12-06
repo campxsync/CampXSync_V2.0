@@ -1,0 +1,171 @@
+{
+  "batches": [
+    {
+      "id": "b8bce98f-7a1b-48df-bd69-f71dd716a03e",
+      "phase": "f12",
+      "role": "coordinator"
+    },
+    {
+      "id": "7fe9703d-59bd-4f4f-89ca-d6e902025dc4",
+      "phase": "f12",
+      "role": "principal"
+    },
+    {
+      "id": "62940db7-15d6-4438-9676-8f9908b0a424",
+      "phase": "f12",
+      "role": "coordinator"
+    },
+    {
+      "id": "e9f90085-5f1d-4376-94fd-751c144e64dd",
+      "phase": "e5-xt",
+      "role": "hod"
+    },
+    {
+      "id": "031fb18e-9668-4d95-828c-a58be7561c9c",
+      "phase": "f12",
+      "role": "principal"
+    },
+    {
+      "id": "77c3dd2f-786c-4aa6-a247-8061188063aa",
+      "phase": "f12",
+      "role": "coordinator"
+    },
+    {
+      "id": "36321bb7-31bc-41d2-aa82-a8bf33126f02",
+      "phase": "f12-rem-batch",
+      "role": "hod"
+    },
+    {
+      "id": "5abaa29e-539b-4d5b-b479-1e90251d961e",
+      "phase": "e5-xt",
+      "role": "hod"
+    },
+    {
+      "id": "fa137777-2efa-438c-bcaf-ae88a1171848",
+      "phase": "f12",
+      "role": "principal"
+    },
+    {
+      "id": "e9dfc3d1-94b1-4aaa-b9d8-1cadafb38660",
+      "phase": "f12",
+      "role": "coordinator"
+    },
+    {
+      "id": "6870caec-f41a-4920-9a89-3849a37c7257",
+      "phase": "f12-rem-batch",
+      "role": "hod"
+    },
+    {
+      "id": "43cb43a0-79eb-4556-9b28-1517a148a17e",
+      "phase": "f12-rem-batch",
+      "role": "hod"
+    },
+    {
+      "id": "ac7984bb-a97d-4240-8656-a677a407e962",
+      "phase": "e5-xt",
+      "role": "hod"
+    },
+    {
+      "id": "0c2834b0-f09b-48b6-ad26-2979b1ee7e28",
+      "phase": "f12",
+      "role": "principal"
+    },
+    {
+      "id": "ca8c0413-638c-4ba5-ac67-b51112d2d07f",
+      "phase": "f12",
+      "role": "coordinator"
+    },
+    {
+      "id": "5f89d040-b01d-4521-a5e6-b3b0537d5ab6",
+      "phase": "f12-rem-batch",
+      "role": "hod"
+    }
+  ],
+  "assignments": [
+    {
+      "batchId": "6870caec-f41a-4920-9a89-3849a37c7257",
+      "studentId": "bdf7a805-ff27-4ecd-862e-4c0c7b709002",
+      "phase": "f12-rem"
+    },
+    {
+      "batchId": "6870caec-f41a-4920-9a89-3849a37c7257",
+      "studentId": "bdf7a805-ff27-4ecd-862e-4c0c7b709002",
+      "phase": "f12-rem2"
+    },
+    {
+      "batchId": "43cb43a0-79eb-4556-9b28-1517a148a17e",
+      "studentId": "bdf7a805-ff27-4ecd-862e-4c0c7b709002",
+      "phase": "f12-rem2"
+    },
+    {
+      "batchId": "5f89d040-b01d-4521-a5e6-b3b0537d5ab6",
+      "studentId": "bdf7a805-ff27-4ecd-862e-4c0c7b709002",
+      "phase": "f12-rem"
+    },
+    {
+      "batchId": "5f89d040-b01d-4521-a5e6-b3b0537d5ab6",
+      "studentId": "bdf7a805-ff27-4ecd-862e-4c0c7b709002",
+      "phase": "f12-rem2"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "6aeefdb3-5b79-4373-9629-bcabd5a87624",
+      "phase": "f12",
+      "role": "dean"
+    },
+    {
+      "id": "d893a9c2-a33a-4a00-9ff1-57e92253402a",
+      "phase": "f12",
+      "role": "dean"
+    },
+    {
+      "id": "36f61799-d7a9-4a84-9663-1ba60cdab06e",
+      "phase": "f13",
+      "role": "faculty (R10)"
+    },
+    {
+      "id": "06029bb7-bf7e-43c3-a63f-c986fc716262",
+      "phase": "f12",
+      "role": "dean"
+    },
+    {
+      "id": "523873d6-43c7-4891-a39b-1bcafd2601dc",
+      "phase": "f13",
+      "role": "faculty (R10)"
+    },
+    {
+      "id": "1ff158e9-2793-4c86-92df-f0250098ef1e",
+      "phase": "f12",
+      "role": "dean"
+    },
+    {
+      "id": "002fc65e-6c95-4dd6-99e2-d1d2e27b93dc",
+      "phase": "f13",
+      "role": "faculty (R10)"
+    },
+    {
+      "id": "f667ed86-eb2a-43f7-b12b-4447a9b4bc9f",
+      "phase": "cutover-fix"
+    },
+    {
+      "id": "521a2097-32b0-4c8a-b6dd-f9a3234faac1",
+      "phase": "f12",
+      "role": "dean"
+    },
+    {
+      "id": "6f199d49-29fb-4a0b-a2db-7ff6bfc74e8d",
+      "phase": "f13",
+      "role": "faculty (R10)"
+    }
+  ],
+  "records": [
+    {
+      "id": "0f419534-ee56-4516-a389-b7068d498e02",
+      "phase": "cutover-fix",
+      "sessionId": "f667ed86-eb2a-43f7-b12b-4447a9b4bc9f"
+    }
+  ],
+  "corrections": [],
+  "entries": []
+}

@@ -543,8 +543,9 @@ public class BatchController implements HttpHandler {
             }
 
             // DELETE /{id}/students/{studentId} (Remove student - Story 26)
+            // ACD-G-R04-01 E1: COLLEGE_ADMIN (R04) removed; requireBatchWrite enforces acd07.*
             if ("DELETE".equalsIgnoreCase(method) && subPath.startsWith("/students/")) {
-                assertRole(userRole, "COLLEGE_ADMIN", "PRINCIPAL", "DEAN", "ACADEMIC_ADMIN", "DEPARTMENT_HEAD", "HOD", "PROGRAM_COORDINATOR", "SUPER_ADMIN");
+                assertRole(userRole, "PRINCIPAL", "DEAN", "ACADEMIC_ADMIN", "DEPARTMENT_HEAD", "HOD", "PROGRAM_COORDINATOR", "SUPER_ADMIN");
                 String studentId = subPath.substring("/students/".length());
                 Map<String, String> delPayload = parseSimpleJson(body);
                 String reason = delPayload.get("reason");

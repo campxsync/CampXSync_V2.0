@@ -47,6 +47,9 @@ public class PostgresBatchAssignmentRepository implements BatchAssignmentReposit
         if (assignment.getStudentId() == null) throw new IllegalArgumentException("studentId cannot be null");
 
         return ctx.executeInTransaction(connectionManager, conn -> {
+            // ACD-G-R04-01 F1: catalogue gate on assign (same family as batch create / removal)
+            ctx.requireBatchWrite(conn);
+
             // 1. Verify batch exists in tenant
             String batchSql = "SELECT id, college_id, name, code FROM acd.batches WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL LIMIT 1";
             UUID collegeId = null;
@@ -154,7 +157,7 @@ public class PostgresBatchAssignmentRepository implements BatchAssignmentReposit
 
             String auditSql = "INSERT INTO audit.events (" +
                     "tenant_id, college_id, event_time, action, principal_type, principal_id, resource_type, resource_id, status, severity, detail" +
-                    ") VALUES (?, ?, now(), 'STUDENT_BATCH_ASSIGNED', 'COLLEGE_ADMIN', ?, 'STUDENT', ?, 'SUCCESS', 'INFO', ?)";
+                    ") VALUES (?, ?, now(), 'STUDENT_BATCH_ASSIGNED', 'COLLEGE_ADMIN', ?, 'STUDENT', ?, 'SUCCESS', 'INFO', ?::jsonb)";
 
             try (PreparedStatement ps = conn.prepareStatement(auditSql)) {
                 ps.setObject(1, ctx.getTenantId());
@@ -261,12 +264,15 @@ public class PostgresBatchAssignmentRepository implements BatchAssignmentReposit
     @Override
     public BatchAssignmentEntity removeAssignment(UserSecurityContext ctx, UUID batchId, UUID studentId, String reason) {
         assertContext(ctx);
+        // status must satisfy ck_batch_students_status (ACTIVE|TRANSFERRED|DETAINED|COMPLETED|DROPPED) — not ENDED
         String sql = "UPDATE acd.batch_students " +
-                "SET status = 'ENDED', updated_at = now(), deleted_at = now() " +
+                "SET status = 'DROPPED', updated_at = now(), deleted_at = now() " +
                 "WHERE tenant_id = ? AND batch_id = ? AND student_id = ? AND deleted_at IS NULL " +
                 "RETURNING id, tenant_id, batch_id, student_id, roll_no, joined_on, status, row_version, created_at, updated_at";
 
         return ctx.executeInTransaction(connectionManager, conn -> {
+            // ACD-G-R04-01 E1: catalogue gate (acd07.write|manage|write.own) — same family as batch writes
+            ctx.requireBatchWrite(conn);
             BatchAssignmentEntity removed = new BatchAssignmentEntity();
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setObject(1, ctx.getTenantId());
@@ -285,15 +291,17 @@ public class PostgresBatchAssignmentRepository implements BatchAssignmentReposit
                 }
             }
 
-            // Log removal in audit.events
+            // Log removal in audit.events (detail is jsonb)
+            String reasonJson = String.format("{\"reason\":\"%s\"}",
+                    escapeJson(reason != null ? reason : "Student withdrawn from batch"));
             String auditSql = "INSERT INTO audit.events (" +
                     "tenant_id, event_time, action, principal_type, principal_id, resource_type, resource_id, status, severity, detail" +
-                    ") VALUES (?, now(), 'STUDENT_BATCH_REMOVED', 'COLLEGE_ADMIN', ?, 'STUDENT', ?, 'SUCCESS', 'INFO', ?)";
+                    ") VALUES (?, now(), 'STUDENT_BATCH_REMOVED', 'COLLEGE_ADMIN', ?, 'STUDENT', ?, 'SUCCESS', 'INFO', ?::jsonb)";
             try (PreparedStatement ps = conn.prepareStatement(auditSql)) {
                 ps.setObject(1, ctx.getTenantId());
                 ps.setObject(2, ctx.getUserId());
                 ps.setObject(3, studentId);
-                ps.setString(4, reason != null ? reason : "Student withdrawn from batch");
+                ps.setString(4, reasonJson);
                 ps.executeUpdate();
             }
 

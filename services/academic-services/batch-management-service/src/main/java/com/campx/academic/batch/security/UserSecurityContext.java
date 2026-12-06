@@ -136,10 +136,7 @@ public class UserSecurityContext {
                 || hasPermission(conn, "acd07.write.own")) {
             return;
         }
-        if (isTemporaryCollegeAdminWriteDeviation()) {
-            logger.warn("Decision-6 temporary R04 write deviation active for batch write; actor={}", userId);
-            return;
-        }
+        // ACD-G-R04-01 cutover: Decision-6 temporary R04 COLLEGE_ADMIN write deviation retired.
         throw BatchSecurityException.permissionDenied("acd07.write");
     }
 

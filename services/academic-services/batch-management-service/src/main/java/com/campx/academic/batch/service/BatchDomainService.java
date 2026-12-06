@@ -1706,8 +1706,8 @@ public class BatchDomainService {
             throw new BatchForbiddenException("Missing security context for batch assignment");
         }
         String role = ctx.getRole();
-        if (!"COLLEGE_ADMIN".equalsIgnoreCase(role) &&
-            !"PRINCIPAL".equalsIgnoreCase(role) &&
+        // ACD-G-R04-01 F1: COLLEGE_ADMIN (R04) removed from assign allowlist; requireBatchWrite enforces acd07.*
+        if (!"PRINCIPAL".equalsIgnoreCase(role) &&
             !"DEAN".equalsIgnoreCase(role) &&
             !"ACADEMIC_ADMIN".equalsIgnoreCase(role) &&
             !"DEPARTMENT_HEAD".equalsIgnoreCase(role) &&
@@ -1745,9 +1745,10 @@ public class BatchDomainService {
 
     public BatchAssignmentEntity removeRelationalAssignment(UserSecurityContext ctx, UUID batchId, UUID studentId, String reason) {
         if (ctx == null) throw new BatchForbiddenException("Missing security context");
+        // ACD-G-R04-01 E1: requireBatchWrite (acd07.write|manage|write.own) in repository;
+        // COLLEGE_ADMIN (R04) removed from allowlist (Decision-6 deviation retired in prepared).
         String role = ctx.getRole();
-        if (!"COLLEGE_ADMIN".equalsIgnoreCase(role) &&
-            !"PRINCIPAL".equalsIgnoreCase(role) &&
+        if (!"PRINCIPAL".equalsIgnoreCase(role) &&
             !"DEAN".equalsIgnoreCase(role) &&
             !"ACADEMIC_ADMIN".equalsIgnoreCase(role) &&
             !"DEPARTMENT_HEAD".equalsIgnoreCase(role) &&

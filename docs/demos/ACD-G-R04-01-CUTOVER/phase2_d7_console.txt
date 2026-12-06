@@ -1,0 +1,23 @@
+﻿PASS  R04 batch create refused — HTTP 403
+PASS  R04 student assign refused — HTTP 403
+PASS  R04 timetable slot create refused — HTTP 403
+PASS  R04 timetable root publish refused (BFF or Java) — HTTP 403
+PASS  R04 attendance correction refused — HTTP 403
+PASS  R04 attendance session create refused — HTTP 403
+PASS  R04 attendance mark refused — HTTP 403
+PASS  R04 can view batches desk — heading count=1
+PASS  R04 can view timetable desk — heading count=1
+PASS  R04 can view attendance desk — heading count=1
+PASS  R04 Wave A courses desk unchanged — heading=1 url=http://localhost:3000/college/courses
+PASS  Replacement principal reaches /college/timetable — testid count=1 url=http://localhost:3000/college/timetable
+PASS  Replacement dean reaches /college/attendance — testid count=1 url=http://localhost:3000/college/attendance
+PASS  Replacement hod reaches /college/batches — testid count=1 url=http://localhost:3000/college/batches
+PASS  Replacement coordinator reaches /college/batches — testid count=1 url=http://localhost:3000/college/batches
+PASS  Replacement faculty reaches /faculty/attendance — testid count=0 url=http://localhost:3000/faculty/attendance
+PASS  R08 batch create still allowed (not 403) — HTTP 201
+PASS  D3 principal timetable root still BFF-denied — HTTP 403
+PASS  D3 dean timetable root still BFF-denied — HTTP 403
+PASS  D3 hod timetable root still BFF-denied — HTTP 403
+
+=== D7 SUMMARY ===
+Passed 20/20

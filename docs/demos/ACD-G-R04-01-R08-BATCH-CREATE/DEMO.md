@@ -1,7 +1,7 @@
 # DEMO EVIDENCE REPORT: ACD-G-R04-01-R08-BATCH-CREATE
 
 **Story Title:** G-R04-01 R08 HOD batch create UI → Java PostgreSQL
-**Execution Timestamp:** 2026-12-05T19:25:14.271Z
+**Execution Timestamp:** 2026-12-06T05:21:01.416Z
 **Environment:** Dev Supabase Database (`azulbaxszsqxymqmlwfe`), Local Stack (API Gateway: 8080, Next.js: 3000)
 
 ---
@@ -28,13 +28,13 @@
 
 ## 3. Demo Records Created
 
-- **Tag:** `DEMO-ACD-G-R04-01-R08-BATCH-CREATE-698597`
+- **Tag:** `DEMO-ACD-G-R04-01-R08-BATCH-CREATE-447795`
 
 ---
 
 ## 4. Performance & Timings
 
-- **Authenticate HOD:** 5607 ms (Target <= 1500 ms: **WARN**)
+- **Authenticate HOD:** 4093 ms (Target <= 1500 ms: **WARN**)
 
 ---
 

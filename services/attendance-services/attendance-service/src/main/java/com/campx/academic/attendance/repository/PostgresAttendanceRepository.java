@@ -277,6 +277,8 @@ public class PostgresAttendanceRepository implements AttendanceRepository {
 
         String normalized = status.trim().toUpperCase(Locale.ROOT);
         return context.executeInTransaction(connectionManager, conn -> {
+            // ACD-G-R04-01 F1: submit/status change is a write (acd08.write|manage|write.own)
+            context.requireAttendanceWrite(conn);
             String sql = "UPDATE acd.attendance_sessions SET status = ?, " +
                     "locked_at = CASE WHEN ? IN ('CLOSED', 'CANCELLED') THEN now() ELSE locked_at END, " +
                     "updated_at = now(), updated_by = ?, row_version = row_version + 1 " +
@@ -445,6 +447,8 @@ public class PostgresAttendanceRepository implements AttendanceRepository {
         if (correction.getRecordId() == null) throw new IllegalArgumentException("recordId cannot be null");
 
         return context.executeInTransaction(connectionManager, conn -> {
+            // ACD-G-R04-01 F1: correction request is a write (acd08.write|manage|write.own)
+            context.requireAttendanceWrite(conn);
             if (correction.getId() == null) {
                 correction.setId(UUID.randomUUID());
             }

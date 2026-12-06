@@ -229,6 +229,11 @@ export function TimetableGrid({
       {/* Alert */}
       {statusMessage && (
         <div
+          data-testid={
+            statusMessage.type === 'success'
+              ? 'timetable-slot-create-success'
+              : 'timetable-slot-create-error'
+          }
           className={`p-3 rounded-[8px] border text-xs flex items-center gap-2 ${
             statusMessage.type === 'error'
               ? 'border-[#D64545] bg-[#FDF3F3] text-[#D64545]'
@@ -313,6 +318,7 @@ export function TimetableGrid({
                 <div>
                   <label className="block text-xs font-medium text-cx-ink mb-1">Day of Week</label>
                   <select
+                    data-testid="timetable-slot-day"
                     className="w-full h-10 px-3 text-xs rounded-[8px] border border-cx-line bg-white text-cx-ink focus:border-[#1F6FEB] focus:outline-none"
                     value={dayOfWeek}
                     onChange={(e) => setDayOfWeek(Number(e.target.value))}
@@ -327,6 +333,7 @@ export function TimetableGrid({
                 <div>
                   <label className="block text-xs font-medium text-cx-ink mb-1">Start Time</label>
                   <Input
+                    data-testid="timetable-slot-start"
                     type="time"
                     value={startTime.substring(0, 5)}
                     onChange={(e) => setStartTime(`${e.target.value}:00`)}
@@ -336,6 +343,7 @@ export function TimetableGrid({
                 <div>
                   <label className="block text-xs font-medium text-cx-ink mb-1">End Time</label>
                   <Input
+                    data-testid="timetable-slot-end"
                     type="time"
                     value={endTime.substring(0, 5)}
                     onChange={(e) => setEndTime(`${e.target.value}:00`)}

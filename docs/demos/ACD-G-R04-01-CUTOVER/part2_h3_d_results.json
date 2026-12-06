@@ -1,0 +1,109 @@
+{
+  "results": [
+    {
+      "name": "token principal",
+      "ok": true,
+      "detail": "acquired (not printed)"
+    },
+    {
+      "name": "token coordinator",
+      "ok": true,
+      "detail": "acquired (not printed)"
+    },
+    {
+      "name": "token hod",
+      "ok": true,
+      "detail": "acquired (not printed)"
+    },
+    {
+      "name": "token dean",
+      "ok": true,
+      "detail": "acquired (not printed)"
+    },
+    {
+      "name": "D R05 Principal batch create GW",
+      "ok": true,
+      "detail": "HTTP 201 {\"success\":true,\"data\":{\"id\":\"647a888c-f333-497d-b18f-f8ff645b6e50\",\"batchId\":\"647a888c-f333-497d-b18f-f8ff645b6e50\",\"ba id=647a888c-f333-497d-b18f-f8ff645b6e50 key=acd07.write|manage"
+    },
+    {
+      "name": "D R09 Coordinator batch create GW",
+      "ok": true,
+      "detail": "HTTP 201 {\"success\":true,\"data\":{\"id\":\"7e0d5dd9-edd2-432c-82a5-74bf12452c30\",\"batchId\":\"7e0d5dd9-edd2-432c-82a5-74bf12452c30\",\"ba id=7e0d5dd9-edd2-432c-82a5-74bf12452c30 key=acd07.write|manage"
+    },
+    {
+      "name": "D R08 HOD prep batch",
+      "ok": true,
+      "detail": "HTTP 201 {\"success\":true,\"data\":{\"id\":\"aa61b4e7-170a-447c-a279-0eb1c8f8674e\",\"batchId\":\"aa61b4e7-170a-447c-a279-0eb1c8f8674e\",\"ba"
+    },
+    {
+      "name": "D R08 HOD student assign",
+      "ok": true,
+      "detail": "HTTP 201 {\"success\":true,\"data\":{\"id\":\"2a030a2f-3813-4487-a6c6-a66840094252\",\"membershipId\":\"2a030a2f-3813-4487-a6c6-a66840094252 key=acd07.write|manage"
+    },
+    {
+      "name": "D R08 HOD student removal",
+      "ok": true,
+      "detail": "HTTP 200 {\"success\":true,\"data\":{\"id\":\"2a030a2f-3813-4487-a6c6-a66840094252\",\"membershipId\":\"2a030a2f-3813-4487-a6c6-a66840094252"
+    },
+    {
+      "name": "D R05 Principal student removal",
+      "ok": true,
+      "detail": "HTTP 200 {\"success\":true,\"data\":{\"id\":\"f8361cd0-4444-470e-9605-e0f49516d8c0\",\"membershipId\":\"f8361cd0-4444-470e-9605-e0f49516d8c0"
+    },
+    {
+      "name": "D R07 Dean attendance session",
+      "ok": true,
+      "detail": "HTTP 201 Attendance session created key=acd08.write|manage"
+    },
+    {
+      "name": "D R08 HOD batch create BFF",
+      "ok": true,
+      "detail": "HTTP 201 {\"success\":true,\"data\":{\"id\":\"cce33079-ef15-4fe9-91f4-d031b0e0e3d1\",\"batchId\":\"cce33079-ef15-4fe9-91f4-d031b0e0e3d1\",\"ba id=cce33079-ef15-4fe9-91f4-d031b0e0e3d1"
+    }
+  ],
+  "created": {
+    "batches": [
+      {
+        "id": "647a888c-f333-497d-b18f-f8ff645b6e50",
+        "table": "acd.batches",
+        "role": "R05"
+      },
+      {
+        "id": "7e0d5dd9-edd2-432c-82a5-74bf12452c30",
+        "table": "acd.batches",
+        "role": "R09"
+      },
+      {
+        "id": "aa61b4e7-170a-447c-a279-0eb1c8f8674e",
+        "table": "acd.batches",
+        "role": "R08"
+      },
+      {
+        "id": "cce33079-ef15-4fe9-91f4-d031b0e0e3d1",
+        "table": "acd.batches",
+        "role": "R08-BFF"
+      }
+    ],
+    "assignments": [
+      {
+        "batchId": "aa61b4e7-170a-447c-a279-0eb1c8f8674e",
+        "studentId": "bdf7a805-ff27-4ecd-862e-4c0c7b709002",
+        "table": "acd.batch_students",
+        "role": "R08"
+      },
+      {
+        "batchId": "aa61b4e7-170a-447c-a279-0eb1c8f8674e",
+        "studentId": "bdf7a805-ff27-4ecd-862e-4c0c7b709002",
+        "table": "acd.batch_students",
+        "role": "R08-re"
+      }
+    ],
+    "sessions": [
+      {
+        "id": "c8a35cf8-a447-4aee-b341-8a5e3e78b160",
+        "table": "acd.attendance_sessions",
+        "role": "R07"
+      }
+    ]
+  }
+}

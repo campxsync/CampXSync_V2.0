@@ -131,14 +131,11 @@ public class UserSecurityContext {
                 || hasPermission(conn, "acd09.write.own")) {
             return;
         }
-        // Prove adm09 cannot satisfy this gate even if granted
+        // Prove adm09 cannot satisfy this gate even if granted (G-R04-02 unchanged).
         if (hasPermission(conn, "adm09.write") || hasPermission(conn, "adm09.manage")) {
             rejectAdm09Bypass("adm09.write");
         }
-        if (role != null && "COLLEGE_ADMIN".equalsIgnoreCase(role.trim())) {
-            logger.warn("Decision-6 temporary R04 timetable write deviation; actor={}", userId);
-            return;
-        }
+        // ACD-G-R04-01 cutover: Decision-6 temporary R04 COLLEGE_ADMIN write deviation retired.
         throw new TimetableForbiddenException("Missing or denied permission: acd09.write");
     }
 
@@ -149,10 +146,7 @@ public class UserSecurityContext {
                 || hasPermission(conn, "acd05.write.own")) {
             return;
         }
-        if (role != null && "COLLEGE_ADMIN".equalsIgnoreCase(role.trim())) {
-            logger.warn("Decision-6 temporary R04 faculty-allocation write deviation; actor={}", userId);
-            return;
-        }
+        // ACD-G-R04-01 cutover: Decision-6 temporary R04 faculty-allocation write deviation retired.
         throw new TimetableForbiddenException("Missing or denied permission: acd05.write");
     }
 

@@ -1419,6 +1419,13 @@ public class TimetableDomainService {
     // 16. Relational Persistence Operations (Wave 5: PostgreSQL & Outbox)
     // =========================================================================
 
+    /** ACD-G-R04-01 E2: catalogue gate for legacy createDraft (acd09.write|manage|write.own). */
+    public void assertScheduleWrite(UserSecurityContext context) {
+        if (context == null) throw new TimetableForbiddenException("Missing security context");
+        if (repository == null) throw new IllegalStateException("Timetable repository not configured");
+        repository.assertScheduleWrite(context);
+    }
+
     public TimetableEntity createTimetableRelational(UserSecurityContext context, TimetableEntity timetable) {
         if (timetable == null) throw new IllegalArgumentException("Timetable cannot be null");
         if (timetable.getName() == null || timetable.getName().trim().isEmpty()) {

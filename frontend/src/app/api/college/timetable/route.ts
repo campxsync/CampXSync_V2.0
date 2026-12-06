@@ -77,16 +77,15 @@ export async function POST(req: NextRequest) {
     const supabase = await createClient();
     const resolution = await resolveUserRole(supabase);
 
-    if (
-      !resolution.success ||
-      (resolution.session.role !== 'college_admin' && resolution.session.role !== 'platform_admin')
-    ) {
+    // ACD-G-R04-01 E2: R04 college_admin removed from root publish gate; replacements stay denied.
+    // Roots are seed/desk-bootstrap created — only platform_admin may POST this BFF.
+    if (!resolution.success || resolution.session.role !== 'platform_admin') {
       return NextResponse.json(
         {
           type: 'https://campxsync.edu/errors/forbidden',
           title: 'Forbidden',
           status: 403,
-          detail: 'Only administrators can create or publish timetables.',
+          detail: 'Timetable root publish is not available for this role.',
         },
         { status: 403 }
       );

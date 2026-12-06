@@ -1,0 +1,109 @@
+{
+  "batches": [
+    {
+      "id": "44b168f0-839e-48e9-9e83-f205a0d924fa",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "6d77927e-e8df-4c77-829d-1680dc9522e4",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "3fc93c27-bb81-4377-a4f7-3e07357583ca",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "abe179fb-3f17-4834-9390-e1248f625342",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "e54bb0e3-2f4a-4fc9-b0cc-194ff967c11a",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "b7b9fc0d-594b-48e2-ac2c-0863aaacdfa2",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "1664d603-7083-48ef-b185-89196d0ffcb8",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "bd4a413a-6073-41e9-8c04-9800441e6578",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "7ca98e58-b2f2-4a53-9080-55aac44cff05",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "e1e2c822-baf8-4a0e-b01e-67b1c9fe0aec",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "445844b4-276e-48f1-8e86-ff4872a6b75e",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "ee390ded-64e7-4b22-b6d9-a0e63e00a3be",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "189186b5-91f6-4e0f-ad11-b2185c0dd4e8",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "4eb76f76-848e-49e8-9acd-c259bfa6fc3e",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "bcaf3380-db40-4b3e-ae9c-c07211e4875f",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "77606fa2-92b9-4830-913b-142baaa1f03d",
+      "table": "acd.batches",
+      "phase": "g1"
+    },
+    {
+      "id": "3a5a6463-0667-49e1-9026-615de8dc172b",
+      "table": "acd.batches",
+      "phase": "g1"
+    }
+  ],
+  "assignments": [
+    {
+      "batchId": "44b168f0-839e-48e9-9e83-f205a0d924fa",
+      "studentId": "bdf7a805-ff27-4ecd-862e-4c0c7b709002",
+      "table": "acd.batch_students",
+      "phase": "g1"
+    },
+    {
+      "batchId": "44b168f0-839e-48e9-9e83-f205a0d924fa",
+      "studentId": "bdf7a805-ff27-4ecd-862e-4c0c7b709002",
+      "table": "acd.batch_students",
+      "phase": "g1"
+    },
+    {
+      "batchId": "44b168f0-839e-48e9-9e83-f205a0d924fa",
+      "studentId": "bdf7a805-ff27-4ecd-862e-4c0c7b709002",
+      "table": "acd.batch_students",
+      "phase": "g1"
+    }
+  ]
+}

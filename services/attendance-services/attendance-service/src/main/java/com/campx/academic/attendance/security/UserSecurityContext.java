@@ -123,10 +123,7 @@ public class UserSecurityContext {
                 || hasPermission(conn, "acd08.write.own")) {
             return;
         }
-        if (role != null && "COLLEGE_ADMIN".equalsIgnoreCase(role.trim())) {
-            logger.warn("Decision-6 temporary R04 attendance write deviation; actor={}", userId);
-            return;
-        }
+        // ACD-G-R04-01 cutover: Decision-6 temporary R04 COLLEGE_ADMIN write deviation retired.
         throw new AttendanceForbiddenException("Missing or denied permission: acd08.write");
     }
 

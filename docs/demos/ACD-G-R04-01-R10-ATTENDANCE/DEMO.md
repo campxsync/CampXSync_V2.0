@@ -1,7 +1,7 @@
 # DEMO EVIDENCE REPORT: ACD-G-R04-01-R10-ATTENDANCE
 
 **Story Title:** G-R04-01 R10 Faculty attendance capture desk
-**Execution Timestamp:** 2026-12-05T19:26:53.379Z
+**Execution Timestamp:** 2026-12-06T05:15:26.062Z
 **Environment:** Dev Supabase Database (`azulbaxszsqxymqmlwfe`), Local Stack (API Gateway: 8080, Next.js: 3000)
 
 ---
@@ -22,13 +22,13 @@
 
 ## 3. Demo Records Created
 
-- **Tag:** `DEMO-ACD-G-R04-01-R10-ATTENDANCE-805751`
+- **Tag:** `DEMO-ACD-G-R04-01-R10-ATTENDANCE-120962`
 
 ---
 
 ## 4. Performance & Timings
 
-- **Authenticate Faculty:** 4441 ms (Target <= 1500 ms: **WARN**)
+- **Authenticate Faculty:** 1706 ms (Target <= 1500 ms: **WARN**)
 
 ---
 

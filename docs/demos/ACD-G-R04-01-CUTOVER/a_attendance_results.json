@@ -1,0 +1,66 @@
+{
+  "results": [
+    {
+      "n": "token R10",
+      "ok": true,
+      "d": "present"
+    },
+    {
+      "n": "token R05",
+      "ok": true,
+      "d": "present"
+    },
+    {
+      "n": "token R09",
+      "ok": true,
+      "d": "present"
+    },
+    {
+      "n": "A R10 create session",
+      "ok": true,
+      "d": "HTTP 201 id=611ecef9-c085-46fe-a249-1483c77ee50b {\"success\":true,\"message\":\"Attendance session created\",\"requestId\":\"15800d3be3e5428bbc1272a5935ae811\",\"correlationId\":\"15800d3be3e5428bbc1272a5935ae811\",\"timest"
+    },
+    {
+      "n": "A R10 mark records",
+      "ok": true,
+      "d": "HTTP 201 {\"success\":true,\"message\":\"Attendance marked successfully\",\"requestId\":\"29929dd15d5341438b1bd82c964edefb\",\"correlationId\":\"29929dd15d5341438b1bd82c964edefb\",\"ti"
+    },
+    {
+      "n": "A R10 submit",
+      "ok": true,
+      "d": "HTTP 200 {\"success\":true,\"message\":\"Session submitted successfully\",\"requestId\":\"85fe8b882b1b4c6f9cfa3c1b7718cdbc\",\"correlationId\":\"85fe8b882b1b4c6f9cfa3c1b7718cdbc\",\"ti"
+    },
+    {
+      "n": "A records listed",
+      "ok": true,
+      "d": "recordId=d9abbccc-334a-478e-961a-7ed0168d0695 version=1"
+    },
+    {
+      "n": "A R10 Faculty correction (acd08.write*)",
+      "ok": true,
+      "d": "HTTP 201 {\"success\":true,\"message\":\"Correction requested successfully\",\"requestId\":\"0ff9ceae67bd4598b2eddcd3a48ff9b0\",\"correlationId\":\"0ff9ceae67bd4598b2eddcd3a48ff9b0\","
+    },
+    {
+      "n": "A R05 Principal correction (acd08.write*)",
+      "ok": true,
+      "d": "HTTP 201 {\"success\":true,\"message\":\"Correction requested successfully\",\"requestId\":\"e8ea1c2de92f4ab88195dd2ca58f441c\",\"correlationId\":\"e8ea1c2de92f4ab88195dd2ca58f441c\","
+    },
+    {
+      "n": "A R09 Coordinator correction (acd08.write*)",
+      "ok": true,
+      "d": "HTTP 201 {\"success\":true,\"message\":\"Correction requested successfully\",\"requestId\":\"7fbd02d0a39f474b86e87a668d29e293\",\"correlationId\":\"7fbd02d0a39f474b86e87a668d29e293\","
+    }
+  ],
+  "created": {
+    "sessions": [
+      "611ecef9-c085-46fe-a249-1483c77ee50b"
+    ],
+    "records": [],
+    "corrections": [
+      "fc67e6d4-450d-4e6a-8864-575225615544",
+      "e196d57a-0eb4-41c2-b2b2-66e35dbf21c0",
+      "c6c6d169-b51e-4e8d-8751-aa1b3f18c0f9"
+    ],
+    "batches": []
+  }
+}
