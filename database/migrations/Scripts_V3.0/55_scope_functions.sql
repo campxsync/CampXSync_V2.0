@@ -71,7 +71,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 create or replace function iam.sc_acd_timetables(p_perm text, p_write boolean default false) returns setof uuid
 language sql stable security definer set search_path = '' as $$
-  select t.id from acd.timetables t where t.tenant_id = core.current_tenant_id() and ((select iam.perm_all(p_perm)) or (t.college_id in (select unnest(iam.perm_colleges(p_perm)))))
+  select t.id from acd.timetables t where t.tenant_id = core.current_tenant_id() and ((select iam.perm_all(p_perm)) or (case when p_write then t.college_id in (select unnest(iam.perm_colleges(p_perm))) else t.college_id in (select unnest(iam.perm_colleges_any(p_perm))) end))
 $$;
 create or replace function iam.sc_acd_timetable_versions(p_perm text, p_write boolean default false) returns setof uuid
 language sql stable security definer set search_path = '' as $$

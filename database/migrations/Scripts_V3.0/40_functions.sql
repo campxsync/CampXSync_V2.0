@@ -307,9 +307,17 @@ create or replace function iam.perm_all(p_code text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from iam.grant_scopes(p_code) g where g.college_id is null and g.department_id is null) $$;
 
+-- College-wide grants only (department_id IS NULL). Department-scoped grants
+-- use iam.perm_department_ids / iam.perm_colleges_any (timetable desk SELECT).
 create or replace function iam.perm_colleges(p_code text) returns uuid[]
 language sql stable security definer set search_path = '' as $$
   select coalesce(array(select g.college_id from iam.grant_scopes(p_code) g where g.college_id is not null and g.department_id is null), '{}'::uuid[]) $$;
+
+-- Any grant that names a college (college-wide or department-scoped). Timetable
+-- desk SELECT / sc_acd_timetables(p_write=false) only — not college-wide write RLS.
+create or replace function iam.perm_colleges_any(p_code text) returns uuid[]
+language sql stable security definer set search_path = '' as $$
+  select coalesce(array(select distinct g.college_id from iam.grant_scopes(p_code) g where g.college_id is not null), '{}'::uuid[]) $$;
 
 create or replace function iam.perm_department_ids(p_code text) returns uuid[]
 language sql stable security definer set search_path = '' as $$

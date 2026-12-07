@@ -127,7 +127,7 @@ grant execute on function
   core.my_course_ids(), core.my_subject_ids(), core.valuator_script_ids(),
   core.programs_in_scope(text, boolean), core.courses_in_scope(text, boolean), core.subjects_in_scope(text, boolean),
   core.sections_in_scope(text, boolean), core.students_in_scope(text, boolean), core.employees_in_scope(text, boolean),
-  iam.has_permission(text), iam.perm_all(text), iam.perm_colleges(text), iam.perm_department_ids(text), iam.has_permission_in(text, uuid, uuid),
+  iam.has_permission(text), iam.perm_all(text), iam.perm_colleges(text), iam.perm_colleges_any(text), iam.perm_department_ids(text), iam.has_permission_in(text, uuid, uuid),
   iam.grant_scopes(text), iam.is_platform_admin(), iam.has_institute_scope(), iam.can_grant_role(uuid), iam.is_privileged_session(),
   core.next_number(text, uuid), cfg.effective_setting(text, uuid),
   fin.allocate_payment(uuid, uuid, numeric, uuid), fin.reverse_allocation(uuid, text), fin.start_payment(uuid, uuid, numeric)
