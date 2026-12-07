@@ -1,0 +1,95 @@
+{
+  "generatedAt": "2026-12-07T12:26:34.919Z",
+  "gateway": "http://127.0.0.1:8080",
+  "steps": [
+    {
+      "name": "tokens_obtained",
+      "ok": true,
+      "detail": "Principal (R05) and College Admin (R04) JWTs via test-session"
+    },
+    {
+      "name": "acd01_bulk_burst",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          200,
+          200,
+          429
+        ],
+        "retryAfter": "8",
+        "errorCode": "GATEWAY_RATE_LIMITED",
+        "hasCorrelation": true,
+        "ms": [
+          4624,
+          153,
+          24
+        ]
+      }
+    },
+    {
+      "name": "acd01_bulk_second_user_unaffected",
+      "ok": true,
+      "detail": {
+        "status": 403,
+        "note": "College Admin (R04) may get 401/403 from ACD permission gate; must not be Gateway 429 from R05 bucket"
+      }
+    },
+    {
+      "name": "unlimited_health_unaffected",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "cadm08_import_burst",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          403,
+          403,
+          403,
+          429
+        ],
+        "retryAfter": "6",
+        "errorCode": "GATEWAY_RATE_LIMITED"
+      }
+    },
+    {
+      "name": "cadm08_import_after_wait_allowed",
+      "ok": true,
+      "detail": {
+        "status": 403,
+        "waitedSec": 7
+      }
+    },
+    {
+      "name": "marker_absent_from_429_body",
+      "ok": true,
+      "detail": {
+        "bodySnippetSafe": "{\"status\":429,\"errorCode\":\"GATEWAY_RATE_LIMITED\",\"code\":\"GATEWAY_RATE_LIMITED\",\"message\":\"Request rate limit exceeded for this route group. Retry after the indicated delay.\",\"correlationId\":\"rl-proof-931d3d6b\"}"
+      }
+    },
+    {
+      "name": "timing_samples",
+      "ok": true,
+      "detail": {
+        "timings": [
+          {
+            "rows": 1,
+            "status": 429,
+            "ms": 9
+          },
+          {
+            "rows": 5,
+            "status": 429,
+            "ms": 10
+          }
+        ],
+        "note": "May include 429 if burst already spent; see ms when status 200"
+      }
+    }
+  ],
+  "passCount": 8,
+  "failCount": 0
+}

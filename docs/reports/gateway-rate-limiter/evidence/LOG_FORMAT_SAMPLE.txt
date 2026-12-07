@@ -1,0 +1,10 @@
+Sample limiter observability lines from GatewayRateLimitIntegrationTest (Maven surefire, 2026-12-07):
+
+Gateway rate limit exceeded group=cadm05 collegeRef=unknown correlation=7e1b958021194e1bb20ce9114ed33380
+Gateway rate limit exceeded group=cadm05 collegeRef=unknown correlation=7549e8b1e9714dbaae91a7fd75864682
+
+Startup operator view (logs/api-gateway.log after compile/restart):
+
+Gateway rate limiter active groups (names only): enabled=true groups=[cadm08-import, acd01-bulk, cadm08-connection-test, cadm06, cadm05, cadm08, cadm07, cadm02, cadm08-export, cadm01, cadm04, cadm03]
+
+Marker scan of logs/api-gateway.log after live proof: MARKER_LEAK=no

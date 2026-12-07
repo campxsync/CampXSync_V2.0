@@ -89,6 +89,16 @@ public class GatewayServer {
         server.start();
         running = true;
         logger.info("CampXSync API Gateway started on port {} with 32 worker threads", config.getPort());
+        try {
+            java.util.Map<String, Object> rateView = config.getRateLimiter().describeActiveGroups();
+            logger.info("Gateway rate limiter active groups (names only): enabled={} groups={}",
+                    rateView.get("enabled"),
+                    rateView.get("groups") instanceof java.util.Map
+                            ? ((java.util.Map<?, ?>) rateView.get("groups")).keySet()
+                            : rateView.get("groups"));
+        } catch (RuntimeException ex) {
+            logger.warn("Gateway rate limiter group summary unavailable: {}", ex.getMessage());
+        }
     }
 
     /**

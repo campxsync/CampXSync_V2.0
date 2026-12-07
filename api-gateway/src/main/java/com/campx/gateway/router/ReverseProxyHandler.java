@@ -318,18 +318,29 @@ public class ReverseProxyHandler implements HttpHandler {
                         identity.getCollegeId());
             }
 
-            // 7b. In-memory rate limit for CADM-01…CADM-06 route groups (health already returned above).
+            // 7b. In-memory rate limit after authentication, before the downstream call.
             // Counters are per Gateway instance only — not shared across JVMs.
-            // Production keys ONLY on verified JWT identity; client X-User-Id is ignored.
+            // Keys use Gateway-verified tenant + user only; client identity headers are ignored.
             String rateGroup = GatewayRateLimiter.resolveRouteGroup(path);
             if (rateGroup != null) {
                 GatewayRateLimiter limiter = config.getRateLimiter();
                 String rateUser = resolveRateLimitUserId(verifiedClaims, exchange);
-                if (!limiter.tryAcquire(rateUser, rateGroup)) {
-                    int retryAfter = limiter.retryAfterSeconds(rateUser, rateGroup);
-                    logger.warn("Gateway rate limit exceeded for user={} group={} path={}",
-                            rateUser, rateGroup, path);
-                    sendRateLimited(exchange, path, retryAfter);
+                String rateTenant = resolveRateLimitTenantId(verifiedClaims);
+                String collegeRef = resolveRateLimitCollegeRef(verifiedClaims);
+                String correlation = LogContext.getTraceId();
+                if (correlation == null || correlation.isEmpty()) {
+                    correlation = exchange.getResponseHeaders().getFirst("X-Trace-Id");
+                }
+                if (correlation == null || correlation.isEmpty()) {
+                    correlation = java.util.UUID.randomUUID().toString();
+                }
+                GatewayRateLimiter.AcquireResult acquired =
+                        limiter.tryAcquire(rateTenant, rateUser, rateGroup);
+                if (!acquired.allowed) {
+                    // Observability: group + college reference + correlation only (no payloads/tokens).
+                    logger.warn("Gateway rate limit exceeded group={} collegeRef={} correlation={}",
+                            rateGroup, collegeRef, correlation);
+                    sendRateLimited(exchange, correlation, acquired.retryAfterSeconds);
                     return;
                 }
             }
@@ -734,23 +745,39 @@ public class ReverseProxyHandler implements HttpHandler {
         return "anon";
     }
 
+    private String resolveRateLimitTenantId(SupabaseJwtValidator.VerifiedClaims claims) {
+        if (claims != null && claims.getTenantId() != null && !claims.getTenantId().trim().isEmpty()) {
+            return claims.getTenantId().trim();
+        }
+        return "-";
+    }
+
+    private String resolveRateLimitCollegeRef(SupabaseJwtValidator.VerifiedClaims claims) {
+        if (claims != null && claims.getCollegeId() != null && !claims.getCollegeId().trim().isEmpty()) {
+            return claims.getCollegeId().trim();
+        }
+        return "unknown";
+    }
+
     /**
-     * HTTP 429 with Retry-After for CADM route-group bursts.
+     * HTTP 429 (too-many-requests) with Retry-After.
+     * Body carries only a stable error code, plain message, and correlation reference.
      */
-    private void sendRateLimited(HttpExchange exchange, String path, int retryAfterSeconds) {
+    private void sendRateLimited(HttpExchange exchange, String correlationId, int retryAfterSeconds) {
         try {
-            String traceId = LogContext.getTraceId();
-            if (traceId == null || traceId.isEmpty()) {
-                traceId = exchange.getResponseHeaders().getFirst("X-Trace-Id");
-            }
-            ErrorResponse errorResponse = new ErrorResponse(429, "Too Many Requests", "GATEWAY_RATE_LIMITED",
-                    "Request rate limit exceeded for this route group. Retry after the indicated delay.",
-                    path, traceId);
-            byte[] bytes = errorResponse.toBytes();
+            String traceId = correlationId != null ? correlationId : "";
+            String json = "{"
+                    + "\"status\":429,"
+                    + "\"errorCode\":\"GATEWAY_RATE_LIMITED\","
+                    + "\"code\":\"GATEWAY_RATE_LIMITED\","
+                    + "\"message\":\"Request rate limit exceeded for this route group. Retry after the indicated delay.\","
+                    + "\"correlationId\":\"" + escapeJson(traceId) + "\""
+                    + "}";
+            byte[] bytes = json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
             exchange.getResponseHeaders().set("Retry-After", String.valueOf(Math.max(1, retryAfterSeconds)));
             applyCorsHeaders(exchange);
-            if (traceId != null && !traceId.isEmpty()) {
+            if (!traceId.isEmpty()) {
                 exchange.getResponseHeaders().set("X-Trace-Id", traceId);
             }
             exchange.sendResponseHeaders(429, bytes.length);
@@ -760,6 +787,13 @@ public class ReverseProxyHandler implements HttpHandler {
         } catch (IOException ioException) {
             logger.warn("Failed to send rate-limit response to client: {}", ioException.getMessage());
         }
+    }
+
+    private static String escapeJson(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     /**
