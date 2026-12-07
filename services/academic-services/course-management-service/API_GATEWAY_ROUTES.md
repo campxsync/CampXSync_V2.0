@@ -56,6 +56,8 @@ The API Gateway exposes both full direct ingress paths and canonical short alias
 | Route ID | Ingress Path (Port 8080) | Downstream Target (Port 8083) | Method(s) | Description / Capability |
 |---|---|---|---|---|
 | **GW-ACD-01** | `/api/v1/courses` | `http://localhost:8083/api/v1/courses` | `POST`, `GET` | Core Course Ingress (Create Course / List All Courses) |
+| **GW-ACD-01-BULK-V** | `/api/v1/courses/bulk/validate` | `http://localhost:8083/api/v1/courses/bulk/validate` | `POST` | CADM-08 first-destination validate-only bulk (no persist) |
+| **GW-ACD-01-BULK-I** | `/api/v1/courses/bulk/import` | `http://localhost:8083/api/v1/courses/bulk/import` | `POST` | CADM-08 first-destination commit bulk (partial success, DRAFT) |
 | **GW-ACD-02** | `/api/v1/courses/*` | `http://localhost:8083/api/v1/courses/*` | `GET`, `PUT`, `DELETE` | Course Detail, Update, Prerequisites, Versions, Lifecycle |
 | **GW-ACD-03** | `/api/v1/courses/catalog` | `http://localhost:8083/api/v1/courses/catalog` | `GET` | Published Course Catalog Projection (Active courses only) |
 | **GW-ACD-04** | `/api/v1/courses/search` | `http://localhost:8083/api/v1/courses/search` | `GET` | Multi-parameter Course Search & Filter |
@@ -63,6 +65,8 @@ The API Gateway exposes both full direct ingress paths and canonical short alias
 | **GW-ACD-06** | `/v1/courses` | `http://localhost:8083/api/v1/courses` | `POST`, `GET` | Canonical Short Gateway Alias for Courses Master |
 | **GW-ACD-07** | `/v1/courses/*` | `http://localhost:8083/api/v1/courses/*` | `ANY` | Canonical Short Gateway Alias for Course Sub-Resources |
 | **GW-ACD-08** | `/v1/course-catalog` | `http://localhost:8083/api/v1/courses/catalog` | `GET` | Public / Student Canonical Short Alias for Catalog |
+
+**Rate-limit group (reserved, not implemented):** `acd01-bulk` — carry-over; Gateway rate limiter for this group is not built in this prompt.
 
 ---
 

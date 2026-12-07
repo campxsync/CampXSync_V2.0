@@ -438,6 +438,7 @@ public class CourseDomainServiceTest {
         Map<String, Object> result = domainService.bulkImportCourses(Arrays.asList(valid1, invalid, valid2));
         assertEquals(3, result.get("totalSubmitted"));
         assertEquals(2, result.get("importedCount"));
+        assertEquals(2, result.get("successCount"));
         assertEquals(1, result.get("failedCount"));
 
         List<?> errors = (List<?>) result.get("errors");
@@ -447,6 +448,13 @@ public class CourseDomainServiceTest {
 
         List<?> ids = (List<?>) result.get("importedCourseIds");
         assertEquals(2, ids.size());
+
+        List<?> rows = (List<?>) result.get("rows");
+        assertEquals(3, rows.size());
+        assertEquals("CREATED", ((Map<?, ?>) rows.get(0)).get("status"));
+        assertEquals("REJECTED", ((Map<?, ?>) rows.get(1)).get("status"));
+        assertEquals("CREATED", ((Map<?, ?>) rows.get(2)).get("status"));
+        assertEquals("DRAFT", domainService.getCourse(String.valueOf(ids.get(0))).getStatus());
     }
 
     @Test

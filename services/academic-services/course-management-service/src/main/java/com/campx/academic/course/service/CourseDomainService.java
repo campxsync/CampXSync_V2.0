@@ -7,7 +7,11 @@ import com.campx.logger.CampXLoggerFactory;
 import com.campx.logger.api.AuditEvent;
 import com.campx.logger.api.FlowTracker;
 import com.campx.logger.context.LogContext;
+import com.campx.platform.audit.AuditRecord;
+import com.campx.platform.audit.PostgresAuditRepository;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -1773,37 +1777,408 @@ public class CourseDomainService {
         return breakdown;
     }
 
+    /** Operation name for commit idempotency scope (college + key + operation). */
+    public static final String OP_IMPORT_COURSES = "IMPORT_COURSES";
+    /** Operation name for validate-only idempotency scope. */
+    public static final String OP_VALIDATE_COURSES = "VALIDATE_COURSES";
+
     /**
-     * User Story 11: Bulk import courses with independent row validation and diagnostics.
+     * Max rows per bulk request. Agent default pending owner confirmation — see
+     * {@code docs/reports/ACD01_BULK_IMPORT_DEFAULTS.md}.
+     */
+    public static int getBulkMaxRows() {
+        String prop = System.getProperty("campx.acd01.bulk.maxRows");
+        if (prop == null || prop.trim().isEmpty()) {
+            prop = System.getenv("CAMPX_ACD01_BULK_MAX_ROWS");
+        }
+        if (prop != null && !prop.trim().isEmpty()) {
+            try {
+                return Integer.parseInt(prop.trim());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return 25; // agent default, pending owner confirmation
+    }
+
+    /**
+     * Max request body bytes for bulk paths. Agent default pending owner confirmation.
+     */
+    public static int getBulkMaxBodyBytes() {
+        String prop = System.getProperty("campx.acd01.bulk.maxBodyBytes");
+        if (prop == null || prop.trim().isEmpty()) {
+            prop = System.getenv("CAMPX_ACD01_BULK_MAX_BODY_BYTES");
+        }
+        if (prop != null && !prop.trim().isEmpty()) {
+            try {
+                return Integer.parseInt(prop.trim());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return 65536; // agent default, pending owner confirmation (64 KiB)
+    }
+
+    public static String computeBodyHash(String payload) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] digest = md.digest((payload != null ? payload : "").getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            throw new CourseValidationException("Unable to hash request body");
+        }
+    }
+
+    private static String bulkIdempotencyCacheKey(String tenantId, String operation, String idempotencyKey) {
+        return (tenantId != null ? tenantId : "") + ":" + (operation != null ? operation : "") + ":"
+                + (idempotencyKey != null ? idempotencyKey.trim() : "");
+    }
+
+    /**
+     * Lookup prior bulk response. Same key + different body hash → conflict (nothing applied).
+     */
+    public IdempotencyRecord checkBulkIdempotency(String tenantId, String operation, String idempotencyKey,
+                                                  String requestHash) {
+        if (idempotencyKey == null || idempotencyKey.trim().isEmpty()) {
+            return null;
+        }
+        String cacheKey = bulkIdempotencyCacheKey(tenantId, operation, idempotencyKey);
+        IdempotencyRecord existing = idempotencyRecords.get(cacheKey);
+        if (existing == null) {
+            return null;
+        }
+        if (requestHash != null && existing.getRequestHash() != null
+                && !existing.getRequestHash().equals(requestHash)) {
+            throw new CourseException(409, "IDEMPOTENCY_KEY_CONFLICT",
+                    "Idempotency-Key reused with a different request body");
+        }
+        return existing;
+    }
+
+    public void recordBulkIdempotency(String tenantId, String operation, String idempotencyKey,
+                                      String requestHash, int statusCode, String responseBody) {
+        if (idempotencyKey == null || idempotencyKey.trim().isEmpty()) {
+            return;
+        }
+        String cacheKey = bulkIdempotencyCacheKey(tenantId, operation, idempotencyKey);
+        IdempotencyRecord record = new IdempotencyRecord();
+        record.setId(UUID.randomUUID().toString());
+        record.setTenantId(tenantId);
+        record.setIdempotencyKey(idempotencyKey.trim());
+        record.setOperation(operation);
+        record.setRequestHash(requestHash);
+        record.setStatusCode(statusCode);
+        record.setResponseBody(responseBody);
+        record.setStatus("COMPLETED");
+        record.setExpiresAt(System.currentTimeMillis() + 86400000L);
+        record.setCreatedAt(System.currentTimeMillis());
+        idempotencyRecords.put(cacheKey, record);
+    }
+
+    /**
+     * Validate one import row without persistence. rowIndex is 0-based.
+     */
+    public Map<String, Object> validateCourseRow(
+            com.campx.academic.course.security.UserSecurityContext context, Course course, int rowIndex) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("rowIndex", rowIndex);
+        String code = course != null ? course.getCourseCode() : null;
+        row.put("courseCode", code);
+
+        try {
+            if (course == null) {
+                throw new CourseValidationException("Course payload cannot be null");
+            }
+            String normalizedCode = normalizeCode(course.getCourseCode());
+            if (normalizedCode == null || normalizedCode.isEmpty()) {
+                throw new CourseValidationException("courseCode is mandatory");
+            }
+            row.put("courseCode", normalizedCode);
+            if (course.getCourseName() == null || course.getCourseName().trim().isEmpty()) {
+                throw new CourseValidationException("courseName is mandatory");
+            }
+            if (course.getTotalCredits() <= 0.0) {
+                throw new CourseValidationException("totalCredits must be greater than zero");
+            }
+            if (course.getDepartmentId() == null || course.getDepartmentId().trim().isEmpty()) {
+                throw new CourseValidationException("departmentId is mandatory");
+            }
+
+            boolean deptOk;
+            if (isPostgresMode() || courseRepository instanceof com.campx.academic.course.repository.PostgresCourseRepository) {
+                deptOk = courseRepository.isActiveDepartment(context, course.getDepartmentId());
+            } else {
+                deptOk = activeDepartments.contains(course.getDepartmentId())
+                        || courseRepository.isActiveDepartment(context, course.getDepartmentId());
+                if (!deptOk) {
+                    try {
+                        UUID.fromString(course.getDepartmentId());
+                        deptOk = true;
+                        activeDepartments.add(course.getDepartmentId());
+                    } catch (IllegalArgumentException ignored) {
+                        deptOk = false;
+                    }
+                }
+            }
+            if (!deptOk) {
+                throw new CourseValidationException("ACD_INVALID_DEPARTMENT",
+                        "Department with identifier [" + course.getDepartmentId() + "] does not exist or is inactive");
+            }
+
+            if (context != null && context.getTenantId() != null) {
+                Optional<Course> existing = courseRepository.findByCode(context, normalizedCode);
+                if (existing.isPresent()) {
+                    row.put("status", "INVALID");
+                    row.put("errorCode", "COURSE_CODE_CONFLICT");
+                    row.put("message", "Course already exists with normalized code: " + normalizedCode);
+                    return row;
+                }
+            } else {
+                for (Course existing : courses.values()) {
+                    if (existing.getCourseCode().equalsIgnoreCase(normalizedCode)
+                            && (course.getTenantId() == null
+                            || Objects.equals(existing.getTenantId(), course.getTenantId()))) {
+                        row.put("status", "INVALID");
+                        row.put("errorCode", "COURSE_CODE_CONFLICT");
+                        row.put("message", "Course already exists with normalized code: " + normalizedCode);
+                        return row;
+                    }
+                }
+            }
+
+            row.put("status", "VALID");
+            return row;
+        } catch (CourseValidationException e) {
+            row.put("status", "INVALID");
+            row.put("errorCode", e.getErrorCode() != null ? e.getErrorCode() : "ACD_VALIDATION_ERROR");
+            row.put("message", e.getMessage());
+            return row;
+        } catch (CourseException e) {
+            row.put("status", "INVALID");
+            row.put("errorCode", e.getErrorCode() != null ? e.getErrorCode() : "ACD_VALIDATION_ERROR");
+            row.put("message", e.getMessage());
+            return row;
+        } catch (Exception e) {
+            row.put("status", "INVALID");
+            row.put("errorCode", "ACD_VALIDATION_ERROR");
+            row.put("message", e.getMessage() != null ? e.getMessage() : "Validation failed");
+            return row;
+        }
+    }
+
+    /**
+     * Validate-only bulk: same row rules as commit, no persistence.
+     */
+    public Map<String, Object> bulkValidateCourses(
+            com.campx.academic.course.security.UserSecurityContext context, List<Course> importList) {
+        List<Course> list = importList != null ? importList : Collections.<Course>emptyList();
+        List<Map<String, Object>> rows = new ArrayList<>();
+        int success = 0;
+        int failed = 0;
+        for (int i = 0; i < list.size(); i++) {
+            Map<String, Object> row = validateCourseRow(context, list.get(i), i);
+            rows.add(row);
+            if ("VALID".equals(row.get("status"))) {
+                success++;
+            } else {
+                failed++;
+            }
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("totalSubmitted", list.size());
+        result.put("successCount", success);
+        result.put("failedCount", failed);
+        result.put("idempotencyReplayed", Boolean.FALSE);
+        result.put("rows", rows);
+        return result;
+    }
+
+    /**
+     * User Story 11 / CADM-08 contract: Bulk import with independent row validation (partial success).
+     * Re-validates each row; creates draft courses only for valid rows. Initial state is DRAFT.
      */
     public Map<String, Object> bulkImportCourses(List<Course> importList) {
-        int successCount = 0;
+        return bulkImportCourses(null, importList, null, null);
+    }
+
+    public Map<String, Object> bulkImportCourses(
+            com.campx.academic.course.security.UserSecurityContext context,
+            List<Course> importList,
+            UUID collegeId,
+            String idempotencyKey) {
+        List<Course> list = importList != null ? importList : Collections.<Course>emptyList();
+        List<Map<String, Object>> rows = new ArrayList<>();
         List<Map<String, Object>> errors = new ArrayList<>();
         List<String> importedIds = new ArrayList<>();
+        int successCount = 0;
+        int failedCount = 0;
 
-        for (int i = 0; i < importList.size(); i++) {
-            Course c = importList.get(i);
-            try {
-                Course created = createDraftCourse(c);
-                importedIds.add(created.getId());
-                successCount++;
-            } catch (Exception e) {
+        // Track codes created earlier in this same batch to reject in-batch duplicates.
+        Set<String> batchCodes = new HashSet<>();
+
+        for (int i = 0; i < list.size(); i++) {
+            Course c = list.get(i);
+            Map<String, Object> validated = validateCourseRow(context, c, i);
+            String code = validated.get("courseCode") != null ? String.valueOf(validated.get("courseCode")) : null;
+
+            if (!"VALID".equals(validated.get("status"))) {
+                Map<String, Object> row = new LinkedHashMap<>(validated);
+                String errCode = String.valueOf(validated.get("errorCode"));
+                if ("COURSE_CODE_CONFLICT".equals(errCode)) {
+                    row.put("status", "DUPLICATE");
+                } else {
+                    row.put("status", "REJECTED");
+                }
+                rows.add(row);
+                failedCount++;
                 Map<String, Object> err = new LinkedHashMap<>();
                 err.put("rowIndex", i);
-                err.put("courseCode", c != null ? c.getCourseCode() : "UNKNOWN");
+                err.put("courseCode", code != null ? code : "UNKNOWN");
+                err.put("error", validated.get("message"));
+                err.put("errorCode", validated.get("errorCode"));
+                errors.add(err);
+                continue;
+            }
+
+            String normalized = code != null ? code.toUpperCase(Locale.ROOT) : null;
+            if (normalized != null && !batchCodes.add(normalized)) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("rowIndex", i);
+                row.put("courseCode", normalized);
+                row.put("status", "DUPLICATE");
+                row.put("errorCode", "COURSE_CODE_CONFLICT");
+                row.put("message", "Duplicate courseCode within the same import batch: " + normalized);
+                rows.add(row);
+                failedCount++;
+                Map<String, Object> err = new LinkedHashMap<>();
+                err.put("rowIndex", i);
+                err.put("courseCode", normalized);
+                err.put("error", row.get("message"));
+                err.put("errorCode", "COURSE_CODE_CONFLICT");
+                errors.add(err);
+                continue;
+            }
+
+            try {
+                if (normalized != null) {
+                    c.setCourseCode(normalized);
+                }
+                Course created = createDraftCourse(context, c);
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("rowIndex", i);
+                row.put("courseCode", created.getCourseCode());
+                row.put("status", "CREATED");
+                row.put("courseId", created.getId());
+                rows.add(row);
+                importedIds.add(created.getId());
+                successCount++;
+            } catch (CourseCodeConflictException e) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("rowIndex", i);
+                row.put("courseCode", code != null ? code : "UNKNOWN");
+                row.put("status", "DUPLICATE");
+                row.put("errorCode", "COURSE_CODE_CONFLICT");
+                row.put("message", e.getMessage());
+                rows.add(row);
+                failedCount++;
+                Map<String, Object> err = new LinkedHashMap<>();
+                err.put("rowIndex", i);
+                err.put("courseCode", code != null ? code : "UNKNOWN");
                 err.put("error", e.getMessage());
+                err.put("errorCode", "COURSE_CODE_CONFLICT");
+                errors.add(err);
+            } catch (Exception e) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("rowIndex", i);
+                row.put("courseCode", code != null ? code : "UNKNOWN");
+                row.put("status", "REJECTED");
+                String errCode = "ACD_VALIDATION_ERROR";
+                if (e instanceof CourseException) {
+                    errCode = ((CourseException) e).getErrorCode();
+                }
+                row.put("errorCode", errCode);
+                row.put("message", e.getMessage());
+                rows.add(row);
+                failedCount++;
+                Map<String, Object> err = new LinkedHashMap<>();
+                err.put("rowIndex", i);
+                err.put("courseCode", code != null ? code : "UNKNOWN");
+                err.put("error", e.getMessage());
+                err.put("errorCode", errCode);
                 errors.add(err);
             }
         }
 
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("totalSubmitted", importList.size());
-        result.put("importedCount", successCount);
-        result.put("failedCount", errors.size());
+        result.put("totalSubmitted", list.size());
+        result.put("successCount", successCount);
+        result.put("importedCount", successCount); // backward-compatible alias
+        result.put("failedCount", failedCount);
+        result.put("idempotencyReplayed", Boolean.FALSE);
         result.put("importedCourseIds", importedIds);
+        result.put("rows", rows);
         result.put("errors", errors);
-        logger.info("[ACD-01] Bulk import completed: {} succeeded, {} failed", successCount, errors.size());
+
+        appendBulkImportAudit(context, collegeId, idempotencyKey, successCount, failedCount, list.size());
+
+        logger.info("[ACD-01] Bulk import completed: {} succeeded, {} failed", successCount, failedCount);
         return result;
+    }
+
+    private void appendBulkImportAudit(
+            com.campx.academic.course.security.UserSecurityContext context,
+            UUID collegeId,
+            String idempotencyKey,
+            int successCount,
+            int failedCount,
+            int totalSubmitted) {
+        if (!isPostgresMode() || context == null || context.getTenantId() == null) {
+            return;
+        }
+        try {
+            String detail = "{"
+                    + "\"totalSubmitted\":" + totalSubmitted + ","
+                    + "\"successCount\":" + successCount + ","
+                    + "\"failedCount\":" + failedCount + ","
+                    + "\"idempotencyKey\":\"" + (idempotencyKey != null ? escapeJson(idempotencyKey) : "") + "\""
+                    + "}";
+            AuditRecord record = AuditRecord.builder()
+                    .action("COURSE_BULK_IMPORT")
+                    .tenantId(context.getTenantId())
+                    .collegeId(collegeId)
+                    .principalId(context.getUserId())
+                    .principalType("USER")
+                    .resourceType("COURSE_BULK")
+                    .status("SUCCESS")
+                    .severity("INFO")
+                    .detailJson(detail)
+                    .build();
+            PostgresAuditRepository auditRepo = new PostgresAuditRepository();
+            com.campx.academic.course.config.DatabaseConnectionManager db =
+                    com.campx.academic.course.config.DatabaseConnectionManager.getInstance();
+            context.executeInTransaction(db, conn -> {
+                auditRepo.appendAuditEvent(conn, record);
+                return null;
+            });
+        } catch (Exception e) {
+            logger.warn("[ACD-01] Shared audit append for COURSE_BULK_IMPORT failed: {}", e.getMessage());
+        }
+    }
+
+    private static String escapeJson(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+
+    public long countCoursesForTenant(com.campx.academic.course.security.UserSecurityContext context) {
+        if (context != null && context.getTenantId() != null) {
+            return courseRepository.countCourses(context);
+        }
+        return courses.size();
     }
 
     /**

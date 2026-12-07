@@ -1,0 +1,326 @@
+openapi: 3.0.3
+info:
+  title: CampXSync ACD-01 Course Management — Bulk Import Contract
+  description: >
+    Published OpenAPI for ACD-01 Course Management (course-management-service, port 8083)
+    bulk validate and commit paths used as CADM-08 Integration & Data Sync first destination.
+    Imported courses are created in DRAFT status (same as single POST /api/v1/courses) and must
+    follow the normal approval path. Commit is partial-success: valid rows are saved; invalid
+    rows are reported without aborting the whole batch. rowIndex is 0-based.
+  version: 1.0.0
+  contact:
+    name: CampX Platform Engineering Team
+servers:
+  - url: http://localhost:8083
+    description: Direct ACD-01 Course Management loopback
+  - url: http://localhost:8080
+    description: CampXSync API Gateway ingress (HMAC-signed headers)
+paths:
+  /api/v1/courses/bulk/validate:
+    post:
+      summary: Validate course bulk import (no persistence)
+      description: >
+        Runs the same per-row rules as commit (mandatory fields, credits > 0, active department,
+        college-scoped courseCode uniqueness as of request time) without inserting or updating rows.
+        Idempotency-Key is optional. Permission key: acd03.write (same as course write / create).
+      operationId: validateBulkCourses
+      parameters:
+        - $ref: '#/components/parameters/X-Tenant-Id'
+        - $ref: '#/components/parameters/X-User-Id'
+        - $ref: '#/components/parameters/X-User-Role'
+        - $ref: '#/components/parameters/X-College-Id'
+        - $ref: '#/components/parameters/Idempotency-Key-Optional'
+        - $ref: '#/components/parameters/X-Gateway-Timestamp'
+        - $ref: '#/components/parameters/X-Gateway-Signature'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkCourseRequest'
+            example:
+              courses:
+                - courseCode: CS501
+                  courseName: Advanced Algorithms
+                  departmentId: "11111111-1111-1111-1111-111111111111"
+                  totalCredits: 4.0
+                  courseType: THEORY
+                  courseCategory: CORE
+      responses:
+        '200':
+          description: Per-row validation results; database unchanged
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkValidateEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/IdempotencyConflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+
+  /api/v1/courses/bulk/import:
+    post:
+      summary: Commit course bulk import (partial success)
+      description: >
+        Re-validates every row (does not trust a prior validate call), then creates DRAFT courses
+        for valid rows. Partial success is intentional for catalogue rows: good rows are saved;
+        bad rows are reported. Idempotency-Key is mandatory. Permission key: acd03.write.
+        College/tenant authorization comes only from trusted Gateway identity headers — body
+        collegeId/tenantId mismatches are denied (ACD_COLLEGE_SCOPE_DENIED).
+      operationId: importBulkCourses
+      parameters:
+        - $ref: '#/components/parameters/X-Tenant-Id'
+        - $ref: '#/components/parameters/X-User-Id'
+        - $ref: '#/components/parameters/X-User-Role'
+        - $ref: '#/components/parameters/X-College-Id'
+        - $ref: '#/components/parameters/Idempotency-Key-Required'
+        - $ref: '#/components/parameters/X-Gateway-Timestamp'
+        - $ref: '#/components/parameters/X-Gateway-Signature'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkCourseRequest'
+            example:
+              - courseCode: CS502
+                courseName: Distributed Systems
+                departmentId: "11111111-1111-1111-1111-111111111111"
+                totalCredits: 3.0
+      responses:
+        '200':
+          description: Partial-success envelope with per-row CREATED / REJECTED / DUPLICATE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkImportEnvelope'
+              examples:
+                mixed:
+                  summary: Mixed batch
+                  value:
+                    totalSubmitted: 3
+                    successCount: 2
+                    failedCount: 1
+                    idempotencyReplayed: false
+                    rows:
+                      - rowIndex: 0
+                        courseCode: CS502
+                        status: CREATED
+                        courseId: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+                      - rowIndex: 1
+                        courseCode: CS502
+                        status: DUPLICATE
+                        errorCode: COURSE_CODE_CONFLICT
+                        message: "Course already exists with normalized code: CS502"
+                      - rowIndex: 2
+                        courseCode: null
+                        status: REJECTED
+                        errorCode: ACD_VALIDATION_ERROR
+                        message: courseCode is mandatory
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/IdempotencyConflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+
+components:
+  parameters:
+    X-Tenant-Id:
+      name: X-Tenant-Id
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Trusted college/tenant id from API Gateway (never from body for auth)
+    X-User-Id:
+      name: X-User-Id
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+    X-User-Role:
+      name: X-User-Role
+      in: header
+      required: false
+      schema:
+        type: string
+      description: Role code or name (e.g. PRINCIPAL / R05, HOD / R08)
+    X-College-Id:
+      name: X-College-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+      description: Trusted college UUID from Gateway for audit attribution
+    Idempotency-Key-Optional:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+      description: Optional on validate; scope = college(tenant) + VALIDATE_COURSES + key
+    Idempotency-Key-Required:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+      description: Mandatory on commit; scope = college(tenant) + IMPORT_COURSES + key
+    X-Gateway-Timestamp:
+      name: X-Gateway-Timestamp
+      in: header
+      required: true
+      schema:
+        type: string
+      description: Gateway HMAC timestamp (60s window)
+    X-Gateway-Signature:
+      name: X-Gateway-Signature
+      in: header
+      required: true
+      schema:
+        type: string
+      description: Gateway HMAC-SHA256 signature
+
+  schemas:
+    BulkCourseRow:
+      type: object
+      required: [courseCode, courseName, departmentId, totalCredits]
+      properties:
+        courseCode:
+          type: string
+        courseName:
+          type: string
+        description:
+          type: string
+        departmentId:
+          type: string
+          format: uuid
+        totalCredits:
+          type: number
+          exclusiveMinimum: 0
+        courseType:
+          type: string
+          example: THEORY
+        courseCategory:
+          type: string
+          example: CORE
+        durationYears:
+          type: integer
+    BulkCourseRequest:
+      oneOf:
+        - type: array
+          items:
+            $ref: '#/components/schemas/BulkCourseRow'
+        - type: object
+          properties:
+            courses:
+              type: array
+              items:
+                $ref: '#/components/schemas/BulkCourseRow'
+      description: JSON array of course rows (or object wrapping courses[]). Max rows/body from service defaults.
+    BulkRowResult:
+      type: object
+      required: [rowIndex, status]
+      properties:
+        rowIndex:
+          type: integer
+          description: 0-based index into the submitted array
+        courseCode:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [VALID, INVALID, CREATED, REJECTED, DUPLICATE]
+        courseId:
+          type: string
+          nullable: true
+          description: Present when status=CREATED
+        errorCode:
+          type: string
+          nullable: true
+          enum: [ACD_VALIDATION_ERROR, ACD_INVALID_DEPARTMENT, COURSE_CODE_CONFLICT]
+        message:
+          type: string
+          nullable: true
+    BulkValidateEnvelope:
+      type: object
+      required: [totalSubmitted, successCount, failedCount, idempotencyReplayed, rows]
+      properties:
+        totalSubmitted:
+          type: integer
+        successCount:
+          type: integer
+        failedCount:
+          type: integer
+        idempotencyReplayed:
+          type: boolean
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/BulkRowResult'
+    BulkImportEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/BulkValidateEnvelope'
+        - type: object
+          properties:
+            importedCount:
+              type: integer
+              description: Alias of successCount (backward compatible)
+            importedCourseIds:
+              type: array
+              items:
+                type: string
+
+  responses:
+    BadRequest:
+      description: Validation or missing Idempotency-Key / over-limit (whole request rejected, nothing saved)
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              errorCode:
+                type: string
+                enum: [ACD_VALIDATION_ERROR, ACD_IDEMPOTENCY_KEY_REQUIRED, ACD_BULK_LIMIT_EXCEEDED]
+              message:
+                type: string
+    Forbidden:
+      description: Missing acd03.write or forged college/tenant in body
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              errorCode:
+                type: string
+                enum: [ACD_FORBIDDEN, ACD_COLLEGE_SCOPE_DENIED]
+    IdempotencyConflict:
+      description: Same Idempotency-Key with a different body hash — nothing applied
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              errorCode:
+                type: string
+                example: IDEMPOTENCY_KEY_CONFLICT
+    PayloadTooLarge:
+      description: Body exceeds configured maxBodyBytes — nothing saved
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              errorCode:
+                type: string
+                example: ACD_BULK_LIMIT_EXCEEDED

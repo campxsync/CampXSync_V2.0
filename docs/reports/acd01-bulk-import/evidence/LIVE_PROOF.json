@@ -1,0 +1,123 @@
+{
+  "steps": [
+    {
+      "name": "gateway_route_validate_reachable",
+      "status": 401,
+      "not404": true,
+      "ms": 31
+    },
+    {
+      "name": "validate_mixed",
+      "status": 200,
+      "successCount": 2,
+      "failedCount": 0,
+      "row0": "VALID",
+      "row1": "VALID",
+      "ms": 1439
+    },
+    {
+      "name": "commit_mixed",
+      "status": 200,
+      "successCount": 1,
+      "failedCount": 2,
+      "statuses": [
+        "CREATED",
+        "DUPLICATE",
+        "REJECTED"
+      ],
+      "draftCheck": "courseId_present",
+      "ms": 1192
+    },
+    {
+      "name": "idempotency_replay",
+      "status": 200,
+      "idempotencyReplayed": true,
+      "successCount": 1,
+      "ms": 119
+    },
+    {
+      "name": "idempotency_conflict",
+      "status": 409,
+      "errorCode": "IDEMPOTENCY_KEY_CONFLICT",
+      "ms": 116
+    },
+    {
+      "name": "forged_college_denied",
+      "status": 403,
+      "errorCode": "ACD_COLLEGE_SCOPE_DENIED",
+      "ms": 117
+    },
+    {
+      "name": "over_limit",
+      "status": 400,
+      "errorCode": "ACD_BULK_LIMIT_EXCEEDED",
+      "ms": 121
+    },
+    {
+      "name": "marker_not_treated_as_secret_leak_check",
+      "status": 200,
+      "responseContainsPlantedCode": false,
+      "note": "courseCode may appear in row result; audit must not store row contents (checked separately in report)"
+    }
+  ],
+  "timings": [
+    {
+      "rows": 1,
+      "status": 200,
+      "ms": 365
+    },
+    {
+      "rows": 5,
+      "status": 200,
+      "ms": 1349
+    },
+    {
+      "rows": 10,
+      "status": 200,
+      "ms": 2589
+    },
+    {
+      "rows": 25,
+      "status": 200,
+      "ms": 6408
+    }
+  ],
+  "roleMatrix": [
+    {
+      "role": "PRINCIPAL",
+      "userIdSuffix": "00000005",
+      "status": 200,
+      "allowed": true,
+      "ms": 401
+    },
+    {
+      "role": "HOD",
+      "userIdSuffix": "00000008",
+      "status": 200,
+      "allowed": true,
+      "ms": 258
+    },
+    {
+      "role": "COLLEGE_ADMIN",
+      "userIdSuffix": "e3526880",
+      "status": 403,
+      "allowed": false,
+      "ms": 133
+    },
+    {
+      "role": "FACULTY",
+      "userIdSuffix": "5a130a52",
+      "status": 403,
+      "allowed": false,
+      "ms": 121
+    },
+    {
+      "role": "REGISTRAR",
+      "userIdSuffix": "00000031",
+      "status": 403,
+      "allowed": false,
+      "ms": 129
+    }
+  ],
+  "notes": []
+}

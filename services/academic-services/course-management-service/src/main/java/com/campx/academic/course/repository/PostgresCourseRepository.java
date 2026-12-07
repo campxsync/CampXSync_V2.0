@@ -454,6 +454,49 @@ public class PostgresCourseRepository implements CourseRepository {
         }
     }
 
+    @Override
+    public boolean isActiveDepartment(UserSecurityContext context, String departmentId) {
+        if (context == null || context.getTenantId() == null || departmentId == null || departmentId.trim().isEmpty()) {
+            return false;
+        }
+        final UUID depUuid;
+        try {
+            depUuid = UUID.fromString(departmentId.trim());
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+        return Boolean.TRUE.equals(context.executeInTransaction(connectionManager, conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT 1 FROM core.departments WHERE tenant_id = ? AND id = ? AND deleted_at IS NULL LIMIT 1")) {
+                ps.setObject(1, context.getTenantId());
+                ps.setObject(2, depUuid);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next();
+                }
+            }
+        }));
+    }
+
+    @Override
+    public long countCourses(UserSecurityContext context) {
+        if (context == null || context.getTenantId() == null) {
+            return 0L;
+        }
+        Long count = context.executeInTransaction(connectionManager, conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT COUNT(*) FROM acd.courses WHERE tenant_id = ? AND deleted_at IS NULL")) {
+                ps.setObject(1, context.getTenantId());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return rs.getLong(1);
+                    }
+                }
+            }
+            return 0L;
+        });
+        return count != null ? count.longValue() : 0L;
+    }
+
     private Course mapRow(ResultSet rs) throws SQLException {
         Course c = new Course();
         c.setId(rs.getString("id"));

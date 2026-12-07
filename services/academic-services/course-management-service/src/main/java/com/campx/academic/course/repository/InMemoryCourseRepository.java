@@ -131,4 +131,24 @@ public class InMemoryCourseRepository implements CourseRepository {
         List<UUID> seeded = hodScopeByActor.get(key);
         return seeded == null ? Collections.<UUID>emptyList() : new ArrayList<>(seeded);
     }
+
+    @Override
+    public boolean isActiveDepartment(UserSecurityContext context, String departmentId) {
+        return departmentId != null && !departmentId.trim().isEmpty();
+    }
+
+    @Override
+    public long countCourses(UserSecurityContext context) {
+        if (context == null || context.getTenantId() == null) {
+            return store.size();
+        }
+        String tenant = context.getTenantId().toString();
+        long n = 0L;
+        for (Course c : store.values()) {
+            if (c.getTenantId() == null || tenant.equals(c.getTenantId())) {
+                n++;
+            }
+        }
+        return n;
+    }
 }

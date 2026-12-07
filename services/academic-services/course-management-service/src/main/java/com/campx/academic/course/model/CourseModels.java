@@ -423,16 +423,21 @@ public final class CourseModels {
      */
     public static class IdempotencyRecord {
         private String id;
+        private String tenantId;
         private String idempotencyKey;
         private String operation;
         private String requestHash;
         private String responseRef;
+        private String responseBody;
+        private int statusCode = 200;
         private String status = "PROCESSING"; // PROCESSING, COMPLETED, FAILED
         private long expiresAt;
         private long createdAt = System.currentTimeMillis();
 
         public String getId() { return id; }
         public void setId(String id) { this.id = id; }
+        public String getTenantId() { return tenantId; }
+        public void setTenantId(String tenantId) { this.tenantId = tenantId; }
         public String getIdempotencyKey() { return idempotencyKey; }
         public void setIdempotencyKey(String idempotencyKey) { this.idempotencyKey = idempotencyKey; }
         public String getOperation() { return operation; }
@@ -441,6 +446,10 @@ public final class CourseModels {
         public void setRequestHash(String requestHash) { this.requestHash = requestHash; }
         public String getResponseRef() { return responseRef; }
         public void setResponseRef(String responseRef) { this.responseRef = responseRef; }
+        public String getResponseBody() { return responseBody; }
+        public void setResponseBody(String responseBody) { this.responseBody = responseBody; }
+        public int getStatusCode() { return statusCode; }
+        public void setStatusCode(int statusCode) { this.statusCode = statusCode; }
         public String getStatus() { return status; }
         public void setStatus(String status) { this.status = status; }
         public long getExpiresAt() { return expiresAt; }

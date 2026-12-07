@@ -202,6 +202,11 @@ public class CourseController implements HttpHandler {
             }
 
             // Phase 5 Collection Endpoints: Bulk, Accreditations & Archive
+            if (path.equals("/api/v1/courses/bulk/validate") && "POST".equalsIgnoreCase(method)) {
+                flow.step("handleBulkValidateCourses");
+                handleBulkValidateCourses(exchange);
+                return;
+            }
             if (path.equals("/api/v1/courses/bulk/import") && "POST".equalsIgnoreCase(method)) {
                 flow.step("handleBulkImportCourses");
                 handleBulkImportCourses(exchange);
@@ -1065,8 +1070,129 @@ public class CourseController implements HttpHandler {
     // Phase 5 Request Handlers: Bulk, Reassignment, Mappings, Archive
     // =========================================================================
 
+    private void handleBulkValidateCourses(HttpExchange exchange) throws IOException {
+        handleBulkCoursesInternal(exchange, false);
+    }
+
     private void handleBulkImportCourses(HttpExchange exchange) throws IOException {
-        String body = readBody(exchange);
+        handleBulkCoursesInternal(exchange, true);
+    }
+
+    /**
+     * Shared validate/commit bulk handler. Commit requires Idempotency-Key; validate may omit it.
+     * Permission key matches single-course writes: {@code acd03.write}.
+     * rowIndex in responses is 0-based.
+     */
+    private void handleBulkCoursesInternal(HttpExchange exchange, boolean commit) throws IOException {
+        com.campx.academic.course.security.UserSecurityContext context = getSecurityContext(exchange);
+        requireAcd03PermissionInPostgres(context, "acd03.write");
+
+        byte[] raw = (byte[]) exchange.getAttribute("campx.request.body");
+        if (raw == null) {
+            raw = new byte[0];
+        }
+        int maxBody = CourseDomainService.getBulkMaxBodyBytes();
+        if (raw.length > maxBody) {
+            throw new CourseException(413, "ACD_BULK_LIMIT_EXCEEDED",
+                    "Request body exceeds maxBodyBytes=" + maxBody);
+        }
+        String body = new String(raw, StandardCharsets.UTF_8).trim();
+
+        UUID collegeId = resolveCollegeIdHeader(exchange);
+        denyForgedCollegeScope(body, context, collegeId);
+
+        String idempotencyKey = exchange.getRequestHeaders().getFirst("Idempotency-Key");
+        if (commit && (idempotencyKey == null || idempotencyKey.trim().isEmpty())) {
+            throw new CourseException(400, "ACD_IDEMPOTENCY_KEY_REQUIRED",
+                    "Idempotency-Key header is mandatory on bulk import commit");
+        }
+
+        String tenantKey = context.getTenantId() != null ? context.getTenantId().toString() : "";
+        String operation = commit ? CourseDomainService.OP_IMPORT_COURSES : CourseDomainService.OP_VALIDATE_COURSES;
+        String bodyHash = CourseDomainService.computeBodyHash(body);
+
+        if (idempotencyKey != null && !idempotencyKey.trim().isEmpty()) {
+            IdempotencyRecord cached = domainService.checkBulkIdempotency(tenantKey, operation, idempotencyKey, bodyHash);
+            if (cached != null && cached.getResponseBody() != null) {
+                String replayBody = cached.getResponseBody()
+                        .replace("\"idempotencyReplayed\":false", "\"idempotencyReplayed\":true");
+                sendJson(exchange, cached.getStatusCode() > 0 ? cached.getStatusCode() : 200, replayBody);
+                return;
+            }
+        }
+
+        List<Course> list = parseBulkCourseList(body, tenantKey);
+        int maxRows = CourseDomainService.getBulkMaxRows();
+        if (list.size() > maxRows) {
+            throw new CourseException(400, "ACD_BULK_LIMIT_EXCEEDED",
+                    "Row count " + list.size() + " exceeds maxRows=" + maxRows);
+        }
+
+        Map<String, Object> result = commit
+                ? domainService.bulkImportCourses(context, list, collegeId, idempotencyKey)
+                : domainService.bulkValidateCourses(context, list);
+
+        String responseJson = toBulkEnvelopeJson(result, false);
+        if (idempotencyKey != null && !idempotencyKey.trim().isEmpty()) {
+            // Mark replayed=false in stored body; replay path returns this exact body with flag false historically.
+            // For replays, rewrite envelope with idempotencyReplayed=true when serving from cache below.
+            domainService.recordBulkIdempotency(tenantKey, operation, idempotencyKey, bodyHash, 200, responseJson);
+        }
+        sendJson(exchange, 200, responseJson);
+    }
+
+    private void denyForgedCollegeScope(String body, com.campx.academic.course.security.UserSecurityContext context,
+                                        UUID collegeId) {
+        String trustedTenant = context.getTenantId() != null ? context.getTenantId().toString() : null;
+        String trustedCollege = collegeId != null ? collegeId.toString() : null;
+
+        String bodyCollege = extract(body, "collegeId", null);
+        String bodyTenant = extract(body, "tenantId", null);
+        if (mismatchedScope(bodyCollege, trustedCollege, trustedTenant)
+                || mismatchedScope(bodyTenant, trustedCollege, trustedTenant)) {
+            throw new CourseException(403, "ACD_COLLEGE_SCOPE_DENIED",
+                    "College/tenant in request body must not override trusted Gateway identity");
+        }
+
+        int arrayStart = body.indexOf('[');
+        int arrayEnd = body.lastIndexOf(']');
+        if (arrayStart >= 0 && arrayEnd > arrayStart) {
+            String inner = body.substring(arrayStart + 1, arrayEnd);
+            int idx = 0;
+            while (idx < inner.length()) {
+                int openBrace = inner.indexOf('{', idx);
+                if (openBrace == -1) break;
+                int closeBrace = inner.indexOf('}', openBrace);
+                if (closeBrace == -1) break;
+                String objJson = inner.substring(openBrace, closeBrace + 1);
+                String rowCollege = extract(objJson, "collegeId", null);
+                String rowTenant = extract(objJson, "tenantId", null);
+                if (mismatchedScope(rowCollege, trustedCollege, trustedTenant)
+                        || mismatchedScope(rowTenant, trustedCollege, trustedTenant)) {
+                    throw new CourseException(403, "ACD_COLLEGE_SCOPE_DENIED",
+                            "College/tenant in request row must not override trusted Gateway identity");
+                }
+                idx = closeBrace + 1;
+            }
+        }
+    }
+
+    private static boolean mismatchedScope(String claimed, String trustedCollege, String trustedTenant) {
+        if (claimed == null || claimed.trim().isEmpty()) {
+            return false;
+        }
+        String c = claimed.trim();
+        if (trustedCollege != null && c.equalsIgnoreCase(trustedCollege)) {
+            return false;
+        }
+        if (trustedTenant != null && c.equalsIgnoreCase(trustedTenant)) {
+            return false;
+        }
+        // Any non-empty claim that does not match trusted college or tenant is denied.
+        return true;
+    }
+
+    private List<Course> parseBulkCourseList(String body, String tenantHeader) {
         List<Course> list = new ArrayList<>();
         int arrayStart = body.indexOf('[');
         int arrayEnd = body.lastIndexOf(']');
@@ -1086,11 +1212,10 @@ public class CourseController implements HttpHandler {
                 c.setCourseType(extract(objJson, "courseType", "THEORY"));
                 c.setCourseCategory(extract(objJson, "courseCategory", "CORE"));
                 c.setDepartmentId(extract(objJson, "departmentId", null));
-                String creditsStr = extract(objJson, "totalCredits", "4.0");
+                String creditsStr = extract(objJson, "totalCredits", extract(objJson, "credits", "4.0"));
                 try { c.setTotalCredits(Double.parseDouble(creditsStr)); } catch (Exception e) { c.setTotalCredits(0.0); }
                 String durStr = extract(objJson, "durationYears", "1");
                 try { c.setDurationYears(Integer.parseInt(durStr)); } catch (Exception e) { c.setDurationYears(1); }
-                String tenantHeader = exchange.getRequestHeaders().getFirst("X-Tenant-Id");
                 if (tenantHeader != null && !tenantHeader.trim().isEmpty()) {
                     c.setTenantId(tenantHeader.trim());
                 }
@@ -1098,32 +1223,85 @@ public class CourseController implements HttpHandler {
                 idx = closeBrace + 1;
             }
         }
-        Map<String, Object> result = domainService.bulkImportCourses(list);
+        return list;
+    }
+
+    private String toBulkEnvelopeJson(Map<String, Object> result, boolean replayed) {
         StringBuilder sb = new StringBuilder("{");
         sb.append("\"totalSubmitted\":").append(result.get("totalSubmitted")).append(",");
-        sb.append("\"importedCount\":").append(result.get("importedCount")).append(",");
+        Object success = result.get("successCount");
+        if (success == null) {
+            success = result.get("importedCount");
+        }
+        sb.append("\"successCount\":").append(success).append(",");
+        if (result.get("importedCount") != null) {
+            sb.append("\"importedCount\":").append(result.get("importedCount")).append(",");
+        }
         sb.append("\"failedCount\":").append(result.get("failedCount")).append(",");
-        sb.append("\"importedCourseIds\":[");
+        sb.append("\"idempotencyReplayed\":").append(replayed).append(",");
+        sb.append("\"rows\":[");
+        List<?> rows = (List<?>) result.get("rows");
+        if (rows != null) {
+            for (int i = 0; i < rows.size(); i++) {
+                if (i > 0) sb.append(",");
+                Map<?, ?> row = (Map<?, ?>) rows.get(i);
+                sb.append("{");
+                sb.append("\"rowIndex\":").append(row.get("rowIndex")).append(",");
+                sb.append("\"courseCode\":");
+                appendJsonString(sb, row.get("courseCode"));
+                sb.append(",\"status\":");
+                appendJsonString(sb, row.get("status"));
+                if (row.get("courseId") != null) {
+                    sb.append(",\"courseId\":");
+                    appendJsonString(sb, row.get("courseId"));
+                }
+                if (row.get("errorCode") != null) {
+                    sb.append(",\"errorCode\":");
+                    appendJsonString(sb, row.get("errorCode"));
+                }
+                if (row.get("message") != null) {
+                    sb.append(",\"message\":");
+                    appendJsonString(sb, row.get("message"));
+                }
+                sb.append("}");
+            }
+        }
+        sb.append("]");
         List<?> importedIds = (List<?>) result.get("importedCourseIds");
         if (importedIds != null) {
+            sb.append(",\"importedCourseIds\":[");
             for (int i = 0; i < importedIds.size(); i++) {
                 if (i > 0) sb.append(",");
                 sb.append("\"").append(importedIds.get(i)).append("\"");
             }
+            sb.append("]");
         }
-        sb.append("],\"errors\":[");
         List<?> errors = (List<?>) result.get("errors");
         if (errors != null) {
+            sb.append(",\"errors\":[");
             for (int i = 0; i < errors.size(); i++) {
                 if (i > 0) sb.append(",");
                 Map<?, ?> err = (Map<?, ?>) errors.get(i);
                 sb.append("{\"rowIndex\":").append(err.get("rowIndex"))
                   .append(",\"courseCode\":\"").append(escape(String.valueOf(err.get("courseCode"))))
-                  .append("\",\"error\":\"").append(escape(String.valueOf(err.get("error")))).append("\"}");
+                  .append("\",\"error\":\"").append(escape(String.valueOf(err.get("error")))).append("\"");
+                if (err.get("errorCode") != null) {
+                    sb.append(",\"errorCode\":\"").append(escape(String.valueOf(err.get("errorCode")))).append("\"");
+                }
+                sb.append("}");
             }
+            sb.append("]");
         }
-        sb.append("]}");
-        sendJson(exchange, 200, sb.toString());
+        sb.append("}");
+        return sb.toString();
+    }
+
+    private void appendJsonString(StringBuilder sb, Object value) {
+        if (value == null) {
+            sb.append("null");
+        } else {
+            sb.append("\"").append(escape(String.valueOf(value))).append("\"");
+        }
     }
 
     private void handleBulkExportCourses(HttpExchange exchange) throws IOException {

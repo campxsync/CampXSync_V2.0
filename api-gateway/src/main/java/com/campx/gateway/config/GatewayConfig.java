@@ -99,6 +99,12 @@ public class GatewayConfig {
         routeTable.put("/api/v1/user", "http://localhost:8081/api/v1/user");
         routeTable.put("/api/v1/college-admin", "http://localhost:8082/api/v1/college-admin");
         // Academic Tier -> Course Management Service (Port 8083)
+        // Explicit bulk paths (CADM-08 first destination) before general /api/v1/courses prefix.
+        // Reserved Gateway rate-limit group name: acd01-bulk (not implemented; carry-over).
+        routeTable.put("/api/v1/courses/bulk/validate", "http://localhost:8083/api/v1/courses/bulk/validate");
+        routeTable.put("/api/v1/courses/bulk/import", "http://localhost:8083/api/v1/courses/bulk/import");
+        routeTable.put("/api/v1/academics/courses/bulk/validate", "http://localhost:8083/api/v1/academics/courses/bulk/validate");
+        routeTable.put("/api/v1/academics/courses/bulk/import", "http://localhost:8083/api/v1/academics/courses/bulk/import");
         routeTable.put("/api/v1/courses", "http://localhost:8083/api/v1/courses");
         routeTable.put("/api/v1/academics/courses", "http://localhost:8083/api/v1/academics/courses");
 

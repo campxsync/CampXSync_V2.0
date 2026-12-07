@@ -82,4 +82,19 @@ public interface CourseRepository {
      * @return department UUIDs (may be empty)
      */
     List<java.util.UUID> listHodDepartmentIds(UserSecurityContext context, java.util.UUID collegeId);
+
+    /**
+     * Returns true when the department exists under the caller's tenant and is not soft-deleted.
+     * Default: false (callers with in-memory repositories override or use domain-side registry).
+     */
+    default boolean isActiveDepartment(UserSecurityContext context, String departmentId) {
+        return false;
+    }
+
+    /**
+     * Counts non-deleted courses for the caller's tenant (bulk validate proof / diagnostics).
+     */
+    default long countCourses(UserSecurityContext context) {
+        return 0L;
+    }
 }

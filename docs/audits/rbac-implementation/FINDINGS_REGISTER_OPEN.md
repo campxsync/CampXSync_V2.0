@@ -74,3 +74,24 @@
 - **Severity:** HIGH (Curriculum); MEDIUM (others).
 - **Current State:** Identical-pattern fixes applied to Subject/Analytics; others logged in `docs/iadm/FINDINGS.md`.
 - **Owner Decision Pointer:** IADM kickoff Step 0.2.
+
+### FINDING-ACD01-BULK-01: Course bulk import historically lacked a visible role gate
+- **Impacted Components:** ACD-01 Course Management (`CourseController.handleBulkImportCourses`), path `POST /api/v1/courses/bulk/import`.
+- **Description:** Before CADM-08 destination-contract hardening (2026-12-07), the bulk import handler had no `requireAcd03PermissionInPostgres` / role check. Single-course create relies on PostgreSQL RLS (`acd03.write` on `courses_insert`); the bulk path did not mirror that Java gate. **Do not reproduce** the ungated path — describe only.
+- **Severity:** HIGH for productionising CADM-08 imports.
+- **Current State:** **MITIGATED in DEV** — validate and commit bulk handlers now require permission key `acd03.write` (same family as course write). Evidence: `CourseController.handleBulkCoursesInternal`.
+- **Owner Decision Pointer:** Prompt 5 ACD-01 bulk-import contract; `docs/reports/ACD01_BULK_IMPORT_CONTRACT_REPORT.md`.
+
+### FINDING-ACD01-BULK-02: Bulk course paths lacked explicit API Gateway registration
+- **Impacted Components:** API Gateway (`GatewayConfig`), ACD-01 bulk paths.
+- **Description:** Before hardening, only the prefix `/api/v1/courses` was registered; `courses/bulk/import` was reachable via longest-prefix match but not explicitly listed. CADM-08 needs a published Gateway contract.
+- **Severity:** MEDIUM (ingress existed via prefix; contract clarity missing).
+- **Current State:** **MITIGATED in DEV** — explicit routes for `/api/v1/courses/bulk/validate` and `/api/v1/courses/bulk/import` (and academics aliases) added in `GatewayConfig`. Reserved rate-limit group name `acd01-bulk` is documented only — limiter not built (carry-over).
+- **Owner Decision Pointer:** Prompt 5; Gateway rate limiter carry-over.
+
+### FINDING-ACD01-BULK-03: College Admin (R04) lacks `acd03.write` while CADM-08 non-prod allowlist includes R04
+- **Impacted Components:** IAM role templates; CADM-08 allowlist R04+R05; ACD-01 bulk gate.
+- **Description:** DEV `iam.role_template_permissions` grants `acd03.write` to ACADEMIC_ADMIN, DEAN (R07), HOD (R08), PRINCIPAL (R05), PROGRAM_COORDINATOR (R09) — **not** COLLEGE_ADMIN (R04) or REGISTRAR (R31). CADM-08 non-prod allowlist is R04+R05. R04 callers will be denied by ACD-01 bulk/create write keys until an owner grant or the CADM-08 adapter uses an allowed writer (e.g. Principal R05).
+- **Severity:** MEDIUM (blocks R04-as-importer assumption).
+- **Current State:** OPEN / carry-over for CADM-08 adapter design — ACD-01 correctly mirrors course-write keys (nothing broader).
+- **Owner Decision Pointer:** Optional owner preference on R04 course-write vs CADM-08 allowlist.
