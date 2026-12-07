@@ -19,7 +19,9 @@ Constrained V1 shipped: **empty real catalogue + isolated synthetic fixtures + g
 | When | Plain-language message | Commit |
 |---|---|---|
 | Before S0 | Registry: CADM-08 Integration & Data Sync build starting (Step 0 done) | `8c54812c` |
-| After S4 | Registry: CADM-08 built in DEV (empty catalogue + fixture + guards) | *(this report’s after-commit; see git log after S4)* |
+| S0–S2 service | Integration service foundation, guards and SWITCH-OFF history | `b7b5c28c` |
+| S3 UI | College Integrations UI, BFF and headed proof | `f6ed4184` |
+| After S4 | Registry + build report: CADM-08 built in DEV | `5c19dbb6` |
 
 ---
 
