@@ -30,7 +30,7 @@ public final class GatewayRateLimiter {
     public static final String ENV_DEFAULT = "CAMPX_GATEWAY_RATE_LIMIT_DEFAULT";
 
     private static final String[] CADM_GROUPS = {
-            "cadm01", "cadm02", "cadm03", "cadm04", "cadm05", "cadm06"
+            "cadm01", "cadm02", "cadm03", "cadm04", "cadm05", "cadm06", "cadm07", "cadm08"
     };
 
     private final boolean enabled;
@@ -109,6 +109,12 @@ public final class GatewayRateLimiter {
         }
         if (path.startsWith("/api/v1/cadm/06")) {
             return "cadm06";
+        }
+        if (path.startsWith("/api/v1/cadm/07")) {
+            return "cadm07";
+        }
+        if (path.startsWith("/api/v1/cadm/08")) {
+            return "cadm08";
         }
         return null;
     }

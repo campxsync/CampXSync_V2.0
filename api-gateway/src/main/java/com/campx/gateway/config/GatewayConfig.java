@@ -79,6 +79,10 @@ public class GatewayConfig {
         routeTable.put("/api/v1/cadm/05", "http://localhost:8111/api/v1/cadm/05");
         // CADM-06 Reporting & Analytics (port 8112) — constrained V1 reporting framework
         routeTable.put("/api/v1/cadm/06", "http://localhost:8112/api/v1/cadm/06");
+        // CADM-07 Audit & Compliance (port 8113) — constrained V1 framework (fixture/real-source HELD)
+        routeTable.put("/api/v1/cadm/07", "http://localhost:8113/api/v1/cadm/07");
+        // CADM-08 Integration & Data Sync (port 8114) — empty catalogue + isolated fixture + guards
+        routeTable.put("/api/v1/cadm/08", "http://localhost:8114/api/v1/cadm/08");
         routeTable.put("/api/v1/admin/internal/delegations",
                 "http://localhost:8081/api/v1/admin/internal/delegations");
         routeTable.put("/api/v1/admin/internal/roles",

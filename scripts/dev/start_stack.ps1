@@ -7,6 +7,51 @@ if (-not (Test-Path $logDir)) {
     New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 }
 
+# Load DEV secrets into process env (never print values). Required for STM-06 object storage etc.
+function Import-CampxEnvFile {
+    param([string]$Path)
+    if (-not (Test-Path $Path)) { return 0 }
+    $loaded = 0
+    foreach ($line in Get-Content $Path) {
+        if ($line -match '^\s*#' -or $line -notmatch '=') { continue }
+        $parts = $line.Split('=', 2)
+        if ($parts.Count -lt 2) { continue }
+        $name = $parts[0].Trim()
+        if ([string]::IsNullOrWhiteSpace($name)) { continue }
+        $val = $parts[1].Trim()
+        if (($val.StartsWith('"') -and $val.EndsWith('"')) -or ($val.StartsWith("'") -and $val.EndsWith("'"))) {
+            $val = $val.Substring(1, $val.Length - 2)
+        }
+        if (-not [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) { continue }
+        [Environment]::SetEnvironmentVariable($name, $val, 'Process')
+        $loaded++
+    }
+    return $loaded
+}
+$envLoaded = 0
+$envLoaded += [int](Import-CampxEnvFile "$baseDir\.env.audit")
+$envLoaded += [int](Import-CampxEnvFile "$baseDir\frontend\.env.local")
+Write-Host "Loaded $envLoaded DEV env keys into process (values not logged)." -ForegroundColor DarkGray
+if (-not $env:CAMPX_CADM07_ALLOWLIST) {
+    $env:CAMPX_CADM07_ALLOWLIST = "R04,R05,R08,R10,R31"
+}
+if (-not $env:CAMPX_CADM07_TEST_FIXTURE) {
+    $env:CAMPX_CADM07_TEST_FIXTURE = "false"
+}
+# CADM-08: allowlist empty by default in service; local stack sets R04/R05/R31 when unset for headed demos.
+if (-not $env:CAMPX_CADM08_ALLOWLIST) {
+    $env:CAMPX_CADM08_ALLOWLIST = "R04,R05,R31"
+}
+if (-not $env:CAMPX_CADM08_TEST_FIXTURE) {
+    $env:CAMPX_CADM08_TEST_FIXTURE = "false"
+}
+if (-not $env:CAMPX_CADM08_HISTORY_SAVE) {
+    $env:CAMPX_CADM08_HISTORY_SAVE = "false"
+}
+if (-not $env:CAMPX_CADM08_REAL_FLOWS) {
+    $env:CAMPX_CADM08_REAL_FLOWS = "false"
+}
+
 Write-Host "=================================================" -ForegroundColor Cyan
 Write-Host "       Starting CampXSync Core Service Stack     " -ForegroundColor Cyan
 Write-Host "=================================================" -ForegroundColor Cyan
@@ -35,7 +80,7 @@ catch {
 
 # 2. Stop old listeners on core + academic ports
 # Wave D G-RAM-01: include Curriculum 8084, Calendar 8089, Learning Resources 8090, Assessment 8091
-$targetPorts = @(8080, 8081, 8093, 8098, 8096, 8083, 8084, 8085, 8086, 8087, 8088, 8089, 8090, 8091, 8092, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 3000)
+$targetPorts = @(8080, 8081, 8093, 8098, 8096, 8083, 8084, 8085, 8086, 8087, 8088, 8089, 8090, 8091, 8092, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 8107, 8108, 8109, 8110, 8111, 8112, 8113, 8114, 3000)
 foreach ($p in $targetPorts) {
     $conns = Get-NetTCPConnection -LocalPort $p -ErrorAction SilentlyContinue
     if ($conns) {
@@ -398,6 +443,66 @@ if (Test-Path "$cadm06Dir\classpath.txt") {
 }
 else {
     Write-Host "CADM-06 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
+}
+
+# 3a1o. Launch CADM-07 Audit & Compliance on port 8113
+Write-Host "Starting CADM-07 Audit & Compliance Service on port 8113 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$cadm07Dir = "$baseDir\services\administration-services\cadm-07-audit-compliance-service"
+if (Test-Path "$cadm07Dir\classpath.txt") {
+    $cadm07Cp = (Get-Content "$cadm07Dir\classpath.txt" -Raw).Trim()
+    if (-not $env:CAMPX_CADM07_ALLOWLIST) {
+        $env:CAMPX_CADM07_ALLOWLIST = "R04,R05,R08,R10,R31"
+    }
+    $cadm07Allowlist = $env:CAMPX_CADM07_ALLOWLIST
+    $cadm07TestFixture = if ($env:CAMPX_CADM07_TEST_FIXTURE) { $env:CAMPX_CADM07_TEST_FIXTURE } else { "true" }
+    $cadm07Proc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-Dcampx.cadm07.allowlist=$cadm07Allowlist",
+        "-Dcampx.cadm07.testFixture=$cadm07TestFixture",
+        "-cp",
+        "target\classes;$cadm07Cp",
+        "com.campx.cadm.auditcompliance.Cadm07Application",
+        "8113"
+    ) -WorkingDirectory $cadm07Dir -RedirectStandardOutput "$logDir\cadm-07.log" -RedirectStandardError "$logDir\cadm-07.err" -WindowStyle Minimized -PassThru
+    Write-Host "CADM-07 launched with PID $($cadm07Proc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "CADM-07 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
+}
+
+# 3a1p. Launch CADM-08 Integration & Data Sync on port 8114
+Write-Host "Starting CADM-08 Integration & Data Sync Service on port 8114 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$cadm08Dir = "$baseDir\services\administration-services\cadm-08-integration-service"
+if (Test-Path "$cadm08Dir\classpath.txt") {
+    $cadm08Cp = (Get-Content "$cadm08Dir\classpath.txt" -Raw).Trim()
+    if (-not $env:CAMPX_CADM08_ALLOWLIST) {
+        $env:CAMPX_CADM08_ALLOWLIST = "R04,R05,R31"
+    }
+    $cadm08Allowlist = $env:CAMPX_CADM08_ALLOWLIST
+    $cadm08TestFixture = if ($env:CAMPX_CADM08_TEST_FIXTURE) { $env:CAMPX_CADM08_TEST_FIXTURE } else { "false" }
+    $cadm08HistorySave = if ($env:CAMPX_CADM08_HISTORY_SAVE) { $env:CAMPX_CADM08_HISTORY_SAVE } else { "false" }
+    $cadm08RealFlows = if ($env:CAMPX_CADM08_REAL_FLOWS) { $env:CAMPX_CADM08_REAL_FLOWS } else { "false" }
+    $cadm08Proc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-Dcampx.cadm08.allowlist=$cadm08Allowlist",
+        "-Dcampx.cadm08.testFixture=$cadm08TestFixture",
+        "-Dcampx.cadm08.historySave=$cadm08HistorySave",
+        "-Dcampx.cadm08.realFlows=$cadm08RealFlows",
+        "-cp",
+        "target\classes;$cadm08Cp",
+        "com.campx.cadm.integration.Cadm08Application",
+        "8114"
+    ) -WorkingDirectory $cadm08Dir -RedirectStandardOutput "$logDir\cadm-08.log" -RedirectStandardError "$logDir\cadm-08.err" -WindowStyle Minimized -PassThru
+    Write-Host "CADM-08 launched with PID $($cadm08Proc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "CADM-08 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # Path C + STM-07 IAM role port client base (student-service)
