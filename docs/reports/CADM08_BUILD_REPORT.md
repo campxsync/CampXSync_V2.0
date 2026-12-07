@@ -25,7 +25,7 @@ Constrained V1 shipped: **empty real catalogue + isolated synthetic fixtures + g
 | S3 UI | College Integrations UI, BFF and headed proof | `f6ed4184` |
 | After S4 | Registry + build report: CADM-08 built in DEV | `5c19dbb6` |
 | Owner decisions before | Registry: decisions 1, 2, 4 in progress | `39049bba` |
-| Owner decisions after | Registry: history on non-prod; allowlist R04+R05; CADM-06 export owner recorded | *(see final commit after this report)* |
+| Owner decisions after | Registry: history on non-prod; allowlist R04+R05; CADM-06 export owner recorded | `3975eb60` |
 
 ---
 

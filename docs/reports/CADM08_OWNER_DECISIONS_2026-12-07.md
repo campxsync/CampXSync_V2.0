@@ -2,7 +2,8 @@
 
 **DEV only** (Supabase `azulbaxszsqxymqmlwfe`). Local commits only. No CADM-05/06 code changes. No IADM-05 export-policy build.
 
-Registry before commit: `39049bba` — *mark owner decisions 1, 2 and 4 as in progress*.
+Registry before commit: `39049bba` — *mark owner decisions 1, 2 and 4 as in progress*.  
+Registry after commit: `3975eb60` — *mark Integration owner decisions 1, 2 and 4 complete*.
 
 ---
 
