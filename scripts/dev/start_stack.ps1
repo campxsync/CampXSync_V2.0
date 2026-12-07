@@ -38,15 +38,16 @@ if (-not $env:CAMPX_CADM07_ALLOWLIST) {
 if (-not $env:CAMPX_CADM07_TEST_FIXTURE) {
     $env:CAMPX_CADM07_TEST_FIXTURE = "false"
 }
-# CADM-08: allowlist empty by default in service; local stack sets R04/R05/R31 when unset for headed demos.
+# CADM-08 owner decisions (2026-12-07): non-prod allowlist R04+R05 only; history save ON in DEV.
+# Service/production defaults remain empty allowlist and historySave=false when these envs are unset outside start_stack.
 if (-not $env:CAMPX_CADM08_ALLOWLIST) {
-    $env:CAMPX_CADM08_ALLOWLIST = "R04,R05,R31"
+    $env:CAMPX_CADM08_ALLOWLIST = "R04,R05"
 }
 if (-not $env:CAMPX_CADM08_TEST_FIXTURE) {
-    $env:CAMPX_CADM08_TEST_FIXTURE = "false"
+    $env:CAMPX_CADM08_TEST_FIXTURE = "true"
 }
 if (-not $env:CAMPX_CADM08_HISTORY_SAVE) {
-    $env:CAMPX_CADM08_HISTORY_SAVE = "false"
+    $env:CAMPX_CADM08_HISTORY_SAVE = "true"
 }
 if (-not $env:CAMPX_CADM08_REAL_FLOWS) {
     $env:CAMPX_CADM08_REAL_FLOWS = "false"
@@ -479,11 +480,11 @@ $cadm08Dir = "$baseDir\services\administration-services\cadm-08-integration-serv
 if (Test-Path "$cadm08Dir\classpath.txt") {
     $cadm08Cp = (Get-Content "$cadm08Dir\classpath.txt" -Raw).Trim()
     if (-not $env:CAMPX_CADM08_ALLOWLIST) {
-        $env:CAMPX_CADM08_ALLOWLIST = "R04,R05,R31"
+        $env:CAMPX_CADM08_ALLOWLIST = "R04,R05"
     }
     $cadm08Allowlist = $env:CAMPX_CADM08_ALLOWLIST
-    $cadm08TestFixture = if ($env:CAMPX_CADM08_TEST_FIXTURE) { $env:CAMPX_CADM08_TEST_FIXTURE } else { "false" }
-    $cadm08HistorySave = if ($env:CAMPX_CADM08_HISTORY_SAVE) { $env:CAMPX_CADM08_HISTORY_SAVE } else { "false" }
+    $cadm08TestFixture = if ($env:CAMPX_CADM08_TEST_FIXTURE) { $env:CAMPX_CADM08_TEST_FIXTURE } else { "true" }
+    $cadm08HistorySave = if ($env:CAMPX_CADM08_HISTORY_SAVE) { $env:CAMPX_CADM08_HISTORY_SAVE } else { "true" }
     $cadm08RealFlows = if ($env:CAMPX_CADM08_REAL_FLOWS) { $env:CAMPX_CADM08_REAL_FLOWS } else { "false" }
     $cadm08Proc = Start-Process -FilePath "java" -ArgumentList @(
         "-Xms32m",

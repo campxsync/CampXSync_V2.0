@@ -172,8 +172,10 @@ public class Cadm08DomainService {
 
         UUID opId = UUID.randomUUID();
         String corr = "cadm08-" + opId.toString().substring(0, 8);
+        // Destination reference only (no request body / secrets). Existing column contract_code holds destination ref.
+        String destinationRef = String.valueOf(destination.get("destinationRef"));
         if (Cadm08FeatureFlags.isHistorySaveEnabled()) {
-            persistHistory(scope, opId, "IMPORT", contractCode, "COMPLETED", corr, null);
+            persistHistory(scope, opId, "IMPORT", destinationRef, "COMPLETED", corr, null);
         }
         audit(scope, DurableAuditWriter.ACTION_IMPORT_SUBMIT, opId.toString(), "SUCCESS", "fixture_import");
 
@@ -183,6 +185,7 @@ public class Cadm08DomainService {
         out.put("destinationStatus", "ACCEPTED");
         out.put("destination", destination);
         out.put("correlationId", corr);
+        out.put("contractCode", contractCode);
         out.put("historySaved", Boolean.valueOf(Cadm08FeatureFlags.isHistorySaveEnabled()));
         out.put("httpSuccess", Boolean.TRUE);
         return out;
@@ -308,6 +311,12 @@ public class Cadm08DomainService {
     private void persistHistory(CollegeScopeGuard.Scope scope, UUID opId, String kind, String contractCode,
                                 String outcome, String corr, String errorCode) {
         try {
+            if (db == null) {
+                // Unit / in-memory path: metadata-only insert without JDBC.
+                repo.insertOperationHistory(null, opId, scope.tenantId, scope.collegeId, scope.userId,
+                        scope.roleCode, kind, contractCode, outcome, corr, errorCode);
+                return;
+            }
             UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
             ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<Void>() {
                 @Override
@@ -318,12 +327,16 @@ public class Cadm08DomainService {
                 }
             });
         } catch (Exception ex) {
-            // History is SWITCH-OFF; do not fail the fixture operation if persistence is unavailable in unit tests.
+            // Do not fail the fixture operation if persistence is unavailable.
         }
     }
 
     private List<Map<String, Object>> listHistory(CollegeScopeGuard.Scope scope, boolean all) {
         try {
+            if (db == null) {
+                return repo.listOperationHistory(null, scope.tenantId, scope.collegeId,
+                        all ? null : scope.userId, 50, 0);
+            }
             UserSecurityContext ctx = new UserSecurityContext(scope.userId, scope.tenantId, scope.collegeId);
             return ctx.executeInTransaction(db, new UserSecurityContext.TransactionCallback<List<Map<String, Object>>>() {
                 @Override

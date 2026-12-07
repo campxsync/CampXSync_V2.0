@@ -55,8 +55,13 @@ export default function CollegeIntegrationsPage() {
 
       setCatalogueMessage(String(catBody.message || ''));
       setCatalogueCount(Number(catBody.totalItems || 0));
-      setHistoryMessage(String(histBody.message || ''));
-      setHistoryItems(Array.isArray(histBody.items) ? histBody.items : []);
+      {
+        const items = Array.isArray(histBody.items) ? histBody.items : [];
+        setHistoryItems(items);
+        setHistoryMessage(
+          items.length > 0 ? '' : String(histBody.message || '')
+        );
+      }
       setExportReason(String(expBody.reason || ovBody.exportDisabledReason || ''));
 
       if (ovBody.syntheticFixtureEnabled) {
