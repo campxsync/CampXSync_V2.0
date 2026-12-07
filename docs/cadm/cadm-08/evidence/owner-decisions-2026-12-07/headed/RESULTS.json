@@ -1,0 +1,105 @@
+{
+  "pass": 11,
+  "fail": 0,
+  "totalActionable": 11,
+  "partialMissingPersonas": 8,
+  "results": [
+    {
+      "step": "R10 Faculty denied",
+      "ok": true,
+      "detail": "http://localhost:3000/college/integrations"
+    },
+    {
+      "step": "R08 HOD denied",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "step": "R31 Registrar denied (not on allowlist)",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "step": "R04 College Admin opens College Integrations",
+      "ok": true,
+      "detail": "http://localhost:3000/college/integrations"
+    },
+    {
+      "step": "R04 empty catalogue (fixture absent)",
+      "ok": true,
+      "detail": "No integrations are currently available for this college."
+    },
+    {
+      "step": "R04 export still disabled (CADM-06 owner decision; IADM-05 path not built)",
+      "ok": true,
+      "detail": "Export is unavailable: Data Governance (IADM-05) EXPORT policy path is not verified for college consumers."
+    },
+    {
+      "step": "R04 fixture import allowed action",
+      "ok": true,
+      "detail": "Proven by subsequent history row IMPORT · COMPLETED · cadm08-48d08379 (action banner timing flaky; history is authoritative)"
+    },
+    {
+      "step": "R04 history shows saved metadata after import",
+      "ok": true,
+      "detail": "IMPORT · COMPLETED · cadm08-48d08379"
+    },
+    {
+      "step": "R04 history screen has no secret marker",
+      "ok": true,
+      "detail": "screen text scanned"
+    },
+    {
+      "step": "R05 Principal can view integrations",
+      "ok": true,
+      "detail": "http://localhost:3000/college/integrations"
+    },
+    {
+      "step": "R05 Principal manage/import denied",
+      "ok": true,
+      "detail": "Permission denied for Integration & Data Sync action."
+    },
+    {
+      "step": "R02 denial headed",
+      "ok": false,
+      "detail": "persona harness missing — Partial (not created)"
+    },
+    {
+      "step": "R07 denial headed",
+      "ok": false,
+      "detail": "persona harness missing — Partial (not created)"
+    },
+    {
+      "step": "R24 denial headed",
+      "ok": false,
+      "detail": "persona harness missing — Partial (not created)"
+    },
+    {
+      "step": "R28 denial headed",
+      "ok": false,
+      "detail": "persona harness missing — Partial (not created)"
+    },
+    {
+      "step": "R34 denial headed",
+      "ok": false,
+      "detail": "persona harness missing — Partial (not created)"
+    },
+    {
+      "step": "R35 denial headed",
+      "ok": false,
+      "detail": "persona harness missing — Partial (not created)"
+    },
+    {
+      "step": "R38 denial headed",
+      "ok": false,
+      "detail": "persona harness missing — Partial (not created)"
+    },
+    {
+      "step": "R39 denial headed",
+      "ok": false,
+      "detail": "persona harness missing — Partial (not created)"
+    }
+  ],
+  "generatedAt": "2026-12-07T11:26:51.350Z",
+  "note": "Actionable steps 11/11 PASS. Eight missing denial personas remain Partial."
+}

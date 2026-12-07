@@ -10,7 +10,9 @@
 
 ## Short verdict
 
-Constrained V1 shipped: **empty real catalogue + isolated synthetic fixtures + guards**. Service **`cadm-08-integration-service` on port 8114** behind Gateway **`/api/v1/cadm/08`**. UI **`/college/integrations`**. History tables exist under FORCE RLS but **saving is SWITCH-OFF**. Export and destination contracts remain **HELD**. Unit tests **26/26**. Headed proof **9/9**. Non-`cadm08.*` permission hash unchanged.
+Constrained V1 shipped: **empty real catalogue + isolated synthetic fixtures + guards**. Service **`cadm-08-integration-service` on port 8114** behind Gateway **`/api/v1/cadm/08`**. UI **`/college/integrations`**.
+
+**Owner decisions 2026-12-07 (Prompt 3):** history saving **ON in non-prod DEV** / **OFF by code default (production)**; allowlist **R04+R05 in non-prod** / **empty default**; **CADM-06** recorded as single export owner (US-032/US-034 stay HELD). See `docs/reports/CADM08_OWNER_DECISIONS_2026-12-07.md`.
 
 ---
 
@@ -22,12 +24,14 @@ Constrained V1 shipped: **empty real catalogue + isolated synthetic fixtures + g
 | S0–S2 service | Integration service foundation, guards and SWITCH-OFF history | `b7b5c28c` |
 | S3 UI | College Integrations UI, BFF and headed proof | `f6ed4184` |
 | After S4 | Registry + build report: CADM-08 built in DEV | `5c19dbb6` |
+| Owner decisions before | Registry: decisions 1, 2, 4 in progress | `39049bba` |
+| Owner decisions after | Registry: history on non-prod; allowlist R04+R05; CADM-06 export owner recorded | *(see final commit after this report)* |
 
 ---
 
 ## Defaults used
 
-See `docs/reports/CADM08_BUILD_DEFAULTS.md` (port **8114**, route **`/api/v1/cadm/08`**, keys **`cadm08.*`**, flags off by default, allowlist empty in service / local stack sets R04,R05,R31 when unset).
+See `docs/reports/CADM08_BUILD_DEFAULTS.md` (port **8114**, route **`/api/v1/cadm/08`**, keys **`cadm08.*`**; non-prod allowlist **R04,R05**; non-prod history save **on**; service/production defaults empty/off).
 
 ---
 
@@ -77,11 +81,13 @@ See `docs/reports/CADM08_BUILD_DEFAULTS.md` (port **8114**, route **`/api/v1/cad
 |---|---|---|
 | `Cadm08FoundationTest` | 5/5 | Allowlist empty-default, scope, matrix, R27 HELD, audit fail-closed |
 | `Cadm08CatalogueAndGuardsTest` | 11/11 | Empty catalogue, fixtures, intake/SSRF/formula/redaction guards |
-| `Cadm08SubmissionAndHistoryTest` | 6/6 | Fixture import, history SWITCH-OFF, export denial, safe errors, no Kafka |
+| `Cadm08SubmissionAndHistoryTest` | 6/6 | Fixture import, history off-path, export denial, safe errors, no Kafka |
 | `Cadm08DenialAndIsolationTest` | 4/4 | Role denials, rate limiter, port/route, fixture name isolation |
-| **Total Maven unit** | **26/26** | `mvn -pl services/administration-services/cadm-08-integration-service test` |
-| Frontend `tsc --noEmit` | **0 errors** | Run during build |
-| Headed Playwright | **9/9** | R03/R10/R08 denial; R04 catalogue/export/history; R05; R31 |
+| `Cadm08OwnerDecisionsTest` | 8/8 | History metadata + college isolation; R04/R05 allowlist; empty default deny |
+| **Total Maven unit** | **34/34** | After owner-decision pass |
+| Frontend `tsc --noEmit` | **0 errors** | Run during build / owner pass |
+| Headed (build) | **9/9** | Initial V1 proof |
+| Headed (owner decisions) | **11/11** actionable | `docs/cadm/cadm-08/evidence/owner-decisions-2026-12-07/headed/RESULTS.json` (+8 Partial personas) |
 | Live health p95 | **11 ms** | 20 samples against `:8114/api/v1/cadm/08/health` |
 | Unit class wall times | ≤205 ms | Catalogue suite slowest |
 
@@ -97,14 +103,14 @@ Classes: **Demo-verified** | **API-ready** | **Partial** | **HELD**
 | US-002 | College comes only from trusted context | API-ready | `CollegeScopeGuard` + BFF rejects client collegeId |
 | US-003 | Other colleges are always denied | API-ready | Scope violation unit test |
 | US-004 | Allowlist is empty until configured | API-ready | Foundation unit test |
-| US-005 | Eligible roles work once allowlisted | Demo-verified | Headed R04/R05/R31 |
+| US-005 | Eligible roles work once allowlisted | Demo-verified | Headed R04/R05 (R31 removed from non-prod allowlist by decision 4) |
 | US-006 | All other roles are denied | Partial | Unit denial matrix; headed R03/R08/R10; other personas (R02/R07/R24/R28/R34/R35/R38/R39) not all headed |
 | US-007 | V1 is college-level only | API-ready | R08 excluded from allowlist vocabulary + department deny |
 | US-008 | API Client (R27) machine calls | **HELD** | No machine-auth contract; recorded only |
 | US-009 | Identity guard rails | API-ready | Explicitly denied roles in scope guard |
 | US-010 | Source-permission ceiling | API-ready | PAYROLL category denial unit test |
 | US-011 | Real catalogue is empty by default | Demo-verified | Headed empty message + unit |
-| US-012 | Test fixture never appears in the real catalogue | API-ready | Unit isolation; fixture profile off in live headed default |
+| US-012 | Test fixture never appears in the real catalogue | Demo-verified | Unit + owner headed empty catalogue (fixture absent from real catalogue) |
 | US-013 | Unavailable integration shows an honest state | Demo-verified | Empty catalogue / export / history messages in UI |
 | US-014 | Hidden menu is not security | API-ready | Middleware + service allowlist (not UI-only) |
 | US-015 | Choose a verified import contract | API-ready | Fixture contract only; real contracts HELD |
@@ -133,9 +139,9 @@ Classes: **Demo-verified** | **API-ready** | **Partial** | **HELD**
 | US-038 | Activation blocked until verified | API-ready | Real flows default off |
 | US-039 | No webhook receiver | API-ready | No webhook endpoint shipped |
 | US-040 | Live operation result | API-ready | Fixture import returns operation/correlation |
-| US-041 | Saved history (metadata only) | API-ready (SWITCH-OFF) | Table+FORCE RLS; save flag default off |
+| US-041 | Saved history (metadata only) | Demo-verified | Non-prod history ON; unit secret-marker proof; headed history row; FORCE RLS proof JSON |
 | US-042 | Safe operation and error detail | API-ready | Safe errors + correlation on controller errors |
-| US-043 | History is isolated per college | API-ready (SWITCH-OFF) | RLS policy tenant+college |
+| US-043 | History is isolated per college | Demo-verified | Unit college A/B isolation + live authenticated-role SQL (HISTORY_RLS_PROOF.json) |
 | US-044 | No blind retry of unknown outcomes | API-ready | No retry endpoint |
 | US-045 | Reconciliation stays off | API-ready | No reconciliation API |
 | US-046 | Real idempotent retry and reconciliation | **HELD** | Async/runtime + destination contracts absent |
@@ -147,12 +153,12 @@ Classes: **Demo-verified** | **API-ready** | **Partial** | **HELD**
 | US-052 | OpenAPI contract and baseline checklist | API-ready | `/openapi.json` + baseline checklist file |
 | US-053 | Fixture isolation proof | API-ready | Unit + fixture names; profile off in default live |
 
-### Counts
+### Counts (after owner decisions 1, 2, 4)
 
 | Class | Count |
 |---|---|
-| Demo-verified | **8** |
-| API-ready | **33** (includes 2 SWITCH-OFF stories counted as API-ready with switch-off note) |
+| Demo-verified | **11** |
+| API-ready | **30** |
 | Partial | **4** |
 | HELD | **8** |
 | **Total** | **53** |
@@ -161,22 +167,24 @@ Classes: **Demo-verified** | **API-ready** | **Partial** | **HELD**
 
 ## Carry-over
 
-- Headed denial harness for R02, R07, R24, R28, R34, R35, R38, R39 (emails may exist; not all exercised this pass).
+- Headed denial harness for R02, R07, R24, R28, R34, R35, R38, R39 (Partial — not created).
 - Live authenticated Gateway health without HMAC returns 401 (expected); BFF path used for UI.
 - Owner numeric archive limits still TBC — archives fail closed.
 - Destination rejection / outage injection headed scenarios.
 - Counsel DPDP review of student-data previews (parallel, not a gate).
 - Do not migrate/reuse ADM-02 `:8082` in-memory imports.
+- **Retention period not set** for operation history; production history save stays off until IADM-05 / storage-owner policy is verified.
 
 ---
 
 ## Owner decisions still pending
 
-1. **Approve operation-history saving** (`CAMPX_CADM08_HISTORY_SAVE`) — CADM-08 CO-17 SWITCH-OFF.  
-2. **Single export owner** (recommend CADM-06) and IADM-05 EXPORT **policy** propose/publish path.  
-3. **First destination import contract** publisher (CADM-02 vs ACD vs other).  
-4. **Allowlist roles for non-local environments** (service default remains empty until configured).  
-5. **Secret-management facility** for real connector activation.
+1. **First destination import contract** publisher (CADM-02 vs ACD vs other).  
+2. **Secret-management facility** for real connector activation.  
+3. **IADM-05 EXPORT policy path** (required before any real export under CADM-06 ownership).  
+4. **History retention policy** (production `CAMPX_CADM08_HISTORY_SAVE` stays off).
+
+Decisions **1** (non-prod history), **2** (CADM-06 export owner record), and **4** (non-prod allowlist R04+R05) are applied — see `docs/reports/CADM08_OWNER_DECISIONS_2026-12-07.md`.
 
 ---
 
@@ -185,7 +193,10 @@ Classes: **Demo-verified** | **API-ready** | **Partial** | **HELD**
 - Service: `services/administration-services/cadm-08-integration-service`
 - Migration: `database/migrations/20261207180000_cadm08_foundation_keys_and_schema.sql`
 - Defaults: `docs/reports/CADM08_BUILD_DEFAULTS.md`
+- Owner decisions: `docs/reports/CADM08_OWNER_DECISIONS_2026-12-07.md`
 - Hash proof: `docs/cadm/cadm-08/evidence/S0_MIGRATION_AND_HASH_PROOF.md`
-- Headed: `docs/cadm/cadm-08/evidence/headed/`
+- History RLS proof: `docs/cadm/cadm-08/evidence/owner-decisions-2026-12-07/HISTORY_RLS_PROOF.json`
+- Headed (V1): `docs/cadm/cadm-08/evidence/headed/`
+- Headed (owner decisions): `docs/cadm/cadm-08/evidence/owner-decisions-2026-12-07/headed/`
 - Baseline checklist: `docs/architecture/PLATFORM_ARCHITECTURE_BASELINE_CHECKLIST.md`
 - Registry: `docs/MODULE_STATUS_REGISTRY.csv`

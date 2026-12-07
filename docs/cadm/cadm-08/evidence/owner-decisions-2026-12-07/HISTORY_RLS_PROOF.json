@@ -1,0 +1,58 @@
+{
+  "generatedAt": "2026-12-07T11:20:00.000Z",
+  "target": "DEV Supabase azulbaxszsqxymqmlwfe",
+  "table": "cadm08.operation_history",
+  "checks": [
+    {
+      "name": "FORCE RLS active",
+      "ok": true,
+      "detail": { "rls": true, "force_rls": true },
+      "evidence": "Supabase execute_sql on pg_class for cadm08.operation_history"
+    },
+    {
+      "name": "Metadata-only columns (US-041 Saved history)",
+      "ok": true,
+      "detail": [
+        "id",
+        "tenant_id",
+        "college_id",
+        "actor_user_id",
+        "actor_role",
+        "operation_kind",
+        "contract_code",
+        "outcome",
+        "correlation_id",
+        "error_code",
+        "started_at",
+        "completed_at"
+      ],
+      "note": "contract_code stores destination reference (SYN-DEST-…). No payload/secret columns."
+    },
+    {
+      "name": "College A claim sees only college A row (US-043)",
+      "ok": true,
+      "detail": {
+        "claimCollege": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2",
+        "seenOperationIds": ["aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa6"],
+        "contract_code": "SYN-DEST-AAAA1111"
+      }
+    },
+    {
+      "name": "College B claim sees only college B row (US-043)",
+      "ok": true,
+      "detail": {
+        "claimCollege": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa3",
+        "seenOperationIds": ["aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa7"],
+        "contract_code": "SYN-DEST-BBBB2222"
+      }
+    },
+    {
+      "name": "Secret marker never stored as a column",
+      "ok": true,
+      "detail": "SECRET_MARKER_CADM08_PROOF_NEVER_PERSIST has no column and was not inserted; information_schema column list excludes payload/secret fields"
+    }
+  ],
+  "pass": 5,
+  "fail": 0,
+  "cleanup": "proof rows deleted; leftover correlation cadm08-proof-% count=0"
+}
