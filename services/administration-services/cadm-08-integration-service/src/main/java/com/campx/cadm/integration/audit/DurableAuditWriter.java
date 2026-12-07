@@ -18,6 +18,8 @@ public final class DurableAuditWriter {
     public static final String ACTION_OVERVIEW = "CADM08_OVERVIEW";
     public static final String ACTION_CATALOGUE = "CADM08_CATALOGUE";
     public static final String ACTION_IMPORT_SUBMIT = "CADM08_IMPORT_SUBMIT";
+    public static final String ACTION_COURSE_VALIDATE = "CADM08_COURSE_VALIDATE";
+    public static final String ACTION_COURSE_COMMIT = "CADM08_COURSE_COMMIT";
     public static final String ACTION_EXPORT_DENIED = "CADM08_EXPORT_DENIED";
     public static final String ACTION_EXPORT_REQUEST = "CADM08_EXPORT_REQUEST";
     public static final String ACTION_CONNECTOR_TEST = "CADM08_CONNECTOR_TEST";

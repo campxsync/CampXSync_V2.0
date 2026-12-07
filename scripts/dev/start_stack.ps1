@@ -50,7 +50,9 @@ if (-not $env:CAMPX_CADM08_HISTORY_SAVE) {
     $env:CAMPX_CADM08_HISTORY_SAVE = "true"
 }
 if (-not $env:CAMPX_CADM08_REAL_FLOWS) {
-    $env:CAMPX_CADM08_REAL_FLOWS = "false"
+    # Prompt 7: non-prod only — Gateway data-movement limiter verified (see GATEWAY_RATE_LIMITER_REPORT.md).
+    # Production / service code default stays false.
+    $env:CAMPX_CADM08_REAL_FLOWS = "true"
 }
 
 Write-Host "=================================================" -ForegroundColor Cyan
@@ -485,7 +487,7 @@ if (Test-Path "$cadm08Dir\classpath.txt") {
     $cadm08Allowlist = $env:CAMPX_CADM08_ALLOWLIST
     $cadm08TestFixture = if ($env:CAMPX_CADM08_TEST_FIXTURE) { $env:CAMPX_CADM08_TEST_FIXTURE } else { "true" }
     $cadm08HistorySave = if ($env:CAMPX_CADM08_HISTORY_SAVE) { $env:CAMPX_CADM08_HISTORY_SAVE } else { "true" }
-    $cadm08RealFlows = if ($env:CAMPX_CADM08_REAL_FLOWS) { $env:CAMPX_CADM08_REAL_FLOWS } else { "false" }
+    $cadm08RealFlows = if ($env:CAMPX_CADM08_REAL_FLOWS) { $env:CAMPX_CADM08_REAL_FLOWS } else { "true" }
     $cadm08Proc = Start-Process -FilePath "java" -ArgumentList @(
         "-Xms32m",
         "-Xmx96m",

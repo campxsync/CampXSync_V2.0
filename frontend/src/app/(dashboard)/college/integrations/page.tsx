@@ -14,6 +14,22 @@ interface OverviewData {
   historySaveEnabled?: boolean;
   roleCode?: string;
   collegeId?: string;
+  canStartCourseImport?: boolean;
+  items?: CatalogueItem[];
+}
+
+interface CatalogueItem {
+  code?: string;
+  title?: string;
+  canStart?: boolean;
+  startDeniedReason?: string;
+  binaryDisabledReason?: string;
+  maxRows?: number;
+  maxBodyBytes?: number;
+  requiredColumns?: string[];
+  draftNote?: string;
+  initialState?: string;
+  partialSuccess?: boolean;
 }
 
 export default function CollegeIntegrationsPage() {
@@ -21,6 +37,7 @@ export default function CollegeIntegrationsPage() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [overview, setOverview] = useState<OverviewData | null>(null);
+  const [catalogueItems, setCatalogueItems] = useState<CatalogueItem[]>([]);
   const [catalogueMessage, setCatalogueMessage] = useState<string>('');
   const [catalogueCount, setCatalogueCount] = useState(0);
   const [historyMessage, setHistoryMessage] = useState<string>('');
@@ -29,6 +46,12 @@ export default function CollegeIntegrationsPage() {
   const [fixtureItems, setFixtureItems] = useState<Record<string, unknown>[]>([]);
   const [fixtureBanner, setFixtureBanner] = useState<string>('');
   const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const [csvText, setCsvText] = useState('');
+  const [parsedRows, setParsedRows] = useState<Record<string, unknown>[] | null>(null);
+  const [validateResult, setValidateResult] = useState<Record<string, unknown> | null>(null);
+  const [commitResult, setCommitResult] = useState<Record<string, unknown> | null>(null);
+  const [submissionId, setSubmissionId] = useState<string | null>(null);
+  const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -55,12 +78,11 @@ export default function CollegeIntegrationsPage() {
 
       setCatalogueMessage(String(catBody.message || ''));
       setCatalogueCount(Number(catBody.totalItems || 0));
+      setCatalogueItems(Array.isArray(catBody.items) ? catBody.items : []);
       {
         const items = Array.isArray(histBody.items) ? histBody.items : [];
         setHistoryItems(items);
-        setHistoryMessage(
-          items.length > 0 ? '' : String(histBody.message || '')
-        );
+        setHistoryMessage(items.length > 0 ? '' : String(histBody.message || ''));
       }
       setExportReason(String(expBody.reason || ovBody.exportDisabledReason || ''));
 
@@ -104,6 +126,79 @@ export default function CollegeIntegrationsPage() {
     await loadAll();
   }
 
+  async function postCourse(action: string, payload: Record<string, unknown>) {
+    const res = await fetch('/api/college/integrations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, payload }),
+    });
+    const body = await res.json().catch(() => ({}));
+    const retryAfter = res.headers.get('Retry-After');
+    return { ok: res.ok, status: res.status, body, retryAfter };
+  }
+
+  async function runIntakeCheck() {
+    setActionMsg(null);
+    setValidateResult(null);
+    setCommitResult(null);
+    const r = await postCourse('course-import-intake', { csvText });
+    if (!r.ok) {
+      setActionMsg(r.body.message || 'Intake check failed.');
+      setParsedRows(null);
+      return;
+    }
+    setParsedRows(Array.isArray(r.body.rows) ? r.body.rows : []);
+    setActionMsg(`Intake-checked ${r.body.rowCount} row(s). This is not Course Management acceptance yet.`);
+  }
+
+  async function runValidate() {
+    setActionMsg(null);
+    const r = await postCourse('course-import-validate', {
+      csvText,
+      rows: parsedRows || undefined,
+    });
+    if (r.status === 429) {
+      setActionMsg(`Too many requests — try again in ${r.retryAfter || 'a few'} seconds.`);
+      return;
+    }
+    if (!r.ok) {
+      setActionMsg(r.body.message || 'Validation failed.');
+      return;
+    }
+    setValidateResult(r.body.destination || r.body);
+    setActionMsg('Course Management (ACD-01) returned per-row validate results.');
+  }
+
+  async function runCommit() {
+    setActionMsg(null);
+    const sid = submissionId || crypto.randomUUID();
+    setSubmissionId(sid);
+    const r = await postCourse('course-import-commit', {
+      csvText,
+      rows: parsedRows || undefined,
+      confirmed: true,
+      submissionId: sid,
+      idempotencyKey: idempotencyKey || undefined,
+    });
+    if (r.status === 429) {
+      setActionMsg(`Too many requests — try again in ${r.retryAfter || 'a few'} seconds.`);
+      return;
+    }
+    if (!r.ok) {
+      setActionMsg(r.body.message || 'Commit failed.');
+      return;
+    }
+    if (r.body.idempotencyKey) setIdempotencyKey(String(r.body.idempotencyKey));
+    setCommitResult(r.body.destination || r.body);
+    setActionMsg(
+      String(r.body.draftNote ||
+        'Imported courses are drafts and still follow Course Management approval. Commit is partial success.')
+    );
+    await loadAll();
+  }
+
+  const courseItem = catalogueItems.find((i) => i.code === 'ACD01_COURSE_CATALOGUE_IMPORT');
+
   return (
     <main
       className="mx-auto max-w-5xl px-6 py-8"
@@ -118,7 +213,7 @@ export default function CollegeIntegrationsPage() {
           College Integrations
         </h1>
         <p className="mt-2 text-slate-600" data-testid="cadm08-page-subtitle">
-          Integration &amp; Data Sync (CADM-08) — empty real catalogue with guarded intake.
+          Integration &amp; Data Sync (CADM-08) — course catalogue import into Course Management.
         </p>
       </header>
 
@@ -192,13 +287,127 @@ export default function CollegeIntegrationsPage() {
           )}
 
           {activeTab === 'catalogue' && (
-            <section data-testid="cadm08-catalogue" className="space-y-2">
+            <section data-testid="cadm08-catalogue" className="space-y-4">
               <p data-testid="cadm08-catalogue-message">
-                {catalogueMessage || 'No integrations are currently available for this college.'}
+                {catalogueMessage ||
+                  (catalogueCount === 0
+                    ? 'No integrations are currently available for this college.'
+                    : 'Real integrations available for this college.')}
               </p>
               <p className="text-sm text-slate-500" data-testid="cadm08-catalogue-count">
                 Items: {catalogueCount}
               </p>
+
+              {courseItem && (
+                <div
+                  data-testid="cadm08-course-import-card"
+                  className="space-y-3 border border-slate-200 p-4"
+                >
+                  <h2 className="text-lg font-medium" data-testid="cadm08-course-import-title">
+                    {courseItem.title}
+                  </h2>
+                  <p className="text-sm text-slate-600" data-testid="cadm08-course-import-limits">
+                    Max {courseItem.maxRows} rows / {courseItem.maxBodyBytes} bytes per request (Course
+                    Management contract). Columns: {(courseItem.requiredColumns || []).join(', ')}.
+                  </p>
+                  <p className="text-sm text-slate-600" data-testid="cadm08-course-import-binary-note">
+                    {courseItem.binaryDisabledReason}
+                  </p>
+
+                  {!courseItem.canStart && (
+                    <p
+                      data-testid="cadm08-course-import-denied-reason"
+                      className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900"
+                    >
+                      {courseItem.startDeniedReason ||
+                        'Starting this import needs course-write permission, which your role does not have.'}
+                    </p>
+                  )}
+
+                  {courseItem.canStart && (
+                    <div className="space-y-3" data-testid="cadm08-course-import-actions">
+                      <label className="block text-sm font-medium text-slate-800">
+                        CSV text (UTF-8)
+                        <textarea
+                          data-testid="cadm08-course-import-csv"
+                          className="mt-1 w-full border border-slate-300 p-2 font-mono text-xs"
+                          rows={8}
+                          value={csvText}
+                          onChange={(e) => setCsvText(e.target.value)}
+                          placeholder={
+                            'courseCode,courseName,departmentId,totalCredits\nCS901,Sample,00000000-0000-0000-0000-000000000001,3'
+                          }
+                        />
+                      </label>
+                      <input
+                        data-testid="cadm08-course-import-file"
+                        type="file"
+                        accept=".csv,text/csv,text/plain"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          setCsvText(await f.text());
+                        }}
+                      />
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          data-testid="cadm08-course-import-intake"
+                          className="rounded bg-slate-700 px-3 py-1.5 text-sm text-white"
+                          onClick={runIntakeCheck}
+                        >
+                          Check CSV intake
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="cadm08-course-import-validate"
+                          className="rounded bg-slate-800 px-3 py-1.5 text-sm text-white"
+                          onClick={runValidate}
+                          disabled={!csvText}
+                        >
+                          Validate with Course Management
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="cadm08-course-import-commit"
+                          className="rounded bg-slate-900 px-3 py-1.5 text-sm text-white"
+                          onClick={runCommit}
+                          disabled={!validateResult}
+                        >
+                          Confirm and commit
+                        </button>
+                      </div>
+                      <p className="text-sm text-slate-600" data-testid="cadm08-course-import-draft-note">
+                        Imported courses are drafts and still follow Course Management approval. Commit is
+                        partial success.
+                      </p>
+                    </div>
+                  )}
+
+                  {validateResult && (
+                    <pre
+                      data-testid="cadm08-course-import-validate-result"
+                      className="overflow-auto bg-slate-50 p-2 text-xs"
+                    >
+                      {JSON.stringify(validateResult, null, 2)}
+                    </pre>
+                  )}
+                  {commitResult && (
+                    <pre
+                      data-testid="cadm08-course-import-commit-result"
+                      className="overflow-auto bg-slate-50 p-2 text-xs"
+                    >
+                      {JSON.stringify(commitResult, null, 2)}
+                    </pre>
+                  )}
+                </div>
+              )}
+
+              {actionMsg && (
+                <p data-testid="cadm08-action-msg" className="text-sm text-slate-700">
+                  {actionMsg}
+                </p>
+              )}
             </section>
           )}
 
@@ -252,11 +461,6 @@ export default function CollegeIntegrationsPage() {
                   >
                     Submit fixture import
                   </button>
-                  {actionMsg && (
-                    <p data-testid="cadm08-action-msg" className="text-sm text-slate-700">
-                      {actionMsg}
-                    </p>
-                  )}
                 </>
               )}
             </section>

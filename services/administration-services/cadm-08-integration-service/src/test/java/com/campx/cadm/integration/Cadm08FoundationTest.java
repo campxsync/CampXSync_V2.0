@@ -63,7 +63,8 @@ public class Cadm08FoundationTest {
         assertTrue(Cadm08PermissionMatrix.allows("R04", Cadm08PermissionMatrix.MANAGE));
         assertTrue(Cadm08PermissionMatrix.allows("R04", Cadm08PermissionMatrix.IMPORT));
         assertTrue(Cadm08PermissionMatrix.allows("R05", Cadm08PermissionMatrix.VIEW));
-        assertFalse(Cadm08PermissionMatrix.allows("R05", Cadm08PermissionMatrix.IMPORT));
+        assertTrue("Prompt 7 Option A: Principal (R05) holds cadm08.import",
+                Cadm08PermissionMatrix.allows("R05", Cadm08PermissionMatrix.IMPORT));
         assertTrue(Cadm08PermissionMatrix.allows("R31", Cadm08PermissionMatrix.IMPORT));
         assertFalse(Cadm08PermissionMatrix.allows("R08", Cadm08PermissionMatrix.VIEW));
         assertFalse(Cadm08PermissionMatrix.allows("R03", Cadm08PermissionMatrix.VIEW));

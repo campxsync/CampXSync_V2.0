@@ -10,7 +10,9 @@ import java.util.Set;
 
 /**
  * Offline vocabulary for additive {@code cadm08.*} keys.
- * Matrix §9: College Admin (R04) manage college; Principal (R05) view; Registrar (R31) view/import where assigned.
+ * Owner Option A (Prompt 7): Principal (R05) gains narrow {@link #IMPORT} for course-catalogue
+ * import only (not manage / connector). College Admin (R04) keeps manage for overview/status
+ * but CADM-08 hides course-import start because ACD-01 requires {@code acd03.write}.
  * Head of Department (R08) has no CADM-08 access in V1 (college-only; Gateway does not forward department id).
  */
 public final class Cadm08PermissionMatrix {
@@ -23,12 +25,17 @@ public final class Cadm08PermissionMatrix {
     public static final String HISTORY_VIEW_OWN = "cadm08.history.view.own";
     public static final String CONNECTOR_MANAGE = "cadm08.connector.manage";
 
+    /** Plain reason when R04 sees the course import but cannot start it. */
+    public static final String MSG_COURSE_IMPORT_NEEDS_WRITE =
+            "Starting this import needs course-write permission, which your role does not have.";
+
     private static final Map<String, Set<String>> BY_ROLE = new HashMap<String, Set<String>>();
 
     static {
         Set<String> adminKeys = setOf(
                 VIEW, IMPORT, EXPORT, MANAGE, HISTORY_VIEW_ALL, HISTORY_VIEW_OWN, CONNECTOR_MANAGE);
-        Set<String> principalKeys = setOf(VIEW, HISTORY_VIEW_OWN);
+        // Prompt 7 Option A: R05 view + history.own + narrow import (not manage / connector).
+        Set<String> principalKeys = setOf(VIEW, IMPORT, HISTORY_VIEW_OWN);
         Set<String> registrarKeys = setOf(VIEW, IMPORT, HISTORY_VIEW_OWN);
 
         BY_ROLE.put("COLLEGE_ADMIN", adminKeys);
@@ -37,6 +44,12 @@ public final class Cadm08PermissionMatrix {
         BY_ROLE.put("R05", principalKeys);
         BY_ROLE.put("REGISTRAR", registrarKeys);
         BY_ROLE.put("R31", registrarKeys);
+    }
+
+    /** Course-catalogue import start is Principal (R05) only (owner Option A). */
+    public static boolean canStartCourseCatalogueImport(String role) {
+        String n = role == null ? "" : normalize(role);
+        return "R05".equals(n) || "PRINCIPAL".equals(n);
     }
 
     private Cadm08PermissionMatrix() {

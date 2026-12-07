@@ -14,6 +14,8 @@ Constrained V1 shipped: **empty real catalogue + isolated synthetic fixtures + g
 
 **Owner decisions 2026-12-07 (Prompt 3):** history saving **ON in non-prod DEV** / **OFF by code default (production)**; allowlist **R04+R05 in non-prod** / **empty default**; **CADM-06** recorded as single export owner (US-032/US-034 stay HELD). See `docs/reports/CADM08_OWNER_DECISIONS_2026-12-07.md`.
 
+**Prompt 7 (2026-12-07):** First real integration — **College course catalogue import** into Course Management (**ACD-01**). Principal (**R05**) starts imports; College Admin (**R04**) sees plain denial. Real flows **ON in non-prod** after Gateway limiter verified. Full report: `docs/reports/CADM08_COURSE_IMPORT_ADAPTER_REPORT.md`.
+
 ---
 
 ## Module status registry commits
@@ -26,6 +28,8 @@ Constrained V1 shipped: **empty real catalogue + isolated synthetic fixtures + g
 | After S4 | Registry + build report: CADM-08 built in DEV | `5c19dbb6` |
 | Owner decisions before | Registry: decisions 1, 2, 4 in progress | `39049bba` |
 | Owner decisions after | Registry: history on non-prod; allowlist R04+R05; CADM-06 export owner recorded | `3975eb60` |
+| Prompt 7 before | Registry: course-import adapter work in progress | `135805ae` |
+| Prompt 7 after | Registry: first real integration live in non-prod | *(Step D commit)* |
 
 ---
 
@@ -109,8 +113,8 @@ Classes: **Demo-verified** | **API-ready** | **Partial** | **HELD**
 | US-008 | API Client (R27) machine calls | **HELD** | No machine-auth contract; recorded only |
 | US-009 | Identity guard rails | API-ready | Explicitly denied roles in scope guard |
 | US-010 | Source-permission ceiling | API-ready | PAYROLL category denial unit test |
-| US-011 | Real catalogue is empty by default | Demo-verified | Headed empty message + unit |
-| US-012 | Test fixture never appears in the real catalogue | Demo-verified | Unit + owner headed empty catalogue (fixture absent from real catalogue) |
+| US-011 | Real catalogue is empty by default | Demo-verified | Empty when `CAMPX_CADM08_REAL_FLOWS` off (unit); with real flows on, US-055 applies |
+| US-012 | Test fixture never appears in the real catalogue | Demo-verified | Unit + live catalogue excludes fixture codes |
 | US-013 | Unavailable integration shows an honest state | Demo-verified | Empty catalogue / export / history messages in UI |
 | US-014 | Hidden menu is not security | API-ready | Middleware + service allowlist (not UI-only) |
 | US-015 | Choose a verified import contract | API-ready | Fixture contract only; real contracts HELD |
@@ -127,7 +131,7 @@ Classes: **Demo-verified** | **API-ready** | **Partial** | **HELD**
 | US-026 | No invented partial import | API-ready | No partial-import endpoint; fail-closed guards |
 | US-027 | Bulk user import via CADM-02 | **HELD** | No CADM-02 import contract (Step 0) |
 | US-028 | Bulk directory import via CADM-04 | **HELD** | CADM-04 bulk disabled (Step 0) |
-| US-029 | Academic (ACD) and Student (STU) flows | **HELD** | No CADM-08 published contracts (Step 0) |
+| US-029 | Academic (ACD) and Student (STU) flows | **Partial** | Academic courses import built (US-054…063); student records and subjects remain unbuilt |
 | US-030 | Unbuilt modules offer no flows | API-ready | Empty catalogue + no invented destinations |
 | US-031 | Export is disabled with a reason | Demo-verified | Headed export tab shows IADM-05 reason |
 | US-032 | Authorised export through the source API | **HELD** | IADM-05 EXPORT policy path absent |
@@ -146,22 +150,32 @@ Classes: **Demo-verified** | **API-ready** | **Partial** | **HELD**
 | US-045 | Reconciliation stays off | API-ready | No reconciliation API |
 | US-046 | Real idempotent retry and reconciliation | **HELD** | Async/runtime + destination contracts absent |
 | US-047 | No queue, worker or Kafka claimed | API-ready | Health has no kafka/queue; code scan clean |
-| US-048 | Rate limiter required for real data movement | API-ready | Gateway `cadm08` group + in-service limiter |
+| US-048 | Rate limiter required for real data movement | API-ready | Gateway data-movement groups verified; real flows on in non-prod |
 | US-049 | Shared audit for privileged actions | API-ready | DurableAuditWriter → `audit.log_event` |
 | US-050 | No sensitive data in logs | API-ready | SafeErrors sanitize; no payload logging in domain |
 | US-051 | Safe errors with a correlation reference | API-ready | Controller `traceId` on errors |
 | US-052 | OpenAPI contract and baseline checklist | API-ready | `/openapi.json` + baseline checklist file |
 | US-053 | Fixture isolation proof | API-ready | Unit + fixture names; profile off in default live |
+| US-054 | Principal can start a course import | Demo-verified | Headed R05 actions + live Gateway validate/commit |
+| US-055 | Course catalogue import is first real integration | Demo-verified | Catalogue item live; headed + LIVE_PROOF |
+| US-056 | CSV text intake and strict contract checks | API-ready | Unit over-limit/formula; live over-limit 400 |
+| US-057 | Dry-run validation through Course Management | Demo-verified | Live + headed per-row VALID/INVALID |
+| US-058 | Confirm and commit with Idempotency-Key | Demo-verified | Live CREATED/DUPLICATE/REJECTED + headed draft note |
+| US-059 | Repeat submission is safe | API-ready | Live idempotencyReplayed=true |
+| US-060 | Too-many-requests and outage handling | API-ready | Live 429 + Retry-After; unit source unavailable |
+| US-061 | Destination permission denial shown honestly | Demo-verified | Headed R04 denial reason; live 403 |
+| US-062 | Import history metadata row | API-ready | Live history itemCount>0; no marker/payload |
+| US-063 | Audit events for validate and commit | API-ready | DurableAuditWriter COURSE_VALIDATE/COMMIT |
 
-### Counts (after owner decisions 1, 2, 4)
+### Counts (after Prompt 7)
 
 | Class | Count |
 |---|---|
-| Demo-verified | **11** |
-| API-ready | **30** |
-| Partial | **4** |
-| HELD | **8** |
-| **Total** | **53** |
+| Demo-verified | **16** |
+| API-ready | **35** |
+| Partial | **5** |
+| HELD | **7** |
+| **Total** | **63** |
 
 ---
 
@@ -174,15 +188,18 @@ Classes: **Demo-verified** | **API-ready** | **Partial** | **HELD**
 - Counsel DPDP review of student-data previews (parallel, not a gate).
 - Do not migrate/reuse ADM-02 `:8082` in-memory imports.
 - **Retention period not set** for operation history; production history save stays off until IADM-05 / storage-owner policy is verified.
+- Student (STU) and subject import contracts remain unbuilt (US-029 Partial).
 
 ---
 
 ## Owner decisions still pending
 
-1. **First destination import contract** publisher (CADM-02 vs ACD vs other).  
+1. ~~**First destination import contract**~~ — ACD-01 course bulk contract published; CADM-08 adapter live in non-prod (Prompt 7).  
 2. **Secret-management facility** for real connector activation.  
 3. **IADM-05 EXPORT policy path** (required before any real export under CADM-06 ownership).  
-4. **History retention policy** (production `CAMPX_CADM08_HISTORY_SAVE` stays off).
+4. **History retention policy** (production `CAMPX_CADM08_HISTORY_SAVE` stays off).  
+5. Confirm Gateway rate/burst defaults and CSV-text-only intake; malware scanner before binary types.  
+6. Owner RBAC matrix document: R05 CADM-08 view + course-catalogue import (Matrix change request in course-import report).
 
 Decisions **1** (non-prod history), **2** (CADM-06 export owner record), and **4** (non-prod allowlist R04+R05) are applied — see `docs/reports/CADM08_OWNER_DECISIONS_2026-12-07.md`.
 
@@ -191,8 +208,13 @@ Decisions **1** (non-prod history), **2** (CADM-06 export owner record), and **4
 ## Key paths
 
 - Service: `services/administration-services/cadm-08-integration-service`
+- Course import package: `.../courseimport/` (`CourseImportContract`, `CourseCsvIntake`, `CourseImportGatewayClient`)
 - Migration: `database/migrations/20261207180000_cadm08_foundation_keys_and_schema.sql`
+- Principal import grant: `database/migrations/20261207193000_cadm08_principal_import_grant.sql`
 - Defaults: `docs/reports/CADM08_BUILD_DEFAULTS.md`
+- Course import report: `docs/reports/CADM08_COURSE_IMPORT_ADAPTER_REPORT.md`
+- Live proof: `docs/reports/cadm08-course-import/evidence/LIVE_PROOF.json`
+- Headed (course import): `docs/cadm/cadm-08/evidence/course-import/headed/`
 - Owner decisions: `docs/reports/CADM08_OWNER_DECISIONS_2026-12-07.md`
 - Hash proof: `docs/cadm/cadm-08/evidence/S0_MIGRATION_AND_HASH_PROOF.md`
 - History RLS proof: `docs/cadm/cadm-08/evidence/owner-decisions-2026-12-07/HISTORY_RLS_PROOF.json`

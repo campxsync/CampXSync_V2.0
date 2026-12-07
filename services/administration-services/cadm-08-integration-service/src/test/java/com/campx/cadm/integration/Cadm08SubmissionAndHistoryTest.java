@@ -4,6 +4,7 @@ import com.campx.cadm.integration.allowlist.FirstReleaseAllowlist;
 import com.campx.cadm.integration.fixture.SyntheticFixtureCatalog;
 import com.campx.cadm.integration.security.Cadm08FeatureFlags;
 import com.campx.cadm.integration.security.Cadm08PermissionDeniedException;
+import com.campx.cadm.integration.security.Cadm08PermissionMatrix;
 import com.campx.cadm.integration.security.Cadm08SafeErrors;
 import com.campx.cadm.integration.security.CollegeScopeGuard;
 import com.campx.cadm.integration.service.Cadm08DomainService;
@@ -72,15 +73,16 @@ public class Cadm08SubmissionAndHistoryTest {
     }
 
     @Test
-    public void us025_principalCannotImport() {
+    public void us025_principalHasImportButNotManage_r04CannotStartCourseImport() {
+        // Prompt 7 Option A: R05 holds cadm08.import; R04 cannot start course-catalogue import.
+        assertTrue(Cadm08PermissionMatrix.allows("R05", Cadm08PermissionMatrix.IMPORT));
+        assertFalse(Cadm08PermissionMatrix.allows("R05", Cadm08PermissionMatrix.MANAGE));
+        assertTrue(Cadm08PermissionMatrix.canStartCourseCatalogueImport(principalScope.roleCode));
+        assertFalse(Cadm08PermissionMatrix.canStartCourseCatalogueImport("R04"));
         Map<String, Object> body = new HashMap<String, Object>();
         body.put("contractCode", SyntheticFixtureCatalog.IMPORT_REQUEST);
-        try {
-            service.submitFixtureImport(principalScope, body);
-            fail();
-        } catch (Cadm08PermissionDeniedException ex) {
-            assertEquals("cadm08.import", ex.getPermissionCode());
-        }
+        Map<String, Object> out = service.submitFixtureImport(principalScope, body);
+        assertEquals(Boolean.TRUE, out.get("httpSuccess"));
     }
 
     @Test

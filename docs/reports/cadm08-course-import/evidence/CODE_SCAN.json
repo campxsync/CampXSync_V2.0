@@ -1,0 +1,8 @@
+{
+  "generatedAt": "2026-12-07T18:25:31.6003899+05:30",
+  "acdDirectJdbcMatches": 0,
+  "kafkaMatchesInMain": 0,
+  "kafkaMatchesInTestsOnly": 2,
+  "kafkaTestFiles": ["Cadm08SubmissionAndHistoryTest.us047_noKafkaClaimInHealth"],
+  "queueWorkerMatchesInMain": 0
+}

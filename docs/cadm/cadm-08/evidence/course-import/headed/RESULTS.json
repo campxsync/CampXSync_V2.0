@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-07T12:55:16.207Z",
+  "viewport": "1440x900",
+  "results": [
+    {
+      "step": "r04_plain_denial_no_action",
+      "ok": true,
+      "detail": "Starting this import needs course-write permission, which your role does not have."
+    },
+    {
+      "step": "r05_actions_visible",
+      "ok": true,
+      "detail": "course import actions"
+    },
+    {
+      "step": "r05_validate_results",
+      "ok": true,
+      "detail": "{\n  \"totalSubmitted\": 3,\n  \"successCount\": 2,\n  \"failedCount\": 1,\n  \"idempotencyReplayed\": false,\n  \"rows\": [\n    {\n      \"rowIndex\": 0,\n      \"courseCode\": \"HDMXD9VR9RA\",\n      \"status\": \"VALID\"\n    },\n    {\n      \"rowI"
+    },
+    {
+      "step": "r05_commit_partial_draft_note",
+      "ok": true,
+      "detail": "Imported courses are created as drafts in Course Management (ACD-01) and still follow the normal approval path. Commit i | {\n  \"totalSubmitted\": 3,\n  \"successCount\": 1,\n  \"importedCount\": 1,\n  \"failedCount\": 2,\n  \"idempotencyReplayed\": false,\n  \"rows\": [\n    {\n      \"rowIndex\": 0,\n "
+    },
+    {
+      "step": "r05_history_tab",
+      "ok": true,
+      "detail": "history tab captured"
+    }
+  ],
+  "passCount": 5,
+  "failCount": 0
+}

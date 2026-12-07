@@ -1,0 +1,143 @@
+{
+  "generatedAt": "2026-12-07T12:50:45.524Z",
+  "markerPlanted": "MARKER_CADM08_63f31609_NOLOG",
+  "courseCodeCreated": "CIMXD9PPH3OK",
+  "createdCourseId": "4bcc6fb2-b30e-4432-a3f0-f48fcf9fe14d",
+  "steps": [
+    {
+      "name": "tokens_obtained",
+      "ok": true,
+      "detail": "Principal (R05) and College Admin (R04) via test-session"
+    },
+    {
+      "name": "cadm08_health",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "realFlowsEnabled": true,
+        "historySaveEnabled": true
+      }
+    },
+    {
+      "name": "catalogue_r05_can_start",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "totalItems": 1,
+        "canStart": true
+      }
+    },
+    {
+      "name": "catalogue_r04_denied_reason",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "canStart": false,
+        "reasonSnippet": "Starting this import needs course-write permission, which your role does not have."
+      }
+    },
+    {
+      "name": "r04_cannot_start_intake",
+      "ok": true,
+      "detail": {
+        "status": 403,
+        "error": "CADM08_FORBIDDEN",
+        "messageSnippet": "Starting this import needs course-write permission, which your role does not have."
+      }
+    },
+    {
+      "name": "r31_cannot_start",
+      "ok": true,
+      "detail": {
+        "status": 403
+      }
+    },
+    {
+      "name": "r10_denied",
+      "ok": true,
+      "detail": {
+        "status": 403
+      }
+    },
+    {
+      "name": "over_limit_rows_rejected_before_send",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "error": "CADM08_CSV_TOO_MANY_ROWS"
+      }
+    },
+    {
+      "name": "forged_college_denied",
+      "ok": true,
+      "detail": {
+        "status": 403,
+        "error": "Cadm08_SCOPE_VIOLATION"
+      }
+    },
+    {
+      "name": "gateway_429_shown_once",
+      "ok": true,
+      "detail": {
+        "retryAfter": "9",
+        "statuses": [
+          200,
+          429,
+          429
+        ]
+      }
+    },
+    {
+      "name": "validate_mixed_through_cadm08",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "intakeStatus": "INTAKE_CHECKED",
+        "destinationStatus": "VALIDATED",
+        "rowStatuses": [
+          "VALID",
+          "VALID",
+          "INVALID"
+        ],
+        "hasMarkerInBody": false
+      }
+    },
+    {
+      "name": "commit_mixed_partial_success",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "rowStatuses": [
+          "CREATED",
+          "DUPLICATE",
+          "REJECTED"
+        ],
+        "successCount": 1,
+        "failedCount": 2,
+        "draftNotePresent": true,
+        "operationId": "36651f52-d48e-435b-abe7-0fcb023f5c55",
+        "createdCourseIdPresent": true,
+        "createdCode": "CIMXD9PPH3OK"
+      }
+    },
+    {
+      "name": "idempotent_replay",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "idempotencyReplayed": true
+      }
+    },
+    {
+      "name": "history_metadata_no_marker",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "itemCount": 4,
+        "historySaveEnabled": true
+      }
+    }
+  ],
+  "passCount": 14,
+  "failCount": 0
+}

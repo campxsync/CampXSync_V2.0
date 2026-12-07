@@ -1,6 +1,8 @@
 package com.campx.cadm.integration.controller;
 
 import com.campx.cadm.integration.audit.DurableAuditWriter;
+import com.campx.cadm.integration.courseimport.CourseCsvIntake;
+import com.campx.cadm.integration.courseimport.CourseImportGatewayClient;
 import com.campx.cadm.integration.security.Cadm08FeatureFlags;
 import com.campx.cadm.integration.security.Cadm08PermissionDeniedException;
 import com.campx.cadm.integration.security.Cadm08RateLimiter;
@@ -106,6 +108,22 @@ public class Cadm08Controller implements HttpHandler {
                 sendJson(exchange, 200, SimpleJsonWriter.toJson(service.validateIntake(scope, body)));
                 return;
             }
+            String bearer = header(exchange, "Authorization");
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/course-import/intake-check")) {
+                Map<String, Object> body = parseBody(bodyBytes);
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.courseImportIntakeCheck(scope, body)));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/course-import/validate")) {
+                Map<String, Object> body = parseBody(bodyBytes);
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.courseImportValidate(scope, body, bearer)));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/course-import/commit")) {
+                Map<String, Object> body = parseBody(bodyBytes);
+                sendJson(exchange, 200, SimpleJsonWriter.toJson(service.courseImportCommit(scope, body, bearer)));
+                return;
+            }
             if ("POST".equalsIgnoreCase(method) && path.endsWith("/fixture/import")) {
                 if (!rateLimiter.tryAcquire(scope.collegeId, scope.userId)) {
                     sendSafeError(exchange, 429, "CADM08_RATE_LIMITED",
@@ -153,6 +171,13 @@ public class Cadm08Controller implements HttpHandler {
             }
 
             sendSafeError(exchange, 404, "CADM08_NOT_FOUND", "Integration endpoint not found.", method, path, traceId);
+        } catch (CourseCsvIntake.IntakeException ex) {
+            sendSafeError(exchange, 400, ex.getErrorCode(), ex.getMessage(), method, path, traceId);
+        } catch (CourseImportGatewayClient.DestinationException ex) {
+            if (ex.getHttpStatus() == 429 && ex.getRetryAfter() != null) {
+                exchange.getResponseHeaders().set("Retry-After", ex.getRetryAfter());
+            }
+            sendSafeError(exchange, ex.getHttpStatus(), ex.getErrorCode(), ex.getMessage(), method, path, traceId);
         } catch (UploadContentGuard.GuardException ex) {
             sendSafeError(exchange, 400, ex.getErrorCode(), ex.getMessage(), method, path, traceId);
         } catch (EndpointAllowlistSsrfGuard.GuardException ex) {
@@ -203,6 +228,9 @@ public class Cadm08Controller implements HttpHandler {
         paths.put("/api/v1/cadm/08/fixture/catalogue", mapOf("get", mapOf("summary", "Synthetic fixtures (test profile)")));
         paths.put("/api/v1/cadm/08/intake/validate", mapOf("post", mapOf("summary", "Validate intake content")));
         paths.put("/api/v1/cadm/08/fixture/import", mapOf("post", mapOf("summary", "Submit fixture import")));
+        paths.put("/api/v1/cadm/08/course-import/intake-check", mapOf("post", mapOf("summary", "CSV text intake check for ACD-01")));
+        paths.put("/api/v1/cadm/08/course-import/validate", mapOf("post", mapOf("summary", "Validate via ACD-01 through Gateway")));
+        paths.put("/api/v1/cadm/08/course-import/commit", mapOf("post", mapOf("summary", "Commit via ACD-01 through Gateway")));
         paths.put("/api/v1/cadm/08/export/status", mapOf("get", mapOf("summary", "Export disabled status")));
         paths.put("/api/v1/cadm/08/connector/test", mapOf("post", mapOf("summary", "SSRF-guarded connector test")));
         paths.put("/api/v1/cadm/08/history", mapOf("get", mapOf("summary", "Operation history (SWITCH-OFF)")));

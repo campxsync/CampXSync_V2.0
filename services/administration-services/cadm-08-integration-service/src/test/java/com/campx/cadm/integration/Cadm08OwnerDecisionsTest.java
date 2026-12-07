@@ -80,18 +80,15 @@ public class Cadm08OwnerDecisionsTest {
     }
 
     @Test
-    public void decision4_principalViewOnlyCannotImport() {
-        Map<String, Object> body = new HashMap<String, Object>();
-        body.put("contractCode", SyntheticFixtureCatalog.IMPORT_REQUEST);
-        body.put("secret", SECRET_MARKER);
-        try {
-            service.submitFixtureImport(principalA, body);
-            fail("Principal must be denied manage/import");
-        } catch (Cadm08PermissionDeniedException ex) {
-            assertEquals(Cadm08PermissionMatrix.IMPORT, ex.getPermissionCode());
-        }
+    public void decision4_principalHasNarrowImportNotManage() {
+        // Prompt 7 Option A: Principal (R05) gains cadm08.import (narrow); still no manage/connector.
         Map<String, Object> overview = service.overview(principalA);
         assertEquals(Boolean.TRUE, overview.get("httpSuccess"));
+        assertFalse(Cadm08PermissionMatrix.allows("R05", Cadm08PermissionMatrix.MANAGE));
+        assertFalse(Cadm08PermissionMatrix.allows("R05", Cadm08PermissionMatrix.CONNECTOR_MANAGE));
+        assertTrue(Cadm08PermissionMatrix.allows("R05", Cadm08PermissionMatrix.IMPORT));
+        assertTrue(Cadm08PermissionMatrix.canStartCourseCatalogueImport("R05"));
+        assertFalse(Cadm08PermissionMatrix.canStartCourseCatalogueImport("R04"));
     }
 
     @Test
@@ -100,7 +97,8 @@ public class Cadm08OwnerDecisionsTest {
         assertTrue(Cadm08PermissionMatrix.allows("R04", Cadm08PermissionMatrix.IMPORT));
         assertTrue(Cadm08PermissionMatrix.allows("R05", Cadm08PermissionMatrix.VIEW));
         assertFalse(Cadm08PermissionMatrix.allows("R05", Cadm08PermissionMatrix.MANAGE));
-        assertFalse(Cadm08PermissionMatrix.allows("R05", Cadm08PermissionMatrix.IMPORT));
+        assertTrue("Prompt 7: Principal (R05) holds cadm08.import",
+                Cadm08PermissionMatrix.allows("R05", Cadm08PermissionMatrix.IMPORT));
         assertFalse(Cadm08PermissionMatrix.allows("R05", Cadm08PermissionMatrix.CONNECTOR_MANAGE));
     }
 

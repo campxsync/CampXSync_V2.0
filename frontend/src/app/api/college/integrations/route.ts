@@ -107,6 +107,15 @@ export async function POST(req: NextRequest) {
     case 'fixture-import':
       path = '/api/v1/cadm/08/fixture/import';
       break;
+    case 'course-import-intake':
+      path = '/api/v1/cadm/08/course-import/intake-check';
+      break;
+    case 'course-import-validate':
+      path = '/api/v1/cadm/08/course-import/validate';
+      break;
+    case 'course-import-commit':
+      path = '/api/v1/cadm/08/course-import/commit';
+      break;
     case 'connector-test':
       path = '/api/v1/cadm/08/connector/test';
       break;
@@ -124,7 +133,10 @@ export async function POST(req: NextRequest) {
       body: JSON.stringify(payload),
     });
     const data = await res.json().catch(() => ({}));
-    return NextResponse.json(data, { status: res.status });
+    const headers: Record<string, string> = {};
+    const retryAfter = res.headers.get('Retry-After');
+    if (retryAfter) headers['Retry-After'] = retryAfter;
+    return NextResponse.json(data, { status: res.status, headers });
   } catch (err) {
     if (err instanceof GatewayAuthError) {
       return NextResponse.json({ error: 'CADM08_UNAUTHORIZED', message: err.message }, { status: err.status });
