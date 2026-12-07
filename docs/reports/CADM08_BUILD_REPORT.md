@@ -1,4 +1,4 @@
-# CADM-08 Integration & Data Sync — Build Report (Prompt 2)
+﻿# CADM-08 Integration & Data Sync — Build Report (Prompt 2)
 
 **Date:** 2026-12-07  
 **Branch:** `feature/java-backend-integration`  
@@ -29,7 +29,7 @@ Constrained V1 shipped: **empty real catalogue + isolated synthetic fixtures + g
 | Owner decisions before | Registry: decisions 1, 2, 4 in progress | `39049bba` |
 | Owner decisions after | Registry: history on non-prod; allowlist R04+R05; CADM-06 export owner recorded | `3975eb60` |
 | Prompt 7 before | Registry: course-import adapter work in progress | `135805ae` |
-| Prompt 7 after | Registry: first real integration live in non-prod | *(Step D commit)* |
+| Prompt 7 after | Registry: first real integration live in non-prod | `94fd3427` |
 
 ---
 
@@ -222,3 +222,4 @@ Decisions **1** (non-prod history), **2** (CADM-06 export owner record), and **4
 - Headed (owner decisions): `docs/cadm/cadm-08/evidence/owner-decisions-2026-12-07/headed/`
 - Baseline checklist: `docs/architecture/PLATFORM_ARCHITECTURE_BASELINE_CHECKLIST.md`
 - Registry: `docs/MODULE_STATUS_REGISTRY.csv`
+

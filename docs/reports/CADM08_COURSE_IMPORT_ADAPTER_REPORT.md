@@ -1,4 +1,4 @@
-# CADM-08 Course Catalogue Import Adapter Report (Prompt 7)
+﻿# CADM-08 Course Catalogue Import Adapter Report (Prompt 7)
 
 **Date:** 2026-12-07  
 **Environment:** DEV Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`)  
@@ -34,7 +34,7 @@
 | Step | Commit | Plain label |
 |---|---|---|
 | Before (Step A) | `135805ae` | docs(registry): mark CADM-08 course-import adapter work in progress |
-| After (Step D) | *(filled after registry-after commit)* | docs(registry): CADM-08 course catalogue import live in non-prod |
+| After (Step D) | `94fd3427` | docs(registry): CADM-08 course catalogue import live in non-prod |
 
 ---
 
@@ -139,3 +139,4 @@ Exact per-story table: see updated `docs/reports/CADM08_BUILD_REPORT.md`.
 ## Real blockers
 
 **None.**
+
