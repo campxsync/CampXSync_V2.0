@@ -5,7 +5,7 @@
 **Component:** API Gateway (port **8080**)  
 **Registry before:** `2b857d9c` — Gateway data-movement rate limiter work in progress  
 **Feature commit:** `9f510776` — data-movement rate limiter groups  
-**Registry after:** TBC at Step D  
+**Registry after:** `36ae9ad9` — Gateway data-movement rate limiter verified  
 
 ---
 
