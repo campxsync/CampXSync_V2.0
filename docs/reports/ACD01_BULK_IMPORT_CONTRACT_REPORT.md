@@ -31,7 +31,7 @@
 | Step | Commit | Plain label |
 |---|---|---|
 | Before (Step A) | `7924a05a` | docs(registry): mark ACD-01 bulk-import contract hardening in progress |
-| After (Step D) | *(this commit after report)* | docs(registry): ACD-01 bulk-import contract published for CADM-08 |
+| After (Step D) | `cf069e91` | docs(registry): ACD-01 bulk-import contract published for CADM-08 |
 
 ---
 
