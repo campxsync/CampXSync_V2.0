@@ -1,0 +1,59 @@
+{
+  "pass": 10,
+  "fail": 0,
+  "total": 10,
+  "results": [
+    {
+      "step": "Authenticate HOD onto timetable desk",
+      "ok": true,
+      "detail": "http://localhost:3000/college/timetable"
+    },
+    {
+      "step": "HOD timetable desk loads (department-only assignment)",
+      "ok": true,
+      "detail": "heading=1 unavailable=0"
+    },
+    {
+      "step": "Desk exposes own-department subject catalogue",
+      "ok": true,
+      "detail": "subjects=3 sections=1 faculty=1 version=a0000000-0000-0000-0000-000000000037"
+    },
+    {
+      "step": "HOD view own department ALLOW",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "step": "HOD view other department typed 403",
+      "ok": true,
+      "detail": "status=403 body={\"type\":\"https://campxsync.edu/errors/acd_timetable_hod_department_denied\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Client-supplied departmentId is outside the Head of Department assignment. Access denied.\",\"errorCode\":\"ACD_TIMETABLE_HOD_DEPARTMENT_DENIED\"}"
+    },
+    {
+      "step": "HOD in-department slot create ALLOW",
+      "ok": true,
+      "detail": "status=201 detail={\"success\":true,\"message\":\"Timetable entry added successfully.\",\"entry\":{\"id\":\"45537ebb-7c65-4532-bc9a-026897a9c5cb\",\"timetableVersionId\":\"a0000000-0000-0000-0000-000000000037\",\"subjectId\":\"a0000000-0000-0000-0000-000000"
+    },
+    {
+      "step": "HOD out-of-department slot create typed 403",
+      "ok": true,
+      "detail": "status=403 errorCode=ACD_TIMETABLE_HOD_DEPARTMENT_DENIED detail={\"type\":\"https://campxsync.edu/errors/acd_timetable_hod_department_denied\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Subject is not visible within Head of Department department scope.\",\"errorCode\":\"ACD_TIMETABLE_HOD_DEPARTMENT_DENIED\"}"
+    },
+    {
+      "step": "HOD attendance write denied (view/review only)",
+      "ok": true,
+      "detail": "status=403 body={\"type\":\"https://campxsync.edu/errors/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Unauthorized: insufficient privileges to create attendance sessions (matrix ACD-08).\"}"
+    },
+    {
+      "step": "HOD attendance desk view reachable",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/attendance"
+    },
+    {
+      "step": "HOD timetable root publish denied",
+      "ok": true,
+      "detail": "status=403"
+    }
+  ],
+  "at": "2026-12-07T06:54:24.677Z",
+  "note": "Department-only HOD after iam.perm_colleges includes department-scoped college_id; college-wide HOD assignment soft-deleted"
+}
