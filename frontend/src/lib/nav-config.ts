@@ -86,6 +86,8 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'Batches & Subjects', href: '/college/batches', icon: Layers },
     { title: 'Attendance', href: '/college/attendance', icon: ClipboardCheck },
     { title: 'Academic Analytics', href: '/college/academic-analytics', icon: BarChart3 },
+    { title: 'Integrations', href: '/college/integrations', icon: Link2 },
+    { title: 'Audit & Compliance', href: '/college/audit-compliance', icon: ClipboardCheck },
     { title: 'Audit Log', href: '/college/audit', icon: History },
   ],
   /** R31 Registrar — STM operational desks + CADM-02 view-only User Administration (D10/D12d). */
@@ -96,6 +98,8 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'Account Provisioning', href: '/college/account-provisioning', icon: Link2 },
     { title: 'Document Verification', href: '/college/documents', icon: FileText },
     { title: 'Guardians', href: '/college/guardians', icon: Users },
+    { title: 'Integrations', href: '/college/integrations', icon: Link2 },
+    { title: 'Audit & Compliance', href: '/college/audit-compliance', icon: ClipboardCheck },
   ],
   /** R05 Principal — CADM desks + G-R04-01 ACD academic administration desks. */
   principal: [
@@ -105,6 +109,8 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'Student Roster', href: '/college/students', icon: GraduationCap },
     { title: 'Timetable', href: '/college/timetable', icon: Calendar },
     { title: 'Attendance', href: '/college/attendance', icon: ClipboardCheck },
+    { title: 'Integrations', href: '/college/integrations', icon: Link2 },
+    { title: 'Audit & Compliance', href: '/college/audit-compliance', icon: ClipboardCheck },
   ],
   /** R07 Dean — academic administration (attendance/batch/timetable; distinct from R05 profile-first). */
   dean: [
@@ -120,6 +126,7 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'Student Roster', href: '/college/students', icon: GraduationCap },
     { title: 'Timetable', href: '/college/timetable', icon: Calendar },
     { title: 'Attendance', href: '/college/attendance', icon: ClipboardCheck },
+    { title: 'Audit & Compliance', href: '/college/audit-compliance', icon: ClipboardCheck },
   ],
   /** R09 Program Coordinator — assigned-program academic ops. */
   coordinator: [

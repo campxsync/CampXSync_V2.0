@@ -1,0 +1,53 @@
+{
+  "pass": 9,
+  "fail": 0,
+  "total": 9,
+  "results": [
+    {
+      "step": "R03 institution admin denied",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "step": "R10 faculty denied",
+      "ok": true,
+      "detail": "http://localhost:3000/college/integrations"
+    },
+    {
+      "step": "R08 HOD denied (college-only V1)",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "step": "R04 College Admin opens College Integrations",
+      "ok": true,
+      "detail": "http://localhost:3000/college/integrations"
+    },
+    {
+      "step": "R04 empty catalogue message",
+      "ok": true,
+      "detail": "No integrations are currently available for this college."
+    },
+    {
+      "step": "R04 export disabled (IADM-05)",
+      "ok": true,
+      "detail": "Export is unavailable: Data Governance (IADM-05) EXPORT policy path is not verified for college consumers."
+    },
+    {
+      "step": "R04 history empty message",
+      "ok": true,
+      "detail": "No saved integration history is available for this college."
+    },
+    {
+      "step": "R05 Principal opens College Integrations",
+      "ok": true,
+      "detail": "http://localhost:3000/college/integrations"
+    },
+    {
+      "step": "R31 Registrar opens College Integrations",
+      "ok": true,
+      "detail": "http://localhost:3000/college/integrations"
+    }
+  ],
+  "generatedAt": "2026-12-07T11:05:19.624Z"
+}

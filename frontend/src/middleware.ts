@@ -492,6 +492,64 @@ export async function middleware(request: NextRequest) {
       if (isCadm06ReportsPath && !cadm06ReportsOk) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
       }
+      // CADM-07 /college/audit-compliance — V1 allowlisted roles from CAMPX_CADM07_ALLOWLIST only (empty = deny all).
+      const isCadm07AuditPath =
+        pathname === '/college/audit-compliance' || pathname.startsWith('/college/audit-compliance/');
+      const cadm07AllowlistRaw = (process.env.CAMPX_CADM07_ALLOWLIST || '').trim();
+      const cadm07AllowedCodes = new Set(
+        cadm07AllowlistRaw
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+      );
+      const callerCadm07Code = isCollegeAdminUser
+        ? 'R04'
+        : isPrincipalUser
+          ? 'R05'
+          : isHodUser
+            ? 'R08'
+            : isRegistrarUser
+              ? 'R31'
+              : isFacultyUser
+                ? 'R10'
+                : '';
+      const cadm07AuditOk =
+        isCadm07AuditPath &&
+        !isInstitutionAdminUser &&
+        !isAuditorUser &&
+        callerCadm07Code !== '' &&
+        (cadm07AllowedCodes.has(callerCadm07Code) ||
+          cadm07AllowedCodes.has(rawRole));
+      if (isCadm07AuditPath && !cadm07AuditOk) {
+        return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+      }
+      // CADM-08 /college/integrations — V1 allowlisted roles from CAMPX_CADM08_ALLOWLIST only (empty = deny all).
+      const isCadm08IntegrationsPath =
+        pathname === '/college/integrations' || pathname.startsWith('/college/integrations/');
+      const cadm08AllowlistRaw = (process.env.CAMPX_CADM08_ALLOWLIST || '').trim();
+      const cadm08AllowedCodes = new Set(
+        cadm08AllowlistRaw
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+      );
+      const callerCadm08Code = isCollegeAdminUser
+        ? 'R04'
+        : isPrincipalUser
+          ? 'R05'
+          : isRegistrarUser
+            ? 'R31'
+            : '';
+      const cadm08IntegrationsOk =
+        isCadm08IntegrationsPath &&
+        !isInstitutionAdminUser &&
+        !isAuditorUser &&
+        callerCadm08Code !== '' &&
+        (cadm08AllowedCodes.has(callerCadm08Code) ||
+          cadm08AllowedCodes.has(rawRole));
+      if (isCadm08IntegrationsPath && !cadm08IntegrationsOk) {
+        return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+      }
       // STM-07-US-003 / B3-D5 — R01 platform admin may open staff account-link desk
       const platformAccountDeskOk =
         isPlatformUser &&
@@ -509,6 +567,8 @@ export async function middleware(request: NextRequest) {
         !cadm04DirectoryOk &&
         !cadm05ResourcesOk &&
         !cadm06ReportsOk &&
+        !cadm07AuditOk &&
+        !cadm08IntegrationsOk &&
         !platformAccountDeskOk
       ) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
