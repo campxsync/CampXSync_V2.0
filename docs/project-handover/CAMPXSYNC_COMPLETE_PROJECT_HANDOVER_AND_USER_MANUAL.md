@@ -484,11 +484,16 @@ sequenceDiagram
 
 | App | Screen | Route | Source | Status |
 | --- | --- | --- | --- | --- |
-| `home/` | Home | `/` | `home/src/app/page.tsx` | VERIFIED present |
-| `home/` | Login page | `/login` | `home/src/app/login/page.tsx` | Marketing/login entry — **does not replace ERP auth stack** |
-| `sites/public-landing/` | Landing | `/` | `sites/public-landing/src/app/page.tsx` | VERIFIED; recent redesign branch |
-| `sites/public-landing/` | Login | `/login` | `sites/public-landing/src/app/login/page.tsx` | Present |
-| `sites/public-landing/` | Not found | (404) | `not-found.tsx` | Present |
+| `home/` | Home | `/` | `home/src/app/page.tsx` | VERIFIED present (`output: 'export'` static) |
+| `home/` | Login page | `/login` | `home/src/app/login/page.tsx` | **Placeholder only** — sign-in is **not** hosted here; use ERP `frontend` `/login` |
+| `home/` | robots / sitemap | `/robots.txt`, `/sitemap.xml` | `home/src/app/robots.ts`, `sitemap.ts` | Present |
+| `sites/public-landing/` | Landing | `/` | `sites/public-landing/src/app/page.tsx` | VERIFIED; reuses `frontend` landing via webpack alias; recent redesign branch |
+| `sites/public-landing/` | Login | `/login` | `sites/public-landing/src/app/login/page.tsx` | **Placeholder only** — not ERP Supabase auth |
+| `sites/public-landing/` | Not found / robots / sitemap | 404, `/robots.txt`, `/sitemap.xml` | respective app files | Present |
+| `frontend/` | Global error / 404 | (error boundary / not-found) | `frontend/src/app/error.tsx`, `not-found.tsx` | Present |
+| `frontend/` landing anchors | In-page sections | `#foundation`, `#capabilities`, `#personas`, `#impact`, `#walkthrough` | `frontend/src/components/landing/campx-landing-page.tsx` | Marketing composition only |
+
+**Naming note:** Source/docs use **ADM-01 / ADM-02** (and ADM-Platform / ADM-College). Literal codes **IADM / CADM** were **not found** in repository source; treat them as informal aliases for Institute/College admin only.
 
 ### 6.5 Screens designed but not product-complete / placeholders
 
@@ -1075,9 +1080,15 @@ Never place service-role keys in `NEXT_PUBLIC_*`.
 | Analytics | Java | 8092 | `AnalyticsApplication` | metrics | DB |
 | Student | Java | 8093 (gateway intent) | **MISSING Application main** | N/A | **BLOCKED** |
 | Public landing / home | Next | 3000 (conflict if simultaneous) | `npm run dev` in app dir | `/` | None/DB N/A |
-| Docker/K8s/Helm | Infra dirs | — | **Empty / no compose files found** | — | NOT IMPLEMENTED in checkout |
+| campx-logger HTTP API | Java logger | **9898** | Via logger server config (`campx.logger.server.port`) | DOCUMENTED in logger properties | Optional; not required for UI demo |
+| MongoDB (legacy infra) | Docker Compose | **27017** | `infrastructure/mongodb/docker-compose.yml` | Mongo health | **Legacy only** — Postgres is SoT; do not assume product runtime |
+| Docker/K8s/Helm (Java) | Infra dirs | — | **Empty** (`.gitkeep` only for docker/k8s/helm) | — | NOT IMPLEMENTED in checkout |
+
+**Gateway-owned endpoints (VERIFIED in backend inventory):** `GET /actuator/health`, `GET /api/v1/gateway/routes`, `GET /api/v1/auth/me` (JWT + identity resolution).
 
 Gateway route prefixes: see `api-gateway/.../GatewayConfig.java` and `docs/api/API_GATEWAY_ROUTES.md` (large catalogue; treat source `GatewayConfig` as authoritative if docs drift).
+
+**Local multi-service helper (test sources):** `api-gateway/src/test/java/com/campx/gateway/StagingClusterApplication.java` starts a subset (historically 8081–8083 + gateway 8080) — **not** a full production launcher.
 
 ---
 
@@ -1336,7 +1347,10 @@ Unresolved items remain marked UNKNOWN when environment-specific.
 | AGENTS.md | `/AGENTS.md` | Agent preflight & safety | Cross | **Authoritative safety** | Read first |
 | campxsync-wave-control.md | `.agent/rules/campxsync-wave-control.md` | Wave discipline | Cross | Authoritative process | — |
 | PROGRESS.md | `docs/project-control/PROGRESS.md` | Wave 0–10 checkpoint | Cross | Authoritative for Java waves | Dated 2026-10-22 |
-| WAVE plan | `docs/project-control/WAVE_IMPLEMENTATION_PLAN_W4-W11.md` | Wave plan | Cross | Supporting | Also revision pack copy |
+| WAVE plan | `docs/project-control/WAVE_IMPLEMENTATION_PLAN_W4-W11.md` | Wave plan | Cross | Supporting | `AGENTS.md` cites `docs/project-control/WAVE_IMPLEMENTATION_PLAN.md` which is **missing** at that path; copy also under `docs/CampXSync_Wave_Control_Revision/` |
+| G1 proposed SQL | `docs/reports/wave-4/g1-proposed-sql/` | Least-privilege / RLS proposals | Security/DB | Supporting | Not all applied via `database/migrations/` |
+| OpenAPI (partial) | `services/curriculum-service/openapi.yaml`, `services/subject-management-service/openapi.yaml` | Service contracts | ACD-02/03 | Supporting | Gateway has no OpenAPI in-repo |
+| Defect log | `docs/trial/DEFECT_LOG.csv` | Trial defects | Cross | Historical | Mostly closed cosmetic examples |
 | NEXT_ANTIGRAVITY_TASK.md | `prompts/NEXT_ANTIGRAVITY_TASK.md` | Next task; Wave 11 stop | Cross | Authoritative stop | Do not start W11 without GO |
 | JavaBackendIntegration.md | `docs/architecture/JavaBackendIntegration.md` | Architecture DEC | Cross | Authoritative intent | Status Proposed historically |
 | HANDOVER.md | `docs/handover/HANDOVER.md` | Phase handovers | Cross | Historical | Early phases |
@@ -1503,9 +1517,15 @@ You are working on CampXSync_V2.0. Before any implementation:
 
 - Deep line-by-line review of every Java controller method  
 - Full OpenAPI parity check vs GatewayConfig  
-- Binary `.docx` specs not fully extracted  
-- Background explore agents may have additional detail not merged if unfinished  
-- `home/` vs `sites/public-landing/` deployment topology on Cloudflare/Vercel not fully mapped beyond package.json/commits  
+- Binary `.docx` / AllModules archive paths cited in docs but absent from this clone  
+- `home/` vs `sites/public-landing/` which host is live `campxsync.com` — **NOT VERIFIED** (both claim the domain in metadata)  
+- Whether `StagingClusterApplication` is intended for operator use outside tests  
+
+### Follow-up merge from parallel repository explorers (2026-12-07)
+
+Material confirmations from [Explore frontend routes/screens](bc-df932952-b06d-5dc3-90c1-8fcd1db89ade), [Explore backend services/APIs](bc-72f85245-f49c-5ad8-a87a-ea81c1541784), and [Explore database and docs](bc-31241c74-c914-5325-8ed0-ed5be022ebfe) were merged into §§6.4, 15, 23 and this section. They **corroborate** (do not overturn) the earlier inventory: STU-01 lacks HTTP bootstrap; residual `@/lib/db` paths; empty `platform/*` and k8s/docker/helm stubs; bootstrap `Documentation/.../Scripts_V3.0/` missing; IADM/CADM names absent from code; public `home`/`public-landing` `/login` pages are placeholders.
+
+Additional env **names** from gateway/logger/scripts (values never recorded): `CAMPX_INTERNAL_SECRET`, `CAMPX_INTERNAL_AUTH_ENABLED`, `CAMPX_SUPABASE_JWT_SECRET` / `SUPABASE_JWT_SECRET`, `CAMPX_SUPABASE_JWKS_URL`, `CAMPX_ALLOWED_ORIGINS`, `CAMPX_PERSISTENCE_MODE`, `CAMPX_BIND_HOST`, `CAMPX_LOG_*`, `CAMPX_STAGING_PLATFORM_ADMIN_TEST_PASSWORD`, `CAMPX_STAGING_FACULTY_TEST_PASSWORD`, `DEMO_USER_PASSWORD`, `SUPABASE_SERVICE_ROLE_KEY` (must never be public).
 
 ---
 
@@ -1534,7 +1554,7 @@ No application code or existing specifications were modified to produce this doc
 | Java services with main() | 12 + Gateway |
 | Java services without main() but code present | 1 (student-service) |
 | Empty service stubs | 5 |
-| Gateway default ports mapped | 8080–8093 |
+| Gateway default ports mapped | 8080–8093 (+ logger **9898**; legacy Mongo **27017**) |
 | Residual `@/lib/db` imports | 7 files VERIFIED |
 | Migration SQL files (forward+rollback approx) | 12 SQL + 1 JS in migrations dir; 4 seed SQL files |
 | Pending register rows (§18) | 30 |
