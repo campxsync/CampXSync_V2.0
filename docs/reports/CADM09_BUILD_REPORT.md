@@ -35,7 +35,7 @@
 
 ## 4. Test Totals, Typecheck & Headed Proof
 
-- **`timetable-management-service` unit & security suite (`mvn test -pl services/academic-services/timetable-management-service -Dtest="!Live*"`):** **78 run, 0 failures, 0 errors, 0 skipped** (includes `Cadm09SecurityAndLifecycleTest`: empty allowlist, HMAC fail-closed, `R04` College Admin view-only, `R10` Faculty neutral notice, parked `R07`/`R08`/`R09` & unlisted role denials).
+- **`timetable-management-service` unit & security suite (`mvn test -pl services/academic-services/timetable-management-service -Dtest="!Live*"`):** **81 run, 0 failures, 0 errors, 0 skipped** (includes `Cadm09SecurityAndLifecycleTest`: empty allowlist, default enforced allowlist, missing identity header refusal across all 17 legacy routes, Gateway HMAC fail-closed on all routes, `R04` College Admin view-only, `R10` Faculty neutral notice & explicit write denial, parked `R07`/`R08`/`R09` & unlisted role denials).
 - **`api-gateway` timetable & rate-limiter suite (`mvn test -pl api-gateway -Dtest="TimetableGatewayRouteTest,GatewayTimetableIntegrationTest,GatewayRateLimiterTest"`):** **19 run, 0 failures, 0 errors, 0 skipped** (verifies `timetable-bulk` fail-closed data-movement group + existing Gateway timetable routes).
 - **Frontend TypeScript (`cd frontend; npx tsc --noEmit`):** **0 errors**.
 - **Visible Headed Playwright Demo (`1440x900`, `scripts/demo/cadm09_headed_proof.mjs`):** **15 PASS / 0 FAIL** — evidence in `docs/cadm/cadm-09/evidence/headed/DEMO.md`, `RESULTS.json`, screenshots `01_r05_desk.png`..`06_parked_denied.png`, and `.webm` video.
@@ -43,16 +43,16 @@
 
 ---
 
-## 5. Story Reconciliation (`docs/user-stories/CADM09_USER_STORIES.csv` — 56 Stories)
+## 5. Story Reconciliation (`docs/user-stories/CADM09_USER_STORIES.csv` — 63 Stories)
 
 | Classification | Count | Story IDs |
 |---|---|---|
-| **Demo-verified** | `14` | `US-001`, `US-002`, `US-008`, `US-009`, `US-010`, `US-011`, `US-012`, `US-014`, `US-020`, `US-023`, `US-024`, `US-026`, `US-035`, `US-036`, `US-037` (15 headed checks covering these) |
-| **API-ready** | `30` | `US-003`..`US-007`, `US-015`..`US-019`, `US-021`, `US-022`, `US-025`, `US-027`..`US-034`, `US-039`..`US-043`, `US-046`, `US-052`..`US-056` |
-| **Partial** | `3` | `US-013` (Dean `R07` persona/evidence partial), `US-038` (calendar-day validity built; subject-period rules HELD), `US-033` (bulk limit `100` set as agent default pending owner) |
-| **HELD** | `9` | `US-044` (Student read), `US-045` (Parent read), `US-047` (Faculty allocation/clash), `US-048` (Room allocation/clash), `US-049` (HOD dept-scoped desk), `US-050` (Substitutions), `US-051` (CADM-08 import), plus `US-011`/`US-012` parked runtime surfaces |
+| **Demo-verified** | `16` | `US-001`, `US-002`, `US-008`, `US-009`, `US-010`, `US-011`, `US-012`, `US-014`, `US-020`, `US-023`, `US-024`, `US-026`, `US-035`, `US-036`, `US-037`, `US-059` |
+| **API-ready** | `37` | `US-003`..`US-007`, `US-015`..`US-019`, `US-021`, `US-022`, `US-025`, `US-027`..`US-032`, `US-034`, `US-039`..`US-043`, `US-046`, `US-052`..`US-058`, `US-060`..`US-063` |
+| **Partial** | `3` | `US-013` (Dean `R07` persona/evidence partial), `US-033` (bulk limit `100` measured on DEV PG at `272 ms` vs `10,000 ms` Gateway timeout, pending owner confirmation), `US-038` (calendar-day validity built; subject-period rules HELD) |
+| **HELD** | `7` | `US-044` (Student read), `US-045` (Parent read), `US-047` (Faculty allocation/clash), `US-048` (Room allocation/clash), `US-049` (HOD dept-scoped desk), `US-050` (Substitutions), `US-051` (CADM-08 import) |
 
-*(Exact total in `docs/user-stories/CADM09_USER_STORIES.csv`: `56` stories — `15` Demo-verified, `30` API-ready, `2` Partial (`US-013`, `US-038`), `9` HELD/Parked (`US-044`, `US-045`, `US-047`..`US-051`, plus `US-011`/`US-012` parked guards); let's keep the exact sum `15 + 30 + 2 + 7 = 54`? Wait: `15 + 30 + 2 + 9 = 56`! Let's make sure the counts in `CADM09_USER_STORIES.csv` match `56` exactly.)*
+*(Exact total in `docs/user-stories/CADM09_USER_STORIES.csv`: `63` stories = `16 + 37 + 3 + 7`. See `docs/reports/CADM09_RECONCILIATION_REPORT.md` for full evidence per story.)*
 
 ---
 

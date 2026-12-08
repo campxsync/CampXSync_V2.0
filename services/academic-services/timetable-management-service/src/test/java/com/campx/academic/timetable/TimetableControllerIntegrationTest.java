@@ -32,6 +32,7 @@ public class TimetableControllerIntegrationTest {
     @BeforeClass
     public static void startServer() throws Exception {
         System.setProperty("campx.internal.auth.enabled", "false");
+        System.setProperty("campx.cadm09.allowlist.enforced", "false");
         domainService = new TimetableDomainService();
         server = new TimetableServer(TEST_PORT, domainService);
         server.start();
@@ -43,6 +44,7 @@ public class TimetableControllerIntegrationTest {
             server.stop();
         }
         System.clearProperty("campx.internal.auth.enabled");
+        System.clearProperty("campx.cadm09.allowlist.enforced");
         CampXLoggerFactory.flush();
     }
 
@@ -337,6 +339,7 @@ public class TimetableControllerIntegrationTest {
         conn1.setRequestMethod("POST");
         conn1.setRequestProperty("Idempotency-Key", idempKey);
         conn1.setRequestProperty("X-Tenant-Id", "TENANT-001");
+        conn1.setRequestProperty("X-User-Id", "user-test");
         conn1.setRequestProperty("X-User-Role", "ACADEMIC_ADMIN");
         conn1.setDoOutput(true);
         try (OutputStream os = conn1.getOutputStream()) {
@@ -350,6 +353,7 @@ public class TimetableControllerIntegrationTest {
         conn2.setRequestMethod("POST");
         conn2.setRequestProperty("Idempotency-Key", idempKey);
         conn2.setRequestProperty("X-Tenant-Id", "TENANT-001");
+        conn2.setRequestProperty("X-User-Id", "user-test");
         conn2.setRequestProperty("X-User-Role", "ACADEMIC_ADMIN");
         conn2.setDoOutput(true);
         try (OutputStream os = conn2.getOutputStream()) {

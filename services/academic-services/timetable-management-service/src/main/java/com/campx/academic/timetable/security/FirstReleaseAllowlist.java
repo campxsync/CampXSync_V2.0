@@ -73,7 +73,7 @@ public class FirstReleaseAllowlist {
         if (env != null && !env.trim().isEmpty()) {
             return Boolean.parseBoolean(env.trim());
         }
-        return false;
+        return true;
     }
 
     public static Set<String> parseCsv(String raw) {

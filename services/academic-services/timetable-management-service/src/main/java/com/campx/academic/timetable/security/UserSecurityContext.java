@@ -131,6 +131,9 @@ public class UserSecurityContext {
      * Never accepts {@code adm09.*}.
      */
     public void requireScheduleWrite(Connection conn) throws SQLException {
+        if ("FACULTY".equalsIgnoreCase(role) || "R10".equalsIgnoreCase(role)) {
+            throw new TimetableForbiddenException("Faculty (R10) timetable writes are denied in this release (US-063)");
+        }
         if (hasPermission(conn, "acd09.write")
                 || hasPermission(conn, "acd09.manage")
                 || hasPermission(conn, "acd09.write.own")) {
@@ -157,6 +160,9 @@ public class UserSecurityContext {
 
     /** Publishing a timetable requires {@code acd09.approve} (Principal R05 only in V1). Never accepts {@code adm09.*}. */
     public void requirePublishPermission(Connection conn) throws SQLException {
+        if ("FACULTY".equalsIgnoreCase(role) || "R10".equalsIgnoreCase(role)) {
+            throw new TimetableForbiddenException("Faculty (R10) timetable publish is denied in this release (US-063)");
+        }
         if (hasPermission(conn, "acd09.approve")) {
             return;
         }

@@ -165,6 +165,141 @@ public class Cadm09SecurityAndLifecycleTest {
         }
     }
 
+    @Test
+    public void testMissingIdentityHeadersRefusedOnEveryLegacyRoute_US057() throws Exception {
+        String id = UUID.randomUUID().toString();
+        String[] legacyRoutes = {
+                "GET:/api/v1/academics/timetables",
+                "POST:/api/v1/academics/timetables",
+                "PUT:/api/v1/academics/timetables/" + id,
+                "DELETE:/api/v1/academics/timetables/" + id,
+                "POST:/api/v1/academics/timetables/" + id + "/entries",
+                "POST:/api/v1/academics/timetables/" + id + "/entries/bulk",
+                "POST:/api/v1/academics/timetables/" + id + "/validate",
+                "POST:/api/v1/academics/timetables/" + id + "/publish",
+                "POST:/api/v1/academics/timetables/" + id + "/clone",
+                "POST:/api/v1/academics/timetables/" + id + "/ad-hoc-sessions",
+                "GET:/api/v1/academics/timetables/my",
+                "GET:/api/v1/academics/timetables/batch/" + id,
+                "GET:/api/v1/academics/timetables/faculty/" + id,
+                "GET:/api/v1/academics/timetables/room/" + id,
+                "GET:/api/v1/academics/timetables/department/" + id,
+                "GET:/api/v1/academics/timetables/export",
+                "POST:/api/v1/academics/timetables/events"
+        };
+        for (String spec : legacyRoutes) {
+            String[] parts = spec.split(":", 2);
+            // Missing X-Tenant-Id (never falls back to TENANT-001)
+            HttpURLConnection noTenant = requestWithCustomIdentity(PORT_ALLOWLIST_R05_R04_R10, parts[0], parts[1],
+                    null, USER_ID.toString(), "PRINCIPAL", "{}");
+            assertEquals("Missing X-Tenant-Id must return 401 on " + spec, 401, noTenant.getResponseCode());
+            assertTrue(readBody(noTenant).contains("CADM09_MISSING_IDENTITY"));
+
+            // Missing X-User-Id (never falls back to admin-1)
+            HttpURLConnection noUser = requestWithCustomIdentity(PORT_ALLOWLIST_R05_R04_R10, parts[0], parts[1],
+                    TENANT_ID.toString(), null, "PRINCIPAL", "{}");
+            assertEquals("Missing X-User-Id must return 401 on " + spec, 401, noUser.getResponseCode());
+            assertTrue(readBody(noUser).contains("CADM09_MISSING_IDENTITY"));
+        }
+    }
+
+    @Test
+    public void testHmacVerifierCalledAndRefusesBadOrMissingSignatureOnEveryRoute_US058() throws Exception {
+        String id = UUID.randomUUID().toString();
+        String[] routes = {
+                "GET:/api/v1/academics/timetables/desk",
+                "GET:/api/v1/academics/timetables/contexts",
+                "GET:/api/v1/academics/timetables/period-templates",
+                "POST:/api/v1/academics/timetables/drafts",
+                "POST:/api/v1/academics/timetables/entries",
+                "POST:/api/v1/academics/timetables/versions/" + id + "/validate",
+                "POST:/api/v1/academics/timetables/versions/" + id + "/publish",
+                "POST:/api/v1/academics/timetables/" + id + "/clone",
+                "GET:/api/v1/academics/timetables",
+                "POST:/api/v1/academics/timetables",
+                "POST:/api/v1/academics/timetables/" + id + "/publish",
+                "GET:/api/v1/academics/timetables/my",
+                "POST:/api/v1/academics/timetables/events"
+        };
+        for (String spec : routes) {
+            String[] parts = spec.split(":", 2);
+            HttpURLConnection noSig = request(PORT_HMAC_STRICT, parts[0], parts[1], "PRINCIPAL", "{}", null);
+            assertEquals("Missing HMAC must return 401 on " + spec, 401, noSig.getResponseCode());
+
+            Map<String, String> badHeaders = new HashMap<>();
+            badHeaders.put("X-Gateway-Timestamp", String.valueOf(Instant.now().getEpochSecond()));
+            badHeaders.put("X-Gateway-Signature", "invalid-signature");
+            HttpURLConnection badSig = request(PORT_HMAC_STRICT, parts[0], parts[1], "PRINCIPAL", "{}", badHeaders);
+            assertEquals("Invalid HMAC must return 401 on " + spec, 401, badSig.getResponseCode());
+        }
+    }
+
+    @Test
+    public void testDefaultAllowlistDeniesEveryoneAndFacultyWritesDeniedInServiceCode_US063() throws Exception {
+        // 1. Default FirstReleaseAllowlist with no system property/env must be enforced and deny everyone
+        System.clearProperty(FirstReleaseAllowlist.PROP_ALLOWLIST);
+        System.clearProperty(FirstReleaseAllowlist.PROP_ENFORCED);
+        FirstReleaseAllowlist defaultAllowlist = new FirstReleaseAllowlist();
+        assertTrue("Default allowlist must be enforced by default", defaultAllowlist.isEnforced());
+        assertTrue("Default allowlist must be empty", defaultAllowlist.getAllowedRoles().isEmpty());
+        for (String role : Arrays.asList("PRINCIPAL", "R05", "COLLEGE_ADMIN", "R04", "FACULTY", "R10", "SUPER_ADMIN")) {
+            assertFalse("Default allowlist must deny " + role, defaultAllowlist.isAllowed(role));
+        }
+
+        // 2. Even when FACULTY and R10 are allowlisted, service code denies all Faculty write attempts
+        Set<String> allowWithR10 = new HashSet<>(Arrays.asList("FACULTY", "R10"));
+        TimetableDomainService domain = new TimetableDomainService();
+        TimetableController ctrl = new TimetableController(
+                domain, new RateLimiter(),
+                new FirstReleaseAllowlist(allowWithR10, true),
+                new GatewayHmacVerifier(false, null, 300),
+                null);
+        int port = 18104;
+        TimetableServer srv = new TimetableServer(port, domain, ctrl);
+        srv.start();
+        try {
+            String id = UUID.randomUUID().toString();
+            String[] writeRoutes = {
+                    "POST:/api/v1/academics/timetables/drafts",
+                    "POST:/api/v1/academics/timetables/period-templates",
+                    "POST:/api/v1/academics/timetables/entries",
+                    "PUT:/api/v1/academics/timetables/entries/" + id,
+                    "DELETE:/api/v1/academics/timetables/entries/" + id,
+                    "POST:/api/v1/academics/timetables/versions/" + id + "/entries/bulk",
+                    "POST:/api/v1/academics/timetables/versions/" + id + "/publish",
+                    "POST:/api/v1/academics/timetables/" + id + "/clone",
+                    "POST:/api/v1/academics/timetables"
+            };
+            for (String role : Arrays.asList("FACULTY", "R10")) {
+                for (String spec : writeRoutes) {
+                    String[] parts = spec.split(":", 2);
+                    HttpURLConnection c = request(port, parts[0], parts[1], role, "{}", null);
+                    assertEquals("Role " + role + " must be denied on " + spec, 403, c.getResponseCode());
+                }
+            }
+        } finally {
+            srv.stop();
+        }
+    }
+
+    private static HttpURLConnection requestWithCustomIdentity(int port, String method, String path,
+                                                               String tenantId, String userId, String role, String body) throws Exception {
+        URL url = new URL("http://localhost:" + port + path);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod(method);
+        if (tenantId != null) conn.setRequestProperty("X-Tenant-Id", tenantId);
+        if (userId != null) conn.setRequestProperty("X-User-Id", userId);
+        if (role != null) conn.setRequestProperty("X-User-Role", role);
+        conn.setRequestProperty("Content-Type", "application/json");
+        if (body != null && ("POST".equals(method) || "PUT".equals(method))) {
+            conn.setDoOutput(true);
+            try (OutputStream os = conn.getOutputStream()) {
+                os.write(body.getBytes(StandardCharsets.UTF_8));
+            }
+        }
+        return conn;
+    }
+
     private static HttpURLConnection request(int port, String method, String path, String role, String body,
                                              Map<String, String> extraHeaders) throws Exception {
         URL url = new URL("http://localhost:" + port + path);

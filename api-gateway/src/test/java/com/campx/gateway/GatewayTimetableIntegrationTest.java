@@ -35,6 +35,7 @@ public class GatewayTimetableIntegrationTest {
 
     @BeforeClass
     public static void startAll() throws Exception {
+        System.setProperty("campx.cadm09.allowlist.enforced", "false");
         // 1. Start ACD-05 Timetable Management Service on port 8092
         timetableServer = new TimetableServer(TT_PORT, new TimetableDomainService());
         timetableServer.start();
@@ -58,6 +59,7 @@ public class GatewayTimetableIntegrationTest {
     public static void stopAll() {
         if (gatewayServer != null) gatewayServer.stop();
         if (timetableServer != null) timetableServer.stop();
+        System.clearProperty("campx.cadm09.allowlist.enforced");
         CampXLoggerFactory.flush();
     }
 
@@ -81,6 +83,7 @@ public class GatewayTimetableIntegrationTest {
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("X-Trace-Id", "TRACE-GW-TT-001");
         conn.setRequestProperty("X-Tenant-Id", "TENANT-001");
+        conn.setRequestProperty("X-User-Id", "gw-test-user");
         conn.setRequestProperty("X-User-Role", "ACADEMIC_ADMIN");
 
         try (OutputStream os = conn.getOutputStream()) {
@@ -103,6 +106,7 @@ public class GatewayTimetableIntegrationTest {
         conn.setRequestMethod("GET");
         conn.setRequestProperty("X-Trace-Id", "TRACE-GW-TT-ALIAS");
         conn.setRequestProperty("X-Tenant-Id", "TENANT-001");
+        conn.setRequestProperty("X-User-Id", "gw-test-user");
         conn.setRequestProperty("X-User-Role", "ACADEMIC_ADMIN");
 
         assertEquals(200, conn.getResponseCode());

@@ -79,8 +79,8 @@ public class TimetableController implements HttpHandler {
         long startTime = System.currentTimeMillis();
 
         String currentTraceId = "TRACE-DEFAULT";
-        String currentTenantId = "TENANT-001";
-        String currentUserId = "admin-1";
+        String currentTenantId = "UNAUTHENTICATED";
+        String currentUserId = "UNKNOWN";
         String finalOutcome = "SUCCESS";
         int finalResponseCode = 200;
 
@@ -97,24 +97,40 @@ public class TimetableController implements HttpHandler {
             }
             currentTraceId = traceId;
 
-            String tenantId = exchange.getRequestHeaders().getFirst("X-Tenant-Id");
-            if (tenantId != null && !tenantId.trim().isEmpty()) {
-                LogContext.setTenantId(tenantId);
-            } else {
-                tenantId = "TENANT-001";
+            LogContext.setService("ACD-05-TimetableManagementService");
+            exchange.getResponseHeaders().set("X-Trace-Id", traceId);
+            exchange.getResponseHeaders().set("X-Correlation-Id", traceId);
+
+            // Operational Endpoints (before identity/role gate — health/metrics must remain unauthenticated probes)
+            if ("/actuator/health".equals(fullPath) || fullPath.endsWith("/health")) {
+                sendJson(exchange, 200, "{\"status\":\"UP\",\"service\":\"ACD-05-TimetableManagementService\"}");
+                return;
             }
+            if ("/metrics".equals(fullPath) || fullPath.endsWith("/metrics")) {
+                String prom = metricsCollector.toPrometheusFormat(domainService);
+                byte[] bytes = prom.getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "text/plain; version=0.0.4; charset=UTF-8");
+                exchange.sendResponseHeaders(200, bytes.length);
+                try (OutputStream os = exchange.getResponseBody()) {
+                    os.write(bytes);
+                }
+                return;
+            }
+
+            // US-057: Refuse missing X-Tenant-Id (never default to TENANT-001)
+            String tenantId = exchange.getRequestHeaders().getFirst("X-Tenant-Id");
+            if (tenantId == null || tenantId.trim().isEmpty()) {
+                finalOutcome = "UNAUTHORIZED";
+                finalResponseCode = 401;
+                sendError(exchange, 401, "CADM09_MISSING_IDENTITY", "Missing required identity header X-Tenant-Id", null, fullPath);
+                return;
+            }
+            tenantId = tenantId.trim();
+            LogContext.setTenantId(tenantId);
             currentTenantId = tenantId;
 
             String userId = exchange.getRequestHeaders().getFirst("X-User-Id");
-            if (userId != null && !userId.trim().isEmpty()) {
-                LogContext.setUserId(userId);
-            } else {
-                userId = "admin-1";
-            }
-            currentUserId = userId;
-
             String userRole = exchange.getRequestHeaders().getFirst("X-User-Role");
-
             String idempotencyKey = exchange.getRequestHeaders().getFirst("Idempotency-Key");
 
             // External API Key check (Story 50, 61)
@@ -139,26 +155,17 @@ public class TimetableController implements HttpHandler {
                     sendError(exchange, 403, "ACD_TIMETABLE_FORBIDDEN", "External API consumers have read-only access", null, fullPath);
                     return;
                 }
-            }
-
-            LogContext.setService("ACD-05-TimetableManagementService");
-            exchange.getResponseHeaders().set("X-Trace-Id", traceId);
-            exchange.getResponseHeaders().set("X-Correlation-Id", traceId);
-
-            // Operational Endpoints (before role gate — health/metrics must remain unauthenticated probes)
-            if ("/actuator/health".equals(fullPath) || fullPath.endsWith("/health")) {
-                sendJson(exchange, 200, "{\"status\":\"UP\",\"service\":\"ACD-05-TimetableManagementService\"}");
-                return;
-            }
-            if ("/metrics".equals(fullPath) || fullPath.endsWith("/metrics")) {
-                String prom = metricsCollector.toPrometheusFormat(domainService);
-                byte[] bytes = prom.getBytes(StandardCharsets.UTF_8);
-                exchange.getResponseHeaders().set("Content-Type", "text/plain; version=0.0.4; charset=UTF-8");
-                exchange.sendResponseHeaders(200, bytes.length);
-                try (OutputStream os = exchange.getResponseBody()) {
-                    os.write(bytes);
+            } else {
+                // US-057: Refuse missing X-User-Id (never default to admin-1)
+                if (userId == null || userId.trim().isEmpty()) {
+                    finalOutcome = "UNAUTHORIZED";
+                    finalResponseCode = 401;
+                    sendError(exchange, 401, "CADM09_MISSING_IDENTITY", "Missing required identity header X-User-Id", null, fullPath);
+                    return;
                 }
-                return;
+                userId = userId.trim();
+                LogContext.setUserId(userId);
+                currentUserId = userId;
             }
 
             if (userRole == null || userRole.trim().isEmpty()) {
@@ -244,6 +251,13 @@ public class TimetableController implements HttpHandler {
                     && !"GET".equalsIgnoreCase(method)) {
                 sendError(exchange, 403, "ACD_TIMETABLE_FORBIDDEN",
                         "College Admin (R04) is view-only for timetable operations", null, fullPath);
+                return;
+            }
+            // US-063: Faculty (R10) write denial in service code even when allowlisted and despite IAM write.own
+            if (("FACULTY".equalsIgnoreCase(userRole.trim()) || "R10".equalsIgnoreCase(userRole.trim()))
+                    && !"GET".equalsIgnoreCase(method)) {
+                sendError(exchange, 403, "ACD_TIMETABLE_FORBIDDEN",
+                        "Faculty (R10) is not permitted to perform timetable write operations", null, fullPath);
                 return;
             }
             if (!isAuthorized(method, path, userRole, requestBody)) {
