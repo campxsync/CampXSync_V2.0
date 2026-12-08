@@ -43,4 +43,5 @@ AI-01,AI Service,Not started,Empty service directory (0 Java files),services/ai-
 COMM-01,Notification Service,Not started,Empty service directory (0 Java files),services/communication-services/notification-service,Not started,2026-12-03
 EXAM-01,Examination Service,Not started,Empty service directory (0 Java files),services/examination-services/examination-service,Not started,2026-12-03
 FAC-01,Faculty Service,Not started,Empty service directory (0 Java files),services/faculty-services/faculty-service,Not started,2026-12-03
+HRM-01,Employee Information,In Progress (DEV),Service :8115 (/api/v1/hrm/01/*) in services/hrm-services/hrm-01-employee-info-service; Step 0 read-only inspection complete on DEV azulbaxszsqxymqmlwfe; building Slices S0-S6,docs/reports/HRM01_STEP0_REPORT.md; docs/reports/HRM01_SCHEMA_RLS_PROPOSAL.md,Slices S0-S6 in progress (65 stories US-001..065),2026-12-08
 IDN-01,Identity Service (Legacy placeholder),Not started,Empty service directory (0 Java files),services/identity-services/identity-service,Not started,2026-12-03
