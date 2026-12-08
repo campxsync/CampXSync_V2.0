@@ -43,16 +43,16 @@
 
 ---
 
-## 5. Story Reconciliation (`docs/user-stories/CADM09_USER_STORIES.csv` — 68 Stories)
+## 5. Story Reconciliation (`docs/user-stories/CADM09_USER_STORIES.csv` — 73 Stories)
 
 | Classification | Count | Story IDs |
 |---|---|---|
 | **Demo-verified** | `15` | `US-001`, `US-002`, `US-008`, `US-009`, `US-010`, `US-011`, `US-014`, `US-020`, `US-023`, `US-024`, `US-026`, `US-035`, `US-036`, `US-037`, `US-059` |
-| **API-ready** | `42` | `US-003`..`US-007`, `US-012`, `US-015`..`US-019`, `US-021`, `US-022`, `US-025`, `US-027`..`US-032`, `US-034`, `US-039`..`US-043`, `US-046`, `US-052`..`US-058`, `US-060`..`US-065`, `US-067`, `US-068` |
+| **API-ready** | `47` | `US-003`..`US-007`, `US-012`, `US-015`..`US-019`, `US-021`, `US-022`, `US-025`, `US-027`..`US-032`, `US-034`, `US-039`..`US-043`, `US-046`, `US-052`..`US-058`, `US-060`..`US-065`, `US-067`..`US-073` |
 | **Partial** | `3` | `US-013` (Dean `R07` persona/evidence partial), `US-033` (bulk limit `100` measured on DEV PG at `272 ms` vs `10,000 ms` Gateway timeout, pending owner confirmation), `US-038` (calendar-day validity built; subject-period rules HELD) |
 | **HELD** | `8` | `US-044` (Student read), `US-045` (Parent read), `US-047` (Faculty allocation/clash), `US-048` (Room allocation/clash), `US-049` (HOD dept-scoped desk), `US-050` (Substitutions), `US-051` (CADM-08 import), `US-066` (Principal faculty picker — missing verified `CADM-02`/`CADM-04` contract) |
 
-*(Exact total in `docs/user-stories/CADM09_USER_STORIES.csv`: `68` stories = `15 + 42 + 3 + 8`. See `docs/reports/CADM09_FACULTY_VIEW_REPORT.md` and `docs/reports/CADM09_RECONCILIATION_REPORT.md`.)*
+*(Exact total in `docs/user-stories/CADM09_USER_STORIES.csv`: `73` stories = `15 + 47 + 3 + 8`. See `docs/reports/CADM09_ATTENDANCE_API_MIGRATION_REPORT.md`, `docs/reports/CADM09_FACULTY_VIEW_REPORT.md`, and `docs/reports/CADM09_RECONCILIATION_REPORT.md`.)*
 
 ---
 

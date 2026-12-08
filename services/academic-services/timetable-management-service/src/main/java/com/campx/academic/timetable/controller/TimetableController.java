@@ -333,6 +333,41 @@ public class TimetableController implements HttpHandler {
                 responseJson = objectMapper.writeValueAsString(respMap);
                 responseCode = 200;
             }
+            // 0b2. Batched read contract for ACD-06 Attendance (US-069, US-072, US-073)
+            else if (("/attendance-entries".equals(path) || "/attendance-entries/".equals(path)) && "GET".equalsIgnoreCase(method)) {
+                Map<String, String> q = parseQuery(exchange.getRequestURI().getQuery());
+                String subjRaw = q.get("subjectId");
+                String secRaw = q.get("sectionId");
+                if (!isUuid(subjRaw)) {
+                    sendError(exchange, 400, "ACD_TIMETABLE_BAD_REQUEST", "Valid UUID query parameter 'subjectId' is required", null, fullPath);
+                    return;
+                }
+                UUID subjectUuid = UUID.fromString(subjRaw.trim());
+                UUID sectionUuid = null;
+                if (secRaw != null && !secRaw.trim().isEmpty()) {
+                    if (!isUuid(secRaw)) {
+                        sendError(exchange, 400, "ACD_TIMETABLE_BAD_REQUEST", "Invalid UUID query parameter 'sectionId'", null, fullPath);
+                        return;
+                    }
+                    sectionUuid = UUID.fromString(secRaw.trim());
+                }
+                UserSecurityContext secContext = UserSecurityContext.fromHeaders(
+                        userId, tenantId, exchange.getRequestHeaders().getFirst("X-College-Id"), userRole);
+                Map<String, Object> data;
+                if (cadm09Ops != null) {
+                    data = cadm09Ops.listAttendanceEntriesBySubject(secContext, subjectUuid, sectionUuid);
+                } else {
+                    data = new LinkedHashMap<>();
+                    data.put("subjectId", subjectUuid.toString());
+                    data.put("sectionId", sectionUuid != null ? sectionUuid.toString() : null);
+                    data.put("entries", Collections.emptyList());
+                }
+                Map<String, Object> respMap = new LinkedHashMap<>();
+                respMap.put("success", true);
+                respMap.put("data", data);
+                responseJson = objectMapper.writeValueAsString(respMap);
+                responseCode = 200;
+            }
             // 0c. CADM-09 PostgreSQL Endpoints (contexts, period-templates, drafts, versions bulk/validate/publish, clone)
             else if (("/contexts".equals(path) || "/contexts/".equals(path)) && "GET".equalsIgnoreCase(method)) {
                 UserSecurityContext secContext = UserSecurityContext.fromHeaders(
@@ -934,11 +969,13 @@ public class TimetableController implements HttpHandler {
             return false;
         }
 
-        // Faculty: View own published timetable via /faculty/my (and /desk)
+        // Faculty: View own published timetable via /faculty/my (and /desk, /attendance-entries)
         if ("FACULTY".equals(role) || "R10".equals(role)) {
             if (allowlist.isEnforced()) {
                 return "GET".equalsIgnoreCase(method) &&
-                        ("/faculty/my".equals(path) || "/faculty/my/".equals(path) || "/desk".equals(path) || "/desk/".equals(path));
+                        ("/faculty/my".equals(path) || "/faculty/my/".equals(path)
+                                || "/attendance-entries".equals(path) || "/attendance-entries/".equals(path)
+                                || "/desk".equals(path) || "/desk/".equals(path));
             }
             return "GET".equalsIgnoreCase(method) &&
                     (path.startsWith("/faculty/") || path.startsWith("/batch/") || "/".equals(path) || "/desk".equals(path) || "/desk/".equals(path));

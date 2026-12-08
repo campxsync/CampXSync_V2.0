@@ -117,12 +117,12 @@
 - **Current State:** **RESOLVED in DEV** — `FirstReleaseAllowlist` defaults to `enforced = true`, `TimetableController` and `UserSecurityContext` deny `FACULTY`/`R10` writes in code (accepted by owner), and migration `20261208110000_cadm09_remove_faculty_write_own.sql` removed `acd09.write.own` from `FACULTY` in `iam.role_template_permissions` (`2372 -> 2371`) and `iam.role_permissions` (`301127 -> 301000`) with before/after SHA-256 hash proof while retaining `acd09.view` and `acd09.view.own`.
 - **Owner Decision Pointer:** `US-063`, `US-068` (`CADM09_FACULTY_VIEW_REPORT.md`).
 
-### FINDING-CADM09-04: Attendance (ACD-06) directly SQL-joins `acd.timetable_entries`
-- **Impacted Components:** Attendance Service (`ACD-06`, `PostgresAttendanceRepository.java`), `acd.timetable_entries` RLS policy `timetable_entries_acd06_attendance_select`.
-- **Description:** `PostgresAttendanceRepository` performs direct PostgreSQL `LEFT JOIN acd.timetable_entries` rather than calling a `CADM-09` HTTP API. To preserve Attendance compatibility (`US-061`) under `FORCE ROW LEVEL SECURITY`, a narrow `SELECT` policy (`timetable_entries_acd06_attendance_select`) was added alongside `AS RESTRICTIVE` policy `timetable_entries_college_isolation`.
+### FINDING-CADM09-04: Attendance (ACD-06) directly SQL-joined `acd.timetable_entries`
+- **Impacted Components:** Attendance Service (`ACD-06`, `PostgresAttendanceRepository.java`, `TimetableEntriesClient.java`), `acd.timetable_entries` RLS policy `timetable_entries_acd06_attendance_select`.
+- **Description:** `PostgresAttendanceRepository` previously performed a direct PostgreSQL `LEFT JOIN acd.timetable_entries` in `generateStudentReport` rather than calling a `CADM-09` HTTP API, requiring a narrow `SELECT` policy (`timetable_entries_acd06_attendance_select`).
 - **Severity:** MEDIUM.
-- **Current State:** **OPEN / MITIGATED BY RESTRICTIVE RLS** — Cross-college negative test confirmed `13` own-college active entries readable and `0` cross-college entries readable. Policy can be removed once `ACD-06` migrates to a published `CADM-09` HTTP read contract.
-- **Owner Decision Pointer:** `US-061` (`CADM09_RECONCILIATION_REPORT.md`).
+- **Current State:** **RESOLVED in DEV** — Added batched `CADM-09` endpoint `GET /api/v1/academics/timetables/attendance-entries`, migrated `PostgresAttendanceRepository.generateStudentReport` to `TimetableEntriesClient` (forwarding the signed-in user's trusted identity + HMAC, fail-closed `403`/`503`), removed the SQL join, and dropped `timetable_entries_acd06_attendance_select` via `20261208120000_cadm09_drop_attendance_timetable_rls_policy.sql`. Verified identical report output (`3` rows) and `0` remaining `acd08` bypass policies.
+- **Owner Decision Pointer:** `US-069`–`US-073` (`CADM09_ATTENDANCE_API_MIGRATION_REPORT.md`).
 
 ### FINDING-CADM09-05A: API Gateway does not forward `department_id`
 - **Impacted Components:** API Gateway (`ReverseProxyHandler.java`), Head of Department (`R08`) desk (`US-049`), and other department-scoped modules.

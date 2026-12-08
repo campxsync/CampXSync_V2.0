@@ -1070,6 +1070,77 @@ public class PostgresCadm09Operations {
     }
 
     // -------------------------------------------------------------------------
+    // 8. Batched Read Contract for ACD-06 Attendance (US-069, US-072, US-073)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Returns published timetable entry IDs and minimal slot metadata for a subject (and optional section)
+     * within the caller's trusted tenant and college under FORCE RLS.
+     */
+    public Map<String, Object> listAttendanceEntriesBySubject(UserSecurityContext ctx, UUID subjectId, UUID sectionId) {
+        if (subjectId == null) {
+            throw new TimetableValidationException("subjectId is required");
+        }
+        return ctx.executeInTransaction(connectionManager, conn -> {
+            boolean allowed = ctx.hasPermission(conn, "acd09.view")
+                    || ctx.hasPermission(conn, "acd09.view.all")
+                    || ctx.hasPermission(conn, "acd09.view.own")
+                    || ctx.hasPermission(conn, "acd08.view")
+                    || ctx.hasPermission(conn, "acd08.write");
+            if (!allowed) {
+                throw new TimetableForbiddenException("Missing required permission (acd09.view* or acd08.view|write)");
+            }
+            UUID collegeId = ctx.resolveEffectiveCollegeId(conn);
+
+            StringBuilder sql = new StringBuilder(
+                    "SELECT te.id, te.timetable_version_id, te.section_id, te.subject_id, " +
+                    "       te.day_of_week, te.start_time, te.end_time " +
+                    "FROM acd.timetable_entries te " +
+                    "JOIN acd.timetable_versions tv ON tv.id = te.timetable_version_id " +
+                    "  AND tv.tenant_id = te.tenant_id AND tv.college_id = te.college_id " +
+                    "JOIN acd.timetables t ON t.id = tv.timetable_id " +
+                    "  AND t.tenant_id = tv.tenant_id AND t.college_id = tv.college_id " +
+                    "WHERE te.tenant_id = ? AND te.college_id = ? AND te.subject_id = ? " +
+                    "  AND te.deleted_at IS NULL AND tv.deleted_at IS NULL AND t.deleted_at IS NULL " +
+                    "  AND tv.status = 'PUBLISHED' AND t.status = 'PUBLISHED' ");
+            if (sectionId != null) {
+                sql.append("AND te.section_id = ? ");
+            }
+            sql.append("ORDER BY te.day_of_week, te.start_time");
+
+            List<Map<String, Object>> entries = new ArrayList<>();
+            try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+                ps.setObject(1, ctx.getTenantId());
+                ps.setObject(2, collegeId);
+                ps.setObject(3, subjectId);
+                if (sectionId != null) {
+                    ps.setObject(4, sectionId);
+                }
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        Map<String, Object> row = new LinkedHashMap<>();
+                        row.put("id", rs.getObject("id").toString());
+                        row.put("timetableVersionId", rs.getObject("timetable_version_id").toString());
+                        row.put("sectionId", rs.getObject("section_id") != null ? rs.getObject("section_id").toString() : null);
+                        row.put("subjectId", rs.getObject("subject_id") != null ? rs.getObject("subject_id").toString() : null);
+                        row.put("dayOfWeek", rs.getInt("day_of_week"));
+                        row.put("startTime", rs.getTime("start_time").toLocalTime().toString());
+                        row.put("endTime", rs.getTime("end_time").toLocalTime().toString());
+                        entries.add(row);
+                    }
+                }
+            }
+
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("subjectId", subjectId.toString());
+            out.put("sectionId", sectionId != null ? sectionId.toString() : null);
+            out.put("collegeId", collegeId.toString());
+            out.put("entries", entries);
+            return out;
+        });
+    }
+
+    // -------------------------------------------------------------------------
     // Helpers: Idempotency, Audit, ACD-07 Check
     // -------------------------------------------------------------------------
 

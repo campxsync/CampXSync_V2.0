@@ -1,5 +1,6 @@
 package com.campx.academic.attendance.repository;
 
+import com.campx.academic.attendance.client.TimetableEntriesClient;
 import com.campx.academic.attendance.config.DatabaseConnectionManager;
 import com.campx.academic.attendance.exception.AttendanceNotFoundException;
 import com.campx.academic.attendance.exception.DuplicateAttendanceRecordException;
@@ -42,6 +43,13 @@ public class PostgresAttendanceRepository implements AttendanceRepository {
     private final AuditLogRepository auditRepository;
     private final TransactionalOutboxWriter outboxWriter;
     private final ControlledIntelligenceAdapter intelligenceAdapter;
+    private volatile TimetableEntriesClient timetableEntriesClient = new TimetableEntriesClient();
+
+    public void setTimetableEntriesClient(TimetableEntriesClient timetableEntriesClient) {
+        if (timetableEntriesClient != null) {
+            this.timetableEntriesClient = timetableEntriesClient;
+        }
+    }
 
     public PostgresAttendanceRepository() {
         this(DatabaseConnectionManager.getInstance(),
@@ -801,7 +809,6 @@ public class PostgresAttendanceRepository implements AttendanceRepository {
                     .append("  SELECT r.id, r.student_id, r.status ")
                     .append("  FROM acd.attendance_records r ")
                     .append("  JOIN acd.attendance_sessions s ON s.id = r.session_id ")
-                    .append("  LEFT JOIN acd.timetable_entries te ON te.id = s.timetable_entry_id ")
                     .append("  WHERE s.tenant_id = ? AND s.deleted_at IS NULL AND r.deleted_at IS NULL ");
             List<Object> params = new ArrayList<>();
             params.add(context.getTenantId());
@@ -810,8 +817,13 @@ public class PostgresAttendanceRepository implements AttendanceRepository {
                 params.add(sectionId);
             }
             if (subjectId != null) {
-                sql.append(" AND te.subject_id = ? ");
-                params.add(subjectId);
+                List<UUID> entryIds = timetableEntriesClient.fetchEntryIdsBySubject(context, subjectId, sectionId);
+                if (entryIds.isEmpty()) {
+                    sql.append(" AND 1 = 0 ");
+                } else {
+                    sql.append(" AND s.timetable_entry_id = ANY(?) ");
+                    params.add(conn.createArrayOf("uuid", entryIds.toArray()));
+                }
             }
             if (fromDate != null) {
                 sql.append(" AND s.session_date >= ? ");

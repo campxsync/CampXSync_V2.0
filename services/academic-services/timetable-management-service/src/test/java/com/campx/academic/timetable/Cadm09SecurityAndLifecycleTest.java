@@ -163,6 +163,16 @@ public class Cadm09SecurityAndLifecycleTest {
 
         HttpURLConnection otherFacultyRead = request(PORT_ALLOWLIST_R05_R04_R10, "GET", "/api/v1/academics/timetables/faculty/" + UUID.randomUUID(), "FACULTY", null, null);
         assertEquals(403, otherFacultyRead.getResponseCode());
+
+        // US-069 / US-073: Batched /attendance-entries contract
+        HttpURLConnection attEntries = request(PORT_ALLOWLIST_R05_R04_R10, "GET",
+                "/api/v1/academics/timetables/attendance-entries?subjectId=" + UUID.randomUUID(), "FACULTY", null, null);
+        assertEquals(200, attEntries.getResponseCode());
+        assertTrue(readBody(attEntries).contains("\"entries\":[]"));
+
+        HttpURLConnection attBadReq = request(PORT_ALLOWLIST_R05_R04_R10, "GET",
+                "/api/v1/academics/timetables/attendance-entries", "FACULTY", null, null);
+        assertEquals(400, attBadReq.getResponseCode());
     }
 
     @Test

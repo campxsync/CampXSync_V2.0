@@ -272,7 +272,9 @@ public class AttendanceController implements HttpHandler {
                 if (recordIdStr != null && domainService.getRepository() != null) {
                     UUID tUuid = parseUuidOrDefault(tenantId, UUID.fromString("a0000000-0000-0000-0000-000000000001"));
                     UUID uUuid = parseUuidOrDefault(userId, UUID.randomUUID());
-                    UserSecurityContext ctx = new UserSecurityContext(uUuid, tUuid, userRole);
+                    String colHdr = exchange.getRequestHeaders().getFirst("X-College-Id");
+                    UUID colUuid = (colHdr != null && !colHdr.trim().isEmpty()) ? parseUuidOrDefault(colHdr.trim(), null) : null;
+                    UserSecurityContext ctx = new UserSecurityContext(uUuid, tUuid, colUuid, null, userRole, false);
 
                     AttendanceCorrectionEntity ent = new AttendanceCorrectionEntity();
                     ent.setRecordId(UUID.fromString(recordIdStr));
@@ -328,7 +330,9 @@ public class AttendanceController implements HttpHandler {
                 if (domainService.isUsingPostgresRepository()) {
                     UUID tUuid = parseUuidOrDefault(tenantId, UUID.fromString("a0000000-0000-0000-0000-000000000001"));
                     UUID uUuid = parseUuidOrDefault(userId, UUID.randomUUID());
-                    UserSecurityContext ctx = new UserSecurityContext(uUuid, tUuid, userRole);
+                    String colHdr = exchange.getRequestHeaders().getFirst("X-College-Id");
+                    UUID colUuid = (colHdr != null && !colHdr.trim().isEmpty()) ? parseUuidOrDefault(colHdr.trim(), null) : null;
+                    UserSecurityContext ctx = new UserSecurityContext(uUuid, tUuid, colUuid, null, userRole, false);
                     // Desk contract expects top-level success/students/summary (not envelope.data).
                     Map<String, Object> report = domainService.generateStudentReportRelational(
                             ctx,
@@ -432,7 +436,9 @@ public class AttendanceController implements HttpHandler {
                     Map<String, String> q = parseQuery(exchange.getRequestURI().getQuery());
                     UUID tUuid = parseUuidOrDefault(tenantId, UUID.fromString("a0000000-0000-0000-0000-000000000001"));
                     UUID uUuid = parseUuidOrDefault(userId, UUID.randomUUID());
-                    UserSecurityContext ctx = new UserSecurityContext(uUuid, tUuid, userRole);
+                    String colHdr = exchange.getRequestHeaders().getFirst("X-College-Id");
+                    UUID colUuid = (colHdr != null && !colHdr.trim().isEmpty()) ? parseUuidOrDefault(colHdr.trim(), null) : null;
+                    UserSecurityContext ctx = new UserSecurityContext(uUuid, tUuid, colUuid, null, userRole, false);
                     UUID sectionId = null;
                     if (q.get("sectionId") != null) {
                         try { sectionId = UUID.fromString(q.get("sectionId")); } catch (IllegalArgumentException ignored) {}
@@ -469,7 +475,9 @@ public class AttendanceController implements HttpHandler {
                     UUID sessUuid = UUID.fromString(sId);
                     UUID tUuid = parseUuidOrDefault(tenantId, UUID.fromString("a0000000-0000-0000-0000-000000000001"));
                     UUID uUuid = parseUuidOrDefault(userId, UUID.randomUUID());
-                    UserSecurityContext ctx = new UserSecurityContext(uUuid, tUuid, userRole);
+                    String colHdr = exchange.getRequestHeaders().getFirst("X-College-Id");
+                    UUID colUuid = (colHdr != null && !colHdr.trim().isEmpty()) ? parseUuidOrDefault(colHdr.trim(), null) : null;
+                    UserSecurityContext ctx = new UserSecurityContext(uUuid, tUuid, colUuid, null, userRole, false);
                     AttendanceSessionEntity closed = domainService.updateRelationalSessionStatus(ctx, sessUuid, "CLOSED");
                     return buildSuccessEnvelope(closed, "Session submitted successfully", traceId);
                 } catch (IllegalArgumentException notUuid) {
@@ -488,7 +496,9 @@ public class AttendanceController implements HttpHandler {
                     UUID sessUuid = UUID.fromString(sId);
                     UUID tUuid = parseUuidOrDefault(tenantId, UUID.fromString("a0000000-0000-0000-0000-000000000001"));
                     UUID uUuid = parseUuidOrDefault(userId, UUID.randomUUID());
-                    UserSecurityContext ctx = new UserSecurityContext(uUuid, tUuid, userRole);
+                    String colHdr = exchange.getRequestHeaders().getFirst("X-College-Id");
+                    UUID colUuid = (colHdr != null && !colHdr.trim().isEmpty()) ? parseUuidOrDefault(colHdr.trim(), null) : null;
+                    UserSecurityContext ctx = new UserSecurityContext(uUuid, tUuid, colUuid, null, userRole, false);
                     AttendanceSessionEntity locked = domainService.updateRelationalSessionStatus(ctx, sessUuid, "CLOSED");
                     return buildSuccessEnvelope(locked, "Session locked successfully", traceId);
                 } catch (IllegalArgumentException notUuid) {
@@ -555,7 +565,9 @@ public class AttendanceController implements HttpHandler {
                     UUID sessUuid = UUID.fromString(sId);
                     UUID tUuid = parseUuidOrDefault(tenantId, UUID.fromString("a0000000-0000-0000-0000-000000000001"));
                     UUID uUuid = parseUuidOrDefault(userId, UUID.randomUUID());
-                    UserSecurityContext ctx = new UserSecurityContext(uUuid, tUuid, userRole);
+                    String colHdr = exchange.getRequestHeaders().getFirst("X-College-Id");
+                    UUID colUuid = (colHdr != null && !colHdr.trim().isEmpty()) ? parseUuidOrDefault(colHdr.trim(), null) : null;
+                    UserSecurityContext ctx = new UserSecurityContext(uUuid, tUuid, colUuid, null, userRole, false);
                     List<AttendanceCorrectionEntity> list = domainService.getRelationalCorrectionsBySessionId(ctx, sessUuid);
                     return buildSuccessEnvelope(list, "Session corrections retrieved", traceId);
                 } catch (IllegalArgumentException notUuid) {

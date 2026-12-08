@@ -35,6 +35,17 @@ paths:
         '200': { description: Faculty own published entries (never drafts or other faculty) }
         '401': { description: Missing or invalid Gateway HMAC / identity headers }
         '403': { description: Role not allowlisted or missing acd09.view* permission }
+  /attendance-entries:
+    get:
+      summary: Batched read of published timetable entries for a subject (and optional section) for Attendance (ACD-06)
+      parameters:
+        - { name: subjectId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: sectionId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Minimal published timetable entry IDs and slot times }
+        '400': { description: Missing or invalid subjectId/sectionId }
+        '401': { description: Missing or invalid Gateway HMAC / identity headers }
+        '403': { description: Role not allowlisted or missing acd09.view* / acd08.view|write permission }
   /contexts:
     get:
       summary: List authorized terms, batches, and college timetables for context selector
