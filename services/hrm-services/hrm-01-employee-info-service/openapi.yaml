@@ -1,0 +1,160 @@
+openapi: 3.0.3
+info:
+  title: CampXSync HRM-01 Employee Information Service
+  version: 1.0.0
+  description: Authoritative employee master, contacts, qualifications, document metadata, and effective-dated assignments service behind the API Gateway (:8080 -> :8115).
+servers:
+  - url: http://localhost:8080/api/v1/hrm/01
+    description: API Gateway Ingress
+paths:
+  /employees:
+    get:
+      summary: Bounded, paginated, and scoped employee search (US-026)
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: departmentId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: collegeId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200': { description: Scoped employee summary list (T1/T2 only) }
+        '401': { description: Unauthorized }
+        '403': { description: Forbidden }
+    post:
+      summary: Create employee master record (US-020..024)
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string }
+      responses:
+        '201': { description: Employee created }
+        '409': { description: Duplicate identity or employee number }
+        '422': { description: Validation error }
+  /employees/{id}:
+    get:
+      summary: Retrieve single employee profile with T1-T4 projection (US-025)
+      responses:
+        '200': { description: Role- and tier-projected profile }
+        '403': { description: Forbidden }
+        '404': { description: Not found }
+    patch:
+      summary: Update employee profile with optimistic concurrency rowVersion (US-022, US-027, US-033)
+      responses:
+        '200': { description: Updated }
+        '202': { description: Pending HR Manager (R17) approval }
+        '409': { description: Stale rowVersion conflict }
+        '422': { description: Immutable employeeNo or validation error }
+    delete:
+      summary: Deactivate employee (HR Manager R17 only)
+      responses:
+        '200': { description: Deactivated }
+  /employees/{id}/contacts:
+    post:
+      summary: Add T2 official or T3 personal contact (US-028)
+      responses:
+        '201': { description: Contact added }
+  /employees/{id}/emergency-contacts:
+    post:
+      summary: Add T3 emergency contact (US-029)
+      responses:
+        '201': { description: Emergency contact added }
+  /employees/{id}/qualifications:
+    post:
+      summary: Add academic qualification (US-030)
+      responses:
+        '201': { description: Qualification added }
+  /employees/{id}/document-refs:
+    post:
+      summary: Link Shared Document Service metadata reference (US-031, US-032)
+      responses:
+        '201': { description: Document reference linked }
+  /employees/{id}/identifiers:
+    post:
+      summary: Record T4 government identifier (ciphertext + maskedValue only, US-018)
+      responses:
+        '201': { description: Identifier recorded }
+  /employees/{id}/assignments:
+    get:
+      summary: Query current or historical assignments with optional asOfDate (US-036)
+      parameters:
+        - name: asOfDate
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200': { description: Assignment timeline }
+    post:
+      summary: Record effective-dated assignment non-destructively (US-034, US-035, US-037)
+      responses:
+        '201': { description: Assignment recorded }
+        '422': { description: Overlapping or invalid dates }
+  /employees/{id}/status:
+    post:
+      summary: Transition employment status via 11-state machine (US-040, US-041)
+      responses:
+        '200': { description: Transitioned }
+        '202': { description: Pending R17 approval }
+        '422': { description: Illegal transition or missing reason }
+  /change-requests/{id}/approve:
+    post:
+      summary: Approve pending dual-control change request with SoD (US-019, US-033)
+      responses:
+        '200': { description: Approved }
+        '403': { description: Self-approval denied or non-R17 caller }
+  /employees/{id}/context:
+    get:
+      summary: Purpose-limited employee context for downstream services (US-045)
+      responses:
+        '200': { description: Context returned }
+  /employees/context:batch:
+    post:
+      summary: Batched employee context lookup (max 100 IDs, US-046)
+      responses:
+        '200': { description: Batched contexts }
+  /employees/{id}/user-link:
+    post:
+      summary: Link IAM user_profiles.person_id to employee (US-049)
+      responses:
+        '200': { description: Linked }
+  /directory:
+    get:
+      summary: Allowlisted T1/T2 directory projection for CADM-04 (US-047, US-048)
+      responses:
+        '200': { description: Directory items }
+  /faculty/active:
+    get:
+      summary: Active teaching faculty list for ACD / CADM-09 (US-050)
+      responses:
+        '200': { description: Active faculty }
+  /onboarding-handoff:
+    post:
+      summary: Governed onboarding handoff from HRM-06 (US-042)
+      responses:
+        '201': { description: Employee established }
+  /exit-outcome:
+    post:
+      summary: Governed exit status outcome from HRM-07 (US-043)
+      responses:
+        '200': { description: Exit status recorded }
+  /analytics/workforce:
+    get:
+      summary: Purpose-limited workforce projection for HRM-08 (US-051)
+      responses:
+        '200': { description: Workforce projection }
+  /designations:
+    get:
+      summary: List tenant designations
+      responses:
+        '200': { description: Designations }

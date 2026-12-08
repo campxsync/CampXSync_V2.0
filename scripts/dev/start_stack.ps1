@@ -51,6 +51,10 @@ if (-not $env:CAMPX_CADM09_ALLOWLIST) {
 if (-not $env:CAMPX_CADM09_ALLOWLIST_ENFORCED) {
     $env:CAMPX_CADM09_ALLOWLIST_ENFORCED = "true"
 }
+# HRM-01 non-prod allowlist (code default in middleware.ts stays empty = deny all).
+if (-not $env:CAMPX_HRM01_ALLOWLIST) {
+    $env:CAMPX_HRM01_ALLOWLIST = "R17,R18,R05,R08,R04,R28,HR_MANAGER,HR_OFFICER,PRINCIPAL,HOD,COLLEGE_ADMIN,AUDITOR"
+}
 if (-not $env:CAMPX_CADM08_TEST_FIXTURE) {
     $env:CAMPX_CADM08_TEST_FIXTURE = "true"
 }
@@ -91,7 +95,7 @@ catch {
 
 # 2. Stop old listeners on core + academic ports
 # Wave D G-RAM-01: include Curriculum 8084, Calendar 8089, Learning Resources 8090, Assessment 8091
-$targetPorts = @(8080, 8081, 8093, 8098, 8096, 8083, 8084, 8085, 8086, 8087, 8088, 8089, 8090, 8091, 8092, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 8107, 8108, 8109, 8110, 8111, 8112, 8113, 8114, 3000)
+$targetPorts = @(8080, 8081, 8093, 8098, 8096, 8083, 8084, 8085, 8086, 8087, 8088, 8089, 8090, 8091, 8092, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 8107, 8108, 8109, 8110, 8111, 8112, 8113, 8114, 8115, 3000)
 foreach ($p in $targetPorts) {
     $conns = Get-NetTCPConnection -LocalPort $p -ErrorAction SilentlyContinue
     if ($conns) {
@@ -756,6 +760,27 @@ $anlProc = Start-Process -FilePath "java" -ArgumentList @(
 ) -WorkingDirectory $anlDir -RedirectStandardOutput "$logDir\acd-10.log" -RedirectStandardError "$logDir\acd-10.err" -WindowStyle Minimized -PassThru
 
 Write-Host "ACD-10 launched with PID $($anlProc.Id)" -ForegroundColor DarkGray
+
+# 3f. Launch HRM-01 Employee Information Service on port 8115
+Write-Host "Starting HRM-01 Employee Information Service on port 8115 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$hrm01Dir = "$baseDir\services\hrm-services\hrm-01-employee-info-service"
+if (Test-Path "$hrm01Dir\classpath.txt") {
+    $hrm01Cp = (Get-Content "$hrm01Dir\classpath.txt" -Raw).Trim()
+    $hrm01Proc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-cp",
+        "target\classes;$hrm01Cp",
+        "com.campx.hrm.employee.Hrm01Application",
+        "8115"
+    ) -WorkingDirectory $hrm01Dir -RedirectStandardOutput "$logDir\hrm-01.log" -RedirectStandardError "$logDir\hrm-01.err" -WindowStyle Minimized -PassThru
+    Write-Host "HRM-01 launched with PID $($hrm01Proc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "HRM-01 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
+}
 
 # 4. Launch API Gateway on port 8080
 Write-Host "Starting API Gateway on port 8080 (-Xms64m -Xmx192m)..." -ForegroundColor Cyan

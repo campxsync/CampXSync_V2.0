@@ -583,6 +583,37 @@ export async function middleware(request: NextRequest) {
       if (isCadm08IntegrationsPath && !cadm08IntegrationsOk) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
       }
+      // HRM-01 /college/hrm — allowlisted roles from CAMPX_HRM01_ALLOWLIST only (empty = deny all).
+      const isHrm01Path =
+        pathname === '/college/hrm' || pathname.startsWith('/college/hrm/');
+      const hrm01AllowlistRaw = (process.env.CAMPX_HRM01_ALLOWLIST || '').trim();
+      const hrm01AllowedCodes = new Set(
+        hrm01AllowlistRaw
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+      );
+      const callerHrm01Code =
+        rawRole === 'HR_MANAGER' || rawRole === 'R17'
+          ? 'R17'
+          : rawRole === 'HR_OFFICER' || rawRole === 'R18'
+            ? 'R18'
+            : isPrincipalUser
+              ? 'R05'
+              : isHodUser
+                ? 'R08'
+                : isCollegeAdminUser
+                  ? 'R04'
+                  : isAuditorUser
+                    ? 'R28'
+                    : '';
+      const hrm01Ok =
+        isHrm01Path &&
+        callerHrm01Code !== '' &&
+        (hrm01AllowedCodes.has(callerHrm01Code) || hrm01AllowedCodes.has(rawRole));
+      if (isHrm01Path && !hrm01Ok) {
+        return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+      }
       // STM-07-US-003 / B3-D5 — R01 platform admin may open staff account-link desk
       const platformAccountDeskOk =
         isPlatformUser &&
@@ -602,6 +633,7 @@ export async function middleware(request: NextRequest) {
         !cadm06ReportsOk &&
         !cadm07AuditOk &&
         !cadm08IntegrationsOk &&
+        !hrm01Ok &&
         !platformAccountDeskOk
       ) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));

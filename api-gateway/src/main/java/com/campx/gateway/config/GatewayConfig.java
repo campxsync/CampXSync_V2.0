@@ -83,6 +83,8 @@ public class GatewayConfig {
         routeTable.put("/api/v1/cadm/07", "http://localhost:8113/api/v1/cadm/07");
         // CADM-08 Integration & Data Sync (port 8114) — empty catalogue + isolated fixture + guards
         routeTable.put("/api/v1/cadm/08", "http://localhost:8114/api/v1/cadm/08");
+        // HRM-01 Employee Information Service (port 8115) — authoritative employee master
+        routeTable.put("/api/v1/hrm/01", "http://localhost:8115/api/v1/hrm/01");
         routeTable.put("/api/v1/admin/internal/delegations",
                 "http://localhost:8081/api/v1/admin/internal/delegations");
         routeTable.put("/api/v1/admin/internal/roles",

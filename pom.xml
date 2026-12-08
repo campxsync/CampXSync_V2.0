@@ -20,6 +20,7 @@
         <module>services/attendance-services</module>
         <module>services/lms-services</module>
         <module>services/analytics-services</module>
+        <module>services/hrm-services</module>
         <module>api-gateway</module>
     </modules>
 

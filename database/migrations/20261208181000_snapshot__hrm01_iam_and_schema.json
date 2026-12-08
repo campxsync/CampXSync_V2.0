@@ -1,0 +1,141 @@
+{
+  "project": "azulbaxszsqxymqmlwfe",
+  "before": {
+    "label": "BEFORE",
+    "counts": {
+      "hrm.employees": 3,
+      "hrm.designations": 0,
+      "hrm.employee_assignments": 0,
+      "hrm.employment_events": 0,
+      "core.persons": 22,
+      "iam.user_profiles": 38,
+      "iam.role_assignments": 57
+    },
+    "iam": {
+      "permissions": {
+        "count": 730,
+        "sha256": "c314cd008b37afce6525a720577687c218477e923df7e0400091cdff65566c0d"
+      },
+      "role_template_permissions": {
+        "count": 2371,
+        "sha256": "d47f3fdfdc0803a70c60223115fd6137e6d82373f03a54afb223c0df96d02c32"
+      },
+      "role_permissions": {
+        "count": 301000,
+        "sha256": "dbd9f8c2032e2a7c3b12efb921b4252f138917dc57abbe544db902c4237daed3"
+      }
+    }
+  },
+  "after": {
+    "label": "AFTER",
+    "counts": {
+      "hrm.employees": 5,
+      "hrm.designations": 0,
+      "hrm.employee_assignments": 0,
+      "hrm.employment_events": 0,
+      "core.persons": 24,
+      "iam.user_profiles": 40,
+      "iam.role_assignments": 59
+    },
+    "iam": {
+      "permissions": {
+        "count": 730,
+        "sha256": "c314cd008b37afce6525a720577687c218477e923df7e0400091cdff65566c0d"
+      },
+      "role_template_permissions": {
+        "count": 2372,
+        "sha256": "958c850927049320b69e34f782e70747b57a0db20291bf8ba0edb0369a8c651d"
+      },
+      "role_permissions": {
+        "count": 301127,
+        "sha256": "0d529c080526e3a327dbeac7f06c155d0b1e2a21a46498fdfbde248b10265885"
+      }
+    }
+  },
+  "rlsCheck": [
+    {
+      "schemaname": "core",
+      "tablename": "addresses",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "schemaname": "core",
+      "tablename": "person_contacts",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "schemaname": "core",
+      "tablename": "person_emergency_contacts",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "schemaname": "core",
+      "tablename": "person_experience",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "schemaname": "core",
+      "tablename": "person_identifiers",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "schemaname": "core",
+      "tablename": "person_qualifications",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "schemaname": "core",
+      "tablename": "persons",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "schemaname": "hrm",
+      "tablename": "designations",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "schemaname": "hrm",
+      "tablename": "employee_assignments",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "schemaname": "hrm",
+      "tablename": "employee_change_requests",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "schemaname": "hrm",
+      "tablename": "employee_document_refs",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "schemaname": "hrm",
+      "tablename": "employee_idempotency_keys",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "schemaname": "hrm",
+      "tablename": "employees",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "schemaname": "hrm",
+      "tablename": "employment_events",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    }
+  ]
+}

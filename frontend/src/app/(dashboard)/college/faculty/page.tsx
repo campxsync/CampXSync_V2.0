@@ -1,69 +1,50 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { resolveUserRole } from '@/lib/auth/resolve-role';
+import { fetchFromGateway } from '@/lib/api/gateway-client';
 import { FacultyRoster } from './faculty-roster';
 import { DeskPageHeader } from '@/components/ui/desk-page-header';
 import { CollegeDeskShell, getCadmDeskMeta } from '../college-desk-chrome';
-import { query } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
 export default async function CollegeFacultyPage() {
   const supabase = await createClient();
   const resolution = await resolveUserRole(supabase);
+  const roleStr = resolution.success ? (resolution.session.role as string) : '';
 
-  // 1. Enforce College Admin role
-  if (!resolution.success || resolution.session.role !== 'college_admin') {
+  if (!resolution.success || !['college_admin', 'hr_manager', 'hr_officer', 'principal', 'hod'].includes(roleStr)) {
     redirect('/access-denied?reason=forbidden');
   }
 
-  const tenantId = resolution.session.tenantId;
-  if (!tenantId) {
-    redirect('/access-denied?reason=forbidden');
-  }
   let facultyList: any[] = [];
   let departments: any[] = [];
 
   try {
-    const deptRes = await query(`
-      SELECT id, name, code
-      FROM core.departments
-      WHERE tenant_id = $1 AND deleted_at IS NULL
-      ORDER BY name
-    `, [tenantId]);
-    departments = deptRes.rows;
+    const [dirGw, deptGw] = await Promise.all([
+      fetchFromGateway('/api/v1/hrm/01/directory?limit=100', { method: 'GET' }).catch(() => null),
+      fetchFromGateway('/api/v1/cadm/04/departments', { method: 'GET' }).catch(() => null),
+    ]);
 
-    const empRes = await query(`
-      SELECT 
-        e.id,
-        e.employee_no,
-        e.employment_type,
-        e.status,
-        e.department_id,
-        e.created_at,
-        p.display_name,
-        p.primary_email,
-        d.name as department_name
-      FROM hrm.employees e
-      LEFT JOIN core.persons p ON p.id = e.person_id
-      LEFT JOIN core.departments d ON d.id = e.department_id
-      WHERE e.tenant_id = $1 AND e.deleted_at IS NULL
-      ORDER BY e.created_at DESC
-    `, [tenantId]);
+    const dirRes = dirGw && dirGw.ok ? ((await dirGw.json().catch(() => ({}))) as { items?: any[] }) : { items: [] };
+    const deptRes = deptGw && deptGw.ok ? ((await deptGw.json().catch(() => ({}))) as { items?: any[]; departments?: any[] }) : { items: [], departments: [] };
 
-    facultyList = empRes.rows.map((e: any) => ({
-      id: e.id,
-      employee_no: e.employee_no,
-      employment_type: e.employment_type,
+    facultyList = (dirRes?.items || []).map((e: any) => ({
+      id: e.employeeId,
+      employee_no: e.employeeNo,
+      employment_type: e.employmentType || 'PERMANENT',
       status: e.status,
-      department_id: e.department_id,
-      department_name: e.department_name,
-      display_name: e.display_name || 'Unnamed Faculty',
-      primary_email: e.primary_email || 'No Email',
-      created_at: e.created_at,
+      department_id: e.departmentId,
+      department_name: e.departmentName,
+      display_name: e.displayName || 'Unnamed Faculty',
+      primary_email: e.officialEmail || 'No Email',
+      created_at: e.createdAt || '',
     }));
-  } catch (err) {
-    console.error('Error fetching faculty roster:', err);
+
+    const rawDepts = deptRes?.items || deptRes?.departments || [];
+    departments = rawDepts.map((d: any) => ({ id: d.id, name: d.name, code: d.code }));
+  } catch {
+    // Truthful empty/unavailable fallback handled by FacultyRoster
   }
 
   const desk = getCadmDeskMeta('faculty');
@@ -72,7 +53,7 @@ export default async function CollegeFacultyPage() {
     <CollegeDeskShell>
       <DeskPageHeader
         title={desk.title}
-        description="Appointed teaching professors, lecturers, and departmental instructors."
+        description="Appointed teaching professors, lecturers, and departmental instructors (Gateway -> HRM-01)."
       />
       <FacultyRoster initialFaculty={facultyList} departments={departments} />
     </CollegeDeskShell>
