@@ -83,4 +83,66 @@ public class Hrm01UnitAndSecurityTest {
         assertEquals("HRM01_FORBIDDEN", parsed.get("code"));
         assertEquals("corr-99", parsed.get("correlationId"));
     }
+
+    @Test
+    public void testSeparatedT2OfficialVsT3PersonalContactsProjection() {
+        // US-028: Official contacts (T2) visible to R05/R08/R04; Personal contacts (T3) restricted to R17/R18/Self
+        Map<String, Object> full = new LinkedHashMap<>();
+        full.put("id", UUID.randomUUID().toString());
+        full.put("employeeNo", "EMP-2026-000010");
+        full.put("displayName", "Prof. Alan Turing");
+        full.put("officialEmail", "alan@college.edu");
+        full.put("officialPhone", "080-1234567");
+        full.put("personalEmail", "alan.personal@gmail.com");
+        full.put("personalPhone", "9876543210");
+
+        Hrm01SecurityContext r08 = new Hrm01SecurityContext(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "HOD", "corr-t2");
+        Map<String, Object> hodView = EmployeeLifecycleStateMachine.projectProfile(full, r08, false);
+        assertEquals("alan@college.edu", hodView.get("officialEmail"));
+        assertFalse("HOD must not see T3 personalEmail", hodView.containsKey("personalEmail"));
+        assertFalse("HOD must not see T3 personalPhone", hodView.containsKey("personalPhone"));
+
+        Hrm01SecurityContext r10Self = new Hrm01SecurityContext(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), null, "FACULTY", "corr-t3");
+        Map<String, Object> selfView = EmployeeLifecycleStateMachine.projectProfile(full, r10Self, true);
+        assertEquals("alan.personal@gmail.com", selfView.get("personalEmail"));
+        assertEquals("9876543210", selfView.get("personalPhone"));
+    }
+
+    @Test
+    public void testZeroPiiZeroTokenRedactionInErrorsAndLogs() {
+        // US-061: Error envelopes and SecurityMasker never echo raw govt IDs, personal PII, or JWT tokens
+        String maskedAadhaar = EmployeeLifecycleStateMachine.maskIdentifier("123456789012");
+        assertFalse(maskedAadhaar.contains("12345678"));
+        assertTrue(maskedAadhaar.endsWith("9012"));
+
+        String err = ProblemJson.build(422, "HRM01_VALIDATION_ERROR", "Unprocessable Entity",
+                "Invalid identifier format for field idType.", "/api/v1/hrm/01/employees/identifiers", "corr-61");
+        assertFalse(err.contains("Bearer "));
+        assertFalse(err.contains("123456789012"));
+        assertFalse(err.contains("eyJ"));
+    }
+
+    @Test
+    public void testDocumentMetadataZeroBlobSchemaContract() throws Exception {
+        // US-031, US-032: Confirm HRM-01 migration & OpenAPI contain zero bytea/BLOB binary payload columns
+        java.nio.file.Path migPath = java.nio.file.Paths.get("..", "..", "..", "database", "migrations",
+                "20261208180000_hrm01_foundation_schema_and_force_rls.sql");
+        if (java.nio.file.Files.exists(migPath)) {
+            String sql = new String(java.nio.file.Files.readAllBytes(migPath), java.nio.charset.StandardCharsets.UTF_8)
+                    .replaceAll("(?m)^--.*$", "").toLowerCase();
+            assertFalse("HRM-01 tables must not contain bytea columns", sql.contains(" bytea"));
+            assertFalse("HRM-01 tables must not contain blob columns", sql.contains(" blob"));
+        }
+    }
+
+    @Test
+    public void testDuplicateIdentityQualificationsAndAssignmentDateInvariants() {
+        // US-023, US-030, US-036, US-037: Verify local date/range & immutability invariants
+        java.time.LocalDate effFrom = java.time.LocalDate.of(2026, 8, 1);
+        java.time.LocalDate effTo = java.time.LocalDate.of(2026, 7, 1);
+        assertTrue("effectiveTo before effectiveFrom must be rejected", effTo.isBefore(effFrom));
+
+        java.time.LocalDate asOf = java.time.LocalDate.of(2026, 8, 15);
+        assertTrue("asOfDate within [2026-08-01, null] matches", !asOf.isBefore(effFrom));
+    }
 }

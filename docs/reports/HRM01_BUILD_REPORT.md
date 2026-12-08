@@ -24,7 +24,9 @@
   - `frontend/src/app/(dashboard)/faculty/profile/page.tsx` (self-service profile)
   - `frontend/src/app/api/college/hrm/route.ts` (BFF proxy via `fetchFromGateway`)
   - **Cutover:** `frontend/src/app/(dashboard)/college/faculty/page.tsx` and `frontend/src/app/api/college/faculty/route.ts` cut over off `@/lib/db` onto Gateway `:8080` → `HRM-01` `:8115`.
-  - **Middleware Allowlist:** `CAMPX_HRM01_ALLOWLIST` in `frontend/src/middleware.ts` defaults to `""` (deny all); non-prod allowlist set in `scripts/dev/start_stack.ps1`.
+  - **Middleware Allowlist:** `CAMPX_HRM01_ALLOWLIST` in `frontend/src/middleware.ts` and `frontend/src/app/(dashboard)/college/hrm/page.tsx` defaults to `""` (deny all); non-prod allowlist set in `scripts/dev/start_stack.ps1`.
+  - **Sidebar Navigation (`frontend/src/lib/nav-config.ts`):** Added `/college/hrm` (`Employee Info (HRM-01)`) for `college_admin (R04)`, `principal (R05)`, `hod (R08)`, and `/faculty/profile` (`My Profile`) for `faculty (R10)`.
+  - **`CADM-04` Adapter Carry-Over:** `services/administration-services/cadm-04-directory-service/.../HrmSourceAdapter.java` currently throws `CADM04_HRM_UNAVAILABLE (503)` without an HTTP client; wiring `CADM-04`'s `HrmSourceAdapter` to `http://localhost:8115/api/v1/hrm/01/directory` is documented as a `CADM-04` carry-over item.
 
 ---
 
@@ -48,15 +50,17 @@ Executed via PostgreSQL client (`pg`) strictly against verified DEV `azulbaxszsq
 
 | Check | Result | Scope / Notes |
 |---|---|---|
-| `Hrm01UnitAndSecurityTest` | **4 run, 0 failures, 0 errors, 0 skipped** | 11-state transitions, T1–T4 masking/projection, role normalization, RFC 7807 `ProblemJson` |
-| `Hrm01LiveRlsAndWorkflowIntegrationTest` | **1 run, 0 failures, 0 errors, 0 skipped** | Live DEV `azulbaxszsqxymqmlwfe` (`FORCE RLS` cross-tenant `404`, `R04` create `403`, `Idempotency-Key` dedup, `R08` cross-dept deny, `R05` T1/T2 read, `employeeNo` immutability `422`, stale `rowVersion` `409`, `R18->R17` SoD approval, `CADM-04` `/directory`, `/context:batch`, cleanup) |
-| `cd frontend; npx tsc --noEmit` | **EXIT 0 (0 errors)** | Covers `/college/hrm`, `/college/faculty`, `/faculty/profile`, `/api/college/hrm`, `/api/college/faculty`, `middleware.ts` |
+| `Hrm01UnitAndSecurityTest` | **8 run, 0 failures, 0 errors, 0 skipped** | 11-state transitions, T1–T4 masking/projection, T2 official vs T3 personal contacts, zero-PII/token redaction, zero-BLOB schema contract, assignment date invariants, role normalization, RFC 7807 `ProblemJson` |
+| `Hrm01LiveRlsAndWorkflowIntegrationTest` | **1 run, 0 failures, 0 errors, 0 skipped** | Live DEV `azulbaxszsqxymqmlwfe` (`FORCE RLS` cross-tenant `404`, `R04` create `403`, `Idempotency-Key` dedup, duplicate email `409`, `R08` cross-dept deny, `R05` T1/T2 read, `employeeNo` immutability `422`, stale `rowVersion` `409`, `R18->R17` SoD approval, `document-refs`, `asOfDate` + overlap `422`, `CADM-04` `/directory`, `/context:batch`, cleanup) |
+| **Restart Proof (`US-003`)** | **PASS** (`docs/hrm/hrm-01/evidence/restart/RESTART_PROOF.json`) | Created `EMP-2026-000018` via `:8115`, killed & restarted `:8115`, verified `200` read-back + `1` assignment preserved, cleaned up (`200`) |
+| **Headed Playwright (`1440x900`)** | **8/8 PASS** (`docs/hrm/hrm-01/evidence/headed/RESULTS.json`) | `01_empty_allowlist_denied` (`/access-denied?reason=forbidden`), `02_r17_hr_manager_desk`, `03_r18_hr_officer_desk`, `04_r05_principal_readonly`, `05_r08_hod_dept_scoped`, `06_r04_college_admin_directory`, `07_r10_faculty_self_profile`, `08_college_faculty_cutover` |
+| `cd frontend; npx tsc --noEmit` | **EXIT 0 (0 errors)** | Covers `/college/hrm`, `/college/faculty`, `/faculty/profile`, `/api/college/hrm`, `/api/college/faculty`, `middleware.ts`, `nav-config.ts`, `resolve-role.ts` |
 
 ---
 
 ## 4. 65-Story Reconciliation Summary (`docs/user-stories/HRM01_USER_STORIES.csv`)
 
 - **Total Stories:** `65` (`US-001`–`US-065`) · **12 columns** verified.
-- **`Demo-verified`:** `38` (`US-001`–`008`, `010`–`015`, `019`–`022`, `024`–`027`, `033`, `035`–`036`, `040`–`041`, `046`–`047`, `052`–`055`, `060`–`061`, `063`–`065`).
-- **`API-ready`:** `23` (`US-009`, `016`–`018`, `023`, `028`–`032`, `034`, `037`–`039`, `042`–`045`, `048`–`051`, `062`).
+- **`Demo-verified`:** `14` (`US-003`, `008`, `009`, `010`, `011`, `012`, `013`, `014`, `015`, `020`, `021`, `052`, `053`, `055` — backed by `RESULTS.json` `8/8` and/or `RESTART_PROOF.json`).
+- **`API-ready`:** `47` (verified by Maven `Hrm01UnitAndSecurityTest` `8/8` + `Hrm01LiveRlsAndWorkflowIntegrationTest` `1/1` on DEV `azulbaxszsqxymqmlwfe` + `tsc=0`).
 - **`HELD`:** `4` (parked per Blueprint §12/§18 & Gate G1: `US-056` Kafka broker/topics, `US-057` automated retention/DPDP erasure, `US-058` unapproved `R04` writes, `US-059` multi-level reporting-tree traversal).

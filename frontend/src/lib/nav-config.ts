@@ -76,6 +76,7 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'Documents Catalog', href: '/college/documents', icon: FileText },
     { title: 'Guardians', href: '/college/guardians', icon: Users },
     { title: 'Departments & Programs', href: '/college/departments', icon: Building2 },
+    { title: 'Employee Info (HRM-01)', href: '/college/hrm', icon: Users },
     { title: 'Faculty Roster', href: '/college/faculty', icon: Users },
     { title: 'Student Roster', href: '/college/students', icon: GraduationCap },
     { title: 'Timetable', href: '/college/timetable', icon: Calendar },
@@ -105,6 +106,7 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
   principal: [
     { title: 'College Profile', href: '/college/profile', icon: Building2 },
     { title: 'User Administration', href: '/college/users', icon: Users },
+    { title: 'Employee Info (HRM-01)', href: '/college/hrm', icon: Users },
     { title: 'Batches & Subjects', href: '/college/batches', icon: Layers },
     { title: 'Student Roster', href: '/college/students', icon: GraduationCap },
     { title: 'Timetable', href: '/college/timetable', icon: Calendar },
@@ -122,6 +124,7 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
   /** R08 HOD — CADM-02 user admin + G-R04-01 department ACD desks (no faculty route inheritance). */
   hod: [
     { title: 'User Administration', href: '/college/users', icon: Users },
+    { title: 'Employee Info (HRM-01)', href: '/college/hrm', icon: Users },
     { title: 'Batches & Subjects', href: '/college/batches', icon: Layers },
     { title: 'Student Roster', href: '/college/students', icon: GraduationCap },
     { title: 'Timetable', href: '/college/timetable', icon: Calendar },
@@ -137,6 +140,7 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
   ],
   faculty: [
     { title: 'Today', href: '/faculty', icon: Clock },
+    { title: 'My Profile', href: '/faculty/profile', icon: Users },
     { title: 'Take Attendance', href: '/faculty/attendance', icon: ClipboardCheck },
     { title: 'My Sessions', href: '/faculty/sessions', icon: History },
     { title: 'My Timetable', href: '/faculty/timetable', icon: Calendar },

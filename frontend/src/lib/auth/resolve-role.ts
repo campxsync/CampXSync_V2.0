@@ -322,6 +322,9 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         ) {
           effectiveRole = 'coordinator';
           iamRoleCode = 'PROGRAM_COORDINATOR';
+        } else if (rawRole === 'HR_MANAGER' || rawRole === 'R17' || rawRole === 'HR_OFFICER' || rawRole === 'R18') {
+          effectiveRole = 'college_admin';
+          iamRoleCode = rawRole === 'R17' ? 'HR_MANAGER' : rawRole === 'R18' ? 'HR_OFFICER' : rawRole;
         } else if (rawRole.includes('ADMIN') && rawRole !== 'SUPER_ADMIN') {
           effectiveRole = 'college_admin';
         } else if (rawRole.includes('FACULTY') || rawRole === 'TEACHER') {
@@ -475,7 +478,11 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         break;
       } else if (
         code === 'COLLEGE_ADMIN' ||
-        code === 'ACADEMIC_ADMIN'
+        code === 'ACADEMIC_ADMIN' ||
+        code === 'HR_MANAGER' ||
+        code === 'R17' ||
+        code === 'HR_OFFICER' ||
+        code === 'R18'
       ) {
         resolvedRole = 'college_admin';
         matchedIamRoleCode = code;

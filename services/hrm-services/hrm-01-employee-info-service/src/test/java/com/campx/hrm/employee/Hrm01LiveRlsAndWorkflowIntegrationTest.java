@@ -173,7 +173,40 @@ public class Hrm01LiveRlsAndWorkflowIntegrationTest {
         Map<String, Object> batch = service.getEmployeeContextBatch(r17, Arrays.asList(empId.toString()));
         assertEquals(1, ((List<?>) batch.get("items")).size());
 
-        // 9. Cleanup synthetic employee via HRM-01 deactivate
+        // 9. Duplicate identity rejection (US-023), doc ref (US-031) & assignment asOfDate/overlap (US-035..037)
+        try {
+            service.createEmployee(r17, createBody, null, "POST", "/api/v1/hrm/01/employees");
+            fail("Duplicate identity email must be rejected with 409");
+        } catch (ProblemJson.ApiException ex) {
+            assertEquals(409, ex.getStatus());
+        }
+
+        Map<String, Object> docBody = new LinkedHashMap<>();
+        docBody.put("documentId", UUID.randomUUID().toString());
+        docBody.put("documentType", "APPOINTMENT_LETTER");
+        docBody.put("title", "Offer Letter");
+        Map<String, Object> docRef = service.addDocumentRef(r17, empId, docBody);
+        assertEquals("PENDING", docRef.get("verificationStatus"));
+
+        Map<String, Object> assignBody = new LinkedHashMap<>();
+        assignBody.put("assignmentType", "PRIMARY");
+        assignBody.put("effectiveFrom", java.time.LocalDate.now().plusDays(1).toString());
+        assignBody.put("reason", "Transfer");
+        Map<String, Object> assignRes = service.assignEmployee(r17, empId, assignBody);
+        assertEquals("PRIMARY", assignRes.get("assignmentType"));
+
+        // Overlapping primary assignment on same effectiveFrom must fail with 422 (US-037)
+        try {
+            service.assignEmployee(r17, empId, assignBody);
+            fail("Overlapping primary assignment must be rejected with 422");
+        } catch (ProblemJson.ApiException ex) {
+            assertEquals(422, ex.getStatus());
+        }
+
+        Map<String, Object> timeline = service.getAssignmentTimeline(r17, empId, java.time.LocalDate.now().plusDays(2).toString());
+        assertFalse(((List<?>) timeline.get("assignments")).isEmpty());
+
+        // 10. Cleanup synthetic employee via HRM-01 deactivate
         Map<String, Object> deact = service.deactivateEmployee(r17, empId, "Integration test cleanup");
         assertEquals("EXITED", deact.get("status"));
     }

@@ -1,0 +1,47 @@
+{
+  "project": "azulbaxszsqxymqmlwfe",
+  "viewport": "1440x900",
+  "timestamp": "2026-12-08T13:31:58.361Z",
+  "results": [
+    {
+      "step": "01_empty_allowlist_denied",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "step": "02_r17_hr_manager_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/hrm len=942"
+    },
+    {
+      "step": "03_r18_hr_officer_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/hrm len=942"
+    },
+    {
+      "step": "04_r05_principal_readonly",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/hrm len=677"
+    },
+    {
+      "step": "05_r08_hod_dept_scoped",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/hrm len=705"
+    },
+    {
+      "step": "06_r04_college_admin_directory",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/hrm len=1681"
+    },
+    {
+      "step": "07_r10_faculty_self_profile",
+      "ok": true,
+      "detail": "url=http://localhost:3000/faculty/profile len=627"
+    },
+    {
+      "step": "08_college_faculty_cutover",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/faculty len=1870"
+    }
+  ]
+}

@@ -16,7 +16,26 @@ export default async function CollegeHrmPage() {
   }
 
   const role = resolution.session.role as string;
-  const canWrite = role === 'hr_manager' || role === 'hr_officer';
+  const iamCode = (resolution.session.iamRoleCode || '').toUpperCase();
+  const allowlistRaw = (process.env.CAMPX_HRM01_ALLOWLIST || '').trim();
+  const allowedCodes = new Set(allowlistRaw.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean));
+  const callerCode =
+    iamCode === 'HR_MANAGER' || iamCode === 'R17' ? 'R17'
+    : iamCode === 'HR_OFFICER' || iamCode === 'R18' ? 'R18'
+    : role === 'principal' ? 'R05'
+    : role === 'hod' ? 'R08'
+    : role === 'college_admin' ? 'R04'
+    : role === 'auditor' ? 'R28' : '';
+  if (!callerCode || (!allowedCodes.has(callerCode) && !allowedCodes.has(iamCode))) {
+    redirect('/access-denied?reason=forbidden');
+  }
+  const canWrite =
+    role === 'hr_manager' ||
+    role === 'hr_officer' ||
+    iamCode === 'HR_MANAGER' ||
+    iamCode === 'R17' ||
+    iamCode === 'HR_OFFICER' ||
+    iamCode === 'R18';
   const endpoint = canWrite ? '/api/v1/hrm/01/employees?limit=50' : '/api/v1/hrm/01/directory?limit=50';
 
   let initialState: 'loaded' | 'empty' | 'access-denied' | 'service-unavailable' = 'empty';
