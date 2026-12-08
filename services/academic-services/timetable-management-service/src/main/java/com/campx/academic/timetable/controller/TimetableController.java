@@ -313,7 +313,27 @@ public class TimetableController implements HttpHandler {
                     responseCode = 200;
                 }
             }
-            // 0b. CADM-09 PostgreSQL Endpoints (contexts, period-templates, drafts, versions bulk/validate/publish, clone)
+            // 0b. Faculty read-only My Timetable (US-064, US-065) — trusted Gateway X-User-Id only, published only
+            else if (("/faculty/my".equals(path) || "/faculty/my/".equals(path)) && "GET".equalsIgnoreCase(method)) {
+                UserSecurityContext secContext = UserSecurityContext.fromHeaders(
+                        userId, tenantId, exchange.getRequestHeaders().getFirst("X-College-Id"), userRole);
+                Map<String, Object> myData;
+                if (cadm09Ops != null) {
+                    myData = cadm09Ops.getFacultyMyTimetable(secContext);
+                } else {
+                    myData = new LinkedHashMap<>();
+                    myData.put("state", "EMPTY");
+                    myData.put("entries", Collections.emptyList());
+                    myData.put("notice", "Assignments are shown as recorded in the timetable. They are not checked against faculty availability.");
+                    myData.put("readOnly", true);
+                }
+                Map<String, Object> respMap = new LinkedHashMap<>();
+                respMap.put("success", true);
+                respMap.put("data", myData);
+                responseJson = objectMapper.writeValueAsString(respMap);
+                responseCode = 200;
+            }
+            // 0c. CADM-09 PostgreSQL Endpoints (contexts, period-templates, drafts, versions bulk/validate/publish, clone)
             else if (("/contexts".equals(path) || "/contexts/".equals(path)) && "GET".equalsIgnoreCase(method)) {
                 UserSecurityContext secContext = UserSecurityContext.fromHeaders(
                         userId, tenantId, exchange.getRequestHeaders().getFirst("X-College-Id"), userRole);
@@ -591,6 +611,11 @@ public class TimetableController implements HttpHandler {
             }
             // 3. Faculty Timetable View: /faculty/{facultyId}
             else if (path.startsWith("/faculty/")) {
+                if (allowlist.isEnforced() && ("FACULTY".equalsIgnoreCase(userRole.trim()) || "R10".equalsIgnoreCase(userRole.trim()))) {
+                    sendError(exchange, 403, "ACD_TIMETABLE_FORBIDDEN",
+                            "Faculty (R10) may only view their own timetable via /faculty/my", null, fullPath);
+                    return;
+                }
                 String facultyId = path.substring("/faculty/".length());
                 List<TimetableEntry> entries = domainService.getPublishedFacultyTimetable(facultyId, tenantId);
                 responseJson = buildSuccessEnvelope(entries, "Faculty timetable retrieved", traceId);
@@ -909,8 +934,12 @@ public class TimetableController implements HttpHandler {
             return false;
         }
 
-        // Faculty: View assigned timetable (or neutral parked notice on /desk)
-        if ("FACULTY".equals(role)) {
+        // Faculty: View own published timetable via /faculty/my (and /desk)
+        if ("FACULTY".equals(role) || "R10".equals(role)) {
+            if (allowlist.isEnforced()) {
+                return "GET".equalsIgnoreCase(method) &&
+                        ("/faculty/my".equals(path) || "/faculty/my/".equals(path) || "/desk".equals(path) || "/desk/".equals(path));
+            }
             return "GET".equalsIgnoreCase(method) &&
                     (path.startsWith("/faculty/") || path.startsWith("/batch/") || "/".equals(path) || "/desk".equals(path) || "/desk/".equals(path));
         }

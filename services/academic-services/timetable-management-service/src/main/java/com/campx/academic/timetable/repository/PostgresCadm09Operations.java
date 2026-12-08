@@ -950,6 +950,126 @@ public class PostgresCadm09Operations {
     }
 
     // -------------------------------------------------------------------------
+    // 7. Faculty Read-Only My Timetable (US-064, US-065)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Returns published timetable entries assigned to the signed-in Faculty user
+     * (resolved strictly from trusted Gateway X-User-Id via iam.user_profiles -> hrm.employees,
+     * never from client parameters or free-text labels).
+     */
+    public Map<String, Object> getFacultyMyTimetable(UserSecurityContext ctx) {
+        return ctx.executeInTransaction(connectionManager, conn -> {
+            ctx.requireScheduleView(conn);
+            UUID collegeId = ctx.resolveEffectiveCollegeId(conn);
+
+            UUID employeeId = null;
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT e.id AS employee_id " +
+                    "FROM iam.user_profiles up " +
+                    "JOIN hrm.employees e ON e.person_id = up.person_id AND e.tenant_id = up.tenant_id " +
+                    "WHERE up.id = ? AND up.tenant_id = ? AND up.college_id = ? " +
+                    "  AND up.deleted_at IS NULL AND e.deleted_at IS NULL " +
+                    "LIMIT 1")) {
+                ps.setObject(1, ctx.getUserId());
+                ps.setObject(2, ctx.getTenantId());
+                ps.setObject(3, collegeId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        employeeId = (UUID) rs.getObject("employee_id");
+                    }
+                }
+            }
+
+            boolean collegeHasEmployeeAssignments = false;
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT EXISTS (" +
+                    "  SELECT 1 FROM acd.timetable_entries te " +
+                    "  JOIN acd.timetable_versions tv ON tv.id = te.timetable_version_id " +
+                    "  WHERE te.tenant_id = ? AND te.college_id = ? AND te.deleted_at IS NULL " +
+                    "    AND tv.deleted_at IS NULL AND tv.status = 'PUBLISHED' AND te.employee_id IS NOT NULL" +
+                    ")")) {
+                ps.setObject(1, ctx.getTenantId());
+                ps.setObject(2, collegeId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        collegeHasEmployeeAssignments = rs.getBoolean(1);
+                    }
+                }
+            }
+
+            List<Map<String, Object>> entries = new ArrayList<>();
+            if (employeeId != null) {
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT te.id, te.timetable_version_id, t.id AS timetable_id, t.name AS timetable_name, " +
+                        "       tv.version_no, te.day_of_week, te.start_time, te.end_time, te.entry_type, " +
+                        "       te.section_id, cs.section_code, b.name AS batch_name, " +
+                        "       te.subject_id, s.code AS subject_code, s.name AS subject_name, " +
+                        "       te.period_slot_id, ps.slot_code, ps.label AS slot_label " +
+                        "FROM acd.timetable_entries te " +
+                        "JOIN acd.timetable_versions tv ON tv.id = te.timetable_version_id " +
+                        "  AND tv.tenant_id = te.tenant_id AND tv.college_id = te.college_id " +
+                        "JOIN acd.timetables t ON t.id = tv.timetable_id " +
+                        "  AND t.tenant_id = tv.tenant_id AND t.college_id = tv.college_id " +
+                        "LEFT JOIN acd.course_sections cs ON cs.id = te.section_id " +
+                        "LEFT JOIN acd.batches b ON b.id = cs.batch_id " +
+                        "LEFT JOIN acd.subjects s ON s.id = te.subject_id " +
+                        "LEFT JOIN acd.timetable_period_slots ps ON ps.id = te.period_slot_id " +
+                        "WHERE te.tenant_id = ? AND te.college_id = ? AND te.employee_id = ? " +
+                        "  AND te.deleted_at IS NULL AND tv.deleted_at IS NULL AND t.deleted_at IS NULL " +
+                        "  AND tv.status = 'PUBLISHED' AND t.status = 'PUBLISHED' " +
+                        "ORDER BY te.day_of_week, te.start_time")) {
+                    ps.setObject(1, ctx.getTenantId());
+                    ps.setObject(2, collegeId);
+                    ps.setObject(3, employeeId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            Map<String, Object> row = new LinkedHashMap<>();
+                            row.put("id", rs.getObject("id").toString());
+                            row.put("timetableId", rs.getObject("timetable_id").toString());
+                            row.put("timetableName", rs.getString("timetable_name"));
+                            row.put("timetableVersionId", rs.getObject("timetable_version_id").toString());
+                            row.put("versionNo", rs.getInt("version_no"));
+                            row.put("dayOfWeek", rs.getInt("day_of_week"));
+                            row.put("startTime", rs.getTime("start_time").toLocalTime().toString());
+                            row.put("endTime", rs.getTime("end_time").toLocalTime().toString());
+                            row.put("entryType", rs.getString("entry_type"));
+                            row.put("sectionId", rs.getObject("section_id") != null ? rs.getObject("section_id").toString() : null);
+                            row.put("sectionCode", rs.getString("section_code"));
+                            row.put("batchName", rs.getString("batch_name"));
+                            row.put("subjectId", rs.getObject("subject_id") != null ? rs.getObject("subject_id").toString() : null);
+                            row.put("subjectCode", rs.getString("subject_code"));
+                            row.put("subjectName", rs.getString("subject_name"));
+                            row.put("periodSlotId", rs.getObject("period_slot_id") != null ? rs.getObject("period_slot_id").toString() : null);
+                            row.put("slotCode", rs.getString("slot_code"));
+                            row.put("slotLabel", rs.getString("slot_label"));
+                            entries.add(row);
+                        }
+                    }
+                }
+            }
+
+            String state;
+            if (!entries.isEmpty()) {
+                state = "ASSIGNED";
+            } else if (employeeId == null && !collegeHasEmployeeAssignments) {
+                state = "UNAVAILABLE";
+            } else {
+                state = "EMPTY";
+            }
+
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("state", state);
+            out.put("employeeId", employeeId != null ? employeeId.toString() : null);
+            out.put("collegeId", collegeId.toString());
+            out.put("entries", entries);
+            out.put("notice", "Assignments are shown as recorded in the timetable. They are not checked against faculty availability.");
+            out.put("readOnly", true);
+            return out;
+        });
+    }
+
+    // -------------------------------------------------------------------------
     // Helpers: Idempotency, Audit, ACD-07 Check
     // -------------------------------------------------------------------------
 

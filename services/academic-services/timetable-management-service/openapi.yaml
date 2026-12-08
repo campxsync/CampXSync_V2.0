@@ -28,6 +28,13 @@ paths:
         '200': { description: Desk payload (or Faculty neutral notice for R10) }
         '401': { description: Missing or invalid Gateway HMAC / identity headers }
         '403': { description: Role not allowlisted or missing acd09.view* permission }
+  /faculty/my:
+    get:
+      summary: Read-only published timetable entries assigned to the signed-in Faculty (R10) user
+      responses:
+        '200': { description: Faculty own published entries (never drafts or other faculty) }
+        '401': { description: Missing or invalid Gateway HMAC / identity headers }
+        '403': { description: Role not allowlisted or missing acd09.view* permission }
   /contexts:
     get:
       summary: List authorized terms, batches, and college timetables for context selector

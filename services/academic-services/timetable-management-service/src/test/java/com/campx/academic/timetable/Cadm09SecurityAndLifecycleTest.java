@@ -155,6 +155,14 @@ public class Cadm09SecurityAndLifecycleTest {
 
         HttpURLConnection write = request(PORT_ALLOWLIST_R05_R04_R10, "POST", "/api/v1/academics/timetables/drafts", "FACULTY", "{}", null);
         assertEquals(403, write.getResponseCode());
+
+        // US-064 / US-065: Faculty may read /faculty/my, but cannot read another faculty member's /faculty/{id}
+        HttpURLConnection myRead = request(PORT_ALLOWLIST_R05_R04_R10, "GET", "/api/v1/academics/timetables/faculty/my", "FACULTY", null, null);
+        assertEquals(200, myRead.getResponseCode());
+        assertTrue(readBody(myRead).contains("\"readOnly\":true"));
+
+        HttpURLConnection otherFacultyRead = request(PORT_ALLOWLIST_R05_R04_R10, "GET", "/api/v1/academics/timetables/faculty/" + UUID.randomUUID(), "FACULTY", null, null);
+        assertEquals(403, otherFacultyRead.getResponseCode());
     }
 
     @Test

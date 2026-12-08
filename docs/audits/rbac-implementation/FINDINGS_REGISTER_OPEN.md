@@ -1,8 +1,8 @@
 # CampXSync RBAC Open Findings Register
 
 **Status:** ACTIVE  
-**Last Updated:** 2026-11-21  
-**Context:** Captured during Phases 0–4 of Enterprise RBAC (IADM & CADM) implementation in DEV.  
+**Last Updated:** 2026-12-08  
+**Context:** Captured during Phases 0–4 of Enterprise RBAC (IADM & CADM) and CADM-08/CADM-09 implementation in DEV.  
 **IADM Wave companion:** Also see `docs/iadm/FINDINGS.md` (SEC-01 fixed; SEC-02 partial; RBAC-01 platform role_template gap).
 
 ---
@@ -69,10 +69,10 @@
 - **Owner Decision Pointer:** OWNER-DEC-TP-01; `docs/iadm/FINDINGS.md`.
 
 ### FINDING-IADM-SEC-02: HttpContext attribute leakage outside AttendanceController
-- **Impacted Components:** SubjectController (fixed), AnalyticsController (fixed); InstituteAdminController, CollegeAdminController, CourseController, CurriculumController (open).
+- **Impacted Components:** SubjectController (fixed), AnalyticsController (fixed); InstituteAdminController, CollegeAdminController, CourseController, CurriculumController (open in `docs/iadm/FINDINGS.md`).
 - **Description:** JDK HttpServer shares HttpContext attributes across requests. Curriculum stores `tenantId`/`userId` (HIGH).
 - **Severity:** HIGH (Curriculum); MEDIUM (others).
-- **Current State:** Identical-pattern fixes applied to Subject/Analytics; others logged in `docs/iadm/FINDINGS.md`.
+- **Current State:** Checked 2026-12-08: `timetable-management-service` and `attendance-service` have **0** `getHttpContext`/`setAttribute` calls (not affected). For the other controllers named in the register (`CourseController`, `CurriculumController`, `InstituteAdminController`, `CollegeAdminController`), current scan shows 0 `getHttpContext`/`setAttribute` calls; status left unchanged per register (`docs/iadm/FINDINGS.md`).
 - **Owner Decision Pointer:** IADM kickoff Step 0.2.
 
 ### FINDING-ACD01-BULK-01: Course bulk import historically lacked a visible role gate
@@ -86,36 +86,36 @@
 - **Impacted Components:** API Gateway (`GatewayConfig`), ACD-01 bulk paths.
 - **Description:** Before hardening, only the prefix `/api/v1/courses` was registered; `courses/bulk/import` was reachable via longest-prefix match but not explicitly listed. CADM-08 needs a published Gateway contract.
 - **Severity:** MEDIUM (ingress existed via prefix; contract clarity missing).
-- **Current State:** **MITIGATED in DEV** — explicit routes for `/api/v1/courses/bulk/validate` and `/api/v1/courses/bulk/import` (and academics aliases) added in `GatewayConfig`. Reserved rate-limit group name `acd01-bulk` is documented only — limiter not built (carry-over).
-- **Owner Decision Pointer:** Prompt 5; Gateway rate limiter carry-over.
+- **Current State:** **MITIGATED in DEV** — explicit routes for `/api/v1/courses/bulk/validate` and `/api/v1/courses/bulk/import` (and academics aliases) added in `GatewayConfig`. The Gateway rate limiter for the `acd01-bulk` group now exists and is verified (see `docs/reports/GATEWAY_RATE_LIMITER_REPORT.md`).
+- **Owner Decision Pointer:** Prompt 5; `docs/reports/GATEWAY_RATE_LIMITER_REPORT.md`.
 
 ### FINDING-ACD01-BULK-03: College Admin (R04) lacks `acd03.write` while CADM-08 non-prod allowlist includes R04
 - **Impacted Components:** IAM role templates; CADM-08 allowlist R04+R05; ACD-01 bulk gate.
-- **Description:** DEV `iam.role_template_permissions` grants `acd03.write` to ACADEMIC_ADMIN, DEAN (R07), HOD (R08), PRINCIPAL (R05), PROGRAM_COORDINATOR (R09) — **not** COLLEGE_ADMIN (R04) or REGISTRAR (R31). CADM-08 non-prod allowlist is R04+R05. R04 callers will be denied by ACD-01 bulk/create write keys until an owner grant or the CADM-08 adapter uses an allowed writer (e.g. Principal R05).
+- **Description:** DEV `iam.role_template_permissions` grants `acd03.write` to ACADEMIC_ADMIN, DEAN (R07), HOD (R08), PRINCIPAL (R05), PROGRAM_COORDINATOR (R09) — **not** COLLEGE_ADMIN (R04) or REGISTRAR (R31). CADM-08 non-prod allowlist is R04+R05.
 - **Severity:** MEDIUM (blocks R04-as-importer assumption).
-- **Current State:** OPEN / carry-over for CADM-08 adapter design — ACD-01 correctly mirrors course-write keys (nothing broader).
-- **Owner Decision Pointer:** Optional owner preference on R04 course-write vs CADM-08 allowlist.
+- **Current State:** **RESOLVED by owner decision** — Principal (`R05`) is the course-import operator in `CADM-08`; College Admin (`R04`) is not granted course write.
+- **Owner Decision Pointer:** Owner resolution recorded in `CADM08_COURSE_IMPORT_ADAPTER_REPORT.md`.
 
 ### FINDING-CADM09-01: Legacy timetable routes defaulted missing tenant and user headers to TENANT-001 and admin-1
 - **Impacted Components:** Timetable Management (`CADM-09` / `ACD-05`, `TimetableController.java`).
 - **Description:** Step 0 (`US-057`) found that missing `X-Tenant-Id` and `X-User-Id` headers defaulted to `TENANT-001` and `admin-1` when internal HMAC auth was disabled or on legacy routes.
 - **Severity:** HIGH.
-- **Current State:** **RESOLVED in DEV** — `TimetableController.handle()` now refuses missing/empty `X-Tenant-Id` or `X-User-Id` with HTTP `401` (`CADM09_MISSING_IDENTITY`) on every non-operational route; verified by `testMissingIdentityHeadersRefusedOnEveryLegacyRoute_US057` across all 17 legacy routes.
+- **Current State:** **Fixed in DEV, accepted by owner** — `TimetableController.handle()` refuses missing/empty `X-Tenant-Id` or `X-User-Id` with HTTP `401` (`CADM09_MISSING_IDENTITY`) on every non-operational route; verified by `testMissingIdentityHeadersRefusedOnEveryLegacyRoute_US057` across all 17 legacy routes.
 - **Owner Decision Pointer:** `US-057` (`CADM09_RECONCILIATION_REPORT.md`).
 
 ### FINDING-CADM09-02: Gateway-signed identity verifier (`GatewayHmacVerifier`) existed in service but was never called
 - **Impacted Components:** Timetable Management (`CADM-09` / `ACD-05`, `TimetableController.java`, `GatewayHmacVerifier.java`).
 - **Description:** Step 0 (`US-058`) found `GatewayHmacVerifier` was present in `timetable-management-service` but never invoked by `TimetableController`, allowing direct calls to `:8087` to bypass Gateway signature verification.
 - **Severity:** CRITICAL.
-- **Current State:** **RESOLVED in DEV** — `TimetableController.handle()` invokes `hmacVerifier.verify(...)` on every non-operational route before allowlist, rate limiter, or route dispatch; verified by `testHmacVerifierCalledAndRefusesBadOrMissingSignatureOnEveryRoute_US058`.
+- **Current State:** **Fixed in DEV, accepted by owner** — `TimetableController.handle()` invokes `hmacVerifier.verify(...)` on every non-operational route before allowlist, rate limiter, or route dispatch; verified by `testHmacVerifierCalledAndRefusesBadOrMissingSignatureOnEveryRoute_US058`.
 - **Owner Decision Pointer:** `US-058` (`CADM09_RECONCILIATION_REPORT.md`).
 
-### FINDING-CADM09-03: Faculty (R10) still holds `acd09.write.own` in DEV IAM permission data
-- **Impacted Components:** `iam.role_permissions` (DEV), Timetable Management (`FirstReleaseAllowlist.java`, `TimetableController.java`, `UserSecurityContext.java`).
-- **Description:** DEV `iam.role_permissions` grants `FACULTY` (`R10`) the `acd09.write.own` permission key, while `CADM-09` V1 (`US-012`, `US-063`) requires Faculty to see only a neutral parked notice and zero write capability. IAM data was left unchanged per ground rules.
+### FINDING-CADM09-03: Faculty (R10) still held `acd09.write.own` in DEV IAM permission data
+- **Impacted Components:** `iam.role_permissions` & `iam.role_template_permissions` (DEV), Timetable Management (`FirstReleaseAllowlist.java`, `TimetableController.java`, `UserSecurityContext.java`).
+- **Description:** DEV `iam.role_permissions` granted `FACULTY` (`R10`) the `acd09.write.own` permission key, contradicting the RBAC matrix and `CADM-09` read-only Faculty posture.
 - **Severity:** MEDIUM.
-- **Current State:** **MITIGATED IN SERVICE CODE (IAM DATA OPEN)** — `FirstReleaseAllowlist` defaults to `enforced = true` (empty = deny all), and both `TimetableController` and `UserSecurityContext.requireScheduleWrite` / `requirePublishPermission` explicitly deny `FACULTY` / `R10` writes with HTTP `403` even when `FACULTY`/`R10` is allowlisted; verified by `testDefaultAllowlistDeniesEveryoneAndFacultyWritesDeniedInServiceCode_US063`.
-- **Owner Decision Pointer:** `US-063`; owner IAM cleanup decision.
+- **Current State:** **RESOLVED in DEV** — `FirstReleaseAllowlist` defaults to `enforced = true`, `TimetableController` and `UserSecurityContext` deny `FACULTY`/`R10` writes in code (accepted by owner), and migration `20261208110000_cadm09_remove_faculty_write_own.sql` removed `acd09.write.own` from `FACULTY` in `iam.role_template_permissions` (`2372 -> 2371`) and `iam.role_permissions` (`301127 -> 301000`) with before/after SHA-256 hash proof while retaining `acd09.view` and `acd09.view.own`.
+- **Owner Decision Pointer:** `US-063`, `US-068` (`CADM09_FACULTY_VIEW_REPORT.md`).
 
 ### FINDING-CADM09-04: Attendance (ACD-06) directly SQL-joins `acd.timetable_entries`
 - **Impacted Components:** Attendance Service (`ACD-06`, `PostgresAttendanceRepository.java`), `acd.timetable_entries` RLS policy `timetable_entries_acd06_attendance_select`.
@@ -124,9 +124,16 @@
 - **Current State:** **OPEN / MITIGATED BY RESTRICTIVE RLS** — Cross-college negative test confirmed `13` own-college active entries readable and `0` cross-college entries readable. Policy can be removed once `ACD-06` migrates to a published `CADM-09` HTTP read contract.
 - **Owner Decision Pointer:** `US-061` (`CADM09_RECONCILIATION_REPORT.md`).
 
-### FINDING-CADM09-05: API Gateway does not forward `department_id` and `acd.timetable_idempotency_keys` has no retention purge
-- **Impacted Components:** API Gateway (`ReverseProxyHandler.java`), Timetable Management (`acd.timetable_idempotency_keys`).
-- **Description:** (a) Gateway does not forward `department_id`, keeping Head of Department (`R08`) desk (`US-049`) parked; (b) `acd.timetable_idempotency_keys` has no automatic expiry or purge job.
+### FINDING-CADM09-05A: API Gateway does not forward `department_id`
+- **Impacted Components:** API Gateway (`ReverseProxyHandler.java`), Head of Department (`R08`) desk (`US-049`), and other department-scoped modules.
+- **Description:** Platform dependency: API Gateway does not forward `department_id` in trusted headers, keeping the Head of Department (`R08`) timetable desk (`US-049`) and other department-scoped work parked or dependent on service-to-service `CADM-04` lookups.
+- **Severity:** MEDIUM.
+- **Current State:** **OPEN / PLATFORM DEPENDENCY** — `R08` parked by allowlist in `CADM-09`.
+- **Owner Decision Pointer:** `US-049` (`CADM09_RECONCILIATION_REPORT.md`).
+
+### FINDING-CADM09-05B: `acd.timetable_idempotency_keys` has no automatic retention purge
+- **Impacted Components:** Timetable Management (`acd.timetable_idempotency_keys`).
+- **Description:** `acd.timetable_idempotency_keys` stores durable idempotency records without an automatic expiry or purge job.
 - **Severity:** LOW.
-- **Current State:** **OPEN / CARRY-OVER** — `R08` parked by allowlist; idempotency retention policy pending owner decision.
-- **Owner Decision Pointer:** `US-049`, `US-030` (`CADM09_BUILD_DEFAULTS.md`).
+- **Current State:** **OPEN / CARRY-OVER** — Retention policy pending owner confirmation.
+- **Owner Decision Pointer:** `US-030` (`CADM09_BUILD_DEFAULTS.md`).
