@@ -31,6 +31,7 @@ public class TimetableControllerIntegrationTest {
 
     @BeforeClass
     public static void startServer() throws Exception {
+        System.setProperty("campx.internal.auth.enabled", "false");
         domainService = new TimetableDomainService();
         server = new TimetableServer(TEST_PORT, domainService);
         server.start();
@@ -41,6 +42,7 @@ public class TimetableControllerIntegrationTest {
         if (server != null) {
             server.stop();
         }
+        System.clearProperty("campx.internal.auth.enabled");
         CampXLoggerFactory.flush();
     }
 

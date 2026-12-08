@@ -155,6 +155,41 @@ public class UserSecurityContext {
         throw new TimetableForbiddenException("Missing or denied permission: acd05.write");
     }
 
+    /** Publishing a timetable requires {@code acd09.approve} (Principal R05 only in V1). Never accepts {@code adm09.*}. */
+    public void requirePublishPermission(Connection conn) throws SQLException {
+        if (hasPermission(conn, "acd09.approve")) {
+            return;
+        }
+        if (hasPermission(conn, "adm09.approve") || hasPermission(conn, "adm09.manage") || hasPermission(conn, "adm09.write")) {
+            rejectAdm09Bypass("adm09.approve");
+        }
+        throw new TimetableForbiddenException("Missing or denied publish permission: acd09.approve");
+    }
+
+    /** Resolves college_id from trusted context, or falls back to single active college for the tenant in PostgreSQL. */
+    public UUID resolveEffectiveCollegeId(Connection conn) throws SQLException {
+        if (collegeId != null) {
+            return collegeId;
+        }
+        if (tenantId == null) {
+            throw new TimetableForbiddenException("Missing tenant context for college resolution");
+        }
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT id FROM core.colleges WHERE tenant_id = ? AND deleted_at IS NULL LIMIT 2")) {
+            ps.setObject(1, tenantId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new TimetableForbiddenException("No active college found for tenant");
+                }
+                UUID found = (UUID) rs.getObject(1);
+                if (rs.next()) {
+                    throw new TimetableForbiddenException("Multiple colleges exist for tenant; X-College-Id header is required");
+                }
+                return found;
+            }
+        }
+    }
+
     /**
      * Applies the in-transaction least-privilege role switch and claims binding:
      * 1. {@code SET LOCAL ROLE authenticated}
@@ -169,16 +204,17 @@ public class UserSecurityContext {
         }
 
         String safeRole = role != null ? role.trim() : "authenticated";
+        String collegeField = collegeId != null ? ",\"college_id\":\"" + collegeId + "\"" : "";
         String claimsJson;
         if (tenantId != null) {
             claimsJson = String.format(
-                    "{\"sub\":\"%s\",\"role\":\"authenticated\",\"tenant_id\":\"%s\",\"user_role\":\"%s\",\"app_metadata\":{\"tenant_id\":\"%s\"},\"acd_resource_type\":\"TIMETABLE\"}",
-                    userId, tenantId, safeRole, tenantId
+                    "{\"sub\":\"%s\",\"role\":\"authenticated\",\"tenant_id\":\"%s\",\"user_role\":\"%s\"%s,\"app_metadata\":{\"tenant_id\":\"%s\"},\"acd_resource_type\":\"TIMETABLE\"}",
+                    userId, tenantId, safeRole, collegeField, tenantId
             );
         } else {
             claimsJson = String.format(
-                    "{\"sub\":\"%s\",\"role\":\"authenticated\",\"user_role\":\"%s\",\"acd_resource_type\":\"TIMETABLE\"}",
-                    userId, safeRole
+                    "{\"sub\":\"%s\",\"role\":\"authenticated\",\"user_role\":\"%s\"%s,\"acd_resource_type\":\"TIMETABLE\"}",
+                    userId, safeRole, collegeField
             );
         }
 

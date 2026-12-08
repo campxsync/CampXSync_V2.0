@@ -24,8 +24,13 @@ public class TimetableServer {
     private TimetableController controller;
 
     public TimetableServer(int port, TimetableDomainService domainService) {
+        this(port, domainService, null);
+    }
+
+    public TimetableServer(int port, TimetableDomainService domainService, TimetableController controller) {
         this.port = port;
         this.domainService = domainService != null ? domainService : new TimetableDomainService();
+        this.controller = controller;
     }
 
     /**
@@ -41,7 +46,9 @@ public class TimetableServer {
         server = HttpServer.create(new InetSocketAddress(port), 0);
         server.setExecutor(null);
 
-        this.controller = new TimetableController(domainService);
+        if (this.controller == null) {
+            this.controller = new TimetableController(domainService);
+        }
         server.createContext("/api/v1/academics/timetables", controller);
         server.createContext("/api/v1/timetables", controller);
         server.createContext("/v1/timetables", controller);

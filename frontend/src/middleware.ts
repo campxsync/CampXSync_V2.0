@@ -492,6 +492,39 @@ export async function middleware(request: NextRequest) {
       if (isCadm06ReportsPath && !cadm06ReportsOk) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
       }
+      // CADM-09 /college/timetable — V1 allowlisted roles from CAMPX_CADM09_ALLOWLIST only (empty = deny all).
+      const isCadm09TimetablePath =
+        pathname === '/college/timetable' || pathname.startsWith('/college/timetable/');
+      const cadm09AllowlistRaw = (process.env.CAMPX_CADM09_ALLOWLIST || '').trim();
+      const cadm09AllowedCodes = new Set(
+        cadm09AllowlistRaw
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+      );
+      const callerCadm09Code = isCollegeAdminUser
+        ? 'R04'
+        : isPrincipalUser
+          ? 'R05'
+          : isHodUser
+            ? 'R08'
+            : isFacultyUser && rawRole !== 'DEAN'
+              ? 'R10'
+              : rawRole === 'DEAN'
+                ? 'R07'
+                : rawRole === 'PROGRAM_COORDINATOR'
+                  ? 'R09'
+                  : '';
+      const cadm09TimetableOk =
+        isCadm09TimetablePath &&
+        !isInstitutionAdminUser &&
+        !isAuditorUser &&
+        callerCadm09Code !== '' &&
+        (cadm09AllowedCodes.has(callerCadm09Code) ||
+          cadm09AllowedCodes.has(rawRole));
+      if (isCadm09TimetablePath && !cadm09TimetableOk) {
+        return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+      }
       // CADM-07 /college/audit-compliance — V1 allowlisted roles from CAMPX_CADM07_ALLOWLIST only (empty = deny all).
       const isCadm07AuditPath =
         pathname === '/college/audit-compliance' || pathname.startsWith('/college/audit-compliance/');

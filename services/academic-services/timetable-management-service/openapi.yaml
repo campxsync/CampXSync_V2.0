@@ -1,0 +1,139 @@
+openapi: 3.0.3
+info:
+  title: CampXSync CADM-09 Timetable Management Service API
+  version: 2.0.0
+  description: >
+    College-scoped academic timetable management service (CADM-09; legacy registry alias ACD-05)
+    running on port 8087 behind API Gateway (:8080).
+servers:
+  - url: http://localhost:8080/api/v1/academics/timetables
+    description: API Gateway canonical prefix
+  - url: http://localhost:8080/api/v1/timetables
+    description: API Gateway alias prefix
+paths:
+  /actuator/health:
+    get:
+      summary: Service health probe
+      responses:
+        '200': { description: Service UP }
+  /metrics:
+    get:
+      summary: Prometheus metrics
+      responses:
+        '200': { description: Prometheus text metrics }
+  /desk:
+    get:
+      summary: Load college timetable desk context, active version entries, templates, and role posture
+      responses:
+        '200': { description: Desk payload (or Faculty neutral notice for R10) }
+        '401': { description: Missing or invalid Gateway HMAC / identity headers }
+        '403': { description: Role not allowlisted or missing acd09.view* permission }
+  /contexts:
+    get:
+      summary: List authorized terms, batches, and college timetables for context selector
+      responses:
+        '200': { description: Authorized contexts list }
+  /period-templates:
+    get:
+      summary: List college-owned period/slot templates
+      responses:
+        '200': { description: Period templates and slots }
+    post:
+      summary: Create a period/slot template (Principal R05 only)
+      responses:
+        '201': { description: Created period template }
+  /period-templates/{id}:
+    put:
+      summary: Update a period/slot template (optimistic concurrency via rowVersion; affects future drafts only)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Updated template }
+        '409': { description: Stale rowVersion conflict }
+  /drafts:
+    post:
+      summary: Create a new persisted timetable draft and initial v1 DRAFT version (Principal R05 only)
+      parameters:
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string } }
+      responses:
+        '201': { description: Created draft and version }
+  /drafts/{id}:
+    delete:
+      summary: Soft-delete a DRAFT timetable (never PUBLISHED or SUPERSEDED)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: rowVersion, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200': { description: Draft deleted }
+        '409': { description: Immutable version or stale rowVersion }
+  /entries:
+    get:
+      summary: List entries for a timetableVersionId
+      parameters:
+        - { name: timetableVersionId, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Array of timetable entries }
+    post:
+      summary: Add a single entry to a draft version (Principal R05 only)
+      responses:
+        '201': { description: Entry added }
+  /entries/{slotId}:
+    put:
+      summary: Update a draft entry
+      parameters:
+        - { name: slotId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Entry updated }
+    delete:
+      summary: Soft-delete a draft entry
+      parameters:
+        - { name: slotId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Entry deleted }
+  /versions/{versionId}/entries/bulk:
+    post:
+      summary: Atomic all-or-nothing bulk-add of draft entries with measured row limit and Idempotency-Key
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string } }
+      responses:
+        '200': { description: All entries committed }
+        '409': { description: Stale version or idempotency payload mismatch }
+        '422': { description: Per-entry validation errors (0 rows committed) }
+        '429': { description: Gateway timetable-bulk rate limit exceeded }
+  /versions/{versionId}/validate:
+    post:
+      summary: Run 5-state truthful validation (batch overlap, ACD-07 calendar, faculty/room/subject-period NOT_CHECKED)
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Validation summary }
+  /versions/{versionId}/publish:
+    post:
+      summary: Publish a draft/validated version (Principal R05 only; requires confirm=true; supersedes prior PUBLISHED)
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string } }
+      responses:
+        '200': { description: Published version }
+        '403': { description: Missing acd09.approve publish permission }
+        '409': { description: Immutable or stale rowVersion }
+  /{id}/versions:
+    get:
+      summary: List version history (DRAFT, VALIDATED, PUBLISHED, SUPERSEDED) for a timetable
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Version history }
+  /{id}/clone:
+    post:
+      summary: Clone current PUBLISHED version into a new immutable-safe DRAFT version
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Cloned new DRAFT version }
+  /my:
+    get:
+      summary: Student published timetable read (HELD in V1 pending Student-module HTTP contract)
+      responses:
+        '200': { description: Student published timetable }

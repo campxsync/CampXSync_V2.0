@@ -50,6 +50,7 @@ public class MyTimetableSecurityTest {
 
     @BeforeClass
     public static void startServer() throws Exception {
+        System.setProperty("campx.internal.auth.enabled", "false");
         membership = new FakeStudentBatchMembershipPort();
         domain = new TimetableDomainService(new InMemoryTimetableRepository(), membership);
         server = new TimetableServer(TEST_PORT, domain);
@@ -61,6 +62,7 @@ public class MyTimetableSecurityTest {
         if (server != null) {
             server.stop();
         }
+        System.clearProperty("campx.internal.auth.enabled");
         CampXLoggerFactory.flush();
     }
 

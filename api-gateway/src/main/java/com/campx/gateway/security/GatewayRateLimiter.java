@@ -48,9 +48,10 @@ public final class GatewayRateLimiter {
     public static final String GROUP_CADM08_IMPORT = "cadm08-import";
     public static final String GROUP_CADM08_EXPORT = "cadm08-export";
     public static final String GROUP_CADM08_CONNECTION_TEST = "cadm08-connection-test";
+    public static final String GROUP_TIMETABLE_BULK = "timetable-bulk";
 
     private static final String[] DATA_MOVEMENT_GROUPS = {
-            GROUP_ACD01_BULK, GROUP_CADM08_IMPORT, GROUP_CADM08_EXPORT, GROUP_CADM08_CONNECTION_TEST
+            GROUP_ACD01_BULK, GROUP_CADM08_IMPORT, GROUP_CADM08_EXPORT, GROUP_CADM08_CONNECTION_TEST, GROUP_TIMETABLE_BULK
     };
 
     private final boolean enabled;
@@ -119,6 +120,8 @@ public final class GatewayRateLimiter {
                 GROUP_CADM08_EXPORT, 10, 3, windowMs));
         groups.put(GROUP_CADM08_CONNECTION_TEST, readDataMovementGroup(
                 GROUP_CADM08_CONNECTION_TEST, 20, 5, windowMs));
+        groups.put(GROUP_TIMETABLE_BULK, readDataMovementGroup(
+                GROUP_TIMETABLE_BULK, 10, 3, windowMs));
 
         return new Settings(enabled, windowMs, defaultLimit, idleTtlMs, maxKeys, groups);
     }
@@ -185,6 +188,10 @@ public final class GatewayRateLimiter {
         if (path.equals("/api/v1/cadm/08/connector/test")
                 || path.startsWith("/api/v1/cadm/08/connector/test/")) {
             return GROUP_CADM08_CONNECTION_TEST;
+        }
+        if ((path.startsWith("/api/v1/timetables/") || path.startsWith("/api/v1/academics/timetables/"))
+                && path.contains("/entries/bulk")) {
+            return GROUP_TIMETABLE_BULK;
         }
         if (path.startsWith("/api/v1/cadm/01")) {
             return "cadm01";

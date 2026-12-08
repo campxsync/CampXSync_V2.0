@@ -1,4 +1,4 @@
-﻿# scripts/dev/start_stack.ps1
+# scripts/dev/start_stack.ps1
 $ErrorActionPreference = "Stop"
 
 $baseDir = "D:\CampXSync\CampXSync_V2.0"
@@ -42,6 +42,14 @@ if (-not $env:CAMPX_CADM07_TEST_FIXTURE) {
 # Service/production defaults remain empty allowlist and historySave=false when these envs are unset outside start_stack.
 if (-not $env:CAMPX_CADM08_ALLOWLIST) {
     $env:CAMPX_CADM08_ALLOWLIST = "R04,R05"
+}
+# CADM-09 non-prod allowlist (R05 Principal writer/publisher, R04 College Admin view-only, R10 Faculty neutral notice).
+# Service/production code default remains empty allowlist (deny all).
+if (-not $env:CAMPX_CADM09_ALLOWLIST) {
+    $env:CAMPX_CADM09_ALLOWLIST = "R04,R05,R10,COLLEGE_ADMIN,PRINCIPAL,FACULTY"
+}
+if (-not $env:CAMPX_CADM09_ALLOWLIST_ENFORCED) {
+    $env:CAMPX_CADM09_ALLOWLIST_ENFORCED = "true"
 }
 if (-not $env:CAMPX_CADM08_TEST_FIXTURE) {
     $env:CAMPX_CADM08_TEST_FIXTURE = "true"

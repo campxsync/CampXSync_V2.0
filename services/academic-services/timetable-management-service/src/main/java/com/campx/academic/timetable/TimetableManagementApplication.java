@@ -1,5 +1,6 @@
 package com.campx.academic.timetable;
 
+import com.campx.academic.timetable.security.FirstReleaseAllowlist;
 import com.campx.academic.timetable.server.TimetableServer;
 import com.campx.academic.timetable.service.TimetableDomainService;
 import com.campx.logger.CampXLogger;
@@ -17,11 +18,17 @@ public class TimetableManagementApplication {
         int port = DEFAULT_PORT;
         String envPort = System.getenv("PORT");
         if (envPort != null && !envPort.isEmpty()) {
-            try {
+            if (System.getProperty(FirstReleaseAllowlist.PROP_ENFORCED) == null) {
+            System.setProperty(FirstReleaseAllowlist.PROP_ENFORCED, "true");
+        }
+        try {
                 port = Integer.parseInt(envPort);
             } catch (NumberFormatException ignored) {}
         }
 
+        if (System.getProperty(FirstReleaseAllowlist.PROP_ENFORCED) == null) {
+            System.setProperty(FirstReleaseAllowlist.PROP_ENFORCED, "true");
+        }
         try {
             TimetableDomainService domainService = new TimetableDomainService();
             TimetableServer server = new TimetableServer(port, domainService);

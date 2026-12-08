@@ -57,7 +57,12 @@ interface Props {
   subjects: Subject[];
   faculty: Faculty[];
   sections: Section[];
-  /** G-R04-01: schedule write for R05/R08/R04; false = view-only. */
+  timetables?: any[];
+  terms?: any[];
+  batches?: any[];
+  periodTemplates?: any[];
+  serviceUnavailable?: boolean;
+  /** CADM-09 V1: R05 Principal write/publish; R04 view-only. */
   canWriteSlots?: boolean;
 }
 
@@ -71,15 +76,32 @@ const DAYS = [
 ];
 
 export function TimetableGrid({
+  timetableId,
   timetableVersionId,
   entries,
   subjects,
   faculty,
   sections,
+  timetables = [],
+  terms = [],
+  batches = [],
+  periodTemplates = [],
+  serviceUnavailable = false,
   canWriteSlots = true,
 }: Props) {
   const router = useRouter();
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showDraftModal, setShowDraftModal] = useState(false);
+  const [draftName, setDraftName] = useState('');
+  const [draftTermId, setDraftTermId] = useState(terms[0]?.id || '');
+  const [draftBatchId, setDraftBatchId] = useState(batches[0]?.id || '');
+  const [selectedTimetableId, setSelectedTimetableId] = useState(
+    timetables.length === 1 ? timetables[0]?.id : timetableId || ''
+  );
+  const [validationResult, setValidationResult] = useState<any>(null);
+  const [versionsList, setVersionsList] = useState<any[]>([]);
+  const [publishConfirm, setPublishConfirm] = useState(false);
+  const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<number | 'ALL'>('ALL');
   const [viewMode, setViewMode] = useState<'GRID' | 'LIST'>('GRID');
 
@@ -388,14 +410,267 @@ export function TimetableGrid({
         </Card>
       )}
 
+      {/* CADM-09 Truthful Parked Notices (US-024) & Context Selector (US-020) */}
+      <div className="mb-4 space-y-2">
+        <div className="flex flex-wrap gap-2 text-xs">
+          <span
+            className="rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-700"
+            data-testid="faculty-not-checked-notice"
+          >
+            Faculty availability has not been checked.
+          </span>
+          <span
+            className="rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-700"
+            data-testid="room-not-checked-notice"
+          >
+            Room availability has not been checked.
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-cx-line bg-white p-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-medium text-cx-text">Context:</span>
+            {timetables.length > 1 ? (
+              <select
+                value={selectedTimetableId}
+                onChange={(e) => setSelectedTimetableId(e.target.value)}
+                className="rounded border border-cx-line px-2 py-1 text-xs"
+                data-testid="timetable-context-selector"
+              >
+                <option value="">Select a timetable context to continue</option>
+                {timetables.map((tt: any) => (
+                  <option key={tt.id} value={tt.id}>
+                    {tt.name} ({tt.status})
+                  </option>
+                ))}
+              </select>
+            ) : timetables.length === 1 ? (
+              <span className="font-semibold text-cx-text" data-testid="timetable-context-selected">
+                {timetables[0].name} ({timetables[0].status})
+              </span>
+            ) : (
+              <span className="text-cx-muted" data-testid="timetable-context-empty">
+                No timetable has been created for this period yet.
+              </span>
+            )}
+          </div>
+
+          {canWriteSlots && !serviceUnavailable && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="primary"
+                onClick={() => setShowDraftModal((v) => !v)}
+                data-testid="create-draft-button"
+              >
+                Create Draft
+              </Button>
+              {timetableVersionId && (
+                <>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    data-testid="validate-draft-button"
+                    onClick={async () => {
+                      const res = await fetch('/api/college/timetable/actions', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'validateVersion', versionId: timetableVersionId }),
+                      });
+                      const json = await res.json();
+                      setValidationResult(json?.data || json);
+                      setActionMessage('Validation completed.');
+                    }}
+                  >
+                    Validate
+                  </Button>
+                  <label className="flex items-center gap-1 text-xs text-cx-muted">
+                    <input
+                      type="checkbox"
+                      checked={publishConfirm}
+                      onChange={(e) => setPublishConfirm(e.target.checked)}
+                      data-testid="publish-confirm-checkbox"
+                    />
+                    Confirm publish
+                  </label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={!publishConfirm}
+                    data-testid="publish-version-button"
+                    onClick={async () => {
+                      const res = await fetch('/api/college/timetable/actions', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          action: 'publishVersion',
+                          versionId: timetableVersionId,
+                          confirm: publishConfirm,
+                        }),
+                      });
+                      const json = await res.json();
+                      setActionMessage(res.ok ? 'Timetable published.' : json?.error || 'Publish failed.');
+                      router.refresh();
+                    }}
+                  >
+                    Publish
+                  </Button>
+                </>
+              )}
+              {(selectedTimetableId || timetableId) && (
+                <>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    data-testid="version-history-button"
+                    onClick={async () => {
+                      const id = selectedTimetableId || timetableId;
+                      const res = await fetch(`/api/college/timetable/actions?view=versions&id=${encodeURIComponent(id || '')}`);
+                      const json = await res.json();
+                      setVersionsList(Array.isArray(json?.data) ? json.data : []);
+                    }}
+                  >
+                    Versions
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    data-testid="clone-published-button"
+                    onClick={async () => {
+                      const id = selectedTimetableId || timetableId;
+                      const res = await fetch('/api/college/timetable/actions', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'cloneTimetable', timetableId: id }),
+                      });
+                      const json = await res.json();
+                      setActionMessage(res.ok ? 'Cloned to new draft.' : json?.error || 'Clone failed.');
+                      router.refresh();
+                    }}
+                  >
+                    Clone Published
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+
+        {showDraftModal && canWriteSlots && (
+          <div className="rounded-md border border-cx-line bg-white p-3 text-xs space-y-2" data-testid="create-draft-panel">
+            <div className="font-semibold">Create New Timetable Draft</div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <Input
+                placeholder="Draft name"
+                value={draftName}
+                onChange={(e) => setDraftName(e.target.value)}
+                data-testid="draft-name-input"
+              />
+              <select
+                value={draftTermId}
+                onChange={(e) => setDraftTermId(e.target.value)}
+                className="rounded border border-cx-line px-2 py-1"
+                data-testid="draft-term-select"
+              >
+                <option value="">Select Term</option>
+                {terms.map((t: any) => (
+                  <option key={t.id} value={t.id}>{t.name || t.code}</option>
+                ))}
+              </select>
+              <select
+                value={draftBatchId}
+                onChange={(e) => setDraftBatchId(e.target.value)}
+                className="rounded border border-cx-line px-2 py-1"
+                data-testid="draft-batch-select"
+              >
+                <option value="">All / Optional Batch</option>
+                {batches.map((b: any) => (
+                  <option key={b.id} value={b.id}>{b.name || b.code}</option>
+                ))}
+              </select>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="primary"
+                data-testid="submit-create-draft-button"
+                onClick={async () => {
+                  const res = await fetch('/api/college/timetable/actions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      action: 'createDraft',
+                      name: draftName,
+                      termId: draftTermId,
+                      batchId: draftBatchId || null,
+                    }),
+                  });
+                  const json = await res.json();
+                  setActionMessage(res.ok ? 'Draft created.' : json?.error || 'Draft creation failed.');
+                  setShowDraftModal(false);
+                  router.refresh();
+                }}
+              >
+                Save Draft
+              </Button>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setShowDraftModal(false)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {actionMessage && (
+          <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800" data-testid="timetable-action-message">
+            {actionMessage}
+          </div>
+        )}
+
+        {validationResult?.checks && (
+          <div className="rounded border border-slate-200 bg-white p-3 text-xs space-y-1" data-testid="validation-summary-panel">
+            <div className="font-semibold">Validation Checks</div>
+            {validationResult.checks.map((c: any) => (
+              <div key={c.code} className="flex justify-between">
+                <span>{c.code}: {c.message}</span>
+                <Badge variant="outline">{c.status}</Badge>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {versionsList.length > 0 && (
+          <div className="rounded border border-slate-200 bg-white p-3 text-xs space-y-1" data-testid="version-history-panel">
+            <div className="font-semibold">Version History</div>
+            {versionsList.map((v: any) => (
+              <div key={v.id} className="flex justify-between">
+                <span>v{v.versionNo} — {v.changeNote || 'Version'}</span>
+                <Badge variant="outline">{v.status}</Badge>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Content Rendering: Empty State vs Grid vs List */}
       {entries.length === 0 ? (
         <EmptyState
           icon={CalendarIcon}
-          title="No Timetable Slots Scheduled"
-          description="Create recurring timetable slots to organize faculty teaching schedules and enable attendance tracking."
+          title={timetableVersionId ? 'This draft has no timetable entries yet.' : 'No timetable has been created for this period yet.'}
+          description={
+            timetableVersionId
+              ? 'Add entries or bulk-add slots to this draft.'
+              : canWriteSlots
+                ? 'Use Create Draft to start a new timetable for the selected period.'
+                : 'No published timetable is available for this period.'
+          }
           action={
-            timetableVersionId && subjects.length > 0 && faculty.length > 0
+            canWriteSlots && timetableVersionId && subjects.length > 0 && faculty.length > 0
               ? {
                   label: 'Schedule First Class Slot',
                   onClick: () => setShowAddModal(true),

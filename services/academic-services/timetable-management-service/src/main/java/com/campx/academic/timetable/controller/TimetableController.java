@@ -4,6 +4,10 @@ import com.campx.academic.timetable.exception.*;
 import com.campx.academic.timetable.model.*;
 import com.campx.academic.timetable.model.ErrorResponse;
 import com.campx.academic.timetable.model.TimetableModels.*;
+import com.campx.academic.timetable.config.DatabaseConnectionManager;
+import com.campx.academic.timetable.repository.PostgresCadm09Operations;
+import com.campx.academic.timetable.security.FirstReleaseAllowlist;
+import com.campx.academic.timetable.security.GatewayHmacVerifier;
 import com.campx.academic.timetable.security.UserSecurityContext;
 import com.campx.academic.timetable.service.MetricsCollector;
 import com.campx.academic.timetable.service.RateLimiter;
@@ -37,6 +41,9 @@ public class TimetableController implements HttpHandler {
 
     private final TimetableDomainService domainService;
     private final RateLimiter rateLimiter;
+    private final FirstReleaseAllowlist allowlist;
+    private final GatewayHmacVerifier hmacVerifier;
+    private final PostgresCadm09Operations cadm09Ops;
     private final MetricsCollector metricsCollector = MetricsCollector.getInstance();
     private final ObjectMapper objectMapper = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
@@ -47,8 +54,18 @@ public class TimetableController implements HttpHandler {
     }
 
     public TimetableController(TimetableDomainService domainService, RateLimiter rateLimiter) {
+        this(domainService, rateLimiter, new FirstReleaseAllowlist(), new GatewayHmacVerifier(),
+                new PostgresCadm09Operations(DatabaseConnectionManager.getInstance()));
+    }
+
+    public TimetableController(TimetableDomainService domainService, RateLimiter rateLimiter,
+                               FirstReleaseAllowlist allowlist, GatewayHmacVerifier hmacVerifier,
+                               PostgresCadm09Operations cadm09Ops) {
         this.domainService = domainService;
         this.rateLimiter = rateLimiter != null ? rateLimiter : new RateLimiter();
+        this.allowlist = allowlist != null ? allowlist : new FirstReleaseAllowlist();
+        this.hmacVerifier = hmacVerifier != null ? hmacVerifier : new GatewayHmacVerifier();
+        this.cadm09Ops = cadm09Ops;
     }
 
     public RateLimiter getRateLimiter() {
@@ -152,6 +169,37 @@ public class TimetableController implements HttpHandler {
             }
             LogContext.setUserRole(userRole);
 
+            String requestBody = readBody(exchange);
+            byte[] bodyBytes = requestBody.getBytes(StandardCharsets.UTF_8);
+
+            // Gateway HMAC verification (when internal auth is enabled)
+            GatewayHmacVerifier.VerificationResult hmacResult = hmacVerifier.verify(exchange, method, fullPath, bodyBytes);
+            if (!hmacResult.isSuccess()) {
+                finalOutcome = "UNAUTHORIZED";
+                finalResponseCode = hmacResult.getStatus();
+                sendError(exchange, hmacResult.getStatus(), hmacResult.getErrorCode(), hmacResult.getMessage(), null, fullPath);
+                return;
+            }
+            if (hmacVerifier.isAuthEnabled()) {
+                tenantId = hmacResult.getTenantId();
+                userId = hmacResult.getUserId();
+                userRole = hmacResult.getUserRole();
+                currentTenantId = tenantId;
+                currentUserId = userId;
+                LogContext.setTenantId(tenantId);
+                LogContext.setUserId(userId);
+                LogContext.setUserRole(userRole);
+            }
+
+            // CADM-09 empty-by-default allowlist guard (in front of acd09.* IAM grants)
+            if (!allowlist.isAllowed(userRole)) {
+                finalOutcome = "FORBIDDEN";
+                finalResponseCode = 403;
+                sendError(exchange, 403, "CADM09_ROLE_NOT_ALLOWLISTED",
+                        "Role '" + userRole + "' is not allowlisted for CADM-09 Timetable Management", null, fullPath);
+                return;
+            }
+
             // Rate Limiter Check (Story 57)
             RateLimiter.RateLimitResult rateCheck = rateLimiter.tryAcquire(tenantId + ":" + userId);
             exchange.getResponseHeaders().set("X-RateLimit-Limit", String.valueOf(rateCheck.getLimit()));
@@ -188,11 +236,16 @@ public class TimetableController implements HttpHandler {
                 }
             }
 
-            String requestBody = readBody(exchange);
             String responseJson;
             int responseCode = 200;
 
             // RBAC Enforcement Matrix (Story 47-50)
+            if (allowlist.isEnforced() && "COLLEGE_ADMIN".equalsIgnoreCase(userRole.trim())
+                    && !"GET".equalsIgnoreCase(method)) {
+                sendError(exchange, 403, "ACD_TIMETABLE_FORBIDDEN",
+                        "College Admin (R04) is view-only for timetable operations", null, fullPath);
+                return;
+            }
             if (!isAuthorized(method, path, userRole, requestBody)) {
                 sendError(exchange, 403, "ACD_TIMETABLE_FORBIDDEN",
                         "Role '" + userRole + "' is not authorized for " + method + " " + fullPath, null, fullPath);
@@ -213,12 +266,145 @@ public class TimetableController implements HttpHandler {
                     sendError(exchange, 405, "ACD_TIMETABLE_METHOD_NOT_ALLOWED", "Method not allowed", null, fullPath);
                     return;
                 }
-                String collegeId = exchange.getRequestHeaders().getFirst("X-College-Id");
-                UserSecurityContext secContext = UserSecurityContext.fromHeaders(userId, tenantId, collegeId, userRole);
-                Map<String, Object> desk = domainService.loadCollegeDeskRelational(secContext);
+                if ("FACULTY".equalsIgnoreCase(userRole.trim())) {
+                    Map<String, Object> facultyDesk = new LinkedHashMap<>();
+                    facultyDesk.put("rolePosture", "FACULTY_PARKED");
+                    facultyDesk.put("notice", "Faculty timetable view is not available in this release");
+                    facultyDesk.put("entries", Collections.emptyList());
+                    facultyDesk.put("timetables", Collections.emptyList());
+                    Map<String, Object> respMap = new LinkedHashMap<>();
+                    respMap.put("success", true);
+                    respMap.put("data", facultyDesk);
+                    responseJson = objectMapper.writeValueAsString(respMap);
+                    responseCode = 200;
+                } else {
+                    String collegeId = exchange.getRequestHeaders().getFirst("X-College-Id");
+                    UserSecurityContext secContext = UserSecurityContext.fromHeaders(userId, tenantId, collegeId, userRole);
+                    Map<String, Object> desk = domainService.loadCollegeDeskRelational(secContext);
+                    if (cadm09Ops != null) {
+                        try {
+                            Map<String, Object> ctxData = cadm09Ops.listAuthorizedContexts(secContext);
+                            desk.put("timetables", ctxData.get("timetables"));
+                            desk.put("terms", ctxData.get("terms"));
+                            desk.put("batches", ctxData.get("batches"));
+                            desk.put("periodTemplates", cadm09Ops.listPeriodTemplates(secContext));
+                        } catch (Exception ignored) {
+                            // Keep desk resilient if optional metadata query fails in mock tests
+                        }
+                    }
+                    Map<String, Object> respMap = new LinkedHashMap<>();
+                    respMap.put("success", true);
+                    respMap.put("data", desk);
+                    responseJson = objectMapper.writeValueAsString(respMap);
+                    responseCode = 200;
+                }
+            }
+            // 0b. CADM-09 PostgreSQL Endpoints (contexts, period-templates, drafts, versions bulk/validate/publish, clone)
+            else if (("/contexts".equals(path) || "/contexts/".equals(path)) && "GET".equalsIgnoreCase(method)) {
+                UserSecurityContext secContext = UserSecurityContext.fromHeaders(
+                        userId, tenantId, exchange.getRequestHeaders().getFirst("X-College-Id"), userRole);
                 Map<String, Object> respMap = new LinkedHashMap<>();
                 respMap.put("success", true);
-                respMap.put("data", desk);
+                respMap.put("data", cadm09Ops.listAuthorizedContexts(secContext));
+                responseJson = objectMapper.writeValueAsString(respMap);
+                responseCode = 200;
+            } else if ("/period-templates".equals(path) || "/period-templates/".equals(path)) {
+                UserSecurityContext secContext = UserSecurityContext.fromHeaders(
+                        userId, tenantId, exchange.getRequestHeaders().getFirst("X-College-Id"), userRole);
+                if ("GET".equalsIgnoreCase(method)) {
+                    Map<String, Object> respMap = new LinkedHashMap<>();
+                    respMap.put("success", true);
+                    respMap.put("data", cadm09Ops.listPeriodTemplates(secContext));
+                    responseJson = objectMapper.writeValueAsString(respMap);
+                    responseCode = 200;
+                } else if ("POST".equalsIgnoreCase(method)) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> bodyMap = objectMapper.readValue(requestBody, Map.class);
+                    String tplName = bodyMap.get("name") != null ? String.valueOf(bodyMap.get("name")) : null;
+                    @SuppressWarnings("unchecked")
+                    List<Map<String, Object>> slots = (List<Map<String, Object>>) bodyMap.get("slots");
+                    Map<String, Object> created = cadm09Ops.createPeriodTemplate(secContext, tplName, slots);
+                    responseJson = objectMapper.writeValueAsString(Collections.singletonMap("data", created));
+                    responseCode = 201;
+                } else {
+                    sendError(exchange, 405, "ACD_TIMETABLE_METHOD_NOT_ALLOWED", "Method not allowed", null, fullPath);
+                    return;
+                }
+            } else if (path.startsWith("/period-templates/") && "PUT".equalsIgnoreCase(method)) {
+                UserSecurityContext secContext = UserSecurityContext.fromHeaders(
+                        userId, tenantId, exchange.getRequestHeaders().getFirst("X-College-Id"), userRole);
+                UUID tplId = UUID.fromString(path.substring("/period-templates/".length()).replaceAll("/$", ""));
+                @SuppressWarnings("unchecked")
+                Map<String, Object> bodyMap = objectMapper.readValue(requestBody, Map.class);
+                String tplName = bodyMap.get("name") != null ? String.valueOf(bodyMap.get("name")) : null;
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> slots = (List<Map<String, Object>>) bodyMap.get("slots");
+                int rowVer = bodyMap.get("rowVersion") instanceof Number ? ((Number) bodyMap.get("rowVersion")).intValue() : 1;
+                Map<String, Object> updated = cadm09Ops.updatePeriodTemplate(secContext, tplId, tplName, slots, rowVer);
+                responseJson = objectMapper.writeValueAsString(Collections.singletonMap("data", updated));
+                responseCode = 200;
+            } else if (("/drafts".equals(path) || "/drafts/".equals(path)) && "POST".equalsIgnoreCase(method)) {
+                UserSecurityContext secContext = UserSecurityContext.fromHeaders(
+                        userId, tenantId, exchange.getRequestHeaders().getFirst("X-College-Id"), userRole);
+                @SuppressWarnings("unchecked")
+                Map<String, Object> bodyMap = objectMapper.readValue(requestBody, Map.class);
+                UUID termId = bodyMap.get("termId") != null ? UUID.fromString(String.valueOf(bodyMap.get("termId"))) : null;
+                UUID batchId = bodyMap.get("batchId") != null && !String.valueOf(bodyMap.get("batchId")).isEmpty()
+                        ? UUID.fromString(String.valueOf(bodyMap.get("batchId"))) : null;
+                UUID tplId = bodyMap.get("periodTemplateId") != null && !String.valueOf(bodyMap.get("periodTemplateId")).isEmpty()
+                        ? UUID.fromString(String.valueOf(bodyMap.get("periodTemplateId"))) : null;
+                String draftName = bodyMap.get("name") != null ? String.valueOf(bodyMap.get("name")) : null;
+                String reqHash = com.campx.logger.security.GatewayHmacProtocol.sha256Hex(bodyBytes);
+                Map<String, Object> created = cadm09Ops.createDraft(secContext, termId, batchId, draftName, tplId, idempotencyKey, reqHash);
+                Map<String, Object> respMap = new LinkedHashMap<>();
+                respMap.put("success", true);
+                respMap.put("data", created);
+                responseJson = objectMapper.writeValueAsString(respMap);
+                responseCode = 201;
+            } else if (path.startsWith("/drafts/") && "DELETE".equalsIgnoreCase(method)) {
+                UserSecurityContext secContext = UserSecurityContext.fromHeaders(
+                        userId, tenantId, exchange.getRequestHeaders().getFirst("X-College-Id"), userRole);
+                UUID ttId = UUID.fromString(path.substring("/drafts/".length()).replaceAll("/$", ""));
+                Map<String, String> q = parseQuery(exchange.getRequestURI().getQuery());
+                Integer expectedRv = q.get("rowVersion") != null ? Integer.valueOf(q.get("rowVersion")) : null;
+                responseJson = objectMapper.writeValueAsString(cadm09Ops.deleteDraft(secContext, ttId, expectedRv));
+                responseCode = 200;
+            } else if (path.matches("^/versions/[^/]+/entries/bulk/?$") && "POST".equalsIgnoreCase(method)) {
+                UserSecurityContext secContext = UserSecurityContext.fromHeaders(
+                        userId, tenantId, exchange.getRequestHeaders().getFirst("X-College-Id"), userRole);
+                UUID verId = UUID.fromString(path.replaceAll("^/versions/([^/]+)/entries/bulk/?$", "$1"));
+                @SuppressWarnings("unchecked")
+                Map<String, Object> bodyMap = objectMapper.readValue(requestBody, Map.class);
+                Integer expectedRv = bodyMap.get("expectedRowVersion") instanceof Number ? ((Number) bodyMap.get("expectedRowVersion")).intValue() : null;
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> items = (List<Map<String, Object>>) bodyMap.get("entries");
+                String reqHash = com.campx.logger.security.GatewayHmacProtocol.sha256Hex(bodyBytes);
+                Map<String, Object> bulkRes = cadm09Ops.bulkAddEntries(secContext, verId, expectedRv, items, idempotencyKey, reqHash);
+                responseJson = objectMapper.writeValueAsString(bulkRes);
+                responseCode = Boolean.TRUE.equals(bulkRes.get("success")) ? 200 : 422;
+            } else if (path.matches("^/versions/[^/]+/validate/?$") && "POST".equalsIgnoreCase(method)) {
+                UserSecurityContext secContext = UserSecurityContext.fromHeaders(
+                        userId, tenantId, exchange.getRequestHeaders().getFirst("X-College-Id"), userRole);
+                UUID verId = UUID.fromString(path.replaceAll("^/versions/([^/]+)/validate/?$", "$1"));
+                Map<String, Object> valRes = cadm09Ops.validateVersion(secContext, verId);
+                Map<String, Object> respMap = new LinkedHashMap<>();
+                respMap.put("success", true);
+                respMap.put("data", valRes);
+                responseJson = objectMapper.writeValueAsString(respMap);
+                responseCode = 200;
+            } else if (path.matches("^/versions/[^/]+/publish/?$") && "POST".equalsIgnoreCase(method)) {
+                UserSecurityContext secContext = UserSecurityContext.fromHeaders(
+                        userId, tenantId, exchange.getRequestHeaders().getFirst("X-College-Id"), userRole);
+                UUID verId = UUID.fromString(path.replaceAll("^/versions/([^/]+)/publish/?$", "$1"));
+                @SuppressWarnings("unchecked")
+                Map<String, Object> bodyMap = requestBody.trim().isEmpty() ? Collections.emptyMap() : objectMapper.readValue(requestBody, Map.class);
+                boolean confirm = Boolean.TRUE.equals(bodyMap.get("confirm"));
+                Integer expectedRv = bodyMap.get("expectedRowVersion") instanceof Number ? ((Number) bodyMap.get("expectedRowVersion")).intValue() : null;
+                String reqHash = com.campx.logger.security.GatewayHmacProtocol.sha256Hex(bodyBytes);
+                Map<String, Object> pubRes = cadm09Ops.publishVersion(secContext, verId, expectedRv, confirm, idempotencyKey, reqHash);
+                Map<String, Object> respMap = new LinkedHashMap<>();
+                respMap.put("success", true);
+                respMap.put("data", pubRes);
                 responseJson = objectMapper.writeValueAsString(respMap);
                 responseCode = 200;
             }
@@ -537,6 +723,15 @@ public class TimetableController implements HttpHandler {
         // / {id} / versions
         if ((m = pVersions.matcher(path)).matches()) {
             String id = m.group(1);
+            if (actor != null && cadm09Ops != null && isUuid(id)) {
+                try {
+                    return objectMapper.writeValueAsString(Collections.singletonMap("data",
+                            cadm09Ops.getVersionHistory(actor, UUID.fromString(id))));
+                } catch (Exception ex) {
+                    if (ex instanceof RuntimeException) throw (RuntimeException) ex;
+                    throw new RuntimeException(ex);
+                }
+            }
             List<TimetableVersion> versions = domainService.getVersionHistory(id, tenantId);
             return buildSuccessEnvelope(versions, "Timetable versions retrieved", traceId);
         }
@@ -544,6 +739,17 @@ public class TimetableController implements HttpHandler {
         // / {id} / clone
         if ((m = pClone.matcher(path)).matches()) {
             String id = m.group(1);
+            if (actor != null && cadm09Ops != null && isUuid(id)) {
+                try {
+                    String reqHash = com.campx.logger.security.GatewayHmacProtocol.sha256Hex(
+                            (body != null ? body : "").getBytes(StandardCharsets.UTF_8));
+                    return objectMapper.writeValueAsString(Collections.singletonMap("data",
+                            cadm09Ops.clonePublishedToNewDraft(actor, UUID.fromString(id), null, reqHash)));
+                } catch (Exception ex) {
+                    if (ex instanceof RuntimeException) throw (RuntimeException) ex;
+                    throw new RuntimeException(ex);
+                }
+            }
             CloneRequest req = parseCloneRequest(body);
             Timetable cloned = domainService.cloneEffectiveVersion(id, req, tenantId, userId);
             return buildSuccessEnvelope(cloned, "Timetable cloned to new draft version v" + cloned.getCurrentVersionNo(), traceId);
@@ -689,10 +895,10 @@ public class TimetableController implements HttpHandler {
             return false;
         }
 
-        // Faculty: View assigned timetable
+        // Faculty: View assigned timetable (or neutral parked notice on /desk)
         if ("FACULTY".equals(role)) {
             return "GET".equalsIgnoreCase(method) &&
-                    (path.startsWith("/faculty/") || path.startsWith("/batch/") || "/".equals(path));
+                    (path.startsWith("/faculty/") || path.startsWith("/batch/") || "/".equals(path) || "/desk".equals(path) || "/desk/".equals(path));
         }
 
         // Student: own timetable only (STM-10-US-004) — no client-supplied /batch/{batchId}
@@ -788,6 +994,16 @@ public class TimetableController implements HttpHandler {
     // =========================================================================
     // Simple JSON Parsers & Serializers (Standard Java 8, No external deps)
     // =========================================================================
+
+    private static boolean isUuid(String s) {
+        if (s == null) return false;
+        try {
+            UUID.fromString(s.trim());
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
 
     private String readBody(HttpExchange exchange) throws IOException {
         StringBuilder sb = new StringBuilder();

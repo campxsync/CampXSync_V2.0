@@ -89,15 +89,9 @@ export function canAccessAcdAcademicDesk(role: UserRole | string | null | undefi
   );
 }
 
-/** Timetable slot write (matrix ACD-09: R05 A / R08 M / R09 W / R07 domain admin). R04 cutover: view only. */
+/** CADM-09 V1 posture: Principal (R05) is the sole college-level writer/publisher; R04 is view-only; R07/R08/R09 parked. */
 export function canWriteTimetableSlots(role: UserRole | string | null | undefined): boolean {
-  return (
-    role === 'principal' ||
-    role === 'dean' ||
-    role === 'hod' ||
-    role === 'coordinator' ||
-    role === 'platform_admin'
-  );
+  return role === 'principal' || role === 'platform_admin';
 }
 
 /** Batch master create/update (matrix ACD-07 M for R08/R09; R05/R07 domain admin). R04 cutover: view only. */
