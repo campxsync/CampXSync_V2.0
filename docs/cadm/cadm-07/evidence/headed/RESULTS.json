@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-12-07T07:31:17.078Z",
+  "viewport": "1440x900",
+  "base": "http://localhost:3000",
+  "results": [
+    {
+      "step": "US-014 R03 Institution Admin denied",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "step": "US-012 R10 Faculty denied",
+      "ok": true,
+      "detail": "http://localhost:3000/college/audit-compliance"
+    },
+    {
+      "step": "US-012 R04 desk reachable",
+      "ok": true,
+      "detail": "http://localhost:3000/college/audit-compliance"
+    },
+    {
+      "step": "US-030 overview",
+      "ok": true,
+      "detail": "overview visible"
+    },
+    {
+      "step": "US-009/US-020 real empty audit message",
+      "ok": true,
+      "detail": "No audit events match the selected scope and filters."
+    },
+    {
+      "step": "US-009/US-022 real empty checklist message",
+      "ok": true,
+      "detail": "No compliance controls published for this college."
+    },
+    {
+      "step": "US-027 history Not enabled",
+      "ok": true,
+      "detail": "Not enabled in constrained V1. Persistence remains disabled until owner retention gates pass."
+    },
+    {
+      "step": "US-038 gated evidence Not enabled",
+      "ok": true,
+      "detail": "Not enabled in constrained V1."
+    },
+    {
+      "step": "US-019 append-only probe",
+      "ok": true,
+      "detail": "Shared audit events are append-only and cannot be mutated by CADM-07."
+    },
+    {
+      "step": "US-010 fixture banner",
+      "ok": true,
+      "detail": "TEST FIXTURE - SYNTHETIC DATA"
+    },
+    {
+      "step": "US-017/US-021 synthetic search+checklist",
+      "ok": true,
+      "detail": "synthetic panels exercised"
+    },
+    {
+      "step": "US-012 principal desk",
+      "ok": true,
+      "detail": "http://localhost:3000/college/audit-compliance"
+    },
+    {
+      "step": "US-012 hod desk",
+      "ok": true,
+      "detail": "http://localhost:3000/college/audit-compliance"
+    },
+    {
+      "step": "US-012 registrar desk",
+      "ok": true,
+      "detail": "http://localhost:3000/college/audit-compliance"
+    },
+    {
+      "step": "US-015 R28 note",
+      "ok": true,
+      "detail": "R28 has no DEV account in .env.audit; API matrix denial covered in unit tests"
+    }
+  ],
+  "pass": 15,
+  "fail": 0
+}

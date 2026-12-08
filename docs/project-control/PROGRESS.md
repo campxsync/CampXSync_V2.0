@@ -1,7 +1,33 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-06 (F2 corrective pass — HTTP 500→403 + CRUD matrix)
+**Updated:** 2026-12-07 (CADM-07 final blocker closure — await owner)
+
+## CADM-07 — Final Blocker Closure (STM-06 evidence path) (07-12-2026)
+
+**Authorized by:** owner FINAL BLOCKER CLOSURE. DEV only. No commit / push / deploy / production.
+
+| Item | Result |
+|---|---|
+| Overall | **PARTIAL (await owner)** — live upload/review/download/ZIP demonstrated; retention duration still unconfigured |
+| Root cause closed | Client `sizeBytes` ≠ decoded Base64 → STM-06 `SIZE_MISMATCH` mapped to `CADM07_SOURCE_UNAVAILABLE`; CADM-07 now uses `decodedBase64Length`; UI uses `atob(...).length` |
+| Ops prerequisite | CADM-07 / STM-06 must inherit `CAMPX_INTERNAL_SECRET` + storage env from `.env.audit` (start_stack loads it) |
+| US-033…037 | Live submit → Supabase object; orphan metadata fail-closed; SoD grant/review/approve; signed download; ZIP with `zipBase64` + per-entry ACL |
+| Live RLS | `Cadm07LiveRlsIntegrationTest` **9/9** (cross-college, revoked grant, HOD dept ZIP filter, unassigned reviewer, retention gap) |
+| Headed demo | `node scripts/demo/cadm07_live_headed.mjs` → **19 PASS / 0 FAIL** — `docs/cadm/cadm-07/evidence/headed-live/` |
+| Browser | http://localhost:3000/college/audit-compliance — runbook `docs/cadm/cadm-07/BROWSER_DEMO_RUNBOOK.md` |
+| Commit | **Uncommitted**; say `APPROVED CADM-07 COMMIT` (or `CHANGES CADM-07`) |
+
+## CADM-07 Audit & Compliance — Constrained V1 (07-12-2026)
+
+**Authorized by:** owner Prompt 2 of 2 (CADM-07 BUILD: CONSTRAINED V1). DEV only. No push / deploy / production.
+
+| Item | Result |
+|---|---|
+| Overall | Superseded in scope by final blocker closure above (framework retained) |
+| Service | `cadm-07-audit-compliance-service` `:8113` / gateway `/api/v1/cadm/07` |
+| UI | `/college/audit-compliance` + BFF; allowlist middleware; legacy `/college/audit` untouched |
+| Commit | **Uncommitted**; say `APPROVED CADM-07 COMMIT` (or review / `CHANGES CADM-07`) |
 
 ## F2 Corrective Pass — HOD Dept Auth (06-12-2026)
 

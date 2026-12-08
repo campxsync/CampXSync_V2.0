@@ -2,15 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-06 (F2-CORRECTIVE approved; final evidence pack — await COMMIT phrase)
+**Last current-state refresh:** 2026-12-07 (CADM-07 final blocker closure — STM-06 evidence path live; await owner)
 
 ---
 
 ## What to do next
 
-1. Review `docs/reports/F2_FINAL_EVIDENCE_FOR_COMMIT.md` (RBAC + fail-closed + isolation).
-2. Commit only on `APPROVED F2-CORRECTIVE COMMIT` (no push unless asked).
-3. See `docs/prompts/NEXT_TASK.md`.
+1. Review headed pack `docs/cadm/cadm-07/evidence/headed-live/` (RESULTS **19/0**) and runbook `docs/cadm/cadm-07/BROWSER_DEMO_RUNBOOK.md`.
+2. Owner phrases: `APPROVED CADM-07` / `APPROVED CADM-07 COMMIT` / `CHANGES CADM-07: …`.
+3. F2-CORRECTIVE remains uncommitted separately — see `docs/prompts/NEXT_TASK.md`.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 
@@ -18,16 +18,16 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 
 ## 1. Current State in 10 Bullets (context)
 
-1. **Branch:** `feature/java-backend-integration` — baseline F2 commit `14a01f2a`; corrective delta **uncommitted**.
-2. **F2 corrective:** HTTP 500 foreign-subject create fixed → typed **403** `ACD_TIMETABLE_HOD_DEPARTMENT_DENIED`.
-3. **Dept-scope proof:** department + entries APIs (not BFF root-publish role gate).
-4. **HOD CRUD:** own allow / other deny; list read-back + soft-delete DB verified.
-5. **Contract:** CADM-04 `hod-department-scope` unchanged ownership.
-6. **CADM-02/06:** Still on legacy ACD-01 scope host (residual).
+1. **Branch:** `feature/java-backend-integration` — CADM-07 held-wave + STM-06 binding **uncommitted**.
+2. **CADM-07:** Service `:8113`, gateway `/api/v1/cadm/07`, desk `/college/audit-compliance`.
+3. **STM-06 evidence path live:** upload/download/ZIP via HMAC → `:8098` → Supabase `student-documents`; size from decoded Base64; ZIP entry ACL (college + HOD dept).
+4. **Headed live:** `node scripts/demo/cadm07_live_headed.mjs` → **19 pass / 0 fail** (US-028/031–037 + SoD + HOD gate).
+5. **Live RLS:** `Cadm07LiveRlsIntegrationTest` **9/9** on DEV; retention duration still owner-unconfigured.
+6. **F2 corrective:** still uncommitted; separate approval track.
 7. **Dev DB only:** `azulbaxszsqxymqmlwfe`.
 8. **No push** without explicit owner phrase.
-9. **Headed corrective:** `docs/demos/F2-HOD-TIMETABLE-AUTH/` **13 PASS / 0 FAIL**.
-10. **Next:** `APPROVED F2-CORRECTIVE` / `… COMMIT`, or `CHANGES F2-CORRECTIVE`.
+9. **Allowlist DEV:** R04,R05,R08,R10,R31 via start_stack / service flags.
+10. **Next:** `APPROVED CADM-07` / `… COMMIT`, or `CHANGES CADM-07`.
 
 ---
 

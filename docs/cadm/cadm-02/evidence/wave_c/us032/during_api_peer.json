@@ -1,0 +1,14 @@
+{
+  "status": 409,
+  "body": {
+    "success": false,
+    "authCalled": true,
+    "resumed": false,
+    "idempotencyRef": "7f6e32bf-92ff-49c8-8ab5-d7928adda9d2",
+    "intentAuditId": "14556adb-3e20-42bd-baa8-5a01c0f51c91",
+    "authCode": "CADM02_AUTH_VALIDATION",
+    "outcomeAuditId": "0b2dff5d-ff1e-48f4-bf2a-1a1ce639f934",
+    "errorCode": "CADM02_AUTH_FAILED",
+    "detail": "Authoritative authentication step failed."
+  }
+}

@@ -70,8 +70,9 @@ public class DocumentApplication {
             logger.info("STM-06 object storage configured bucket={} (service-role present; value not logged)",
                     storageConfig.bucket);
         } else {
-            objectStorage = new FakeDocumentObjectStorage(storageConfig.bucket, false);
-            logger.warn("STM-06 object storage not configured; metadata-only upload allowed for local/test profile");
+            // In-process Fake with configured=true so CADM-07 ZIP/download can retrieve bytes put in this JVM.
+            objectStorage = new FakeDocumentObjectStorage(storageConfig.bucket, true);
+            logger.warn("STM-06 object storage env missing; using in-process FakeDocumentObjectStorage for DEV process lifetime");
         }
         DocumentDomainService domain = new DocumentDomainService(
                 persistence,

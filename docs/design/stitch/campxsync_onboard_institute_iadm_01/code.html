@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Outfit:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface":"#f8f9ff","surface-dim":"#cbdbf5","surface-container-lowest":"#ffffff","on-error-container":"#93000a","primary":"#0057c3","surface-tint":"#0059c8","tertiary-container":"#a46800","primary-container":"#1f6feb","surface-container-low":"#eff4ff","error-container":"#ffdad6","tertiary-fixed-dim":"#ffb95f","on-error":"#ffffff","secondary-fixed-dim":"#6bd8cb","outline-variant":"#c2c6d6","on-tertiary":"#ffffff","on-surface-variant":"#424754","on-secondary-fixed":"#00201d","outline":"#727786","tertiary":"#835200","secondary-container":"#86f2e4","on-background":"#0b1c30","tertiary-fixed":"#ffddb8","on-secondary-fixed-variant":"#005049","surface-bright":"#f8f9ff","surface-container-high":"#dce9ff","primary-fixed-dim":"#afc6ff","on-secondary-container":"#006f66","on-primary-fixed-variant":"#004299","error":"#ba1a1a","primary-fixed":"#d9e2ff","inverse-primary":"#afc6ff","on-primary-container":"#fffcff","secondary":"#006a61","inverse-on-surface":"#eaf1ff","on-primary":"#ffffff","background":"#f8f9ff","surface-container-highest":"#d3e4fe","on-surface":"#0b1c30","on-tertiary-fixed-variant":"#653e00","on-secondary":"#ffffff","on-primary-fixed":"#001944","on-tertiary-container":"#fffdff","surface-container":"#e5eeff","surface-variant":"#d3e4fe","inverse-surface":"#213145","secondary-fixed":"#89f5e7","on-tertiary-fixed":"#2a1700"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"margin-desktop":"1.5rem","space-xs":"0.25rem","margin":"1rem","space-xl":"1.5rem","space-sm":"0.375rem","gutter":"0.75rem","space-lg":"1rem","space-md":"0.75rem","gutter-desktop":"1rem"},fontFamily:{"headline-lg-mobile":["Outfit"],"display":["Outfit"],"headline-sm":["Outfit"],"label-sm":["Inter"],"body-lg":["Inter"],"body-md":["Inter"],"code-inline":["JetBrains Mono"],"body-sm":["Inter"],"headline-md":["Outfit"],"label-md":["Inter"],"headline-lg":["Outfit"]},fontSize:{"headline-lg-mobile":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"display":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-sm":["15px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"500"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"500"}],"body-lg":["14px",{"lineHeight":"20px","fontWeight":"400"}],"body-md":["13px",{"lineHeight":"18px","fontWeight":"400"}],"code-inline":["11px",{"lineHeight":"14px","fontWeight":"400"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"headline-md":["18px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"500"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"500"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-60 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between select-none"><div class="flex flex-col"><div class="h-14 px-space-lg flex items-center justify-between bg-surface-container-lowest"><div class="flex items-center gap-space-sm"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">CampXSync</span><span class="font-code-inline text-code-inline px-1.5 py-0.5 rounded bg-surface-container-high text-primary font-medium tracking-wide">IADM-01</span></div><span class="material-symbols-outlined text-outline text-[18px]">terminal</span></div><div class="px-space-md py-space-sm"><div class="px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-wider text-outline font-medium">Management Rail</div><nav class="flex flex-col gap-0.5 mt-1" data-active-classes="bg-primary-container text-on-primary-container font-medium rounded-lg"><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[18px]">grid_view</span><span>Dashboard</span></a><a aria-current="page" class="flex items-center gap-space-md px-space-md h-9 transition-colors bg-primary-container text-on-primary-container font-medium rounded-lg" data-path="institutes" href="#"><span class="material-symbols-outlined text-[18px]">account_balance</span><span>Institutes</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="identity" href="#"><span class="material-symbols-outlined text-[18px]">fingerprint</span><span>Identity</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="billing" href="#"><span class="material-symbols-outlined text-[18px]">credit_card</span><span>Billing</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="analytics" href="#"><span class="material-symbols-outlined text-[18px]">monitoring</span><span>Analytics</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="security" href="#"><span class="material-symbols-outlined text-[18px]">shield</span><span>Security</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="operations" href="#"><span class="material-symbols-outlined text-[18px]">instant_mix</span><span>Operations</span></a></nav></div></div><div class="p-space-md m-space-md rounded-lg bg-surface-container-low"><div class="flex items-center justify-between mb-1.5"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm font-medium text-on-surface">Fabric Engine</span></div><span class="font-code-inline text-code-inline text-secondary font-medium">ACTIVE</span></div><div class="flex items-center justify-between text-on-surface-variant font-code-inline text-code-inline"><span>v4.18.2-rev0</span><span>$\\varepsilon=0.12$</span></div></div></aside><div class="pl-60 min-h-screen flex flex-col bg-surface"><header class="fixed top-0 left-60 right-0 h-14 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs px-2.5 py-1 rounded bg-surface-container-low text-on-surface"><span class="material-symbols-outlined text-[16px] text-outline">domain</span><select class="bg-transparent text-body-sm font-body-sm font-medium text-on-surface outline-none cursor-pointer pr-1"><option>Global Institute Fabric (Primary)</option><option>EU Central Research Consortium</option><option>North American Health Grid</option><option>APAC Academic Federation</option></select><span class="material-symbols-outlined text-[16px] text-outline">expand_more</span></div><div class="flex items-center gap-1 px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-code-inline text-code-inline font-medium uppercase"><span class="material-symbols-outlined text-[14px]">lock</span><span>DEMO ENVIRONMENT (READ-ONLY)</span></div></div><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm"><span class="px-2 py-0.5 rounded bg-surface-container-high text-primary font-code-inline text-code-inline font-medium uppercase">Audit Tier 0</span><div class="text-right hidden xl:block"><div class="font-label-md text-label-md text-on-surface font-medium leading-none">Platform Operator (R01)</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-none mt-1">System Administrator</div></div></div><div class="flex items-center gap-space-sm pl-space-sm"><button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-14 flex-1 bg-surface"><div class="flex flex-col w-full">
+<div class="p-space-lg max-w-[1400px] w-full mx-auto space-y-space-md">
+<!-- Breadcrumb & Top Bar -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-sm pb-space-xs">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm text-outline uppercase tracking-wider">
+<span>Platform Administration</span>
+<span class="material-symbols-outlined text-[12px] text-outline-variant">chevron_right</span>
+<span>Institutes</span>
+<span class="material-symbols-outlined text-[12px] text-outline-variant">chevron_right</span>
+<span class="text-on-surface font-semibold">Onboard Institute</span>
+</div>
+<div class="flex items-center gap-space-sm mt-0.5">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Onboard Institute</h1>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-primary font-code-inline text-code-inline font-medium tracking-wide">
+            IADM-01 OPERATOR WIZARD
+          </span>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-code-inline text-code-inline font-medium">
+            DEMO
+          </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
+          Initialize a new institutional governance boundary within the federated campus mesh. Platform Operator (R01) scope.
+        </p>
+</div>
+<div class="flex items-center gap-space-sm self-start lg:self-center shrink-0">
+<button class="h-8 px-space-md bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors rounded-lg font-label-md text-label-md font-medium shadow-sm flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px] text-outline">save</span>
+<span>Save Draft</span>
+</button>
+<button class="h-8 px-space-md bg-surface-container-lowest text-on-surface-variant hover:text-error hover:bg-error-container/30 transition-colors rounded-lg font-label-md text-label-md font-medium shadow-sm flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px] text-outline">close</span>
+<span>Cancel</span>
+</button>
+</div>
+</div>
+<!-- Stepper Navigation Rail -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-sm relative">
+<!-- Step 1: Active -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-low transition-all">
+<div class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container font-code-inline text-code-inline font-semibold flex items-center justify-center shrink-0 shadow-sm">
+            1
+          </div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold truncate">Details</span>
+<span class="font-code-inline text-[10px] uppercase font-semibold text-primary px-1.5 py-0.2 rounded bg-surface-container-highest">
+                In Progress
+              </span>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant truncate">Topology &amp; Metadata</div>
+</div>
+</div>
+<!-- Step 2: Pending -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-lg hover:bg-surface-container transition-colors">
+<div class="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant font-code-inline text-code-inline font-medium flex items-center justify-center shrink-0">
+            2
+          </div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface-variant font-medium truncate">Review</span>
+<span class="font-label-sm text-[10px] text-outline uppercase font-medium">Pending</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline truncate">Mesh Boundary Spec</div>
+</div>
+</div>
+<!-- Step 3: Pending -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-lg hover:bg-surface-container transition-colors">
+<div class="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant font-code-inline text-code-inline font-medium flex items-center justify-center shrink-0">
+            3
+          </div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface-variant font-medium truncate">First Institution Admin</span>
+<span class="font-label-sm text-[10px] text-outline uppercase font-medium">Pending</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline truncate">Credential Issuance</div>
+</div>
+</div>
+<!-- Step 4: Pending -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-lg hover:bg-surface-container transition-colors">
+<div class="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant font-code-inline text-code-inline font-medium flex items-center justify-center shrink-0">
+            4
+          </div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface-variant font-medium truncate">Done</span>
+<span class="font-label-sm text-[10px] text-outline uppercase font-medium">Locked</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline truncate">Namespace Activation</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Active Validation Alert Strip (Dismissible) -->
+<div class="bg-error-container text-on-error-container p-space-sm px-space-md rounded-lg flex items-start justify-between gap-space-md shadow-sm transition-all" id="validation-strip">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-error shrink-0">error</span>
+<div class="font-body-sm text-body-sm">
+<span class="font-semibold text-error uppercase tracking-wider font-code-inline text-[10px] mr-1">Validation Alert:</span>
+          Institute routing code <code class="font-code-inline text-code-inline font-semibold px-1 rounded bg-surface-container-lowest/60 text-error">PHU-FED-01</code> collides with reserved tenant namespace in Region <span class="font-semibold">US-West-2</span>. Enter an unreserved code or verify Operator R01 privilege level. <span class="font-code-inline text-[10px] uppercase font-semibold text-tertiary ml-1">[DEMO VALIDATION STATE]</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="font-label-sm text-label-sm font-semibold text-error hover:underline uppercase tracking-wide" type="button">
+          Resolve Conflict
+        </button>
+<button class="w-5 h-5 flex items-center justify-center rounded hover:bg-error/10 text-error" onclick="document.getElementById('validation-strip').style.display='none'" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+<!-- Primary Form & Operational Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col gap-space-lg">
+<!-- Section Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between pb-space-sm bg-surface-container-low/40 p-space-md rounded-lg">
+<div class="space-y-0.5">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-primary">domain_add</span>
+<h2 class="font-headline-md text-headline-md text-on-surface font-semibold">Institutional Identity &amp; Licensing</h2>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Basic organizational identifiers and baseline provisioning tier. Colleges and sub-department nodes will be provisioned later during college topology setup.
+          </p>
+</div>
+<div class="mt-2 md:mt-0 flex items-center gap-1.5 shrink-0 self-start md:self-auto font-code-inline text-code-inline text-on-surface-variant bg-surface-container px-2.5 py-1 rounded">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span>ROUTING-FABRIC: ACTIVE</span>
+</div>
+</div>
+<!-- Form Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-space-md items-start">
+<!-- Field 1: Institute Name -->
+<div class="lg:col-span-8 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md text-on-surface font-medium flex items-center gap-1">
+<span>Institute Name</span>
+<span class="text-error font-semibold">*</span>
+</label>
+<span class="font-code-inline text-[10px] px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-medium">
+              DEMO PREFILL
+            </span>
+</div>
+<div class="relative flex items-center">
+<input class="w-full h-8 px-space-md rounded bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary outline-none transition-all" type="text" value="Pacific Horizon University System (DEMO)"/>
+<span class="absolute right-2.5 text-secondary material-symbols-outlined text-[16px]">verified</span>
+</div>
+<span class="font-body-sm text-[11px] text-on-surface-variant">
+            Full canonical legal or consortium identity registered with accreditation authorities.
+          </span>
+</div>
+<!-- Field 2: Institute Code -->
+<div class="lg:col-span-4 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md text-on-surface font-medium flex items-center gap-1">
+<span>Institute Routing Code</span>
+<span class="text-error font-semibold">*</span>
+</label>
+<span class="font-code-inline text-[10px] text-error font-medium">RESERVED IN US-WEST</span>
+</div>
+<div class="relative flex items-center">
+<input class="w-full h-8 px-space-md rounded bg-error-container/40 text-error font-code-inline text-code-inline uppercase focus:ring-1 focus:ring-error outline-none transition-all" type="text" value="PHU-FED-01 (DEMO)"/>
+<span class="absolute right-2.5 text-error material-symbols-outlined text-[16px]">warning</span>
+</div>
+<span class="font-body-sm text-[11px] text-on-surface-variant truncate">
+            Unique federated routing prefix for multi-college namespace.
+          </span>
+</div>
+<!-- Field 3: Institute Type -->
+<div class="lg:col-span-6 flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface font-medium flex items-center gap-1">
+<span>Institutional Governance Type</span>
+<span class="text-error font-semibold">*</span>
+</label>
+<div class="relative">
+<select class="w-full h-8 px-space-md pr-8 rounded bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary outline-none appearance-none cursor-pointer">
+<option selected="">Multi-Campus Collegiate System (DEMO)</option>
+<option>State University System</option>
+<option>Polytechnic Institute &amp; Medical Center</option>
+<option>Independent College Consortium</option>
+<option>Specialized Research Directorate</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-2 text-[16px] text-outline pointer-events-none">expand_more</span>
+</div>
+<span class="font-body-sm text-[11px] text-on-surface-variant">
+            Defines node hierarchy constraints, directory tenancy, and parent-child federation rules.
+          </span>
+</div>
+<!-- Field 5: Contact Email -->
+<div class="lg:col-span-6 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md text-on-surface font-medium flex items-center gap-1">
+<span>Primary Technical Liaison Contact Email</span>
+<span class="text-error font-semibold">*</span>
+</label>
+<span class="font-code-inline text-[10px] text-outline">SECURE HANDOVER</span>
+</div>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-2.5 text-[16px] text-outline">mail</span>
+<input class="w-full h-8 pl-8 pr-space-md rounded bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary outline-none transition-all" type="email" value="provost.office@pacifichorizon.edu (DEMO)"/>
+</div>
+<span class="font-body-sm text-[11px] text-on-surface-variant">
+            Primary operational point of contact for provisioning handover and PGP key exchange.
+          </span>
+</div>
+<!-- Field 4: Plan Select (High-Density Segmented Architecture Selector) -->
+<div class="lg:col-span-12 flex flex-col gap-space-xs mt-1">
+<label class="font-label-md text-label-md text-on-surface font-medium flex items-center justify-between">
+<span class="flex items-center gap-1">
+<span>Provisioning Fabric Tier</span>
+<span class="text-error font-semibold">*</span>
+</span>
+<span class="font-label-sm text-label-sm text-outline">Differential Privacy &amp; Concurrency Envelope</span>
+</label>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-sm">
+<!-- Tier Card 1 (Selected) -->
+<label class="relative flex flex-col p-space-md rounded-lg bg-surface-container-low cursor-pointer transition-all hover:bg-surface-container">
+<input checked="" class="sr-only peer" name="fabric_tier" type="radio"/>
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-1.5">
+<div class="w-3.5 h-3.5 rounded-full bg-primary flex items-center justify-center shrink-0">
+<div class="w-1.5 h-1.5 rounded-full bg-surface-container-lowest"></div>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Enterprise Federated</span>
+</div>
+<span class="font-code-inline text-[10px] px-1.5 py-0.2 rounded bg-tertiary-fixed text-on-tertiary-fixed font-medium">DEMO</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-1.5">
+                50k+ Concurrent Nodes &amp; Cross-College Mesh. Dedicated multi-zone cryptographic gateway.
+              </div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between text-on-surface-variant font-code-inline text-[10px] bg-surface-container px-2 py-1 rounded">
+<span>ε Budget: 0.12</span>
+<span>Latency SLA: &lt;14ms</span>
+</div>
+</label>
+<!-- Tier Card 2 -->
+<label class="relative flex flex-col p-space-md rounded-lg bg-surface-container-lowest hover:bg-surface-container-low transition-all cursor-pointer">
+<input class="sr-only peer" name="fabric_tier" type="radio"/>
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-1.5">
+<div class="w-3.5 h-3.5 rounded-full bg-surface-container-highest flex items-center justify-center shrink-0"></div>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Autonomous Campus Core</span>
+</div>
+<span class="font-code-inline text-[10px] px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-medium">DEMO</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-1.5">
+                Up to 25k Concurrent Nodes. Standard single-campus isolation with edge caching proxy.
+              </div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between text-on-surface-variant font-code-inline text-[10px] bg-surface-container-low px-2 py-1 rounded">
+<span>ε Budget: 0.25</span>
+<span>Latency SLA: &lt;35ms</span>
+</div>
+</label>
+<!-- Tier Card 3 -->
+<label class="relative flex flex-col p-space-md rounded-lg bg-surface-container-lowest hover:bg-surface-container-low transition-all cursor-pointer">
+<input class="sr-only peer" name="fabric_tier" type="radio"/>
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-1.5">
+<div class="w-3.5 h-3.5 rounded-full bg-surface-container-highest flex items-center justify-center shrink-0"></div>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Academic Cloud Starter</span>
+</div>
+<span class="font-code-inline text-[10px] px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-medium">DEMO</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-1.5">
+                Up to 5k Nodes. Shared infrastructure with pooled differential suppression queues.
+              </div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between text-on-surface-variant font-code-inline text-[10px] bg-surface-container-low px-2 py-1 rounded">
+<span>ε Budget: 0.50</span>
+<span>Latency SLA: Best Effort</span>
+</div>
+</label>
+</div>
+</div>
+</div>
+<!-- Contextual Callouts (Dense Calm Layout) -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-md pt-space-xs">
+<!-- Amber Deferred Notification Banner -->
+<div class="md:col-span-7 p-space-md rounded-lg bg-tertiary-fixed/30 flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-tertiary shrink-0 mt-0.5">schedule_send</span>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md font-semibold text-tertiary">Deferred Operator Notification</span>
+<span class="font-code-inline text-[10px] px-1 rounded bg-tertiary-fixed text-on-tertiary-fixed font-semibold uppercase">DEMO SIMULATION</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Notice of pending institutional provisioning will be deferred until the <strong class="text-on-surface font-medium">First Institution Admin</strong> credential bundle is verified in Step 3. No live campus routing changes will occur until final activation. (DEMO SIMULATION ONLY)
+            </p>
+</div>
+</div>
+<!-- Teal College Note Callout -->
+<div class="md:col-span-5 p-space-md rounded-lg bg-secondary-container/20 flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-secondary shrink-0 mt-0.5">lan</span>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md font-semibold text-secondary">Topology Architecture Notice</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Collegiate bodies, academic calendars, and departmental sub-nodes are created later after core tenant provisioning completes via the Topology Studio.
+            </p>
+</div>
+</div>
+</div>
+<!-- Action Footer / Step Progress Controls -->
+<div class="pt-space-md bg-surface-container-low/30 -mx-space-lg -mb-space-lg px-space-lg py-space-md rounded-b-xl flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md text-on-surface-variant">
+<div class="flex items-center gap-1.5 font-label-md text-label-md font-medium text-on-surface">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span>Step 1 of 4: Primary Details</span>
+</div>
+<span class="text-outline-variant">•</span>
+<div class="flex items-center gap-1 font-code-inline text-code-inline text-outline">
+<span class="material-symbols-outlined text-[14px]">cloud_done</span>
+<span>Draft auto-saved 20s ago</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm w-full sm:w-auto justify-end">
+<button class="h-8 px-space-md rounded bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-md text-label-md font-medium shadow-sm" type="button">
+            Discard
+          </button>
+<button class="h-8 px-5 rounded bg-primary-container text-on-primary font-label-md text-label-md font-medium hover:bg-primary transition-all shadow-sm flex items-center gap-1.5" type="button">
+<span>Next: Review Institution</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Supplementary Real-Time Telemetry Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-8 h-8 rounded bg-surface-container-low flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Cryptographic Proof &amp; Enclave Readiness</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+            Target cluster: <code class="font-code-inline text-code-inline text-primary">us-west-2a.mesh.campxsync.internal</code> (Verified Node Keys: 128/128)
+          </span>
+</div>
+</div>
+<div class="flex items-center gap-space-lg shrink-0">
+<div class="flex flex-col text-right">
+<span class="font-label-sm text-label-sm text-outline uppercase">Operator Attestation</span>
+<span class="font-code-inline text-code-inline font-medium text-secondary">PKI-SEC-READY</span>
+</div>
+<div class="h-6 w-[1px] bg-surface-container-high"></div>
+<div class="flex items-center gap-1.5 text-on-surface-variant font-code-inline text-code-inline">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>SANDBOX MODE</span>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-surface-variant": "#434655",
+          "surface-container-high": "#e2e7ff",
+          "error-container": "#ffdad6",
+          "secondary-fixed": "#eaddff",
+          "on-primary-fixed-variant": "#003ea8",
+          "on-error-container": "#93000a",
+          "primary-fixed": "#dbe1ff",
+          "on-primary": "#ffffff",
+          "on-secondary": "#ffffff",
+          "outline": "#737686",
+          "inverse-surface": "#283044",
+          "background": "#faf8ff",
+          "on-tertiary-container": "#ffecf0",
+          "surface-container-lowest": "#ffffff",
+          "surface-tint": "#0053db",
+          "primary-container": "#2563eb",
+          "surface-bright": "#faf8ff",
+          "secondary-fixed-dim": "#d2bbff",
+          "surface-variant": "#dae2fd",
+          "inverse-on-surface": "#eef0ff",
+          "on-secondary-container": "#fffbff",
+          "on-primary-fixed": "#00174b",
+          "surface-dim": "#d2d9f4",
+          "outline-variant": "#c3c6d7",
+          "primary-fixed-dim": "#b4c5ff",
+          "secondary-container": "#8a4cfc",
+          "error": "#ba1a1a",
+          "tertiary-container": "#c8297d",
+          "surface-container-highest": "#dae2fd",
+          "primary": "#004ac6",
+          "on-tertiary-fixed-variant": "#8c0053",
+          "surface": "#faf8ff",
+          "tertiary-fixed-dim": "#ffb0cd",
+          "on-background": "#131b2e",
+          "on-surface": "#131b2e",
+          "surface-container": "#eaedff",
+          "tertiary-fixed": "#ffd9e4",
+          "tertiary": "#a60063",
+          "on-secondary-fixed-variant": "#5a00c6",
+          "on-tertiary-fixed": "#3e0022",
+          "surface-container-low": "#f2f3ff",
+          "inverse-primary": "#b4c5ff",
+          "secondary": "#712ae2",
+          "on-tertiary": "#ffffff",
+          "on-primary-container": "#eeefff",
+          "on-secondary-fixed": "#25005a",
+          "on-error": "#ffffff"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-xl": "2.5rem",
+          "space-2xl": "4rem",
+          "gutter": "1.5rem",
+          "margin": "3rem",
+          "space-md": "1rem",
+          "margin-mobile": "1.25rem",
+          "space-3xl": "6rem",
+          "space-xs": "0.25rem",
+          "space-lg": "1.5rem",
+          "space-sm": "0.5rem",
+          "gutter-mobile": "1rem"
+        },
+        "fontFamily": {
+          "body-sm": [
+            "Inter"
+          ],
+          "headline-lg": [
+            "Outfit"
+          ],
+          "headline-md": [
+            "Outfit"
+          ],
+          "headline-xl-mobile": [
+            "Outfit"
+          ],
+          "label-lg": [
+            "Plus Jakarta Sans"
+          ],
+          "body-md": [
+            "Inter"
+          ],
+          "body-xl": [
+            "Inter"
+          ],
+          "headline-xl": [
+            "Outfit"
+          ],
+          "body-lg": [
+            "Inter"
+          ],
+          "display-hero-mobile": [
+            "Outfit"
+          ],
+          "display-hero": [
+            "Outfit"
+          ],
+          "label-sm": [
+            "Plus Jakarta Sans"
+          ],
+          "label-md": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-sm": [
+            "Outfit"
+          ]
+        },
+        "fontSize": {
+          "body-sm": [
+            "0.875rem",
+            {
+              "lineHeight": "1.375rem",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg": [
+            "2.25rem",
+            {
+              "lineHeight": "2.75rem",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-md": [
+            "1.75rem",
+            {
+              "lineHeight": "2.25rem",
+              "letterSpacing": "-0.015em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-xl-mobile": [
+            "2rem",
+            {
+              "lineHeight": "2.5rem",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "label-lg": [
+            "0.9375rem",
+            {
+              "lineHeight": "1.25rem",
+              "letterSpacing": "0.01em",
+              "fontWeight": "600"
+            }
+          ],
+          "body-md": [
+            "1rem",
+            {
+              "lineHeight": "1.625rem",
+              "fontWeight": "400"
+            }
+          ],
+          "body-xl": [
+            "1.25rem",
+            {
+              "lineHeight": "1.875rem",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-xl": [
+            "3rem",
+            {
+              "lineHeight": "3.5rem",
+              "letterSpacing": "-0.025em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-lg": [
+            "1.125rem",
+            {
+              "lineHeight": "1.75rem",
+              "letterSpacing": "-0.005em",
+              "fontWeight": "400"
+            }
+          ],
+          "display-hero-mobile": [
+            "2.5rem",
+            {
+              "lineHeight": "3rem",
+              "letterSpacing": "-0.025em",
+              "fontWeight": "700"
+            }
+          ],
+          "display-hero": [
+            "4rem",
+            {
+              "lineHeight": "4.5rem",
+              "letterSpacing": "-0.03em",
+              "fontWeight": "700"
+            }
+          ],
+          "label-sm": [
+            "0.6875rem",
+            {
+              "lineHeight": "1rem",
+              "letterSpacing": "0.05em",
+              "fontWeight": "700"
+            }
+          ],
+          "label-md": [
+            "0.8125rem",
+            {
+              "lineHeight": "1.125rem",
+              "letterSpacing": "0.02em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-sm": [
+            "1.25rem",
+            {
+              "lineHeight": "1.75rem",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "600"
+            }
+          ]
+        }
+      },
+    },
+  };</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_1px_12px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between py-space-md"><div class="flex flex-col gap-space-md"><div class="px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center shadow-[0_4px_16px_rgba(37,99,235,0.25)]"><span class="material-symbols-outlined text-on-primary text-[22px]">hub</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface font-bold">CampXSync</span><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Core Admin</span></div></div><span class="px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">PROD-AU</span></div><div class="px-space-md"><div class="px-space-sm py-space-xs flex items-center justify-between rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm"><span class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>NODE CLUSTER</span><span class="font-mono text-[10px] text-primary font-bold">AP-SE-02A</span></div></div><nav class="flex flex-col gap-1 px-space-md overflow-y-auto" data-active-classes="bg-primary-container text-on-primary-container shadow-[0_4px_16px_rgba(37,99,235,0.2)] font-semibold"><span class="px-space-sm py-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline">Platform Services</span><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-all duration-150" data-path="platform-home" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Platform Home</span></a><a class="flex items-center justify-between px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-all duration-150" data-path="institutes" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">account_balance</span><span>Institutes</span></div><span class="font-label-sm text-label-sm text-outline">IADM-01</span></a><a class="flex items-center justify-between px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-all duration-150" data-path="configuration" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">tune</span><span>Configuration</span></div><span class="font-label-sm text-label-sm text-outline">IADM-02</span></a><a class="flex items-center justify-between px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-all duration-150" data-path="identity-and-access" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">admin_panel_settings</span><span>Identity &amp; Access</span></div><span class="font-label-sm text-label-sm text-outline">IADM-03</span></a><a class="flex items-center justify-between px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-all duration-150" data-path="billing-and-invoicing" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Billing &amp; Invoicing</span></div><span class="font-label-sm text-label-sm text-outline">IADM-04</span></a><a class="flex items-center justify-between px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-all duration-150" data-path="governance-and-policy" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">policy</span><span>Governance &amp; Policy</span></div><span class="font-label-sm text-label-sm text-outline">IADM-05</span></a><a class="flex items-center justify-between px-space-md py-space-sm rounded-xl bg-primary-container text-on-primary-container shadow-[0_4px_16px_rgba(37,99,235,0.2)] font-semibold font-label-md text-label-md transition-all duration-150" data-path="platform-analytics-audit" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">analytics</span><span>Platform Analytics</span></div><span class="font-label-sm text-label-sm bg-white/20 px-space-xs py-0.5 rounded-full">IADM-06</span></a><a class="flex items-center justify-between px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-all duration-150" data-path="security-desk" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">shield</span><span>Security Desk</span></div><span class="font-label-sm text-label-sm text-outline">IADM-07</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-md text-label-md transition-all duration-150" data-path="operations-and-jobs" href="#"><span class="material-symbols-outlined text-[20px]">cycle</span><span>Operations &amp; Jobs</span></a></nav></div><div class="px-space-md flex flex-col gap-space-sm"><div class="p-space-sm rounded-xl bg-surface-container flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-outline text-[18px]">verified_user</span><span class="font-label-sm text-label-sm text-on-surface">Audit Trail Sync</span></div><span class="font-label-sm text-label-sm text-primary font-bold">ACTIVE</span></div><div class="px-space-sm py-space-xs text-center font-label-sm text-label-sm text-outline">v4.18.2-cloud-lts</div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-20 bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs font-label-md text-label-md text-outline"><span class="text-on-surface-variant font-medium">Platform Administration</span><span class="material-symbols-outlined text-[16px]">chevron_right</span><span class="text-on-surface-variant font-medium">Platform Analytics (IADM-06)</span><span class="material-symbols-outlined text-[16px]">chevron_right</span><span class="text-primary font-bold">Analytics Audit</span></div><div class="hidden xl:flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-bold"><span class="w-1.5 h-1.5 rounded-full bg-error"></span><span>DEMO ONLY / SYNTHETIC DEMO ENVIRONMENT</span></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-space-xs"><span class="px-space-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">ENV: STAGING-SANDBOX</span><span class="px-space-sm py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-medium">ROUTE: /platform/analytics/audit</span></div><div class="flex items-center gap-space-sm pl-space-sm"><div class="text-right hidden sm:flex flex-col"><span class="font-label-md text-label-md font-bold text-on-surface leading-tight">Alex Vance</span><span class="font-label-sm text-label-sm text-outline leading-tight">SecOps Lead / Platform Auditor R01</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ring-2 ring-primary/20"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="relative pt-20 w-full min-h-screen bg-background"><div class="flex flex-col w-full">
+<!-- Subtle Ambient Glow Orbs -->
+<div class="relative w-full overflow-hidden">
+<div class="absolute -top-32 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute top-48 right-12 w-80 h-80 bg-secondary/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute top-96 left-1/3 w-72 h-72 bg-tertiary/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<!-- 1. Top Demo Notice Banner -->
+<div class="w-full bg-error-container/80 backdrop-blur-md px-space-lg py-space-xs flex items-center justify-between text-on-error-container shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-[18px] text-error flex-shrink-0 animate-pulse">lock_open_right</span>
+<span class="font-label-sm text-label-sm font-bold tracking-wide truncate">
+          DEMO ONLY • DEMO VALUES: Institution administrative scope (R03) running in simulated federation sandbox. Scope: INSTITUTE_ROOT_R03 • Route: /institution/analytics
+        </span>
+</div>
+<div class="flex items-center gap-space-sm flex-shrink-0">
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-bold shadow-sm">
+          SANDBOX ATTESTED #418
+        </span>
+<span class="hidden sm:inline-block px-space-xs py-0.5 rounded bg-error text-on-error font-label-sm text-label-sm font-semibold uppercase">
+          Synthetic
+        </span>
+</div>
+</div>
+<!-- Content Workspace Container -->
+<div class="max-w-[80rem] mx-auto px-space-lg py-space-lg flex flex-col gap-space-xl w-full">
+<!-- 2. Page Header & Actions -->
+<section class="flex flex-col gap-space-md">
+<!-- Breadcrumb & Context Chips -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs font-label-md text-label-md text-outline">
+<span class="text-on-surface-variant font-medium">Institution Administration</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<span class="text-on-surface-variant font-medium">Analytics (IADM-06)</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<span class="text-primary font-bold">Institution Analytics</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold shadow-sm">
+              IADM-06 • DEMO ONLY
+            </span>
+<span class="px-space-sm py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-bold">
+              R03 INSTITUTIONAL SCOPE (DEMO)
+            </span>
+</div>
+</div>
+<!-- Title, Descriptor & Action Ribbon -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg">
+<div class="flex flex-col gap-space-xs max-w-3xl">
+<div class="flex items-center gap-space-sm">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+                Institution Analytics
+              </h1>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-semibold">
+                PHU-FED-01
+              </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Aggregated collegiate enrollment analytics, academic course load trends, cross-college attendance indices, and differential-privacy protected student progression metrics scoped strictly across constituent collegiate enclaves under Pacific Horizon University System (DEMO ONLY).
+            </p>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-wrap items-center gap-space-sm flex-shrink-0">
+<button class="px-space-md py-space-sm rounded-xl bg-surface-container-lowest/90 backdrop-blur-md text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-all duration-150 flex items-center gap-space-xs shadow-sm" id="btn-sync">
+<span class="material-symbols-outlined text-[18px] text-primary">sync</span>
+<span>Sync Analytics Ledger (DEMO)</span>
+</button>
+<button class="px-space-md py-space-sm rounded-xl bg-surface-container-lowest/90 backdrop-blur-md text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-all duration-150 flex items-center gap-space-xs shadow-sm" id="btn-verify">
+<span class="material-symbols-outlined text-[18px] text-secondary">verified</span>
+<span>Run Verification (DEMO)</span>
+</button>
+<button class="px-space-md py-space-sm rounded-xl bg-gradient-to-r from-primary to-secondary text-on-primary font-label-md text-label-md font-semibold hover:shadow-lg hover:shadow-primary/25 transition-all duration-200 flex items-center gap-space-xs" id="btn-export">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span>Export Enclave Metrics (DEMO)</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 3. KPI Metric Strip (4 High-Fidelity Glass Cards) -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Metric 1 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-space-md relative overflow-hidden group">
+<div class="absolute -right-4 -bottom-4 w-20 h-20 bg-primary/5 rounded-full group-hover:scale-125 transition-transform duration-300"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">TOTAL MATRICULATED ENROLLMENT (DEMO)</span>
+<span class="material-symbols-outlined text-primary text-[20px]">groups</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">42,400</span>
+<span class="font-label-sm text-label-sm text-outline font-semibold">DEMO</span>
+</div>
+<div class="flex items-center gap-space-xs text-primary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[16px]">trending_up</span>
+<span>+3.8% vs last academic year (DEMO)</span>
+</div>
+</div>
+<div class="pt-space-xs flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Across 6 constituent colleges</span>
+<span class="font-mono text-[11px] text-on-surface-variant font-bold">R03_VERIFIED</span>
+</div>
+</div>
+<!-- Metric 2 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-space-md relative overflow-hidden group">
+<div class="absolute -right-4 -bottom-4 w-20 h-20 bg-secondary/5 rounded-full group-hover:scale-125 transition-transform duration-300"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">CAMPUS ATTENDANCE INDEX (DEMO)</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">fact_check</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">93.4%</span>
+<span class="font-label-sm text-label-sm text-outline font-semibold">DEMO</span>
+</div>
+<div class="flex items-center gap-space-xs text-on-secondary-fixed-variant font-label-sm text-label-sm">
+<span class="px-space-xs py-0.5 rounded-full bg-secondary-fixed text-[11px] font-bold">Compliant (DEMO)</span>
+<span class="text-outline">Roll-call 7d mean</span>
+</div>
+</div>
+<div class="pt-space-xs flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Collegiate roll-call aggregate</span>
+<span class="font-mono text-[11px] text-secondary font-bold">Δ +0.6%</span>
+</div>
+</div>
+<!-- Metric 3 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-space-md relative overflow-hidden group">
+<div class="absolute -right-4 -bottom-4 w-20 h-20 bg-tertiary/5 rounded-full group-hover:scale-125 transition-transform duration-300"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">ACTIVE TEACHING SESSIONS (DEMO)</span>
+<span class="material-symbols-outlined text-tertiary text-[20px]">co_present</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">3,412</span>
+<span class="font-label-sm text-label-sm text-outline font-semibold">DEMO</span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
+<span>Weekly lectures &amp; practicums (DEMO)</span>
+</div>
+</div>
+<div class="pt-space-xs flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>100% in-sync ledger</span>
+<span class="font-mono text-[11px] text-primary font-bold">NODE_02A</span>
+</div>
+</div>
+<!-- Metric 4 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-space-md relative overflow-hidden group">
+<div class="absolute -right-4 -bottom-4 w-20 h-20 bg-primary-container/5 rounded-full group-hover:scale-125 transition-transform duration-300"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">PRIVACY EPSILON (DEMO)</span>
+<span class="material-symbols-outlined text-primary text-[20px]">enhanced_encryption</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">ε = 0.82</span>
+<span class="font-label-sm text-label-sm text-outline">/ 0.85 (DEMO)</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-space-xs py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
+                k ≥ 15 Enforced (DEMO)
+              </span>
+</div>
+</div>
+<div class="pt-space-xs flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Cell suppression active</span>
+<span class="font-mono text-[11px] text-on-surface-variant font-semibold">LAPLACE-P99</span>
+</div>
+</div>
+</section>
+<!-- 4. Interactive Filter Toolbar -->
+<section class="p-space-md rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+<!-- Search bar -->
+<div class="relative flex-1 min-w-0">
+<span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+<input class="w-full pl-11 pr-space-md py-space-sm rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm outline-none focus:bg-surface-container-lowest transition-all duration-150" id="enclave-search" placeholder="Search college enclave, department, or course code..." type="text"/>
+</div>
+<!-- Filter Dropdowns & Reset -->
+<div class="flex flex-wrap items-center gap-space-sm flex-shrink-0">
+<div class="flex items-center gap-space-xs px-space-md py-space-sm rounded-xl bg-surface-container-low font-label-md text-label-md text-on-surface cursor-pointer hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined text-[18px] text-outline">domain</span>
+<span>Enclave: <strong class="font-bold">All Enclaves (DEMO) (6)</strong></span>
+<span class="material-symbols-outlined text-[16px] text-outline">arrow_drop_down</span>
+</div>
+<div class="flex items-center gap-space-xs px-space-md py-space-sm rounded-xl bg-surface-container-low font-label-md text-label-md text-on-surface cursor-pointer hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined text-[18px] text-outline">calendar_month</span>
+<span>Term: <strong class="font-bold">Fall 2025-A (DEMO)</strong></span>
+<span class="material-symbols-outlined text-[16px] text-outline">arrow_drop_down</span>
+</div>
+<div class="flex items-center gap-space-xs px-space-md py-space-sm rounded-xl bg-surface-container-low font-label-md text-label-md text-on-surface cursor-pointer hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined text-[18px] text-outline">analytics</span>
+<span>Metric: <strong class="font-bold">All Dimensions (DEMO)</strong></span>
+<span class="material-symbols-outlined text-[16px] text-outline">arrow_drop_down</span>
+</div>
+<button class="px-space-md py-space-sm rounded-xl bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label-md text-label-md transition-all flex items-center gap-space-xs" id="btn-reset-filter">
+<span class="material-symbols-outlined text-[18px]">restart_alt</span>
+<span>Reset Filters (DEMO)</span>
+</button>
+</div>
+</section>
+<!-- 5. Main Data & Analytics Section: Split Primary (2/3) + Inspector (1/3) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- PRIMARY COLUMN (8 cols): Table + Attendance Progression Visualizer -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<!-- Collegiate Enclaves Analytics Breakdown Table Card -->
+<div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-6 rounded-full bg-gradient-to-b from-primary to-secondary"></span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Collegiate Enclaves Analytics Breakdown (DEMO)</h2>
+<p class="font-label-sm text-label-sm text-outline">Telemetry filtered strictly within Pacific Horizon University System enclave boundaries</p>
+</div>
+</div>
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold flex items-center gap-space-xs self-start sm:self-auto">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+                6 Enclaves Synced (DEMO)
+              </span>
+</div>
+<!-- Table Container -->
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left font-body-sm text-body-sm" id="enclaves-table">
+<thead>
+<tr class="text-outline uppercase font-label-sm text-label-sm bg-surface-container-low/60 rounded-xl">
+<th class="py-space-sm px-space-md rounded-l-xl">Constituent Enclave (DEMO)</th>
+<th class="py-space-sm px-space-sm text-right">Enrolled (DEMO)</th>
+<th class="py-space-sm px-space-sm text-right">Avg Attendance (DEMO)</th>
+<th class="py-space-sm px-space-sm text-right">Sections (DEMO)</th>
+<th class="py-space-sm px-space-sm text-right">Compute Load (DEMO)</th>
+<th class="py-space-sm px-space-md rounded-r-xl text-center">Enclave Status</th>
+</tr>
+</thead>
+<tbody class="divide-y-0" id="table-body">
+<!-- Row 1: Selected by default -->
+<tr class="enclave-row cursor-pointer transition-colors duration-150 bg-primary/5 hover:bg-primary/10 rounded-xl group" data-enclave-id="ENG-CORVALLIS">
+<td class="py-space-md px-space-md font-label-md text-label-md font-semibold text-on-surface">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">precision_manufacturing</span>
+<div class="flex flex-col">
+<span class="text-on-surface font-bold group-hover:text-primary transition-colors">Corvallis College of Engineering</span>
+<span class="font-mono text-[11px] text-outline">#ENG-CORVALLIS (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-sm text-right font-medium text-on-surface">1,248</td>
+<td class="py-space-md px-space-sm text-right">
+<span class="font-bold text-primary">94.2%</span>
+</td>
+<td class="py-space-md px-space-sm text-right text-on-surface-variant font-medium">142</td>
+<td class="py-space-md px-space-sm text-right font-mono text-[12px] text-on-surface-variant">480 hrs</td>
+<td class="py-space-md px-space-md text-center">
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
+                        Healthy (DEMO)
+                      </span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="enclave-row cursor-pointer transition-colors duration-150 hover:bg-surface-container-low rounded-xl group" data-enclave-id="SCI-EUGENE">
+<td class="py-space-md px-space-md font-label-md text-label-md font-semibold text-on-surface">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">menu_book</span>
+<div class="flex flex-col">
+<span class="text-on-surface font-bold group-hover:text-secondary transition-colors">Eugene Institute of Letters &amp; Science</span>
+<span class="font-mono text-[11px] text-outline">#SCI-EUGENE (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-sm text-right font-medium text-on-surface">14,200</td>
+<td class="py-space-md px-space-sm text-right">
+<span class="font-bold text-on-surface">92.8%</span>
+</td>
+<td class="py-space-md px-space-sm text-right text-on-surface-variant font-medium">520</td>
+<td class="py-space-md px-space-sm text-right font-mono text-[12px] text-on-surface-variant">520 hrs</td>
+<td class="py-space-md px-space-md text-center">
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
+                        Healthy (DEMO)
+                      </span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="enclave-row cursor-pointer transition-colors duration-150 hover:bg-surface-container-low rounded-xl group" data-enclave-id="MAR-NEWPORT">
+<td class="py-space-md px-space-md font-label-md text-label-md font-semibold text-on-surface">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">sailing</span>
+<div class="flex flex-col">
+<span class="text-on-surface font-bold group-hover:text-primary transition-colors">Pacific School of Marine Biology</span>
+<span class="font-mono text-[11px] text-outline">#MAR-NEWPORT (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-sm text-right font-medium text-on-surface">5,400</td>
+<td class="py-space-md px-space-sm text-right">
+<span class="font-bold text-primary">95.1%</span>
+</td>
+<td class="py-space-md px-space-sm text-right text-on-surface-variant font-medium">185</td>
+<td class="py-space-md px-space-sm text-right font-mono text-[12px] text-on-surface-variant">290 hrs</td>
+<td class="py-space-md px-space-md text-center">
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
+                        Healthy (DEMO)
+                      </span>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="enclave-row cursor-pointer transition-colors duration-150 hover:bg-surface-container-low rounded-xl group" data-enclave-id="MED-PORTLAND">
+<td class="py-space-md px-space-md font-label-md text-label-md font-semibold text-on-surface">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-[20px]">medical_services</span>
+<div class="flex flex-col">
+<span class="text-on-surface font-bold group-hover:text-tertiary transition-colors">Horizon College of Medicine &amp; Health Sciences</span>
+<span class="font-mono text-[11px] text-outline">#MED-PORTLAND (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-sm text-right font-medium text-on-surface">8,650</td>
+<td class="py-space-md px-space-sm text-right">
+<span class="font-bold text-tertiary">96.0%</span>
+</td>
+<td class="py-space-md px-space-sm text-right text-on-surface-variant font-medium">320</td>
+<td class="py-space-md px-space-sm text-right font-mono text-[12px] text-on-surface-variant">610 hrs</td>
+<td class="py-space-md px-space-md text-center">
+<span class="px-space-sm py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-bold">
+                        HIPAA Protected (DEMO)
+                      </span>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="enclave-row cursor-pointer transition-colors duration-150 hover:bg-surface-container-low rounded-xl group" data-enclave-id="COMP-BEND">
+<td class="py-space-md px-space-md font-label-md text-label-md font-semibold text-on-surface">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">terminal</span>
+<div class="flex flex-col">
+<span class="text-on-surface font-bold group-hover:text-secondary transition-colors">Cascade Advanced Computing Center</span>
+<span class="font-mono text-[11px] text-outline">#COMP-BEND (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-sm text-right font-medium text-on-surface">6,800</td>
+<td class="py-space-md px-space-sm text-right">
+<span class="font-bold text-on-surface">91.5%</span>
+</td>
+<td class="py-space-md px-space-sm text-right text-on-surface-variant font-medium">240</td>
+<td class="py-space-md px-space-sm text-right font-mono text-[12px] text-on-surface-variant">440 hrs</td>
+<td class="py-space-md px-space-md text-center">
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-bold">
+                        High Load (DEMO)
+                      </span>
+</td>
+</tr>
+<!-- Row 6 -->
+<tr class="enclave-row cursor-pointer transition-colors duration-150 hover:bg-surface-container-low rounded-xl group" data-enclave-id="LAW-SALEM">
+<td class="py-space-md px-space-md font-label-md text-label-md font-semibold text-on-surface">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">gavel</span>
+<div class="flex flex-col">
+<span class="text-on-surface font-bold group-hover:text-primary transition-colors">Horizon Law &amp; Governance Enclave</span>
+<span class="font-mono text-[11px] text-outline">#LAW-SALEM (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-sm text-right font-medium text-on-surface">6,102</td>
+<td class="py-space-md px-space-sm text-right">
+<span class="font-bold text-primary">93.8%</span>
+</td>
+<td class="py-space-md px-space-sm text-right text-on-surface-variant font-medium">192</td>
+<td class="py-space-md px-space-sm text-right font-mono text-[12px] text-on-surface-variant">140 hrs</td>
+<td class="py-space-md px-space-md text-center">
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
+                        Healthy (DEMO)
+                      </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Trend & Distribution Visualizer -->
+<div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">
+                  Term 2025-A Weekly Attendance Velocity &amp; Matriculation Trend (DEMO)
+                </span>
+<span class="font-label-sm text-label-sm text-outline">
+                  6-week temporal telemetry aggregate across all 6 constituent collegiate colleges
+                </span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="flex items-center gap-1 font-label-sm text-label-sm text-primary font-bold">
+<span class="w-3 h-3 rounded-full bg-primary inline-block"></span> Attendance %
+                </span>
+<span class="flex items-center gap-1 font-label-sm text-label-sm text-secondary font-bold">
+<span class="w-3 h-3 rounded-full bg-secondary inline-block"></span> Target (92.5%)
+                </span>
+</div>
+</div>
+<!-- SVG Data Visualization Area Chart -->
+<div class="w-full h-56 relative bg-surface-container-low/40 rounded-xl p-space-sm flex flex-col justify-end">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 600 160">
+<defs>
+<lineargradient id="areaGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#004ac6" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#004ac6" stop-opacity="0.0"></stop>
+</lineargradient>
+<lineargradient id="lineGradient" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="#2563eb"></stop>
+<stop offset="50%" stop-color="#712ae2"></stop>
+<stop offset="100%" stop-color="#c8297d"></stop>
+</lineargradient>
+</defs>
+<!-- Target baseline guide -->
+<line opacity="0.6" stroke="#712ae2" stroke-dasharray="4,4" stroke-width="1.5" x1="20" x2="580" y1="75" y2="75"></line>
+<!-- Filled Area -->
+<polygon fill="url(#areaGradient)" points="40,110 140,95 240,85 340,68 440,60 540,45 540,150 40,150"></polygon>
+<!-- Trend Line -->
+<polyline fill="none" points="40,110 140,95 240,85 340,68 440,60 540,45" stroke="url(#lineGradient)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></polyline>
+<!-- Data Nodes -->
+<circle class="drop-shadow" cx="40" cy="110" fill="#2563eb" r="4"></circle>
+<circle class="drop-shadow" cx="140" cy="95" fill="#2563eb" r="4"></circle>
+<circle class="drop-shadow" cx="240" cy="85" fill="#712ae2" r="4"></circle>
+<circle class="drop-shadow" cx="340" cy="68" fill="#712ae2" r="4"></circle>
+<circle class="drop-shadow" cx="440" cy="60" fill="#c8297d" r="4"></circle>
+<circle class="drop-shadow" cx="540" cy="45" fill="#a60063" r="5"></circle>
+<!-- Values text labels -->
+<text fill="#434655" font-family="Plus Jakarta Sans" font-size="10" x="32" y="132">W01: 91.0%</text>
+<text fill="#434655" font-family="Plus Jakarta Sans" font-size="10" x="132" y="118">W02: 91.6%</text>
+<text fill="#434655" font-family="Plus Jakarta Sans" font-size="10" x="232" y="108">W03: 92.1%</text>
+<text fill="#434655" font-family="Plus Jakarta Sans" font-size="10" x="332" y="90">W04: 92.7%</text>
+<text fill="#434655" font-family="Plus Jakarta Sans" font-size="10" x="432" y="80">W05: 93.0%</text>
+<text fill="#004ac6" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" x="522" y="32">W06: 93.4%</text>
+</svg>
+</div>
+<!-- Sparkline sub-metrics -->
+<div class="grid grid-cols-3 gap-space-sm pt-space-xs text-center">
+<div class="p-space-sm rounded-xl bg-surface-container-low/70">
+<span class="font-label-sm text-label-sm text-outline block">TERM INCEPTION</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">91.0%</span>
+<span class="font-label-sm text-label-sm text-outline">Week 01 Baseline</span>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low/70">
+<span class="font-label-sm text-label-sm text-outline block">ACCELERATION</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary">+2.4%</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">6-Week Cumulative</span>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low/70">
+<span class="font-label-sm text-label-sm text-outline block">SYSTEM PROJECTION</span>
+<span class="font-headline-sm text-headline-sm font-bold text-secondary">94.1%</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Projected EOT-A</span>
+</div>
+</div>
+</div>
+<!-- Academic Campus Location & Campus Presence Context -->
+<div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">map</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Constituent Enclave Geolocation Map (DEMO)</h3>
+<span class="font-label-sm text-label-sm text-outline">Pacific Horizon University System chartered operational geography</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-space-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-medium">
+                Pacific Northwest Region
+              </span>
+</div>
+<!-- Interactive Map Component with data-location -->
+<div class="w-full h-48 bg-cover bg-center rounded-xl relative overflow-hidden shadow-inner flex items-end p-space-md" data-location="Oregon State University, Corvallis, OR" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuClqomqVKo7cbC-C5w7gjY3blFxenVaGwTyPS16LgTzG4oWz-ksqB8dAmzdtzVZbwPg6Ffi9LISalnyEEQF0A6r-8pnUgCmfyFQVfkNX2tiHw113vHYIiYmA-qQSThWigkZqeTXkDn8KbhtQ09iL-V4MAVJHFcTGa2NeYDo3qCpUqaZ5lQ96_THvpaMzBSVTVtiH2NEv1_koWFL3kSQZKoiKrZA8vIJi8pbS5naixOi0SkrrhAn4kXOCkR2-sIAsg')">
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/85 via-inverse-surface/30 to-transparent"></div>
+<div class="relative z-10 flex flex-wrap items-center justify-between w-full text-inverse-on-surface gap-space-sm">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold">Pacific Horizon Multi-Campus Mesh (DEMO)</span>
+<span class="font-label-sm text-label-sm opacity-90">6 Enclave Nodes: Corvallis, Eugene, Newport, Portland, Bend, Salem</span>
+</div>
+<div class="flex items-center gap-space-xs px-space-sm py-1 rounded-lg bg-surface-container-lowest/20 backdrop-blur-md text-inverse-on-surface font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-primary-fixed animate-pulse"></span>
+<span>Mesh Latency: 11ms</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT SIDEBAR (4 cols): Inspector Panel + Scope Jurisdiction Notice -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- Enclave Analytics Inspector Panel -->
+<div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm p-space-lg flex flex-col gap-space-md sticky top-24" id="inspector-panel">
+<div class="flex items-center justify-between pb-space-sm border-b-0">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">id_card</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Enclave Inspector (DEMO)</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-primary/10 text-primary font-mono text-[11px] font-bold">
+                R03-ACTIVE
+              </span>
+</div>
+<!-- Dynamic Inspector Target Info -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Selected Enclave</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface" id="inspector-name">
+                Corvallis College of Engineering
+              </span>
+<span class="font-mono text-[12px] text-primary font-semibold" id="inspector-code">
+                #ENG-CORVALLIS (DEMO)
+              </span>
+</div>
+<!-- Detailed Enclave Metric List -->
+<div class="flex flex-col gap-space-sm font-body-sm text-body-sm">
+<div class="flex items-center justify-between py-space-xs px-space-sm rounded-lg bg-surface-container-low/50">
+<span class="text-outline font-label-md text-label-md">Dean Liaison</span>
+<span class="font-bold text-on-surface" id="inspector-dean">Dr. Eleanor Vance (DEMO)</span>
+</div>
+<div class="flex items-center justify-between py-space-xs px-space-sm rounded-lg bg-surface-container-low/50">
+<span class="text-outline font-label-md text-label-md">Faculty Count</span>
+<span class="font-bold text-on-surface" id="inspector-faculty">48 Credentialed (DEMO)</span>
+</div>
+<div class="flex items-center justify-between py-space-xs px-space-sm rounded-lg bg-surface-container-low/50">
+<span class="text-outline font-label-md text-label-md">Student-to-Faculty Ratio</span>
+<span class="font-bold text-primary" id="inspector-ratio">26:1 (DEMO)</span>
+</div>
+<div class="flex items-center justify-between py-space-xs px-space-sm rounded-lg bg-surface-container-low/50">
+<span class="text-outline font-label-md text-label-md">Degree Completion Projection</span>
+<span class="font-bold text-on-surface" id="inspector-completion">91.8% on-track (DEMO)</span>
+</div>
+<!-- Differential Privacy Status Card inside Inspector -->
+<div class="p-space-md rounded-xl bg-secondary-fixed/30 flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-on-secondary-fixed-variant font-label-md text-label-md font-bold">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span>Differential Privacy Guard</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">
+                  Laplacian noise injection active. Minimum cohort cell k ≥ 15 enforced. Zero de-anonymization risk.
+                </p>
+<div class="pt-space-xs flex items-center justify-between">
+<span class="font-mono text-[10px] text-outline">NOISE_DEV: 0.042</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-bold">
+                    Passed (DEMO)
+                  </span>
+</div>
+</div>
+</div>
+<!-- Inspector Action CTAs -->
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<button class="w-full py-space-sm px-space-md rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold hover:shadow-md transition-all flex items-center justify-center gap-space-xs" id="btn-view-dossier">
+<span class="material-symbols-outlined text-[18px]">account_circle</span>
+<span>View Full Enclave Dossier (DEMO)</span>
+</button>
+<button class="w-full py-space-sm px-space-md rounded-xl bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-all flex items-center justify-center gap-space-xs" id="btn-download-manifest">
+<span class="material-symbols-outlined text-[18px]">sim_card_download</span>
+<span>Download Telemetry Manifest (DEMO)</span>
+</button>
+</div>
+<!-- College Dean Placeholder Photo Card -->
+<div class="pt-space-xs flex items-center gap-space-sm p-space-sm rounded-xl bg-surface-container-low">
+<img class="w-12 h-12 rounded-full object-cover flex-shrink-0" data-alt="Photorealistic professional academic portrait of Dr. Eleanor Vance, collegiate dean of engineering, wearing modern optical glasses in an airy campus research studio with soft natural light and subtle electric blue architectural accents in the background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDc51Pom_YIkCjdAc8ojXqjYsBTWIpaiAm4K_UntQtu-MYl3UjoB9mvoeL7xuRDpfFr-2NmDSP162skPmKyQ_u11RqVGDHAJre22FHsatTTK5eSBI0ANUbelFEDhxKNi6kNIRskO6DE3OK0B4NSPW9S_CCqetd8opsIVd3haXKdo_-XAoJfYjWqcE1i2OimfMNjuGpp-OcKltVhv9mokY9XhQqKZ70Oz1WD06GocLwvDkUN6OQ3FjYgovCu_fkwfQ"/>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-bold text-on-surface truncate">Dr. Eleanor Vance</span>
+<span class="font-label-sm text-label-sm text-outline truncate">Dean Liaison • Engineering Enclave</span>
+</div>
+</div>
+</div>
+<!-- R03 Scope Legal & Boundary Notice Card -->
+<div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm p-space-lg flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-xs text-on-surface">
+<span class="material-symbols-outlined text-secondary text-[20px]">policy</span>
+<h4 class="font-label-lg text-label-lg font-bold">R03 Institutional Scope Notice (DEMO)</h4>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Metrics presented herein reflect aggregated telemetry strictly scoped across the 6 chartered colleges under Pacific Horizon University System (PHU-FED-01) under R03 jurisdiction. Cross-tenant leakage is cryptographically prevented by CampXSync enclave hardware attestations.
+            </p>
+<div class="flex items-center justify-between pt-space-xs text-outline font-label-sm text-label-sm">
+<span class="font-mono text-[10px]">TENANT: PHU-FED-01</span>
+<span class="font-mono text-[10px]">HASH: 9e4f..882a</span>
+</div>
+</div>
+<!-- Academic Research & Lab Facility Snapshot -->
+<div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm overflow-hidden flex flex-col">
+<div class="h-36 w-full relative">
+<img class="w-full h-full object-cover" data-alt="Interior of an ultra-modern advanced university laboratory with collaborative glass workspaces, luminous ambient violet and cobalt lighting, students working with holographic simulations, clean academic environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8VC43mgO1q87HzQP9eFwGVEgjWqNzo6SFZxTS2_HNymqvxB0p0HnnXZr1T0bfUr__K-_o0_BphIk2VEG_A0vKRgGH9IJ-xykiQNrG-zPSlobb4KQyp1DIi0tBzFUpOBNpkjPL3F_h8qNnsvaw_PTJUX-rouVDkCW09_TCUyWexOZUfPY8p-CA9-1Pc-qVR6XPKAji2XCfiJGW_4pdvdq7Q4rY__ju_WzOuEANbCson9W0I8DWnSE9I8SrsVWQdw"/>
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-transparent to-transparent flex items-end p-space-md">
+<span class="font-label-md text-label-md font-bold text-inverse-on-surface">
+                  Bend Computing Center Hybrid Lab (DEMO)
+                </span>
+</div>
+</div>
+<div class="p-space-md flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Concurrent lab usage: 92%</span>
+<span class="text-primary font-bold">ONLINE</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. Footer Legal Note -->
+<footer class="pt-space-md pb-space-xl flex flex-col sm:flex-row items-center justify-between text-outline font-label-sm text-label-sm gap-space-xs">
+<span>DEMO VALUES ONLY • Scoped to Pacific Horizon University System (PHU-FED-01) • CampXSync Security Core v4.18.2</span>
+<span class="font-mono text-[11px]">AUDIT-TOKEN: 0x418A_DEMO_SANDBOX</span>
+</footer>
+</div>
+</div>
+<!-- Interactive JavaScript for Client-Side Filtering, Inspector Binding & Micro-Interactions -->
+<script>
+    (function initAnalyticsUI() {
+      const enclaveData = {
+        'ENG-CORVALLIS': {
+          name: 'Corvallis College of Engineering',
+          code: '#ENG-CORVALLIS (DEMO)',
+          dean: 'Dr. Eleanor Vance (DEMO)',
+          faculty: '48 Credentialed (DEMO)',
+          ratio: '26:1 (DEMO)',
+          completion: '91.8% on-track (DEMO)'
+        },
+        'SCI-EUGENE': {
+          name: 'Eugene Institute of Letters & Science',
+          code: '#SCI-EUGENE (DEMO)',
+          dean: 'Dr. Marcus Sterling (DEMO)',
+          faculty: '124 Credentialed (DEMO)',
+          ratio: '28:1 (DEMO)',
+          completion: '89.4% on-track (DEMO)'
+        },
+        'MAR-NEWPORT': {
+          name: 'Pacific School of Marine Biology',
+          code: '#MAR-NEWPORT (DEMO)',
+          dean: 'Prof. Anika Patel (DEMO)',
+          faculty: '32 Credentialed (DEMO)',
+          ratio: '18:1 (DEMO)',
+          completion: '94.6% on-track (DEMO)'
+        },
+        'MED-PORTLAND': {
+          name: 'Horizon College of Medicine & Health Sciences',
+          code: '#MED-PORTLAND (DEMO)',
+          dean: 'Dr. Evelyn Ross (DEMO)',
+          faculty: '86 Credentialed (DEMO)',
+          ratio: '14:1 (DEMO)',
+          completion: '96.2% on-track (DEMO)'
+        },
+        'COMP-BEND': {
+          name: 'Cascade Advanced Computing Center',
+          code: '#COMP-BEND (DEMO)',
+          dean: 'Dr. Hiroshi Tanaka (DEMO)',
+          faculty: '42 Credentialed (DEMO)',
+          ratio: '22:1 (DEMO)',
+          completion: '92.0% on-track (DEMO)'
+        },
+        'LAW-SALEM': {
+          name: 'Horizon Law & Governance Enclave',
+          code: '#LAW-SALEM (DEMO)',
+          dean: 'Hon. Miriam Clark (DEMO)',
+          faculty: '39 Credentialed (DEMO)',
+          ratio: '20:1 (DEMO)',
+          completion: '93.5% on-track (DEMO)'
+        }
+      };
+
+      const rows = document.querySelectorAll('.enclave-row');
+      const inspectorName = document.getElementById('inspector-name');
+      const inspectorCode = document.getElementById('inspector-code');
+      const inspectorDean = document.getElementById('inspector-dean');
+      const inspectorFaculty = document.getElementById('inspector-faculty');
+      const inspectorRatio = document.getElementById('inspector-ratio');
+      const inspectorCompletion = document.getElementById('inspector-completion');
+      const searchInput = document.getElementById('enclave-search');
+      const resetBtn = document.getElementById('btn-reset-filter');
+
+      // Row Selection handler
+      rows.forEach(row => {
+        row.addEventListener('click', () => {
+          rows.forEach(r => {
+            r.classList.remove('bg-primary/5');
+            r.classList.remove('bg-primary/10');
+          });
+          row.classList.add('bg-primary/10');
+          const id = row.getAttribute('data-enclave-id');
+          const data = enclaveData[id];
+          if (data) {
+            inspectorName.textContent = data.name;
+            inspectorCode.textContent = data.code;
+            inspectorDean.textContent = data.dean;
+            inspectorFaculty.textContent = data.faculty;
+            inspectorRatio.textContent = data.ratio;
+            inspectorCompletion.textContent = data.completion;
+          }
+        });
+      });
+
+      // Search Filter handler
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          const val = e.target.value.toLowerCase().trim();
+          rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            if (text.includes(val)) {
+              row.style.display = '';
+            } else {
+              row.style.display = 'none';
+            }
+          });
+        });
+      }
+
+      // Reset handler
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          if (searchInput) searchInput.value = '';
+          rows.forEach(row => (row.style.display = ''));
+        });
+      }
+
+      // Action button micro-feedback
+      const actionBtns = ['btn-sync', 'btn-verify', 'btn-export', 'btn-view-dossier', 'btn-download-manifest'];
+      actionBtns.forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (btn) {
+          btn.addEventListener('click', () => {
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span><span>Processing Demo...</span>';
+            setTimeout(() => {
+              btn.innerHTML = originalText;
+            }, 900);
+          });
+        }
+      });
+    })();
+  </script>
+</div></main></div></body></html>

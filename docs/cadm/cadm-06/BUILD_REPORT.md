@@ -70,55 +70,55 @@
 
 *Allowed labels used: `Demo-verified`, `Screen-ready`, `API-ready`, `Partial`, `HELD`.*
 
-| Story ID | Plain-Language Title | Status | Evidence |
-|---|---|---|---|
-| `US-001` | Step 0 read-only inspection report | `Demo-verified` | `docs/cadm/cadm-06/STEP0_REPORT.md` |
-| `US-002` | Assess source contracts for CR-01, CR-02, CR-03 | `Demo-verified` | `docs/cadm/cadm-06/STEP0_REPORT.md` §5–6 |
-| `US-003` | Reporting service skeleton, startup and health | `API-ready` | `cadm-06-reporting-service` (`:8112`), `GatewayConfig.java`, `start_stack.ps1` |
-| `US-004` | Additive permission keys and route allowlist guard | `API-ready` | `S0_MIGRATION_AND_HASH_PROOF.md`, `middleware.ts`, `Cadm06FoundationTest` |
-| `US-005` | Trusted request context (college, actor, department) | `API-ready` | `CollegeScopeGuard.java`, `Cadm06FoundationTest` |
-| `US-006` | Metadata-only storage for college settings and run history | `API-ready` | `20261204200000_cadm06_foundation_keys_and_schema.sql`, `FORCE RLS` proof |
-| `US-007` | Shared audit wiring | `API-ready` | `DurableAuditWriter.java`, live `audit.log_event` + `audit.events` read-back |
-| `US-008` | Approved report definition registry (ships empty) | `API-ready` | `ApprovedReportRegistry.java`, `Cadm06S1RegistryAndScopeTest` |
-| `US-009` | See the real empty catalogue message | `Demo-verified` | `RESULTS.json` (`03_empty_catalogue`), `02_r04_empty_dashboard.png` |
-| `US-010` | Test-only synthetic report and stub source, fully isolated | `Demo-verified` | `RESULTS.json` (`05_synthetic_banner`), `Cadm06S1RegistryAndScopeTest` |
-| `US-011` | Empty allowlist denies everyone | `Demo-verified` | `Cadm06S1RegistryAndScopeTest.emptyAllowlistDeniesAllFourEligibleRolesAndEmptyCatalogueMessageReturned` |
-| `US-012` | Only eligible roles get in; all others are denied | `Partial` | API test proves all 11 denied roles (`Cadm06S1RegistryAndScopeTest`); headed browser proves `R03`, `R10`, `R04`, `R05`, `R08`, `R31` (`RESULTS.json`); 8 roles (`R02, R07, R24, R28, R34, R35, R38, R39`) lack `.env.audit` DEV accounts (carry-over) |
-| `US-013` | College scope fails closed and cannot be widened | `API-ready` | `Cadm06FoundationTest`, live `FORCE RLS` proof (`collegeB=0` rows) |
-| `US-014` | Department report only when source proves department scope | `Demo-verified` | Positive & mismatch denial in `Cadm06S2RunHistoryAndPerfTest`; live withheld for `R08` in `RESULTS.json` (`15_r08_hod_withheld_live`) |
-| `US-015` | Find reports through Available Reports and dashboard cards | `Demo-verified` | `RESULTS.json` (`14_r05_viewer_and_own_history`), `07_r05_principal.png` |
-| `US-016` | Parameters validated against the definition | `API-ready` | `ParameterValidator.java`, `Cadm06S1RegistryAndScopeTest` |
-| `US-017` | Run an approved report (bounded synchronous) | `Demo-verified` | `RESULTS.json` (`06_synthetic_success_run`), `04_synthetic_success.png` |
-| `US-018` | Timeout and size bound, no silent background | `API-ready` | `SyntheticStubSource.java`, `Cadm06S2RunHistoryAndPerfTest` |
-| `US-019` | Results screen with paging (25 default, 100 max) | `Demo-verified` | `RESULTS.json` (`06_synthetic_success_run`), `Cadm06S2RunHistoryAndPerfTest` |
-| `US-020` | No-data state | `Demo-verified` | `RESULTS.json` (`07_synthetic_no_data`) |
-| `US-021` | Source unavailable state | `Demo-verified` | `RESULTS.json` (`08_synthetic_unavailable`) |
-| `US-022` | Partial result only when the source says so | `API-ready` | `Cadm06S2RunHistoryAndPerfTest` (`PARTIAL_SOURCE_DATA`) |
-| `US-023` | Clear message when a run fails (no retry button) | `Demo-verified` | `Cadm06SafeErrors.java`, `RESULTS.json` (`08_synthetic_unavailable`) |
-| `US-024` | Run history record is metadata only | `API-ready` | `cadm06.report_run_history` schema (`D-01`), `PostgresCadm06Repository.java` |
-| `US-025` | College Admin sees all college run history | `Demo-verified` | `RESULTS.json` (`12_r04_history_all`), `06_r04_history.png` |
-| `US-026` | Viewers see only their own run history | `Demo-verified` | `RESULTS.json` (`14_r05_viewer_and_own_history`), `Cadm06S2RunHistoryAndPerfTest` |
-| `US-027` | Read-only and no direct database access to other domains | `API-ready` | `PostgresCadm06Repository.java` touches `cadm06.*` only |
-| `US-028` | Service rate limit, page caps and measured list speed | `Partial` | Service-level `Cadm06RateLimiter` (`429`) + unit `p95=29ms` + live `p95=1898ms` proven; Gateway rate limiter is carry-over (`D-06`) |
-| `US-029` | Enable or disable a published report for my college | `Demo-verified` | `RESULTS.json` (`09_r04_enable_toggle`), `Cadm06S3ControlsAndProhibitionsTest` |
-| `US-030` | Cannot enable what the owner has not published | `Demo-verified` | `Cadm06S3ControlsAndProhibitionsTest.enableDisableDefaultsDisabledAndRefusesOwnerDisabled` |
-| `US-031` | Arrange dashboard cards and restore default | `Demo-verified` | `RESULTS.json` (`04_r04_catalogue_and_arrangement`), `Cadm06S3ControlsAndProhibitionsTest` |
-| `US-032` | View report availability and configuration | `Demo-verified` | `RESULTS.json` (`04_r04_catalogue_and_arrangement`), `03_r04_catalogue.png` |
-| `US-033` | College reporting dashboard | `Demo-verified` | `RESULTS.json` (`03_empty_catalogue`), `02_r04_empty_dashboard.png` |
-| `US-034` | College Admin manage limits enforced on the server (10 prohibitions) | `API-ready` | `Cadm06S3ControlsAndProhibitionsTest.tenCollegeAdminProhibitionsReturnNotFoundOrDenied` |
-| `US-035` | Report detail and approved parameters | `Demo-verified` | `GET /api/v1/cadm/06/reports/{code}` + `synthetic/definition` |
-| `US-036` | HELD: College User Account Register (`CR-01`) | `HELD` | Blocked in Step 0 (`STEP0_REPORT.md` §6) |
-| `US-037` | HELD: Student & Faculty Directory Summary (`CR-02`) | `HELD` | Blocked in Step 0 (`STEP0_REPORT.md` §6) |
-| `US-038` | HELD (optional): User Administration Activity Summary (`CR-03`) | `HELD` | Blocked in Step 0 (`STEP0_REPORT.md` §6) |
-| `US-039` | Export gate: denied unless every check passes | `API-ready` | `Cadm06S4ExportScheduleAndLogTest.exportGateAlwaysDeniesRealAndDefaultSynthetic` |
-| `US-040` | Export Review screen shows a controlled denial | `Demo-verified` | `RESULTS.json` (`10_export_denial`), `05_export_denial.png` |
-| `US-041` | Audit of privileged actions and denials | `Demo-verified` | `DurableAuditWriter.java`, live `audit.log_event` probe |
-| `US-042` | Scheduled Reports shows Not enabled | `Demo-verified` | `RESULTS.json` (`11_schedule_not_enabled`), `Cadm06S4ExportScheduleAndLogTest` |
-| `US-043` | No report data in logs | `API-ready` | `Cadm06S4ExportScheduleAndLogTest` + `0` markers in `cadm-06.log` |
-| `US-044` | Headed demo film and evidence pack | `Demo-verified` | `docs/cadm/cadm-06/evidence/headed/` (`RESULTS.json`, `.webm`, 9 PNGs) |
-| `US-045` | Build defaults, status report and carry-over list | `Demo-verified` | `BUILD_DEFAULTS.md` & this `BUILD_REPORT.md` |
+| Story ID | Plain-Language Title | Status | Reconciled Status | Exact Evidence (Headed Step or Named Test) |
+|---|---|---|---|---|
+| `US-001` | Step 0 read-only inspection report | `Demo-verified` | `API-ready` | Downgraded (no headed step): `docs/cadm/cadm-06/STEP0_REPORT.md` |
+| `US-002` | Assess source contracts for CR-01, CR-02, CR-03 | `Demo-verified` | `API-ready` | Downgraded (no headed step): `docs/cadm/cadm-06/STEP0_REPORT.md` §5–6 |
+| `US-003` | Reporting service skeleton, startup and health | `API-ready` | `API-ready` | `cadm-06-reporting-service` (`:8112`), `GatewayConfig.java`, `start_stack.ps1` |
+| `US-004` | Additive permission keys and route allowlist guard | `API-ready` | `API-ready` | `S0_MIGRATION_AND_HASH_PROOF.md`, `middleware.ts`, `Cadm06FoundationTest` |
+| `US-005` | Trusted request context (college, actor, department) | `API-ready` | `API-ready` | `Cadm06FoundationTest.trustedScopeRejectsClientWideningAndMissingClaims` |
+| `US-006` | Metadata-only storage for college settings and run history | `API-ready` | `API-ready` | `20261204200000_cadm06_foundation_keys_and_schema.sql`, `FORCE RLS` proof |
+| `US-007` | Shared audit wiring | `API-ready` | `API-ready` | `Cadm06FoundationTest.auditFailsClosedWhenUnavailable`, live `audit.events` read-back |
+| `US-008` | Approved report definition registry (ships empty) | `API-ready` | `API-ready` | `Cadm06S1RegistryAndScopeTest.realRegistryShipsEmptyAndRefusesIncompleteDefinitions` |
+| `US-009` | See the real empty catalogue message | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `03_empty_catalogue` (`02_r04_empty_dashboard.png`) |
+| `US-010` | Test-only synthetic report and stub source, fully isolated | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `05_synthetic_banner` + `Cadm06S1RegistryAndScopeTest.syntheticFixtureIsolatedFromRealCatalogueAndRefusesProd` |
+| `US-011` | Empty allowlist denies everyone | `Demo-verified` | `API-ready` | Downgraded (no headed step): `Cadm06S1RegistryAndScopeTest.emptyAllowlistDeniesAllFourEligibleRolesAndEmptyCatalogueMessageReturned` |
+| `US-012` | Only eligible roles get in; all others are denied | `Partial` | `Partial` | Headed: `01_r03_denied`, `02_r10_denied`, `03_empty_catalogue`, `14_r05_viewer_and_own_history`, `15_r08_hod_withheld_live`, `16_r31_registrar_desk`; API test: `Cadm06S1RegistryAndScopeTest.allElevenIneligibleRolesAreDenied` (8 missing `.env.audit` personas) |
+| `US-013` | College scope fails closed and cannot be widened | `API-ready` | `API-ready` | `Cadm06FoundationTest.trustedScopeRejectsClientWideningAndMissingClaims`, live `FORCE RLS` proof (`collegeB=0` rows) |
+| `US-014` | Department report only when source proves department scope | `Demo-verified` | `Demo-verified` | Headed: `15_r08_hod_withheld_live` (`08_r08_hod_withheld.png`); API test: `Cadm06S2RunHistoryAndPerfTest.synchronousRunPagingStatesAndHistoryVisibility` |
+| `US-015` | Find reports through Available Reports and dashboard cards | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `14_r05_viewer_and_own_history` (`07_r05_principal.png`) |
+| `US-016` | Parameters validated against the definition | `API-ready` | `API-ready` | `Cadm06S1RegistryAndScopeTest.parameterValidatorRejectsUnknownMalformedOutOfRangeAndInjection` |
+| `US-017` | Run an approved report (bounded synchronous) | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `06_synthetic_success_run` (`04_synthetic_success.png`) |
+| `US-018` | Timeout and size bound, no silent background | `API-ready` | `API-ready` | `Cadm06S2RunHistoryAndPerfTest.synchronousRunPagingStatesAndHistoryVisibility` (`TIMED_OUT`, `100` cap) |
+| `US-019` | Results screen with paging (25 default, 100 max) | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `06_synthetic_success_run` + `Cadm06S2RunHistoryAndPerfTest` |
+| `US-020` | No-data state | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `07_synthetic_no_data` |
+| `US-021` | Source unavailable state | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `08_synthetic_unavailable` |
+| `US-022` | Partial result only when the source says so | `API-ready` | `API-ready` | `Cadm06S2RunHistoryAndPerfTest.synchronousRunPagingStatesAndHistoryVisibility` (`PARTIAL_SOURCE_DATA`) |
+| `US-023` | Clear message when a run fails (no retry button) | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `08_synthetic_unavailable` + `Cadm06SafeErrors.java` |
+| `US-024` | Run history record is metadata only | `API-ready` | `API-ready` | `cadm06.report_run_history` schema (`D-01`), `PostgresCadm06Repository.java` |
+| `US-025` | College Admin sees all college run history | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `12_r04_history_all` (`06_r04_history.png`) |
+| `US-026` | Viewers see only their own run history | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `14_r05_viewer_and_own_history` + `Cadm06S2RunHistoryAndPerfTest` |
+| `US-027` | Read-only and no direct database access to other domains | `API-ready` | `API-ready` | `PostgresCadm06Repository.java` (`cadm06.*` only) |
+| `US-028` | Service rate limit, page caps and measured list speed | `Partial` | `Partial` | `Cadm06S2RunHistoryAndPerfTest.serviceRateLimitAndMeasuredP95For25Results` (`429`, unit `29ms`); `RESULTS.json` `13_live_p95_25_rows` (`1898ms`); warm `p95=895ms` (Gateway limiter carry-over) |
+| `US-029` | Enable or disable a published report for my college | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `09_r04_enable_toggle` |
+| `US-030` | Cannot enable what the owner has not published | `Demo-verified` | `API-ready` | Downgraded (no headed step): `Cadm06S3ControlsAndProhibitionsTest.enableDisableDefaultsDisabledAndRefusesOwnerDisabled` |
+| `US-031` | Arrange dashboard cards and restore default | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `04_r04_catalogue_and_arrangement` |
+| `US-032` | View report availability and configuration | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `04_r04_catalogue_and_arrangement` (`03_r04_catalogue.png`) |
+| `US-033` | College reporting dashboard | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `03_empty_catalogue` (`02_r04_empty_dashboard.png`) |
+| `US-034` | College Admin manage limits enforced on the server (10 prohibitions) | `API-ready` | `API-ready` | `Cadm06S3ControlsAndProhibitionsTest.tenCollegeAdminProhibitionsReturnNotFoundOrDenied` |
+| `US-035` | Report detail and approved parameters | `Demo-verified` | `API-ready` | Downgraded (no headed step): `GET /api/v1/cadm/06/reports/{code}` & `/synthetic/definition` |
+| `US-036` | HELD: College User Account Register (`CR-01`) | `HELD` | `HELD` | Blocked in Step 0 (`STEP0_REPORT.md` §6) |
+| `US-037` | HELD: Student & Faculty Directory Summary (`CR-02`) | `HELD` | `HELD` | Blocked in Step 0 (`STEP0_REPORT.md` §6) |
+| `US-038` | HELD (optional): User Administration Activity Summary (`CR-03`) | `HELD` | `HELD` | Blocked in Step 0 (`STEP0_REPORT.md` §6) |
+| `US-039` | Export gate: denied unless every check passes | `API-ready` | `API-ready` | `Cadm06S4ExportScheduleAndLogTest.exportGateAlwaysDeniesRealAndDefaultSynthetic` |
+| `US-040` | Export Review screen shows a controlled denial | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `10_export_denial` (`05_export_denial.png`) |
+| `US-041` | Audit of privileged actions and denials | `Demo-verified` | `API-ready` | Downgraded (no headed step): `DurableAuditWriter.java` + live `audit.events` read-back |
+| `US-042` | Scheduled Reports shows Not enabled | `Demo-verified` | `Demo-verified` | `RESULTS.json` step `11_schedule_not_enabled` (`Cadm06S4ExportScheduleAndLogTest.schedulesDisabledAndRefused`) |
+| `US-043` | No report data in logs | `API-ready` | `API-ready` | `Cadm06S4ExportScheduleAndLogTest.noSyntheticRowMarkersAppearInLogsOrErrors` + `0` markers in `cadm-06.log` |
+| `US-044` | Headed demo film and evidence pack | `Demo-verified` | `Demo-verified` | `docs/cadm/cadm-06/evidence/headed/RESULTS.json` (16/16 PASS, `.webm` + 9 PNGs) |
+| `US-045` | Build defaults, status report and carry-over list | `Demo-verified` | `API-ready` | Downgraded (no headed step): `BUILD_DEFAULTS.md` & `BUILD_REPORT.md` |
 
-**Totals (45 stories):** **27 `Demo-verified`**, **13 `API-ready`**, **2 `Partial`** (`US-012` missing 8 DEV personas; `US-028` missing Gateway rate limiter), **3 `HELD`** (`US-036`, `US-037`, `US-038`).
+**Reconciled Totals (45 stories):** **18 `Demo-verified`**, **22 `API-ready`**, **2 `Partial`** (`US-012`, `US-028`), **3 `HELD`** (`US-036`, `US-037`, `US-038`). *(Note: original summary line wrote `27 Demo-verified` by mistake; the original table had 25 `Demo-verified`, of which 7 without headed steps were downgraded to `API-ready` in the `Reconciled Status` column.)*
 
 ---
 
@@ -154,3 +154,18 @@
 1. **Allowlist Roles (`CO-06`):** Which of `R04` (College Admin), `R05` (Principal), `R08` (Head of Department), and `R31` (Registrar) to enable in `CAMPX_CADM06_ALLOWLIST` beyond DEV.
 2. **First Report Approval (`CO-18`):** Approve fields/formula/audience and request bounded/aggregate source contracts from `CADM-02` (`CR-01`) and `CADM-04`/`HRM-01` (`CR-02`).
 3. **Export Policy (`CO-09`, `CO-22`..`CO-25`):** Approve `IADM-05` export policy path, permitted file formats, delivery model, and row/size caps before enabling any export.
+
+---
+
+## 8. Reconciliation Verification Proofs (Checks `a`–`g` & Cold vs Warm `p95`)
+
+| Check | Direct Proof |
+|---|---|
+| **(a) Fixture absent with profile OFF & refused in production** | `mvn test -pl services/administration-services/cadm-06-reporting-service "-Dtest=Cadm06S1RegistryAndScopeTest#syntheticFixtureIsolatedFromRealCatalogueAndRefusesProd"` → **1/1 PASS** (`GET /available` excludes `CADM06_TEST_SYNTHETIC_REPORT`; `campx.env=production` throws `CADM06_FIXTURE_FORBIDDEN_IN_PROD`). |
+| **(b) `cadm06.report_run_history` metadata-only** | `information_schema.tables` in schema `cadm06`: `["college_report_settings", "report_run_history"]` (zero result tables). `report_run_history` has 17 metadata columns (`id`, `tenant_id`, `college_id`, `department_id`, `report_code`, `definition_version`, `actor_user_id`, `actor_role`, `scope_type`, `run_state`, `source_status`, `row_count`, `duration_ms`, `correlation_id`, `error_code`, `started_at`, `completed_at`). Live sample row (26 runs total): `id=ee94f3b9-483e-4d63-9712-6222efcc1e94`, `report_code=CADM06_TEST_SYNTHETIC_REPORT`, `actor_role=R04`, `scope_type=COLLEGE`, `run_state=COMPLETED`, `source_status=SYNTH_ACTIVE`, `row_count=30`, `duration_ms=136`. |
+| **(c) Live shared-audit rows read back** | `audit.events` read-back: Run = `6227242e-4a31-4757-9d80-c755a64d5222` (`CADM06_REPORT_RUN`, `SUCCESS`); Enable/disable = `031a3fdf-dc0d-4b22-b9a0-38122b843000` (`CADM06_SETTINGS_UPDATED`, `SUCCESS`, `enabled=true`); Denial = `dc184f3c-b88b-4556-b4dd-5f8a627a1653` (`CADM06_EXPORT_DENIED`, `DENIED`, `reason=export_disabled_v1`). |
+| **(d) Zero synthetic markers in logs** | `Select-String -Path "docs/cadm/cadm-06/evidence/headed/logs/cadm-06.log", "docs/cadm/cadm-06/evidence/headed/logs/cadm-06.err" -Pattern "SYNTH_MARKER_CADM06_ROW_"` → **`MATCH_COUNT=0`**; `Cadm06S4ExportScheduleAndLogTest.noSyntheticRowMarkersAppearInLogsOrErrors` → **PASS**. |
+| **(e) BFF & service ignore/deny client-supplied `collegeId` / `departmentId`** | Gateway `GET /api/v1/cadm/06/overview?collegeId=b0000000-...0099` as `R04` → **`403 CADM06_SCOPE_VIOLATION`** (`"Cross-college access is not permitted."`); BFF `POST /api/college/reports` (`action=synthetic-run`, `departmentId=b0000000-...0099`) as `R08` → **`400 CADM06_INVALID_PARAMETER`** (`"Unknown parameter: departmentId"`). |
+| **(f) Eleven-role denial matrix** | Headed browser (`RESULTS.json`): `01_r03_denied` (`R03` Institution Admin), `02_r10_denied` (`R10` Faculty). API test (`Cadm06S1RegistryAndScopeTest.allElevenIneligibleRolesAreDenied`): all 11 roles (`R01, R02, R03, R07, R10, R24, R28, R34, R35, R38, R39`) return **`403 CADM06_ROLE_NOT_ALLOWLISTED`**. |
+| **(g) HOD (`R08`) department denial on synthetic fixture** | `Cadm06S2RunHistoryAndPerfTest.synchronousRunPagingStatesAndHistoryVisibility` → **1/1 PASS** (`X-Test-Department-Id` != `?departmentId=` returns **`403 CADM06_DEPARTMENT_SCOPE_DENIED`**). |
+| **Cold vs Warm 25-row `p95` (BFF → Gateway → CADM-06 → Supabase DEV)** | **Cold (1st run):** `1096ms`. **Warm (3 runs):** `879ms, 844ms, 895ms` → **Warm `p95 = 895ms`** (well under `2000ms` target). |

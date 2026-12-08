@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Outfit:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-primary-fixed-variant":"#003ea8","error-container":"#ffdad6","outline":"#737686","on-surface-variant":"#434655","primary-container":"#2563eb","surface":"#faf8ff","primary-fixed":"#dbe1ff","on-surface":"#131b2e","on-secondary-fixed":"#25005a","on-tertiary-fixed":"#3e0022","on-primary":"#ffffff","background":"#faf8ff","on-secondary-fixed-variant":"#5a00c6","on-tertiary-fixed-variant":"#8c0053","inverse-on-surface":"#eef0ff","secondary-fixed-dim":"#d2bbff","secondary":"#712ae2","outline-variant":"#c3c6d7","tertiary-fixed":"#ffd9e4","on-error-container":"#93000a","surface-tint":"#0053db","inverse-surface":"#283044","surface-container-low":"#f2f3ff","primary":"#004ac6","surface-container-highest":"#dae2fd","on-primary-container":"#eeefff","on-background":"#131b2e","on-secondary-container":"#fffbff","surface-variant":"#dae2fd","on-primary-fixed":"#00174b","on-error":"#ffffff","tertiary-fixed-dim":"#ffb0cd","surface-container":"#eaedff","tertiary":"#a60063","inverse-primary":"#b4c5ff","error":"#ba1a1a","on-tertiary":"#ffffff","surface-container-high":"#e2e7ff","surface-dim":"#d2d9f4","tertiary-container":"#c8297d","secondary-container":"#8a4cfc","secondary-fixed":"#eaddff","on-tertiary-container":"#ffecf0","surface-bright":"#faf8ff","surface-container-lowest":"#ffffff","on-secondary":"#ffffff","primary-fixed-dim":"#b4c5ff"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-3xl":"6rem","space-lg":"1.5rem","gutter-mobile":"1rem","space-2xl":"4rem","space-md":"1rem",margin:"3rem","space-xl":"2.5rem","space-xs":"0.25rem",gutter:"1.5rem","margin-mobile":"1.25rem","space-sm":"0.5rem"},fontFamily:{"body-lg":["Inter"],"body-xl":["Inter"],"headline-sm":["Outfit"],"headline-lg":["Outfit"],"display-hero-mobile":["Outfit"],"label-sm":["Plus Jakarta Sans"],"headline-xl":["Outfit"],"label-lg":["Plus Jakarta Sans"],"body-md":["Inter"],"body-sm":["Inter"],"headline-md":["Outfit"],"label-md":["Plus Jakarta Sans"],"headline-xl-mobile":["Outfit"],"display-hero":["Outfit"]},fontSize:{"body-lg":["1.125rem",{lineHeight:"1.75rem",letterSpacing:"-0.005em",fontWeight:"400"}],"body-xl":["1.25rem",{lineHeight:"1.875rem",letterSpacing:"-0.01em",fontWeight:"400"}],"headline-sm":["1.25rem",{lineHeight:"1.75rem",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-lg":["2.25rem",{lineHeight:"2.75rem",letterSpacing:"-0.02em",fontWeight:"600"}],"display-hero-mobile":["2.5rem",{lineHeight:"3rem",letterSpacing:"-0.025em",fontWeight:"700"}],"label-sm":["0.6875rem",{lineHeight:"1rem",letterSpacing:"0.05em",fontWeight:"700"}],"headline-xl":["3rem",{lineHeight:"3.5rem",letterSpacing:"-0.025em",fontWeight:"700"}],"label-lg":["0.9375rem",{lineHeight:"1.25rem",letterSpacing:"0.01em",fontWeight:"600"}],"body-md":["1rem",{lineHeight:"1.625rem",fontWeight:"400"}],"body-sm":["0.875rem",{lineHeight:"1.375rem",fontWeight:"400"}],"headline-md":["1.75rem",{lineHeight:"2.25rem",letterSpacing:"-0.015em",fontWeight:"600"}],"label-md":["0.8125rem",{lineHeight:"1.125rem",letterSpacing:"0.02em",fontWeight:"600"}],"headline-xl-mobile":["2rem",{lineHeight:"2.5rem",letterSpacing:"-0.02em",fontWeight:"700"}],"display-hero":["4rem",{lineHeight:"4.5rem",letterSpacing:"-0.03em",fontWeight:"700"}]}}}}</script></head><body class="bg-surface text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest/80 backdrop-blur-2xl z-50 flex flex-col justify-between shadow-[0_10px_35px_-10px_rgba(37,99,235,0.08)]"><div class="flex flex-col"><div class="px-6 pt-6 pb-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary via-secondary to-tertiary-container flex items-center justify-center shadow-[0_4px_16px_rgba(37,99,235,0.25)]"><span class="material-symbols-outlined text-on-primary text-[22px]">sync_alt</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-none">CampXSync</span><span class="font-label-sm text-label-sm text-secondary tracking-wider uppercase mt-1">College Admin (R04)</span></div></div><div class="mt-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low"><span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span><span class="font-label-sm text-label-sm text-primary tracking-wide">#ENG-CORVALLIS (DEMO)</span></div></div><nav class="flex flex-col gap-1 px-4 mt-2" data-active-classes="bg-primary-container text-on-primary-container font-label-md rounded-xl shadow-[0_4px_14px_rgba(37,99,235,0.25)]"><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="dashboard" href="#">Dashboard</a><div class="px-3.5 pt-3 pb-1"><span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Academic Structure</span></div><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="departments" href="#">Departments</a><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="faculty-rosters" href="#">Faculty &amp; Rosters</a><div class="px-3.5 pt-3 pb-1"><span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Operations</span></div><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="admissions" href="#">Admissions</a><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="enrollment" href="#">Enrollment</a><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="lifecycle-petitions" href="#">Lifecycle &amp; Petitions</a><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="documents-audits" href="#">Documents &amp; Audits</a><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="settings" href="#">Settings</a></nav></div><div class="p-4 mx-4 mb-4 rounded-xl bg-surface-container-low flex flex-col gap-1.5"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Node Connection</span><span class="w-2 h-2 rounded-full bg-secondary-container"></span></div><div class="font-label-md text-label-md text-on-surface font-semibold">#ENG-CORVALLIS</div><div class="font-body-sm text-body-sm text-on-surface-variant">Role: R04 College Admin (DEMO)</div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 flex items-center justify-between px-8 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-4"><div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant"><span class="hover:text-primary transition-colors cursor-pointer">College Portal</span><span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span><span class="text-outline">Academic Structure</span><span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span><span class="text-on-surface font-semibold">Departments</span></div><div class="hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high"><span class="material-symbols-outlined text-[14px] text-tertiary">visibility</span><span class="font-label-sm text-label-sm text-tertiary tracking-wider uppercase font-semibold">DEMO ENVIRONMENT (READ-ONLY)</span></div></div><div class="flex items-center gap-5"><button class="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span></button><button class="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">help_outline</span></button><div class="h-6 w-px bg-surface-container-highest"></div><div class="flex items-center gap-3"><div class="flex flex-col text-right hidden sm:flex"><span class="font-label-md text-label-md text-on-surface font-semibold leading-tight">Dean Eleanor Vance (DEMO)</span><span class="font-body-sm text-body-sm text-on-surface-variant leading-none">College Admin (R04)</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="relative pt-16 w-full min-h-screen bg-surface px-8 py-8"><div class="flex flex-col w-full">
+<!-- Ambient Atmospheric Spectral Blur Elements -->
+<div class="relative w-full">
+<div class="absolute -top-10 left-1/4 w-96 h-96 bg-primary-container/10 rounded-full blur-[110px] pointer-events-none -z-10"></div>
+<div class="absolute top-48 right-12 w-80 h-80 bg-secondary/10 rounded-full blur-[100px] pointer-events-none -z-10"></div>
+<div class="absolute top-96 left-1/3 w-72 h-72 bg-tertiary-container/10 rounded-full blur-[90px] pointer-events-none -z-10"></div>
+<!-- Top Status Banner -->
+<div class="w-full bg-gradient-to-r from-primary-container/15 via-secondary/10 to-tertiary/10 backdrop-blur-md rounded-xl p-3 mb-6 shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="flex h-2.5 w-2.5 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
+</span>
+<span class="font-label-sm text-label-sm text-primary font-bold tracking-wider uppercase">
+          DEMO VIEW • READ-ONLY • ROLE: R04 COLLEGE ADMIN — SIMULATION ENVIRONMENT • DEMO SCOPE: #ENG-CORVALLIS (DEMO ONLY)
+        </span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm bg-surface-container-lowest/80 text-on-surface-variant px-2.5 py-0.5 rounded-full font-medium">
+          SYNC LATENCY: 12ms (DEMO)
+        </span>
+<span class="font-label-sm text-label-sm bg-primary/10 text-primary px-2.5 py-0.5 rounded-full font-semibold">
+          LIVE INSTANCE (DEMO)
+        </span>
+</div>
+</div>
+<!-- Screen Title & Top Actions Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6">
+<div>
+<div class="flex items-center gap-3">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Timetable</h1>
+<span class="px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm tracking-wider uppercase shadow-sm font-semibold">
+            COLLEGIATE MASTER SCHEDULE (DEMO)
+          </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 max-w-3xl">
+          Collegiate instructional timetable, lecture hall allocations, lab schedules, and weekly section matrices scoped to Enclave #ENG-CORVALLIS (DEMO ONLY).
+        </p>
+</div>
+<div class="flex items-center gap-3 flex-shrink-0">
+<button class="px-4 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-all duration-200 font-label-lg text-label-lg flex items-center gap-2 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">download</span>
+<span>Batch Export Schedule (DEMO)</span>
+</button>
+<button class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-container via-secondary to-tertiary-container text-on-primary font-label-lg text-label-lg flex items-center gap-2 shadow-md hover:opacity-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>+ Add Course Section (DEMO)</span>
+</button>
+</div>
+</div>
+<!-- Summary Stat KPI Bento Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<!-- KPI 1 -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-md rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">TOTAL WEEKLY SESSIONS (DEMO)</span>
+<div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">calendar_view_week</span>
+</div>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg text-on-surface leading-none font-bold">142</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">(DEMO)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">category</span>
+          Across 6 Engineering Departments (DEMO)
+        </p>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-primary h-full rounded-full w-4/5"></div>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-md rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">FACILITY UTILIZATION (DEMO)</span>
+<div class="w-8 h-8 rounded-lg bg-secondary-fixed flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">pie_chart</span>
+</div>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg text-on-surface leading-none font-bold">84.6%</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">(DEMO)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">schedule</span>
+          Peak Hours: 10:00 - 15:30 (DEMO)
+        </p>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-secondary-container h-full rounded-full w-[84.6%]"></div>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-md rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">ROOM CONFLICTS (DEMO)</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</div>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg text-on-surface leading-none font-bold">0</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">(DEMO)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">verified</span>
+          All Section Matrices Resolved (DEMO)
+        </p>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-primary h-full rounded-full w-full"></div>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-md rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">ACTIVE INSTRUCTORS (DEMO)</span>
+<div class="w-8 h-8 rounded-lg bg-tertiary-fixed flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[18px]">groups</span>
+</div>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg text-on-surface leading-none font-bold">48</span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold">(DEMO)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">badge</span>
+          All Credentialed Faculty Assigned (DEMO)
+        </p>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-tertiary-container h-full rounded-full w-11/12"></div>
+</div>
+</div>
+</div>
+<!-- Filter & Controls Toolbar -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-md rounded-xl p-4 mb-6 shadow-sm flex flex-col gap-3">
+<div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+<!-- Search -->
+<div class="relative flex-1">
+<span class="material-symbols-outlined text-[20px] text-outline absolute left-3.5 top-1/2 -translate-y-1/2">search</span>
+<input class="w-full pl-10 pr-4 py-2 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-outline" placeholder="Search course code, instructor, or room... (DEMO)" type="text" value=""/>
+</div>
+<!-- Filter Selects -->
+<div class="flex flex-wrap items-center gap-2">
+<div class="relative">
+<select class="appearance-none pl-3.5 pr-8 py-2 rounded-xl bg-surface-container-low text-on-surface font-label-md text-label-md focus:outline-none cursor-pointer">
+<option>All Departments (DEMO)</option>
+<option>Robotics (ROB DEMO)</option>
+<option>Computer Science (CS DEMO)</option>
+<option>Bioengineering (BIOE DEMO)</option>
+<option>Mechanical (MME DEMO)</option>
+</select>
+<span class="material-symbols-outlined text-[16px] text-outline absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+<div class="relative">
+<select class="appearance-none pl-3.5 pr-8 py-2 rounded-xl bg-surface-container-low text-on-surface font-label-md text-label-md focus:outline-none cursor-pointer">
+<option>Term: 2025-A (DEMO)</option>
+<option>Term: 2025-B (DEMO)</option>
+<option>Summer Session 2025 (DEMO)</option>
+</select>
+<span class="material-symbols-outlined text-[16px] text-outline absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+<div class="relative">
+<select class="appearance-none pl-3.5 pr-8 py-2 rounded-xl bg-surface-container-low text-on-surface font-label-md text-label-md focus:outline-none cursor-pointer">
+<option>Day: Monday - Friday (DEMO)</option>
+<option>Mon / Wed / Fri Only (DEMO)</option>
+<option>Tue / Thu Only (DEMO)</option>
+</select>
+<span class="material-symbols-outlined text-[16px] text-outline absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+<!-- View Toggle -->
+<div class="flex items-center bg-surface-container-high p-1 rounded-xl">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-sm text-label-sm shadow-sm flex items-center gap-1.5 font-semibold">
+<span class="material-symbols-outlined text-[16px]">grid_view</span>
+              Weekly Matrix (DEMO)
+            </button>
+<button class="px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[16px]">view_list</span>
+              List View (DEMO)
+            </button>
+</div>
+</div>
+</div>
+<!-- Quick Filter Pills -->
+<div class="flex flex-wrap items-center gap-2 pt-2">
+<span class="font-label-sm text-label-sm text-outline font-semibold uppercase tracking-wider mr-1">Quick Scopes:</span>
+<button class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-semibold shadow-xs">
+          All Sessions (DEMO)
+        </button>
+<button class="px-3 py-1 rounded-full bg-surface-container-high hover:bg-surface-container text-on-surface-variant font-label-sm text-label-sm transition-colors">
+          Robotics Enclave (DEMO)
+        </button>
+<button class="px-3 py-1 rounded-full bg-surface-container-high hover:bg-surface-container text-on-surface-variant font-label-sm text-label-sm transition-colors">
+          CS &amp; Systems (DEMO)
+        </button>
+<button class="px-3 py-1 rounded-full bg-surface-container-high hover:bg-surface-container text-on-surface-variant font-label-sm text-label-sm transition-colors">
+          Labs Only (DEMO)
+        </button>
+<div class="ml-auto text-on-surface-variant font-body-sm text-body-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">info</span>
+          Showing 5 highlighted collegiate nodes for current matrix window (DEMO)
+        </div>
+</div>
+</div>
+<!-- Main Schedule Grid & Inspector Flex Layout -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6 mb-8 items-start">
+<!-- Weekly Timetable Matrix (8 Cols on XL) -->
+<div class="xl:col-span-8 flex flex-col gap-4">
+<div class="bg-surface-container-lowest/90 backdrop-blur-md rounded-xl p-5 shadow-sm overflow-hidden">
+<div class="flex items-center justify-between pb-4 mb-3">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Weekly Instructional Grid</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-primary font-medium">Standard Hours 08:00–18:00 (DEMO)</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<span class="font-label-md text-label-md px-2 font-semibold">Week 6: Oct 20 - Oct 24, 2025 (DEMO)</span>
+<button class="p-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Schedule Matrix Table Container -->
+<div class="overflow-x-auto">
+<div class="min-w-[720px]">
+<!-- Day Header Row -->
+<div class="grid grid-cols-6 gap-2 mb-3 text-center">
+<div class="p-2 font-label-sm text-label-sm text-outline font-semibold uppercase tracking-wider text-left">Time Slot</div>
+<div class="p-2 rounded-xl bg-surface-container-low font-label-md text-label-md font-semibold text-on-surface">Mon (DEMO)</div>
+<div class="p-2 rounded-xl bg-surface-container-low font-label-md text-label-md font-semibold text-on-surface">Tue (DEMO)</div>
+<div class="p-2 rounded-xl bg-surface-container-low font-label-md text-label-md font-semibold text-on-surface">Wed (DEMO)</div>
+<div class="p-2 rounded-xl bg-surface-container-low font-label-md text-label-md font-semibold text-on-surface">Thu (DEMO)</div>
+<div class="p-2 rounded-xl bg-surface-container-low font-label-md text-label-md font-semibold text-on-surface">Fri (DEMO)</div>
+</div>
+<!-- Time Slot 1: 08:30 - 10:00 -->
+<div class="grid grid-cols-6 gap-2 mb-3 min-h-[96px]">
+<div class="flex flex-col justify-start pt-2 pr-2">
+<span class="font-label-md text-label-md font-semibold text-on-surface">08:30</span>
+<span class="font-label-sm text-label-sm text-outline">10:00 AM</span>
+</div>
+<!-- Mon 08:30 -->
+<div class="bg-surface-container-low/60 rounded-xl p-1 flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">Open Facility (DEMO)</span>
+</div>
+<!-- Tue 08:30: CS-350 -->
+<div class="bg-gradient-to-br from-primary-fixed/40 to-surface-container-lowest p-3 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer relative group flex flex-col justify-between">
+<div class="flex items-start justify-between gap-1">
+<span class="font-label-sm text-label-sm font-bold text-primary">CS-350 • Sec B</span>
+<span class="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-label-sm text-label-sm text-[10px] uppercase font-bold">Lecture</span>
+</div>
+<div class="font-label-md text-label-md font-semibold text-on-surface leading-snug line-clamp-2 my-1">
+                    Distributed Consensus Protocols (DEMO)
+                  </div>
+<div class="flex flex-col gap-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">person</span> Dr. Lin Chen (DEMO)
+                    </span>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline text-[10px]">
+<span>Hall Turing-102</span>
+<span class="font-bold text-on-surface">34 Enrolled</span>
+</div>
+</div>
+</div>
+<!-- Wed 08:30 -->
+<div class="bg-surface-container-low/60 rounded-xl p-1 flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">Open Facility (DEMO)</span>
+</div>
+<!-- Thu 08:30: CS-350 Repeat -->
+<div class="bg-gradient-to-br from-primary-fixed/40 to-surface-container-lowest p-3 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer relative group flex flex-col justify-between">
+<div class="flex items-start justify-between gap-1">
+<span class="font-label-sm text-label-sm font-bold text-primary">CS-350 • Sec B</span>
+<span class="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-label-sm text-label-sm text-[10px] uppercase font-bold">Lecture</span>
+</div>
+<div class="font-label-md text-label-md font-semibold text-on-surface leading-snug line-clamp-2 my-1">
+                    Distributed Consensus Protocols (DEMO)
+                  </div>
+<div class="flex flex-col gap-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">person</span> Dr. Lin Chen (DEMO)
+                    </span>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline text-[10px]">
+<span>Hall Turing-102</span>
+<span class="font-bold text-on-surface">34 Enrolled</span>
+</div>
+</div>
+</div>
+<!-- Fri 08:30 -->
+<div class="bg-surface-container-low/60 rounded-xl p-1 flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">Open Lab Hours (DEMO)</span>
+</div>
+</div>
+<!-- Time Slot 2: 10:00 - 11:30 (Selected Specimen) -->
+<div class="grid grid-cols-6 gap-2 mb-3 min-h-[105px]">
+<div class="flex flex-col justify-start pt-2 pr-2">
+<span class="font-label-md text-label-md font-semibold text-on-surface">10:00</span>
+<span class="font-label-sm text-label-sm text-outline">11:30 AM</span>
+</div>
+<!-- Mon 10:00: ROB-402 (Active Selection) -->
+<div class="bg-gradient-to-br from-secondary-fixed/50 via-primary-fixed/30 to-surface-container-lowest p-3 rounded-xl shadow-md cursor-pointer relative flex flex-col justify-between outline outline-2 outline-primary-container">
+<div class="flex items-start justify-between gap-1">
+<span class="font-label-sm text-label-sm font-bold text-secondary">ROB-402 • Sec A</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary/15 text-secondary font-label-sm text-label-sm text-[10px] uppercase font-bold">Lecture + Lab</span>
+</div>
+<div class="font-label-md text-label-md font-semibold text-on-surface leading-snug line-clamp-2 my-1">
+                    Advanced Robotics &amp; Autonomous Kinematics (DEMO)
+                  </div>
+<div class="flex flex-col gap-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-secondary">person</span> Dr. Aris Thorne (DEMO)
+                    </span>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline text-[10px]">
+<span>Lab 408-B</span>
+<span class="font-bold text-secondary">28 Enrolled</span>
+</div>
+</div>
+<div class="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-primary ring-2 ring-surface-container-lowest"></div>
+</div>
+<!-- Tue 10:00 -->
+<div class="bg-surface-container-low/60 rounded-xl p-1 flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">Enclave Colloquium (DEMO)</span>
+</div>
+<!-- Wed 10:00: ROB-402 Repeat -->
+<div class="bg-gradient-to-br from-secondary-fixed/30 to-surface-container-lowest p-3 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer relative flex flex-col justify-between">
+<div class="flex items-start justify-between gap-1">
+<span class="font-label-sm text-label-sm font-bold text-secondary">ROB-402 • Sec A</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary/15 text-secondary font-label-sm text-label-sm text-[10px] uppercase font-bold">Lecture + Lab</span>
+</div>
+<div class="font-label-md text-label-md font-semibold text-on-surface leading-snug line-clamp-2 my-1">
+                    Advanced Robotics &amp; Autonomous Kinematics (DEMO)
+                  </div>
+<div class="flex flex-col gap-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-secondary">person</span> Dr. Aris Thorne (DEMO)
+                    </span>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline text-[10px]">
+<span>Lab 408-B</span>
+<span class="font-bold text-secondary">28 Enrolled</span>
+</div>
+</div>
+</div>
+<!-- Thu 10:00 -->
+<div class="bg-surface-container-low/60 rounded-xl p-1 flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">Open Facility (DEMO)</span>
+</div>
+<!-- Fri 10:00: ROB-499 Capstone -->
+<div class="bg-gradient-to-br from-tertiary-fixed/40 to-surface-container-lowest p-3 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer relative flex flex-col justify-between">
+<div class="flex items-start justify-between gap-1">
+<span class="font-label-sm text-label-sm font-bold text-tertiary">ROB-499 • Capstone</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary/15 text-tertiary font-label-sm text-label-sm text-[10px] uppercase font-bold">Studio</span>
+</div>
+<div class="font-label-md text-label-md font-semibold text-on-surface leading-snug line-clamp-2 my-1">
+                    Senior Capstone Advising (DEMO)
+                  </div>
+<div class="flex flex-col gap-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-tertiary">person</span> Dr. Aris Thorne (DEMO)
+                    </span>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline text-[10px]">
+<span>Studio 102</span>
+<span class="font-bold text-on-surface">16 Enrolled</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Time Slot 3: 13:00 - 14:30 -->
+<div class="grid grid-cols-6 gap-2 mb-3 min-h-[96px]">
+<div class="flex flex-col justify-start pt-2 pr-2">
+<span class="font-label-md text-label-md font-semibold text-on-surface">13:00</span>
+<span class="font-label-sm text-label-sm text-outline">14:30 PM</span>
+</div>
+<!-- Mon 13:00: BIOE-210 -->
+<div class="bg-gradient-to-br from-surface-variant/40 to-surface-container-lowest p-3 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer relative flex flex-col justify-between">
+<div class="flex items-start justify-between gap-1">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">BIOE-210 • Sec A</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm text-[10px] uppercase font-bold">Lab Practicum</span>
+</div>
+<div class="font-label-md text-label-md font-semibold text-on-surface leading-snug line-clamp-2 my-1">
+                    Neural Systems &amp; Bio-Interfaces (DEMO)
+                  </div>
+<div class="flex flex-col gap-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">person</span> Dr. Sarah Vance (DEMO)
+                    </span>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline text-[10px]">
+<span>Bio-Eng Lab 12</span>
+<span class="font-bold text-on-surface">22 Enrolled</span>
+</div>
+</div>
+</div>
+<!-- Tue 13:00: MME-310 -->
+<div class="bg-gradient-to-br from-primary-fixed/30 to-surface-container-lowest p-3 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer relative flex flex-col justify-between">
+<div class="flex items-start justify-between gap-1">
+<span class="font-label-sm text-label-sm font-bold text-primary">MME-310 • Sec C</span>
+<span class="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-label-sm text-label-sm text-[10px] uppercase font-bold">Seminar</span>
+</div>
+<div class="font-label-md text-label-md font-semibold text-on-surface leading-snug line-clamp-2 my-1">
+                    Autonomous Flight Dynamics (DEMO)
+                  </div>
+<div class="flex flex-col gap-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">person</span> Dr. Marcus Sterling (DEMO)
+                    </span>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline text-[10px]">
+<span>Workshop ENG-Demo</span>
+<span class="font-bold text-on-surface">26 Enrolled</span>
+</div>
+</div>
+</div>
+<!-- Wed 13:00: BIOE-210 Repeat -->
+<div class="bg-gradient-to-br from-surface-variant/40 to-surface-container-lowest p-3 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer relative flex flex-col justify-between">
+<div class="flex items-start justify-between gap-1">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">BIOE-210 • Sec A</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm text-[10px] uppercase font-bold">Lab Practicum</span>
+</div>
+<div class="font-label-md text-label-md font-semibold text-on-surface leading-snug line-clamp-2 my-1">
+                    Neural Systems &amp; Bio-Interfaces (DEMO)
+                  </div>
+<div class="flex flex-col gap-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">person</span> Dr. Sarah Vance (DEMO)
+                    </span>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline text-[10px]">
+<span>Bio-Eng Lab 12</span>
+<span class="font-bold text-on-surface">22 Enrolled</span>
+</div>
+</div>
+</div>
+<!-- Thu 13:00: MME-310 Repeat -->
+<div class="bg-gradient-to-br from-primary-fixed/30 to-surface-container-lowest p-3 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer relative flex flex-col justify-between">
+<div class="flex items-start justify-between gap-1">
+<span class="font-label-sm text-label-sm font-bold text-primary">MME-310 • Sec C</span>
+<span class="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-label-sm text-label-sm text-[10px] uppercase font-bold">Seminar</span>
+</div>
+<div class="font-label-md text-label-md font-semibold text-on-surface leading-snug line-clamp-2 my-1">
+                    Autonomous Flight Dynamics (DEMO)
+                  </div>
+<div class="flex flex-col gap-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">person</span> Dr. Marcus Sterling (DEMO)
+                    </span>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline text-[10px]">
+<span>Workshop ENG-Demo</span>
+<span class="font-bold text-on-surface">26 Enrolled</span>
+</div>
+</div>
+</div>
+<!-- Fri 13:00 -->
+<div class="bg-surface-container-low/60 rounded-xl p-1 flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">Open Facility (DEMO)</span>
+</div>
+</div>
+<!-- Time Slot 4: 15:00 - 16:30 -->
+<div class="grid grid-cols-6 gap-2 min-h-[88px]">
+<div class="flex flex-col justify-start pt-2 pr-2">
+<span class="font-label-md text-label-md font-semibold text-on-surface">15:00</span>
+<span class="font-label-sm text-label-sm text-outline">16:30 PM</span>
+</div>
+<div class="bg-surface-container-low/60 rounded-xl p-1 flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">Facility Sanitization (DEMO)</span>
+</div>
+<div class="bg-surface-container-low/60 rounded-xl p-1 flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">Research Group Sync (DEMO)</span>
+</div>
+<div class="bg-surface-container-low/60 rounded-xl p-1 flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">Open Office Hours (DEMO)</span>
+</div>
+<div class="bg-surface-container-low/60 rounded-xl p-1 flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">Interdisciplinary Demo (DEMO)</span>
+</div>
+<div class="bg-surface-container-low/60 rounded-xl p-1 flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-outline">Dean's Briefing Session (DEMO)</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex flex-wrap items-center justify-between gap-3 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-4">
+<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-secondary-fixed"></span> Robotics Matrix (DEMO)</span>
+<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-primary-fixed"></span> CS &amp; Systems (DEMO)</span>
+<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-surface-variant"></span> Bioengineering (DEMO)</span>
+<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-tertiary-fixed"></span> Capstone / Studios (DEMO)</span>
+</div>
+<span class="text-outline">Grid Resolution: Realtime Enclave Telemetry (DEMO)</span>
+</div>
+</div>
+<!-- Instructional Facilities Map / Graphic Specimen -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-md rounded-xl p-5 shadow-sm flex flex-col md:flex-row gap-5 items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-on-primary shadow-sm flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">corporate_fare</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-semibold">Corvallis Hall Building Level 4 Complex (DEMO)</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                Physical hardware lab wings 401 through 412 currently synchronized under Collegiate Allocation Schedule (DEMO).
+              </p>
+</div>
+</div>
+<div class="flex items-center gap-3 w-full md:w-auto justify-end">
+<span class="px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+              Status: 100% Calibrated (DEMO)
+            </span>
+<button class="px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-primary font-label-md text-label-md font-semibold transition-colors">
+              View Hall Floorplan (DEMO)
+            </button>
+</div>
+</div>
+</div>
+<!-- Right-Hand Inspector Drawer / Schedule Detail Panel (4 Cols on XL) -->
+<div class="xl:col-span-4 flex flex-col gap-4">
+<div class="bg-surface-container-lowest/95 backdrop-blur-xl rounded-xl p-6 shadow-md relative overflow-hidden">
+<!-- Ambient subtle gradient border highlight -->
+<div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+<div class="flex items-center justify-between pb-3 mb-4">
+<div>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-bold">SECTION SPECIMEN INSPECTOR (DEMO ONLY)</span>
+<div class="font-label-md text-label-md text-primary font-semibold mt-0.5">SELECTED RECORD • #SEC-ROB402-A</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px]">view_timeline</span>
+</div>
+<!-- Course Title Card -->
+<div class="bg-surface-container-low rounded-xl p-4 mb-4">
+<div class="flex items-center gap-2 mb-1.5">
+<span class="px-2 py-0.5 rounded-md bg-secondary text-on-secondary font-label-sm text-label-sm font-bold">ROB-402</span>
+<span class="font-label-sm text-label-sm text-outline">Section A (DEMO)</span>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-bold leading-tight">
+              Advanced Robotics &amp; Autonomous Kinematics
+            </div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Dept of Robotics &amp; Autonomous Systems (ROB-DEPT DEMO)
+            </p>
+</div>
+<!-- Details Grid -->
+<div class="space-y-3.5 mb-6">
+<div class="flex items-start gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">person</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline font-semibold uppercase">Assigned Instructor</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Dr. Aris Thorne (DEMO)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px]">Associate Professor • Tenured • Lead Robotics Enclave</span>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">meeting_room</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline font-semibold uppercase">Location &amp; Schedule</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Hall 408-B • Mon / Wed 10:00 AM – 11:30 AM (DEMO)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px]">Engineering Complex Level 4 • Station Rig B</span>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-tertiary flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+</div>
+<div class="flex flex-col w-full">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline font-semibold uppercase">Capacity &amp; Enrollment</span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">93.3% Filled (DEMO)</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface font-semibold mt-0.5">28 / 30 Seats Allocated (DEMO)</span>
+<div class="w-full bg-surface-container-high h-2 rounded-full mt-1.5 overflow-hidden">
+<div class="bg-gradient-to-r from-secondary to-tertiary h-full rounded-full w-[93.3%]"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Room Equipment Checklist -->
+<div class="p-4 rounded-xl bg-surface-container-low mb-6">
+<span class="font-label-sm text-label-sm text-outline font-bold uppercase tracking-wider block mb-2.5">Room Equipment Checklist (DEMO)</span>
+<div class="space-y-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">check_box</span>
+<span class="font-body-sm text-body-sm text-on-surface">Hardware Rig B Active &amp; Calibrated</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">check_box</span>
+<span class="font-body-sm text-body-sm text-on-surface">Dual 4K Projectors Verified</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">check_box</span>
+<span class="font-body-sm text-body-sm text-on-surface">Remote Ingress Stream Configured</span>
+</div>
+</div>
+</div>
+<!-- Inspector Action Buttons -->
+<div class="flex flex-col gap-2">
+<button class="w-full py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold hover:bg-primary-container transition-colors flex items-center justify-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">edit_calendar</span>
+              Edit Section Schedule (DEMO)
+            </button>
+<button class="w-full py-2.5 rounded-xl bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+              Reassign Classroom (DEMO)
+            </button>
+</div>
+<div class="mt-4 pt-3 text-center">
+<span class="font-label-sm text-label-sm text-outline">Schedule Hash: #SEC-ENG-402-A-CORVALLIS (DEMO)</span>
+</div>
+</div>
+<!-- Empty State Reference Preview (Mandated in screen requirements) -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-md rounded-xl p-5 shadow-sm text-center">
+<div class="w-10 h-10 rounded-full bg-surface-container-high mx-auto flex items-center justify-center text-outline mb-3">
+<span class="material-symbols-outlined text-[20px]">event_busy</span>
+</div>
+<div class="font-label-md text-label-md text-on-surface font-semibold">
+            Secondary Preview: No timetable entries found — DEMO
+          </div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 text-[12px] px-2">
+            Secondary preview state when filter combinations return zero scheduled sections (DEMO).
+          </p>
+<button class="mt-3 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold transition-colors">
+            Reset Schedule Filters (DEMO)
+          </button>
+</div>
+</div>
+</div>
+<!-- Collegiate Enclave Footer Authority Node -->
+<div class="w-full rounded-xl bg-surface-container-lowest/80 backdrop-blur-md p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-on-surface-variant font-body-sm text-body-sm shadow-xs">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Collegiate Enclave Authority:</span>
+<span class="font-label-sm text-label-sm text-outline">Dean Eleanor Vance (#ENG-CORVALLIS). Node: Online (DEMO)</span>
+</div>
+<div class="flex items-center gap-3 font-label-sm text-label-sm text-outline">
+<span>CampXSync Schema v4.2.1-DEMO</span>
+<span>•</span>
+<span>Collegiate Simulation Mode Active</span>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

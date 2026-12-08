@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Outfit:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface":"#f8f9ff","surface-dim":"#cbdbf5","surface-container-lowest":"#ffffff","on-error-container":"#93000a","primary":"#0057c3","surface-tint":"#0059c8","tertiary-container":"#a46800","primary-container":"#1f6feb","surface-container-low":"#eff4ff","error-container":"#ffdad6","tertiary-fixed-dim":"#ffb95f","on-error":"#ffffff","secondary-fixed-dim":"#6bd8cb","outline-variant":"#c2c6d6","on-tertiary":"#ffffff","on-surface-variant":"#424754","on-secondary-fixed":"#00201d","outline":"#727786","tertiary":"#835200","secondary-container":"#86f2e4","on-background":"#0b1c30","tertiary-fixed":"#ffddb8","on-secondary-fixed-variant":"#005049","surface-bright":"#f8f9ff","surface-container-high":"#dce9ff","primary-fixed-dim":"#afc6ff","on-secondary-container":"#006f66","on-primary-fixed-variant":"#004299","error":"#ba1a1a","primary-fixed":"#d9e2ff","inverse-primary":"#afc6ff","on-primary-container":"#fffcff","secondary":"#006a61","inverse-on-surface":"#eaf1ff","on-primary":"#ffffff","background":"#f8f9ff","surface-container-highest":"#d3e4fe","on-surface":"#0b1c30","on-tertiary-fixed-variant":"#653e00","on-secondary":"#ffffff","on-primary-fixed":"#001944","on-tertiary-container":"#fffdff","surface-container":"#e5eeff","surface-variant":"#d3e4fe","inverse-surface":"#213145","secondary-fixed":"#89f5e7","on-tertiary-fixed":"#2a1700"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"margin-desktop":"1.5rem","space-xs":"0.25rem","margin":"1rem","space-xl":"1.5rem","space-sm":"0.375rem","gutter":"0.75rem","space-lg":"1rem","space-md":"0.75rem","gutter-desktop":"1rem"},fontFamily:{"headline-lg-mobile":["Outfit"],"display":["Outfit"],"headline-sm":["Outfit"],"label-sm":["Inter"],"body-lg":["Inter"],"body-md":["Inter"],"code-inline":["JetBrains Mono"],"body-sm":["Inter"],"headline-md":["Outfit"],"label-md":["Inter"],"headline-lg":["Outfit"]},fontSize:{"headline-lg-mobile":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"display":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-sm":["15px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"500"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"500"}],"body-lg":["14px",{"lineHeight":"20px","fontWeight":"400"}],"body-md":["13px",{"lineHeight":"18px","fontWeight":"400"}],"code-inline":["11px",{"lineHeight":"14px","fontWeight":"400"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"headline-md":["18px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"500"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"500"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-60 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between select-none"><div class="flex flex-col"><div class="h-14 px-space-lg flex items-center justify-between bg-surface-container-lowest"><div class="flex items-center gap-space-sm"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">CampXSync</span><span class="font-code-inline text-code-inline px-1.5 py-0.5 rounded bg-surface-container-high text-primary font-medium tracking-wide">IADM-01</span></div><span class="material-symbols-outlined text-outline text-[18px]">terminal</span></div><div class="px-space-md py-space-sm"><div class="px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-wider text-outline font-medium">Management Rail</div><nav class="flex flex-col gap-0.5 mt-1" data-active-classes="bg-primary-container text-on-primary-container font-medium rounded-lg"><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[18px]">grid_view</span><span>Dashboard</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="institutes" href="#"><span class="material-symbols-outlined text-[18px]">account_balance</span><span>Institutes</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="identity" href="#"><span class="material-symbols-outlined text-[18px]">fingerprint</span><span>Identity</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="billing" href="#"><span class="material-symbols-outlined text-[18px]">credit_card</span><span>Billing</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="analytics" href="#"><span class="material-symbols-outlined text-[18px]">monitoring</span><span>Analytics</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="security" href="#"><span class="material-symbols-outlined text-[18px]">shield</span><span>Security</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="operations" href="#"><span class="material-symbols-outlined text-[18px]">instant_mix</span><span>Operations</span></a></nav></div></div><div class="p-space-md m-space-md rounded-lg bg-surface-container-low"><div class="flex items-center justify-between mb-1.5"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm font-medium text-on-surface">Fabric Engine</span></div><span class="font-code-inline text-code-inline text-secondary font-medium">ACTIVE</span></div><div class="flex items-center justify-between text-on-surface-variant font-code-inline text-code-inline"><span>v4.18.2-rev0</span><span>$\\varepsilon=0.12$</span></div></div></aside><div class="pl-60 min-h-screen flex flex-col bg-surface"><header class="fixed top-0 left-60 right-0 h-14 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs px-2.5 py-1 rounded bg-surface-container-low text-on-surface"><span class="material-symbols-outlined text-[16px] text-outline">domain</span><select class="bg-transparent text-body-sm font-body-sm font-medium text-on-surface outline-none cursor-pointer pr-1"><option>Global Institute Fabric (Primary)</option><option>EU Central Research Consortium</option><option>North American Health Grid</option><option>APAC Academic Federation</option></select><span class="material-symbols-outlined text-[16px] text-outline">expand_more</span></div><div class="flex items-center gap-1 px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-code-inline text-code-inline font-medium uppercase"><span class="material-symbols-outlined text-[14px]">lock</span><span>DEMO ENVIRONMENT (READ-ONLY)</span></div></div><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm"><span class="px-2 py-0.5 rounded bg-surface-container-high text-primary font-code-inline text-code-inline font-medium uppercase">Audit Tier 0</span><div class="text-right hidden xl:block"><div class="font-label-md text-label-md text-on-surface font-medium leading-none">Platform Operator (R01)</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-none mt-1">System Administrator</div></div></div><div class="flex items-center gap-space-sm pl-space-sm"><button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-14 flex-1 bg-surface"><div class="flex flex-col w-full relative">
+<!-- Ambient Atmospheric Light Fields -->
+<div class="pointer-events-none absolute -top-12 -left-20 w-96 h-96 rounded-full bg-primary-container/10 blur-[100px] -z-10"></div>
+<div class="pointer-events-none absolute top-48 right-10 w-80 h-80 rounded-full bg-secondary/10 blur-[90px] -z-10"></div>
+<div class="pointer-events-none absolute bottom-10 left-1/3 w-96 h-96 rounded-full bg-tertiary-container/5 blur-[120px] -z-10"></div>
+<div class="max-w-[80rem] w-full mx-auto px-margin py-space-lg flex flex-col gap-space-lg">
+<!-- Top Breadcrumb & Metadata Strip -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm pb-space-xs">
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">domain</span>
+<span>Platform Administration</span>
+</span>
+<span class="text-outline-variant font-label-md text-label-md">/</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Identity &amp; Access (IADM-03)</span>
+<span class="text-outline-variant font-label-md text-label-md">/</span>
+<span class="font-label-md text-label-md font-semibold text-primary">Register Identity</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+<span class="font-label-sm text-label-sm tracking-wide uppercase font-semibold">DEMO ONLY • SYNTHETIC IDENTITY PROVISIONING SANDBOX</span>
+</div>
+<div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-primary">terminal</span>
+<span class="font-label-sm text-label-sm">Scope: Global Consortium Mesh (DEMO) • Route: /platform/identity/register</span>
+</div>
+</div>
+</div>
+<!-- Header Section -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md p-space-lg rounded-xl bg-surface-container-lowest/80 backdrop-blur-md shadow-sm">
+<div class="max-w-3xl">
+<div class="flex items-center gap-2 mb-1">
+<span class="px-2 py-0.5 rounded bg-primary/10 text-primary font-label-sm text-label-sm uppercase tracking-wider font-semibold">Screen: IADM-03 - Register Identity</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm">Sandbox Mode</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-semibold tracking-tight">Register Identity</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+          Provision a new cryptographic principal, collegiate authority, faculty member, or automated agent within the federated campus identity directory (DEMO ONLY).
+        </p>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<a class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors shadow-sm" href="#directory-demo">
+<span class="material-symbols-outlined text-[18px] text-outline">contacts</span>
+<span>View Identity Directory (DEMO)</span>
+</a>
+<button class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-highest hover:bg-surface-variant text-on-surface font-label-md text-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-outline">close</span>
+<span>Cancel / Discard (DEMO)</span>
+</button>
+</div>
+</div>
+<!-- Main Layout: Form Grid + Preview Inspector -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Form Column (8 Cols) -->
+<form class="lg:col-span-8 flex flex-col gap-space-lg" onsubmit="event.preventDefault();">
+<!-- Section 1: Persona & Scope -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest/85 backdrop-blur-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">1. Identity Type &amp; Persona (DEMO)</h2>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-high text-primary font-medium">Step 01 / 03 (DEMO)</span>
+</div>
+<!-- Persona Radios -->
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface font-medium">Principal Persona (DEMO)</label>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+<label class="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors shadow-sm relative">
+<input checked="" class="mt-1 text-primary focus:ring-0" name="persona_type" type="radio" value="faculty"/>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+                    Faculty Principal (DEMO)
+                  </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tenured, adjunct, instructional and laboratory leads.</span>
+</div>
+</label>
+<label class="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors shadow-sm relative">
+<input class="mt-1 text-primary focus:ring-0" name="persona_type" type="radio" value="scholar"/>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+                    Student Scholar (DEMO)
+                  </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Undergraduate, post-graduate researcher, fellow.</span>
+</div>
+</label>
+<label class="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors shadow-sm relative">
+<input class="mt-1 text-primary focus:ring-0" name="persona_type" type="radio" value="admin"/>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+                    College Administrator R04 (DEMO)
+                  </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Deanery, registrar desk, collegiate governance principal.</span>
+</div>
+</label>
+<label class="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors shadow-sm relative">
+<input class="mt-1 text-primary focus:ring-0" name="persona_type" type="radio" value="agent"/>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold flex items-center gap-1.5">
+                    Automated System Service Node (DEMO)
+                  </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">LMS sync daemon, ledger oracle, bot runner.</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Collegiate Node / Enclave -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium flex items-center justify-between" for="collegiate-node">
+<span>Select Collegiate Node / Enclave Scope (DEMO)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">DEMO values only</span>
+</label>
+<div class="relative">
+<select class="w-full h-11 px-3 pr-9 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest transition-all appearance-none outline-none" id="collegiate-node">
+<option selected="">#ENG-CORVALLIS (DEMO) - Corvallis College of Engineering</option>
+<option>#SCI-EUGENE (DEMO) - Eugene Faculty of Natural Sciences</option>
+<option>#MED-PORTLAND (DEMO) - Health Sciences &amp; Clinical Grid</option>
+<option>Consortium Tier-0 Root (DEMO) - Global Governance Enclave</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-[18px] text-outline pointer-events-none">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Section 2: Principal Information -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest/85 backdrop-blur-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">person_outline</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">2. Principal Information (DEMO Fields)</h2>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-high text-secondary font-medium">Step 02 / 03 (DEMO)</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<!-- Full Legal Name -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium" for="legal-name">
+                Full Legal Name (DEMO) <span class="text-tertiary">*</span>
+</label>
+<input class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest transition-all outline-none" id="legal-name" placeholder="e.g., Dr. Morgan K. Thorne (DEMO)" type="text" value="Dr. Morgan K. Thorne (DEMO)"/>
+</div>
+<!-- Institutional ID -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium" for="staff-id">
+                Institutional Unique ID / Staff ID (DEMO) <span class="text-tertiary">*</span>
+</label>
+<input class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest transition-all outline-none font-mono" id="staff-id" placeholder="e.g., FAC-90421-DEMO" type="text" value="FAC-90421-DEMO"/>
+</div>
+<!-- Canonical UPN -->
+<div class="flex flex-col gap-1.5 sm:col-span-2">
+<label class="font-label-md text-label-md text-on-surface font-medium flex items-center justify-between" for="canonical-upn">
+<span>Canonical Identity / UPN (DEMO) <span class="text-tertiary">*</span></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">Suffix: @collegiate.demo</span>
+</label>
+<div class="flex rounded-xl bg-surface-container-low overflow-hidden">
+<input class="flex-1 h-11 px-3 bg-transparent text-on-surface font-body-md text-body-md outline-none font-mono" id="canonical-upn" placeholder="e.g., m.thorne" type="text" value="m.thorne"/>
+<span class="inline-flex items-center px-3.5 bg-surface-container-high text-on-surface-variant font-label-md text-label-md select-none">
+                  @corvallis.demo.internal
+                </span>
+</div>
+</div>
+<!-- Contact Email -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium" for="contact-email">
+                Contact Email Address (DEMO)
+              </label>
+<input class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest transition-all outline-none" id="contact-email" placeholder="e.g., m.thorne@external-uni.demo" type="email" value="m.thorne@external-uni.demo"/>
+</div>
+<!-- Academic Division -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium" for="division">
+                Primary Department / Academic Division (DEMO)
+              </label>
+<div class="relative">
+<select class="w-full h-11 px-3 pr-9 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest transition-all appearance-none outline-none" id="division">
+<option selected="">Robotics &amp; Autonomous Systems (DEMO)</option>
+<option>Computing Sciences &amp; Artificial Intelligence (DEMO)</option>
+<option>Biomedical Informatics Division (DEMO)</option>
+<option>Dean's Governance Office (DEMO)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-[18px] text-outline pointer-events-none">expand_more</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 3: Authentication & Cryptographic Attestation -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest/85 backdrop-blur-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-tertiary/10 text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">key</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">3. Authentication &amp; Cryptographic Attestation (DEMO)</h2>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-high text-tertiary font-medium">Step 03 / 03 (DEMO)</span>
+</div>
+<!-- Attestation Mode Pills -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium">Primary Attestation Mode (DEMO)</label>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+<label class="flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all shadow-sm">
+<input checked="" class="text-primary focus:ring-0" name="attestation_mode" type="radio"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">FIDO2 / Key (DEMO)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hardware Token</span>
+</div>
+</label>
+<label class="flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all shadow-sm">
+<input class="text-primary focus:ring-0" name="attestation_mode" type="radio"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">SAML / SSO v2 (DEMO)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Federated Gateway</span>
+</div>
+</label>
+<label class="flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all shadow-sm">
+<input class="text-primary focus:ring-0" name="attestation_mode" type="radio"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">mTLS Service Cert (DEMO)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">x509 Machine Mutual</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Ephemeral Session TTL -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium" for="session-ttl">Ephemeral Session TTL / Grace Window (DEMO)</label>
+<div class="relative">
+<select class="w-full h-11 px-3 pr-9 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest transition-all appearance-none outline-none" id="session-ttl">
+<option selected="">Default 8 Hours (DEMO) - Regular Faculty Shift</option>
+<option>4 Hours (DEMO) - Elevated Lab Clearance Window</option>
+<option>24 Hours Elevated (DEMO) - Autonomous Batch Window</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-[18px] text-outline pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Initial Access Roles Checkboxes -->
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface font-medium">Initial Access Roles &amp; Entitlements (DEMO)</label>
+<div class="flex flex-col gap-2">
+<label class="flex items-start gap-3 p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
+<input checked="" class="mt-0.5 rounded text-primary focus:ring-0" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Gradebook &amp; Academic Ledger Write Access (DEMO)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Authorizes cryptographic signing of transcript records and syllabus rubrics.</span>
+</div>
+</label>
+<label class="flex items-start gap-3 p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
+<input checked="" class="mt-0.5 rounded text-primary focus:ring-0" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Advising Dossier Inspection Clearance (DEMO)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Permission to view academic probation registers and student matriculation logs.</span>
+</div>
+</label>
+<label class="flex items-start gap-3 p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
+<input class="mt-0.5 rounded text-primary focus:ring-0" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Departmental Equipment &amp; Laboratory Gate Access (DEMO)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Physical token provisioning for cleanroom telemetry and cluster terminals.</span>
+</div>
+</label>
+</div>
+</div>
+</div>
+<!-- Form Actions & Confirmation Card -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest/90 backdrop-blur-md shadow-sm flex flex-col gap-space-md">
+<label class="flex items-center gap-3 p-3 rounded-lg bg-tertiary-fixed/40 cursor-pointer">
+<input checked="" class="rounded text-tertiary focus:ring-0" type="checkbox"/>
+<span class="font-label-md text-label-md text-on-tertiary-fixed font-medium">
+              I confirm this synthetic identity is provisioned strictly within the isolated DEMO sandbox and will not persist to production collegiate directories.
+            </span>
+</label>
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-md pt-2">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+<span>CampXSync Mesh Security Engine v4.18 (DEMO MODE)</span>
+</div>
+<div class="flex items-center gap-space-sm w-full sm:w-auto">
+<button class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md transition-colors" type="reset">
+                Reset Form (DEMO)
+              </button>
+<button class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary-container via-secondary to-tertiary-container hover:opacity-95 text-on-primary font-label-md text-label-md shadow-md transition-all active:scale-[0.99]" type="submit">
+<span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+<span>Register Identity (DEMO)</span>
+</button>
+</div>
+</div>
+</div>
+</form>
+<!-- Sidebar: Specimen Inspector & Guardrails (4 Cols) -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- Live Specimen Card -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest/85 backdrop-blur-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-semibold tracking-wider uppercase text-outline">SPECIMEN INSPECTOR</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-primary font-medium">DEMO ONLY</span>
+</div>
+<!-- Specimen Preview Container -->
+<div class="p-space-md rounded-xl bg-gradient-to-br from-surface-container-low to-surface-container-highest relative overflow-hidden flex flex-col gap-3">
+<div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-primary/20 blur-xl pointer-events-none"></div>
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-on-primary font-headline-sm text-headline-sm font-bold shadow-sm">
+                MT
+              </div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold truncate">Dr. Morgan K. Thorne (DEMO)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">FAC-90421-DEMO</span>
+</div>
+</div>
+<div class="pt-2 flex flex-col gap-1.5 font-label-sm text-label-sm">
+<div class="flex justify-between items-center py-1">
+<span class="text-on-surface-variant">Canonical Principal</span>
+<span class="font-mono text-on-surface font-medium truncate max-w-[160px]">m.thorne@corvallis</span>
+</div>
+<div class="flex justify-between items-center py-1">
+<span class="text-on-surface-variant">Enclave</span>
+<span class="font-medium text-primary">#ENG-CORVALLIS (DEMO)</span>
+</div>
+<div class="flex justify-between items-center py-1">
+<span class="text-on-surface-variant">Persona</span>
+<span class="font-medium text-on-surface">Faculty Lead (DEMO)</span>
+</div>
+<div class="flex justify-between items-center py-1">
+<span class="text-on-surface-variant">Attestation</span>
+<span class="inline-flex items-center gap-1 text-secondary font-medium">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+                  FIDO2 / Hardware (DEMO)
+                </span>
+</div>
+<div class="flex justify-between items-center py-1">
+<span class="text-on-surface-variant">State</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold font-label-sm text-label-sm">
+                  READY_TO_MINT (DEMO)
+                </span>
+</div>
+</div>
+<!-- Mini Specimen Hologram Bar -->
+<div class="mt-2 p-2 rounded-lg bg-surface-container-lowest/80 flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-on-surface font-mono text-[11px]">
+<span class="material-symbols-outlined text-[14px] text-tertiary">fingerprint</span>
+<span>0x9F4C...B82A (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">SIG-VALID</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm px-1">
+<span>Inspector Stream: Active</span>
+<span class="text-primary font-mono font-medium">REV: 0.12-TEST</span>
+</div>
+</div>
+<!-- Sandbox Guard-rail Card -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest/85 backdrop-blur-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center gap-2 text-tertiary">
+<span class="material-symbols-outlined text-[20px]">info</span>
+<h3 class="font-headline-sm text-headline-sm font-semibold text-on-surface">Sandbox Guard-Rails (DEMO)</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            This identity register form runs in an isolated synthetic memory layer. Submissions will simulate directory insertion without triggering actual LDAP or Active Directory federations.
+          </p>
+<div class="mt-2 flex flex-col gap-2 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+<span>No writebacks to upstream production federations</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+<span>Ephemeral test key pairs generated client-side</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+<span>All sample data marked DEMO ONLY</span>
+</div>
+</div>
+</div>
+<!-- Identity Metrics Reference Strip -->
+<div class="p-space-md rounded-xl bg-surface-container-low shadow-sm flex flex-col gap-2">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant uppercase tracking-wider font-semibold">Active Directory Mesh (DEMO)</span>
+<span class="text-secondary font-mono font-bold">ONLINE</span>
+</div>
+<div class="grid grid-cols-2 gap-2 pt-1">
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Synthetic Records</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold font-mono">1,482</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Enclave Nodes</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold font-mono">16 DEMO</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

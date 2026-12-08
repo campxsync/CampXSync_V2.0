@@ -24,8 +24,10 @@ import java.util.UUID;
 /**
  * HTTP ingress for IADM-01 (port 8099) under /api/v1/iadm/01.
  * <p>
- * Verifies gateway HMAC, maps domain exceptions to problem JSON, and records request flows through
- * {@link CampXLogger} per Agreement &#167;3.2. Unexpected failures return a generic message; tokens
+ * Verifies gateway HMAC, maps domain exceptions to problem JSON, and records
+ * request flows through
+ * {@link CampXLogger} per Agreement &#167;3.2. Unexpected failures return a
+ * generic message; tokens
  * and credentials are never logged or echoed in responses.
  */
 public class Iadm01Controller implements HttpHandler {
@@ -72,7 +74,8 @@ public class Iadm01Controller implements HttpHandler {
 
             GatewayHmacVerifier.VerificationResult auth = hmacVerifier.verify(exchange, method, path, bodyBytes);
             if (!auth.isSuccess()) {
-                logger.warn("IADM-01 auth failed path={} code={} correlationId={}", path, auth.getErrorCode(), correlationId);
+                logger.warn("IADM-01 auth failed path={} code={} correlationId={}", path, auth.getErrorCode(),
+                        correlationId);
                 sendJson(exchange, auth.getStatus(), problem(auth.getErrorCode(), auth.getMessage()));
                 return;
             }
@@ -190,12 +193,14 @@ public class Iadm01Controller implements HttpHandler {
             if ("GET".equalsIgnoreCase(method) && path.matches(".*/colleges/[^/]+/?$")
                     && !path.contains("/handover") && !path.contains("/user-admin-boundary")
                     && !path.contains("/first-admin")) {
-                UUID collegeId = UUID.fromString(path.substring(path.lastIndexOf("/colleges/") + 10).replaceAll("/$", ""));
+                UUID collegeId = UUID
+                        .fromString(path.substring(path.lastIndexOf("/colleges/") + 10).replaceAll("/$", ""));
                 sendJson(exchange, 200, toJson(service.getCollege(ctx, collegeId)));
                 return;
             }
             if ("PATCH".equalsIgnoreCase(method) && path.matches(".*/colleges/[^/]+/?$")) {
-                UUID collegeId = UUID.fromString(path.substring(path.lastIndexOf("/colleges/") + 10).replaceAll("/$", ""));
+                UUID collegeId = UUID
+                        .fromString(path.substring(path.lastIndexOf("/colleges/") + 10).replaceAll("/$", ""));
                 Map<String, Object> r = service.updateCollege(ctx, collegeId, extract(body, "name"),
                         extract(body, "campusCode"), extract(body, "location"));
                 sendJson(exchange, 200, toJson(r));
@@ -227,7 +232,8 @@ public class Iadm01Controller implements HttpHandler {
             }
             if ("POST".equalsIgnoreCase(method) && path.contains("/colleges/onboard")) {
                 String admin = extract(body, "firstCollegeAdminUserId");
-                Map<String, Object> r = service.onboardCollege(ctx, extract(body, "collegeCode"), extract(body, "collegeName"),
+                Map<String, Object> r = service.onboardCollege(ctx, extract(body, "collegeCode"),
+                        extract(body, "collegeName"),
                         admin == null || admin.isEmpty() ? null : UUID.fromString(admin));
                 sendJson(exchange, 201, toJson(r));
                 return;
@@ -242,11 +248,13 @@ public class Iadm01Controller implements HttpHandler {
                 sendJson(exchange, 200, toJson(service.collegeUserAdminBoundary(ctx, collegeId)));
                 return;
             }
-            if ("POST".equalsIgnoreCase(method) && path.matches(".*/institutes/[^/]+/(suspend|reactivate|archive)/?$")) {
+            if ("POST".equalsIgnoreCase(method)
+                    && path.matches(".*/institutes/[^/]+/(suspend|reactivate|archive)/?$")) {
                 String action = path.contains("/archive") ? "archive"
                         : (path.contains("/suspend") ? "suspend" : "reactivate");
                 UUID tenantId = uuidFromPath(path, "/institutes/", "/" + action);
-                sendJson(exchange, 200, toJson(service.suspendOrReactivate(ctx, tenantId, action, extract(body, "reason"))));
+                sendJson(exchange, 200,
+                        toJson(service.suspendOrReactivate(ctx, tenantId, action, extract(body, "reason"))));
                 return;
             }
             if ("POST".equalsIgnoreCase(method) && path.matches(".*/institutes/[^/]+/lifecycle-requests/?$")) {
@@ -278,7 +286,7 @@ public class Iadm01Controller implements HttpHandler {
             }
             if ("POST".equalsIgnoreCase(method)
                     && (path.matches(".*/lifecycle-requests/[^/]+/decide/?$")
-                    || path.matches(".*/lifecycle-requests/[^/]+/decision/?$"))) {
+                            || path.matches(".*/lifecycle-requests/[^/]+/decision/?$"))) {
                 String end = path.contains("/decision") ? "/decision" : "/decide";
                 UUID requestId = uuidFromPath(path, "/lifecycle-requests/", end);
                 String note = extract(body, "note");
@@ -317,8 +325,12 @@ public class Iadm01Controller implements HttpHandler {
                 String search = queryParam(q, "search");
                 String limitRaw = queryParam(q, "limit");
                 String offsetRaw = queryParam(q, "offset");
-                Integer limit = (limitRaw != null && !limitRaw.trim().isEmpty()) ? Integer.valueOf(Integer.parseInt(limitRaw.trim())) : null;
-                Integer offset = (offsetRaw != null && !offsetRaw.trim().isEmpty()) ? Integer.valueOf(Integer.parseInt(offsetRaw.trim())) : null;
+                Integer limit = (limitRaw != null && !limitRaw.trim().isEmpty())
+                        ? Integer.valueOf(Integer.parseInt(limitRaw.trim()))
+                        : null;
+                Integer offset = (offsetRaw != null && !offsetRaw.trim().isEmpty())
+                        ? Integer.valueOf(Integer.parseInt(offsetRaw.trim()))
+                        : null;
                 sendJson(exchange, 200, toJson(service.listCampuses(ctx, collegeId, status, search, limit, offset)));
                 return;
             }
@@ -338,7 +350,8 @@ public class Iadm01Controller implements HttpHandler {
                     return;
                 }
                 UUID collegeId = UUID.fromString(effectiveCollege);
-                UUID campusId = UUID.fromString(path.substring(path.lastIndexOf("/campuses/") + 10).replaceAll("/$", ""));
+                UUID campusId = UUID
+                        .fromString(path.substring(path.lastIndexOf("/campuses/") + 10).replaceAll("/$", ""));
                 sendJson(exchange, 200, toJson(service.getCampus(ctx, collegeId, campusId)));
                 return;
             }
@@ -381,7 +394,8 @@ public class Iadm01Controller implements HttpHandler {
     }
 
     private static String queryParam(String query, String key) {
-        if (query == null || key == null) return null;
+        if (query == null || key == null)
+            return null;
         String[] parts = query.split("&");
         for (String part : parts) {
             int eq = part.indexOf('=');
@@ -393,27 +407,35 @@ public class Iadm01Controller implements HttpHandler {
     }
 
     private static String extract(String json, String key) {
-        if (json == null) return null;
+        if (json == null)
+            return null;
         String needle = "\"" + key + "\"";
         int i = json.indexOf(needle);
-        if (i < 0) return null;
+        if (i < 0)
+            return null;
         int colon = json.indexOf(':', i + needle.length());
-        if (colon < 0) return null;
+        if (colon < 0)
+            return null;
         int q1 = json.indexOf('"', colon + 1);
-        if (q1 < 0) return null;
+        if (q1 < 0)
+            return null;
         int q2 = json.indexOf('"', q1 + 1);
-        if (q2 < 0) return null;
+        if (q2 < 0)
+            return null;
         return json.substring(q1 + 1, q2);
     }
 
     /** Parses JSON boolean (unquoted true/false) or quoted "true"/"false". */
     private static boolean extractBoolean(String json, String key) {
-        if (json == null) return false;
+        if (json == null)
+            return false;
         String needle = "\"" + key + "\"";
         int i = json.indexOf(needle);
-        if (i < 0) return false;
+        if (i < 0)
+            return false;
         int colon = json.indexOf(':', i + needle.length());
-        if (colon < 0) return false;
+        if (colon < 0)
+            return false;
         String rest = json.substring(colon + 1).trim();
         if (rest.startsWith("\"")) {
             return "true".equalsIgnoreCase(extract(json, key));
@@ -429,7 +451,8 @@ public class Iadm01Controller implements HttpHandler {
         StringBuilder sb = new StringBuilder("{");
         boolean first = true;
         for (Map.Entry<String, Object> e : map.entrySet()) {
-            if (!first) sb.append(',');
+            if (!first)
+                sb.append(',');
             first = false;
             sb.append('"').append(e.getKey()).append("\":");
             sb.append(toJsonValue(e.getValue()));
@@ -439,14 +462,18 @@ public class Iadm01Controller implements HttpHandler {
 
     @SuppressWarnings("unchecked")
     private static String toJsonValue(Object v) {
-        if (v == null) return "null";
-        if (v instanceof Number || v instanceof Boolean) return String.valueOf(v);
-        if (v instanceof Map) return toJson((Map<String, Object>) v);
+        if (v == null)
+            return "null";
+        if (v instanceof Number || v instanceof Boolean)
+            return String.valueOf(v);
+        if (v instanceof Map)
+            return toJson((Map<String, Object>) v);
         if (v instanceof List) {
             List<?> list = (List<?>) v;
             StringBuilder sb = new StringBuilder("[");
             for (int i = 0; i < list.size(); i++) {
-                if (i > 0) sb.append(',');
+                if (i > 0)
+                    sb.append(',');
                 Object item = list.get(i);
                 if (item instanceof Map) {
                     sb.append(toJson((Map<String, Object>) item));
@@ -462,7 +489,8 @@ public class Iadm01Controller implements HttpHandler {
     private static String toJsonArray(List<Map<String, Object>> rows) {
         StringBuilder sb = new StringBuilder("[");
         for (int i = 0; i < rows.size(); i++) {
-            if (i > 0) sb.append(',');
+            if (i > 0)
+                sb.append(',');
             sb.append(toJson(rows.get(i)));
         }
         return sb.append(']').toString();
@@ -486,7 +514,8 @@ public class Iadm01Controller implements HttpHandler {
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         byte[] buf = new byte[4096];
         int n;
-        while ((n = in.read(buf)) >= 0) bos.write(buf, 0, n);
+        while ((n = in.read(buf)) >= 0)
+            bos.write(buf, 0, n);
         return bos.toByteArray();
     }
 }

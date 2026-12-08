@@ -61,7 +61,8 @@ public class Actor {
     }
 
     public boolean isCollegeAdmin() {
-        return "COLLEGE_ADMIN".equals(role) || "INSTITUTION_ADMIN".equals(role) || "ADMIN".equals(role);
+        return "COLLEGE_ADMIN".equals(role) || "INSTITUTION_ADMIN".equals(role) || "ADMIN".equals(role)
+                || "R04".equals(role);
     }
 
     /**

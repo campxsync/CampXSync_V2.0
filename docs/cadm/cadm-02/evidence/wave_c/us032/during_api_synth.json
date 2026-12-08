@@ -1,0 +1,10 @@
+{
+  "status": 403,
+  "body": {
+    "errorCode": "CADM02_AUTHORITY_REVOKED",
+    "detail": "Your authority for this action was withdrawn Return to the overview or contact your institute administrator.",
+    "action": "Invite user",
+    "nextStep": "Return to the overview or contact your institute administrator.",
+    "requestReference": "084d7397-20f5-4794-bec0-acffe515d672"
+  }
+}

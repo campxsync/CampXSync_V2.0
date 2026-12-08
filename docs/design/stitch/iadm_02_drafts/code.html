@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Outfit:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed-variant": "#8c0053", "on-primary": "#ffffff", "error": "#ba1a1a", "tertiary-fixed": "#ffd9e4", "on-tertiary-fixed": "#3e0022", "primary-fixed-dim": "#b4c5ff", "surface-container-low": "#f2f3ff", "inverse-surface": "#283044", "primary-fixed": "#dbe1ff", "on-tertiary": "#ffffff", "on-primary-fixed-variant": "#003ea8", "background": "#faf8ff", "secondary-fixed-dim": "#d2bbff", "inverse-primary": "#b4c5ff", "secondary-container": "#8a4cfc", "inverse-on-surface": "#eef0ff", "on-primary-container": "#eeefff", "outline-variant": "#c3c6d7", "on-secondary-fixed": "#25005a", "outline": "#737686", "tertiary-container": "#c8297d", "on-secondary-container": "#fffbff", "on-secondary": "#ffffff", "secondary-fixed": "#eaddff", "on-error-container": "#93000a", "surface-dim": "#d2d9f4", "surface-container-high": "#e2e7ff", "on-error": "#ffffff", "surface-tint": "#0053db", "on-secondary-fixed-variant": "#5a00c6", "on-primary-fixed": "#00174b", "tertiary-fixed-dim": "#ffb0cd", "on-tertiary-container": "#ffecf0", "surface-variant": "#dae2fd", "surface": "#faf8ff", "surface-container-highest": "#dae2fd", "on-surface": "#131b2e", "on-surface-variant": "#434655", "surface-container-lowest": "#ffffff", "surface-container": "#eaedff", "surface-bright": "#faf8ff", "on-background": "#131b2e", "secondary": "#712ae2", "tertiary": "#a60063", "primary-container": "#2563eb", "error-container": "#ffdad6", "primary": "#004ac6" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1.5rem", "gutter-mobile": "1rem", "space-lg": "1.5rem", "margin-mobile": "1.25rem", "space-2xl": "4rem", "space-sm": "0.5rem", "space-md": "1rem", "margin": "3rem", "space-3xl": "6rem", "space-xl": "2.5rem", "space-xs": "0.25rem" }, "fontFamily": { "label-lg": [ "Plus Jakarta Sans" ], "body-xl": [ "Inter" ], "headline-sm": [ "Outfit" ], "body-md": [ "Inter" ], "label-md": [ "Plus Jakarta Sans" ], "headline-xl": [ "Outfit" ], "headline-md": [ "Outfit" ], "headline-lg": [ "Outfit" ], "display-hero-mobile": [ "Outfit" ], "body-lg": [ "Inter" ], "label-sm": [ "Plus Jakarta Sans" ], "display-hero": [ "Outfit" ], "headline-xl-mobile": [ "Outfit" ], "body-sm": [ "Inter" ] }, "fontSize": { "label-lg": [ "0.9375rem", { "lineHeight": "1.25rem", "letterSpacing": "0.01em", "fontWeight": "600" } ], "body-xl": [ "1.25rem", { "lineHeight": "1.875rem", "letterSpacing": "-0.01em", "fontWeight": "400" } ], "headline-sm": [ "1.25rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "body-md": [ "1rem", { "lineHeight": "1.625rem", "fontWeight": "400" } ], "label-md": [ "0.8125rem", { "lineHeight": "1.125rem", "letterSpacing": "0.02em", "fontWeight": "600" } ], "headline-xl": [ "3rem", { "lineHeight": "3.5rem", "letterSpacing": "-0.025em", "fontWeight": "700" } ], "headline-md": [ "1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.015em", "fontWeight": "600" } ], "headline-lg": [ "2.25rem", { "lineHeight": "2.75rem", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "display-hero-mobile": [ "2.5rem", { "lineHeight": "3rem", "letterSpacing": "-0.025em", "fontWeight": "700" } ], "body-lg": [ "1.125rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.005em", "fontWeight": "400" } ], "label-sm": [ "0.6875rem", { "lineHeight": "1rem", "letterSpacing": "0.05em", "fontWeight": "700" } ], "display-hero": [ "4rem", { "lineHeight": "4.5rem", "letterSpacing": "-0.03em", "fontWeight": "700" } ], "headline-xl-mobile": [ "2rem", { "lineHeight": "2.5rem", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "body-sm": [ "0.875rem", { "lineHeight": "1.375rem", "fontWeight": "400" } ] } } } };</script></head><body class="bg-background font-body-md text-on-surface min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed relative overflow-x-hidden"><div class="fixed inset-0 pointer-events-none z-0 overflow-hidden"><div class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-primary/10 blur-[120px]"></div><div class="absolute top-1/3 -right-32 w-80 h-80 rounded-full bg-secondary/10 blur-[120px]"></div><div class="absolute -bottom-20 left-1/4 w-96 h-96 rounded-full bg-tertiary/10 blur-[120px]"></div></div><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest/80 backdrop-blur-2xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between"><div class="flex flex-col h-full"><div class="h-16 px-space-lg flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary via-secondary to-tertiary flex items-center justify-center text-on-primary shadow-[0_4px_16px_rgba(37,99,235,0.25)]"><span class="material-symbols-outlined text-[20px]">hub</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface leading-none">CampXSync</span><span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold mt-0.5">Platform OS</span></div></div><div class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">v3.4</div></div><div class="px-space-md py-space-xs"><div class="px-space-sm py-1.5 rounded-lg bg-surface-container-low flex items-center justify-between"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Workspace</span><span class="font-label-sm text-label-sm text-on-surface font-semibold">R01 Master</span></div></div><div class="px-space-md pt-space-xs pb-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline px-space-sm">Platform Desks</span></div><nav class="flex-1 px-space-md space-y-1 overflow-y-auto" data-active-classes="bg-primary-container text-on-primary-container font-semibold shadow-sm"><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="platform-home" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label-md text-label-md">Platform Home</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="institutes" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">account_balance</span><span class="font-label-md text-label-md">Institutes</span></div><span class="font-label-sm text-label-sm text-outline group-hover:text-on-surface-variant transition-colors">IADM-01</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="configuration" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">tune</span><span class="font-label-md text-label-md">Configuration</span></div><span class="font-label-sm text-label-sm text-outline group-hover:text-on-surface-variant transition-colors">IADM-02</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="identity-and-access" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">fingerprint</span><span class="font-label-md text-label-md">Identity &amp; Access</span></div><span class="font-label-sm text-label-sm text-outline group-hover:text-on-surface-variant transition-colors">IADM-03</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="billing-and-invoicing" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="font-label-md text-label-md">Billing &amp; Invoicing</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="governance-and-policy" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">gavel</span><span class="font-label-md text-label-md">Governance &amp; Policy</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="platform-analytics" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">monitoring</span><span class="font-label-md text-label-md">Platform Analytics</span></div><span class="font-label-sm text-label-sm text-outline group-hover:text-on-surface-variant transition-colors">IADM-06</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="security-desk" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">shield</span><span class="font-label-md text-label-md">Security Desk</span></div><span class="font-label-sm text-label-sm text-outline group-hover:text-on-surface-variant transition-colors">IADM-07</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="operations-and-jobs" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">task</span><span class="font-label-md text-label-md">Operations &amp; Jobs</span></div></a></nav><div class="p-space-md border-t-0 bg-surface-container-lowest/60"><div class="p-space-sm rounded-xl bg-surface-container flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div><div class="flex flex-col"><span class="font-label-sm text-label-sm text-on-surface font-semibold leading-none">Region Global-1</span><span class="font-label-sm text-label-sm text-outline leading-none mt-0.5">Cluster Active</span></div></div><span class="material-symbols-outlined text-outline text-[18px]">verified</span></div></div></div></aside><div class="pl-72 flex flex-col min-h-screen relative z-10"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-md"><nav class="flex items-center space-x-2 font-label-md text-label-md"><span class="text-outline hover:text-on-surface cursor-pointer transition-colors">Platform Administration</span><span class="material-symbols-outlined text-outline text-[16px]">chevron_right</span><span class="text-outline hover:text-on-surface cursor-pointer transition-colors">Configuration</span><span class="material-symbols-outlined text-outline text-[16px]">chevron_right</span><span class="text-on-surface font-semibold">Key Detail</span></nav><div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-700"><div class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></div><span class="font-label-sm text-label-sm uppercase tracking-wider font-bold">DEMO ONLY / DEMO VALUES</span></div></div><div class="flex items-center gap-space-md"><button class="flex items-center gap-space-xs px-3 py-1.5 rounded-xl bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md"><span class="material-symbols-outlined text-[18px]">terminal</span><span>Kernel CLI</span></button><div class="h-5 w-px bg-surface-variant"></div><button class="relative p-1.5 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-tertiary-container"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="flex flex-col text-right"><span class="font-label-md text-label-md text-on-surface leading-tight font-semibold">Operator R01</span><span class="font-label-sm text-label-sm text-outline leading-tight">Root Administrator</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 px-space-lg bg-surface flex-1"><div class="flex flex-col w-full pb-space-3xl">
+<!-- Contextual Bar & Scope Indicator -->
+<div class="flex flex-wrap items-center justify-between gap-space-md py-space-sm mb-space-md border-b-0">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="font-label-md text-label-md text-outline">Platform Administration</span>
+<span class="material-symbols-outlined text-outline text-[16px]">chevron_right</span>
+<span class="font-label-md text-label-md text-outline">Configuration (IADM-02)</span>
+<span class="material-symbols-outlined text-outline text-[16px]">chevron_right</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Drafts</span>
+<span class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 font-label-sm text-label-sm font-bold uppercase tracking-wider">DEMO ONLY</span>
+</div>
+<div class="flex items-center gap-space-sm px-3 py-1.5 rounded-xl bg-surface-container-low shadow-sm">
+<div class="w-2 h-2 rounded-full bg-secondary animate-pulse"></div>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Scope:</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Fabric Mesh Edge Staging (DEMO)</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant font-mono">id:stg-r01</span>
+</div>
+</div>
+<!-- Warning / Sandbox Notice Banner -->
+<div class="relative overflow-hidden rounded-xl bg-gradient-to-r from-amber-500/10 via-surface-container to-secondary/10 p-space-md shadow-sm mb-space-lg">
+<div class="flex items-start gap-space-md relative z-10">
+<div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-700 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">warning_amber</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-space-sm mb-1">
+<span class="font-label-md text-label-md font-bold uppercase tracking-wider text-amber-800">DEMO CONFIGURATION DESK</span>
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+<span class="font-label-sm text-label-sm text-outline">SANDBOX ISOLATION ACTIVE</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          All staged drafts are synthetic DEMO ONLY entries. No real collegiate networks, live routing enclaves, or production student identity topologies are affected.
+        </p>
+</div>
+<div class="shrink-0 flex items-center self-center px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-800 font-label-sm text-label-sm font-bold">
+        SYNTHETIC STATE (DEMO)
+      </div>
+</div>
+</div>
+<!-- Page Header -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg mb-space-xl">
+<div class="flex flex-col max-w-3xl">
+<div class="flex items-center gap-space-sm flex-wrap mb-space-xs">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Drafts</h1>
+<span class="px-2.5 py-1 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-semibold tracking-wide">
+          IADM-02 • DEMO ONLY
+        </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold shadow-sm">
+<span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+          3 Active Draft Changes (DEMO)
+        </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+        Review pending parameter modifications, schema delta diffs, and staging proposals prior to quorum publication (DEMO ONLY).
+      </p>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="px-space-md py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-error transition-all font-label-lg text-label-lg flex items-center gap-space-xs shadow-sm" id="btn-discard-all">
+<span class="material-symbols-outlined text-[18px]">delete_sweep</span>
+<span>Discard All Drafts (DEMO)</span>
+</button>
+<button class="px-space-lg py-2.5 rounded-xl bg-gradient-to-r from-primary via-secondary to-tertiary hover:opacity-95 text-on-primary transition-all font-label-lg text-label-lg flex items-center gap-space-xs shadow-md shadow-primary/25 active:scale-[0.98]" id="btn-submit-all">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span>Review &amp; Submit All (DEMO)</span>
+</button>
+</div>
+</div>
+<!-- Draft Summary / Quick Metric Pills -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-xl">
+<!-- Metric Pill 1 -->
+<div class="p-space-md rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm hover:shadow-md transition-all flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">difference</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Total Staged Drafts</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface font-bold leading-none">3</span>
+<span class="font-label-sm text-label-sm text-outline font-medium">(DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold mt-0.5 truncate">Pending Quorum</span>
+</div>
+</div>
+<!-- Metric Pill 2 -->
+<div class="p-space-md rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm hover:shadow-md transition-all flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">folder_copy</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Target Namespaces</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface font-bold leading-none">2</span>
+<span class="font-label-sm text-label-sm text-outline font-medium">(DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-semibold mt-0.5 truncate">fabric-edge, crypto-iso</span>
+</div>
+</div>
+<!-- Metric Pill 3 -->
+<div class="p-space-md rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm hover:shadow-md transition-all flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">task_alt</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Validation Status</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-sm text-headline-sm text-emerald-600 font-bold leading-none">Passed</span>
+<span class="font-label-sm text-label-sm text-outline font-medium">(DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium mt-0.5 truncate">All 3 Syntax Checks OK</span>
+</div>
+</div>
+<!-- Metric Pill 4 -->
+<div class="p-space-md rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm hover:shadow-md transition-all flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-tertiary/10 text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">offline_bolt</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Quorum Impact</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold leading-none">Low Impact</span>
+<span class="font-label-sm text-label-sm text-outline font-medium">(DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold mt-0.5 truncate">Non-Disruptive Dynamic Reload</span>
+</div>
+</div>
+</div>
+<!-- Filter & Search Controls -->
+<div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-space-md mb-space-md p-space-sm rounded-2xl bg-surface-container-lowest/70 backdrop-blur-md shadow-sm">
+<div class="flex items-center gap-space-sm flex-1 max-w-lg">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+<input class="w-full pl-10 pr-4 py-2 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all" id="search-input" placeholder="Search draft keys (e.g. core.fabric, saml, privacy)... (DEMO)" type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap">
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-low font-label-sm text-label-sm text-on-surface">
+<span class="text-outline uppercase tracking-wider font-semibold">Namespace:</span>
+<select class="bg-transparent text-primary font-semibold focus:outline-none cursor-pointer" id="namespace-filter">
+<option value="all">All Namespaces (DEMO)</option>
+<option value="fabric">ns:fabric-edge-01 (DEMO)</option>
+<option value="crypto">ns:crypto-isolated (DEMO)</option>
+</select>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-low font-label-sm text-label-sm text-on-surface">
+<span class="text-outline uppercase tracking-wider font-semibold">Status:</span>
+<select class="bg-transparent text-secondary font-semibold focus:outline-none cursor-pointer" id="status-filter">
+<option value="all">All Statuses (DEMO)</option>
+<option value="staged">Staged for Review (DEMO)</option>
+<option value="draft">Draft (DEMO)</option>
+</select>
+</div>
+<button class="p-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" id="refresh-table-btn" title="Reload Synthetic Drafts (DEMO)">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+</button>
+</div>
+</div>
+<!-- Draft Changes Table Card -->
+<div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-md overflow-hidden mb-space-xl">
+<div class="overflow-x-auto">
+<table class="w-full text-left text-on-surface">
+<thead>
+<tr class="bg-surface-container-low/70 text-outline font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-space-md font-semibold">Configuration Key &amp; Target Namespace</th>
+<th class="py-3 px-space-md font-semibold">Active vs Proposed Draft Value</th>
+<th class="py-3 px-space-md font-semibold">Author / Staged By</th>
+<th class="py-3 px-space-md font-semibold">Modified (DEMO)</th>
+<th class="py-3 px-space-md font-semibold">Validation Check</th>
+<th class="py-3 px-space-md font-semibold text-right">Actions (DEMO)</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm" id="drafts-table-body">
+<!-- Row 1: Selected specimen -->
+<tr class="hover:bg-primary/5 transition-colors bg-primary/[0.02] cursor-pointer group" data-row-key="core.fabric.mesh.routing_timeout_ms">
+<td class="py-space-md px-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary ring-4 ring-primary/20"></span>
+<span class="font-mono text-primary font-semibold text-body-sm">core.fabric.mesh.routing_timeout_ms</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-outline font-mono">DEMO</span>
+</div>
+<div class="flex items-center gap-2 mt-1 pl-4">
+<span class="px-2 py-0.5 rounded-md bg-surface-container-high text-on-surface-variant font-mono text-[11px] font-semibold">ns:fabric-edge-01</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium">Staged for Review</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-mono text-xs">
+<div class="flex items-center gap-2">
+<span class="px-2 py-1 rounded bg-error-container/30 text-error line-through font-medium">3,000 ms</span>
+<span class="material-symbols-outlined text-outline text-[16px]">arrow_forward</span>
+<span class="px-2 py-1 rounded bg-emerald-500/15 text-emerald-700 font-bold shadow-sm">4,500 ms (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline mt-1 block">+1,500 ms mesh recovery tolerance</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-primary/20 text-primary font-label-sm text-label-sm flex items-center justify-center font-bold">
+                  R1
+                </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Operator R01 (DEMO)</span>
+<span class="font-label-sm text-label-sm text-outline">Root Cluster Session</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-mono text-xs text-on-surface-variant">
+<div>Oct 24, 2025</div>
+<div class="text-outline text-[11px]">14:18 UTC (DEMO)</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                Bounded (500ms - 30,000ms) - Passed (DEMO)
+              </span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-1.5">
+<button class="btn-inspect px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary hover:text-on-primary text-primary transition-colors font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Inspect Diff</span>
+</button>
+<button class="p-1 rounded-lg hover:bg-surface-container text-outline hover:text-on-surface transition-colors" title="Edit Draft (DEMO)">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1 rounded-lg hover:bg-error-container text-outline hover:text-error transition-colors" title="Discard (DEMO)">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-secondary/5 transition-colors cursor-pointer group" data-row-key="sec.crypto.differential_privacy_epsilon">
+<td class="py-space-md px-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-mono text-secondary font-semibold text-body-sm">sec.crypto.differential_privacy_epsilon</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-outline font-mono">DEMO</span>
+</div>
+<div class="flex items-center gap-2 mt-1 pl-4">
+<span class="px-2 py-0.5 rounded-md bg-surface-container-high text-on-surface-variant font-mono text-[11px] font-semibold">ns:crypto-isolated</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">Draft Staged (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-mono text-xs">
+<div class="flex items-center gap-2">
+<span class="px-2 py-1 rounded bg-error-container/30 text-error line-through font-medium">0.85</span>
+<span class="material-symbols-outlined text-outline text-[16px]">arrow_forward</span>
+<span class="px-2 py-1 rounded bg-emerald-500/15 text-emerald-700 font-bold shadow-sm">0.94 (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline mt-1 block">Relax epsilon privacy parameter</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-secondary/20 text-secondary font-label-sm text-label-sm flex items-center justify-center font-bold">
+                  SA
+                </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">R01-SYSADMIN (DEMO)</span>
+<span class="font-label-sm text-label-sm text-outline">KMS Tier Authority</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-mono text-xs text-on-surface-variant">
+<div>Oct 24, 2025</div>
+<div class="text-outline text-[11px]">11:04 UTC (DEMO)</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                Valid Float Range [0.01 - 2.00] - Passed (DEMO)
+              </span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-1.5">
+<button class="btn-inspect px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Inspect Diff</span>
+</button>
+<button class="p-1 rounded-lg hover:bg-surface-container text-outline hover:text-on-surface transition-colors" title="Edit Draft (DEMO)">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1 rounded-lg hover:bg-error-container text-outline hover:text-error transition-colors" title="Discard (DEMO)">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-tertiary/5 transition-colors cursor-pointer group" data-row-key="auth.saml.session_token_ttl_sec">
+<td class="py-space-md px-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-mono text-tertiary font-semibold text-body-sm">auth.saml.session_token_ttl_sec</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-outline font-mono">DEMO</span>
+</div>
+<div class="flex items-center gap-2 mt-1 pl-4">
+<span class="px-2 py-0.5 rounded-md bg-surface-container-high text-on-surface-variant font-mono text-[11px] font-semibold">ns:crypto-isolated</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium">Staged for Review</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-mono text-xs">
+<div class="flex items-center gap-2">
+<span class="px-2 py-1 rounded bg-error-container/30 text-error line-through font-medium">3,600 s</span>
+<span class="material-symbols-outlined text-outline text-[16px]">arrow_forward</span>
+<span class="px-2 py-1 rounded bg-emerald-500/15 text-emerald-700 font-bold shadow-sm">7,200 s (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline mt-1 block">Extended SSO grace period window</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-tertiary/20 text-tertiary font-label-sm text-label-sm flex items-center justify-center font-bold">
+                  R1
+                </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Operator R01 (DEMO)</span>
+<span class="font-label-sm text-label-sm text-outline">Root Cluster Session</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-mono text-xs text-on-surface-variant">
+<div>Oct 24, 2025</div>
+<div class="text-outline text-[11px]">09:32 UTC (DEMO)</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                Max TTL Limit &lt;= 86,400s - Passed (DEMO)
+              </span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<div class="flex items-center justify-end gap-1.5">
+<button class="btn-inspect px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Inspect Diff</span>
+</button>
+<button class="p-1 rounded-lg hover:bg-surface-container text-outline hover:text-on-surface transition-colors" title="Edit Draft (DEMO)">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1 rounded-lg hover:bg-error-container text-outline hover:text-error transition-colors" title="Discard (DEMO)">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer Meta Bar -->
+<div class="p-space-md bg-surface-container-low/50 flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm text-outline font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">info</span>
+<span>Drafts persist in volatile staging memory until Quorum Consensus sign-off. (DEMO ONLY)</span>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Showing 3 of 3 Staged Modifiers (DEMO)</span>
+</div>
+</div>
+</div>
+<!-- Selected Draft Specimen Diff Inspector Drawer / Card -->
+<div class="rounded-2xl bg-surface-container-lowest/90 backdrop-blur-2xl shadow-xl overflow-hidden relative">
+<!-- Ambient subtle spectrum accent at top -->
+<div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+<!-- Card Header -->
+<div class="p-space-lg flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm flex-wrap">
+<div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[18px]">code_blocks</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">
+            Draft Specimen Diff Inspector
+          </h2>
+<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-semibold">
+            INSPECTOR ACTIVE (DEMO)
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 font-mono">
+          Specimen Target: <span class="text-primary font-bold">core.fabric.mesh.routing_timeout_ms (DEMO)</span> • Namespace: <span class="text-secondary font-bold">ns:fabric-edge-01</span>
+</p>
+</div>
+<!-- Quick Quorum Simulation Badge -->
+<div class="flex items-center gap-space-sm px-space-md py-2 rounded-xl bg-emerald-500/10 text-emerald-800 shadow-sm shrink-0">
+<span class="material-symbols-outlined text-emerald-600 text-[20px]">hub</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-bold">Enclave Compatibility Simulation</span>
+<span class="font-label-md text-label-md font-semibold text-emerald-700">6 of 6 Enclaves Compatible (DEMO)</span>
+</div>
+</div>
+</div>
+<!-- Side-by-side / High-Contrast Diff Viewer Container -->
+<div class="px-space-lg pb-space-md">
+<div class="rounded-xl bg-inverse-surface text-inverse-on-surface overflow-hidden shadow-inner">
+<!-- Diff Viewer Top Bar -->
+<div class="px-space-md py-2 bg-black/30 flex items-center justify-between text-xs font-mono text-outline-variant">
+<div class="flex items-center gap-space-md">
+<span class="flex items-center gap-1.5 text-rose-300">
+<span class="w-2.5 h-2.5 rounded-full bg-rose-500/30 flex items-center justify-center text-[10px] text-rose-300">−</span>
+              HEAD / ACTIVE CLUSTER VALUE
+            </span>
+<span class="text-outline">vs</span>
+<span class="flex items-center gap-1.5 text-emerald-300">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500/30 flex items-center justify-center text-[10px] text-emerald-300">+</span>
+              STAGED PROPOSAL (DEMO)
+            </span>
+</div>
+<span class="font-label-sm text-label-sm text-outline-variant uppercase">YAML / SCHEMA V2.4 (DEMO)</span>
+</div>
+<!-- Code Block Diff -->
+<div class="p-space-md font-mono text-xs overflow-x-auto leading-relaxed">
+<div class="flex text-outline-variant opacity-70">
+<span class="w-8 shrink-0 text-right select-none pr-3">1</span>
+<span>schema_version: "2025.10-edge"</span>
+</div>
+<div class="flex text-outline-variant opacity-70">
+<span class="w-8 shrink-0 text-right select-none pr-3">2</span>
+<span>namespace: "ns:fabric-edge-01"</span>
+</div>
+<div class="flex text-outline-variant opacity-70">
+<span class="w-8 shrink-0 text-right select-none pr-3">3</span>
+<span>parameters:</span>
+</div>
+<div class="flex text-outline-variant opacity-70">
+<span class="w-8 shrink-0 text-right select-none pr-3">4</span>
+<span class="pl-4">mesh_topology_mode: "hybrid-decentralized"</span>
+</div>
+<!-- Line Removed (Before) -->
+<div class="flex bg-rose-950/40 text-rose-200 py-0.5 -mx-space-md px-space-md">
+<span class="w-8 shrink-0 text-right select-none pr-3 text-rose-400 font-bold">− 5</span>
+<span class="pl-4 font-semibold">routing_timeout_ms: 3000   # Default active fallback (DEMO)</span>
+</div>
+<!-- Line Added (After) -->
+<div class="flex bg-emerald-950/40 text-emerald-200 py-0.5 -mx-space-md px-space-md">
+<span class="w-8 shrink-0 text-right select-none pr-3 text-emerald-400 font-bold">+ 5</span>
+<span class="pl-4 font-semibold">routing_timeout_ms: 4500   # Staged proposal for edge latency damping (DEMO)</span>
+</div>
+<div class="flex text-outline-variant opacity-70">
+<span class="w-8 shrink-0 text-right select-none pr-3">6</span>
+<span class="pl-4">heartbeat_interval_ms: 1000</span>
+</div>
+<div class="flex text-outline-variant opacity-70">
+<span class="w-8 shrink-0 text-right select-none pr-3">7</span>
+<span class="pl-4">failover_quorum_threshold: 0.667</span>
+</div>
+<div class="flex text-outline-variant opacity-70">
+<span class="w-8 shrink-0 text-right select-none pr-3">8</span>
+<span>checksum_sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 (DEMO)"</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Simulation Check Details -->
+<div class="px-space-lg pb-space-lg grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="p-space-sm rounded-xl bg-surface-container-low flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">schema</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Type Validation (DEMO)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Integer (32-bit uint) within bounds [500, 30000]</span>
+</div>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px] mt-0.5">policy</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Policy Gate (DEMO)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Campus SLA rule set #POL-08 Compliant</span>
+</div>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-[20px] mt-0.5">security</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Security Authorization</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Signature verified: Operator R01 Key (DEMO)</span>
+</div>
+</div>
+</div>
+<!-- Primary Action Bar for Drawer / Card -->
+<div class="p-space-lg bg-surface-container-low/70 flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-error transition-colors font-label-md text-label-md flex items-center gap-space-xs shadow-sm" id="btn-discard-single">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+<span>Discard Draft (DEMO)</span>
+</button>
+<button class="px-space-md py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center gap-space-xs transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+<span>Modify Staged Value (DEMO)</span>
+</button>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="font-label-sm text-label-sm text-outline">Target Node: edge-gateway-01..06 (DEMO)</span>
+<button class="px-space-lg py-2.5 rounded-xl bg-primary hover:bg-primary/95 text-on-primary font-label-md text-label-md font-semibold flex items-center gap-space-xs shadow-md shadow-primary/20 active:scale-[0.98] transition-all" id="btn-submit-single">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Submit to Review Queue (DEMO)</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Notification Toast Container (Dynamic demo events) -->
+<div class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none" id="toast-container"></div>
+</div>
+<script>
+  (function initDraftsDesk() {
+    const searchInput = document.getElementById('search-input');
+    const tableBody = document.getElementById('drafts-table-body');
+    const namespaceFilter = document.getElementById('namespace-filter');
+    const statusFilter = document.getElementById('status-filter');
+    const toastContainer = document.getElementById('toast-container');
+
+    // Simple toast helper for DEMO interactions
+    function showDemoToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto px-4 py-3 rounded-xl bg-inverse-surface text-inverse-on-surface shadow-2xl flex items-center gap-3 font-body-sm text-body-sm transition-all transform translate-y-2 opacity-0';
+      
+      let icon = 'info';
+      if (type === 'success') icon = 'check_circle';
+      if (type === 'warn') icon = 'warning';
+
+      toast.innerHTML = `
+        <span class="material-symbols-outlined text-[18px] text-primary-fixed">${icon}</span>
+        <div class="flex flex-col">
+          <span class="font-bold text-xs uppercase tracking-wider text-primary-fixed">DEMO ACTION LOG</span>
+          <span>${message}</span>
+        </div>
+      `;
+
+      toastContainer.appendChild(toast);
+      
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // Filter rows logic
+    function applyFilters() {
+      const query = (searchInput.value || '').toLowerCase().trim();
+      const nsVal = namespaceFilter.value;
+      const stVal = statusFilter.value;
+
+      const rows = tableBody.querySelectorAll('tr');
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        const matchesQuery = !query || text.includes(query);
+        
+        let matchesNs = true;
+        if (nsVal === 'fabric') matchesNs = text.includes('fabric');
+        if (nsVal === 'crypto') matchesNs = text.includes('crypto');
+
+        let matchesSt = true;
+        if (stVal === 'staged') matchesSt = text.includes('staged for review');
+        if (stVal === 'draft') matchesSt = text.includes('draft staged');
+
+        if (matchesQuery && matchesNs && matchesSt) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (namespaceFilter) namespaceFilter.addEventListener('change', applyFilters);
+    if (statusFilter) statusFilter.addEventListener('change', applyFilters);
+
+    // Row selection and click feedback
+    const inspectBtns = document.querySelectorAll('.btn-inspect');
+    inspectBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const row = btn.closest('tr');
+        const key = row ? row.getAttribute('data-row-key') : 'Selected Specimen';
+        showDemoToast(`Inspecting YAML delta for: ${key} (DEMO ONLY)`, 'info');
+      });
+    });
+
+    // Action buttons click interactions
+    const btnDiscardAll = document.getElementById('btn-discard-all');
+    if (btnDiscardAll) {
+      btnDiscardAll.addEventListener('click', () => {
+        showDemoToast('Discard All Drafts action triggered in DEMO mode. No live state was mutated.', 'warn');
+      });
+    }
+
+    const btnSubmitAll = document.getElementById('btn-submit-all');
+    if (btnSubmitAll) {
+      btnSubmitAll.addEventListener('click', () => {
+        showDemoToast('3 Drafts forwarded to Quorum Consensus queue (DEMO SIMULATION ONLY).', 'success');
+      });
+    }
+
+    const btnSubmitSingle = document.getElementById('btn-submit-single');
+    if (btnSubmitSingle) {
+      btnSubmitSingle.addEventListener('click', () => {
+        showDemoToast('core.fabric.mesh.routing_timeout_ms queued for staging quorum (DEMO).', 'success');
+      });
+    }
+
+    const btnDiscardSingle = document.getElementById('btn-discard-single');
+    if (btnDiscardSingle) {
+      btnDiscardSingle.addEventListener('click', () => {
+        showDemoToast('Draft specimen discarded from staging buffer (DEMO ONLY).', 'warn');
+      });
+    }
+
+    const refreshBtn = document.getElementById('refresh-table-btn');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', () => {
+        showDemoToast('Synthetic draft cache re-synchronized with staging mesh (DEMO).', 'info');
+      });
+    }
+  })();
+</script></main></div></body></html>

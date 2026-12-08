@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Outfit:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed-variant": "#8c0053", "on-primary": "#ffffff", "error": "#ba1a1a", "tertiary-fixed": "#ffd9e4", "on-tertiary-fixed": "#3e0022", "primary-fixed-dim": "#b4c5ff", "surface-container-low": "#f2f3ff", "inverse-surface": "#283044", "primary-fixed": "#dbe1ff", "on-tertiary": "#ffffff", "on-primary-fixed-variant": "#003ea8", "background": "#faf8ff", "secondary-fixed-dim": "#d2bbff", "inverse-primary": "#b4c5ff", "secondary-container": "#8a4cfc", "inverse-on-surface": "#eef0ff", "on-primary-container": "#eeefff", "outline-variant": "#c3c6d7", "on-secondary-fixed": "#25005a", "outline": "#737686", "tertiary-container": "#c8297d", "on-secondary-container": "#fffbff", "on-secondary": "#ffffff", "secondary-fixed": "#eaddff", "on-error-container": "#93000a", "surface-dim": "#d2d9f4", "surface-container-high": "#e2e7ff", "on-error": "#ffffff", "surface-tint": "#0053db", "on-secondary-fixed-variant": "#5a00c6", "on-primary-fixed": "#00174b", "tertiary-fixed-dim": "#ffb0cd", "on-tertiary-container": "#ffecf0", "surface-variant": "#dae2fd", "surface": "#faf8ff", "surface-container-highest": "#dae2fd", "on-surface": "#131b2e", "on-surface-variant": "#434655", "surface-container-lowest": "#ffffff", "surface-container": "#eaedff", "surface-bright": "#faf8ff", "on-background": "#131b2e", "secondary": "#712ae2", "tertiary": "#a60063", "primary-container": "#2563eb", "error-container": "#ffdad6", "primary": "#004ac6" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1.5rem", "gutter-mobile": "1rem", "space-lg": "1.5rem", "margin-mobile": "1.25rem", "space-2xl": "4rem", "space-sm": "0.5rem", "space-md": "1rem", "margin": "3rem", "space-3xl": "6rem", "space-xl": "2.5rem", "space-xs": "0.25rem" }, "fontFamily": { "label-lg": [ "Plus Jakarta Sans" ], "body-xl": [ "Inter" ], "headline-sm": [ "Outfit" ], "body-md": [ "Inter" ], "label-md": [ "Plus Jakarta Sans" ], "headline-xl": [ "Outfit" ], "headline-md": [ "Outfit" ], "headline-lg": [ "Outfit" ], "display-hero-mobile": [ "Outfit" ], "body-lg": [ "Inter" ], "label-sm": [ "Plus Jakarta Sans" ], "display-hero": [ "Outfit" ], "headline-xl-mobile": [ "Outfit" ], "body-sm": [ "Inter" ] }, "fontSize": { "label-lg": [ "0.9375rem", { "lineHeight": "1.25rem", "letterSpacing": "0.01em", "fontWeight": "600" } ], "body-xl": [ "1.25rem", { "lineHeight": "1.875rem", "letterSpacing": "-0.01em", "fontWeight": "400" } ], "headline-sm": [ "1.25rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "body-md": [ "1rem", { "lineHeight": "1.625rem", "fontWeight": "400" } ], "label-md": [ "0.8125rem", { "lineHeight": "1.125rem", "letterSpacing": "0.02em", "fontWeight": "600" } ], "headline-xl": [ "3rem", { "lineHeight": "3.5rem", "letterSpacing": "-0.025em", "fontWeight": "700" } ], "headline-md": [ "1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.015em", "fontWeight": "600" } ], "headline-lg": [ "2.25rem", { "lineHeight": "2.75rem", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "display-hero-mobile": [ "2.5rem", { "lineHeight": "3rem", "letterSpacing": "-0.025em", "fontWeight": "700" } ], "body-lg": [ "1.125rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.005em", "fontWeight": "400" } ], "label-sm": [ "0.6875rem", { "lineHeight": "1rem", "letterSpacing": "0.05em", "fontWeight": "700" } ], "display-hero": [ "4rem", { "lineHeight": "4.5rem", "letterSpacing": "-0.03em", "fontWeight": "700" } ], "headline-xl-mobile": [ "2rem", { "lineHeight": "2.5rem", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "body-sm": [ "0.875rem", { "lineHeight": "1.375rem", "fontWeight": "400" } ] } } } };</script></head><body class="bg-background font-body-md text-on-surface min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed relative overflow-x-hidden"><div class="fixed inset-0 pointer-events-none z-0 overflow-hidden"><div class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-primary/10 blur-[120px]"></div><div class="absolute top-1/3 -right-32 w-80 h-80 rounded-full bg-secondary/10 blur-[120px]"></div><div class="absolute -bottom-20 left-1/4 w-96 h-96 rounded-full bg-tertiary/10 blur-[120px]"></div></div><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest/80 backdrop-blur-2xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between"><div class="flex flex-col h-full"><div class="h-16 px-space-lg flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary via-secondary to-tertiary flex items-center justify-center text-on-primary shadow-[0_4px_16px_rgba(37,99,235,0.25)]"><span class="material-symbols-outlined text-[20px]">hub</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface leading-none">CampXSync</span><span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold mt-0.5">Platform OS</span></div></div><div class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">v3.4</div></div><div class="px-space-md py-space-xs"><div class="px-space-sm py-1.5 rounded-lg bg-surface-container-low flex items-center justify-between"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Workspace</span><span class="font-label-sm text-label-sm text-on-surface font-semibold">R01 Master</span></div></div><div class="px-space-md pt-space-xs pb-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline px-space-sm">Platform Desks</span></div><nav class="flex-1 px-space-md space-y-1 overflow-y-auto" data-active-classes="bg-primary-container text-on-primary-container font-semibold shadow-sm"><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="platform-home" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label-md text-label-md">Platform Home</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="institutes" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">account_balance</span><span class="font-label-md text-label-md">Institutes</span></div><span class="font-label-sm text-label-sm text-outline group-hover:text-on-surface-variant transition-colors">IADM-01</span></a><a aria-current="page" class="flex items-center justify-between px-space-sm py-2 rounded-xl transition-all group bg-primary-container text-on-primary-container font-semibold shadow-sm" data-path="configuration" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">tune</span><span class="font-label-md text-label-md">Configuration</span></div><span class="font-label-sm text-label-sm text-outline group-hover:text-on-surface-variant transition-colors">IADM-02</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="identity-and-access" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">fingerprint</span><span class="font-label-md text-label-md">Identity &amp; Access</span></div><span class="font-label-sm text-label-sm text-outline group-hover:text-on-surface-variant transition-colors">IADM-03</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="billing-and-invoicing" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="font-label-md text-label-md">Billing &amp; Invoicing</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="governance-and-policy" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">gavel</span><span class="font-label-md text-label-md">Governance &amp; Policy</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="platform-analytics" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">monitoring</span><span class="font-label-md text-label-md">Platform Analytics</span></div><span class="font-label-sm text-label-sm text-outline group-hover:text-on-surface-variant transition-colors">IADM-06</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="security-desk" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">shield</span><span class="font-label-md text-label-md">Security Desk</span></div><span class="font-label-sm text-label-sm text-outline group-hover:text-on-surface-variant transition-colors">IADM-07</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="operations-and-jobs" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">task</span><span class="font-label-md text-label-md">Operations &amp; Jobs</span></div></a></nav><div class="p-space-md border-t-0 bg-surface-container-lowest/60"><div class="p-space-sm rounded-xl bg-surface-container flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div><div class="flex flex-col"><span class="font-label-sm text-label-sm text-on-surface font-semibold leading-none">Region Global-1</span><span class="font-label-sm text-label-sm text-outline leading-none mt-0.5">Cluster Active</span></div></div><span class="material-symbols-outlined text-outline text-[18px]">verified</span></div></div></div></aside><div class="pl-72 flex flex-col min-h-screen relative z-10"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-md"><nav class="flex items-center space-x-2 font-label-md text-label-md"><span class="text-outline hover:text-on-surface cursor-pointer transition-colors">Platform Administration</span><span class="material-symbols-outlined text-outline text-[16px]">chevron_right</span><span class="text-outline hover:text-on-surface cursor-pointer transition-colors">Configuration</span><span class="material-symbols-outlined text-outline text-[16px]">chevron_right</span><span class="text-on-surface font-semibold">Key Detail</span></nav><div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-700"><div class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></div><span class="font-label-sm text-label-sm uppercase tracking-wider font-bold">DEMO ONLY / DEMO VALUES</span></div></div><div class="flex items-center gap-space-md"><button class="flex items-center gap-space-xs px-3 py-1.5 rounded-xl bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md"><span class="material-symbols-outlined text-[18px]">terminal</span><span>Kernel CLI</span></button><div class="h-5 w-px bg-surface-variant"></div><button class="relative p-1.5 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-tertiary-container"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="flex flex-col text-right"><span class="font-label-md text-label-md text-on-surface leading-tight font-semibold">Operator R01</span><span class="font-label-sm text-label-sm text-outline leading-tight">Root Administrator</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 px-space-lg bg-surface flex-1"><div class="flex flex-col w-full pb-space-3xl relative">
+<!-- Subtle Ambient Radial Glows -->
+<div class="absolute -top-12 right-12 w-96 h-96 bg-secondary/10 rounded-full blur-[100px] pointer-events-none -z-10"></div>
+<div class="absolute top-1/2 left-0 w-80 h-80 bg-primary/10 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+<div class="absolute bottom-10 right-1/3 w-88 h-88 bg-tertiary/10 rounded-full blur-[110px] pointer-events-none -z-10"></div>
+<!-- Global Demo Warning Notice Strip -->
+<div class="w-full mb-space-lg rounded-xl bg-amber-500/10 p-space-sm flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-amber-600 text-[20px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+<div class="flex flex-wrap items-center gap-x-2">
+<span class="font-label-md text-label-md text-amber-900 font-bold tracking-wide">SANDBOX CONFIGURATION DESK</span>
+<span class="font-body-sm text-body-sm text-amber-800">• All parameters, institutes, and hashes are synthetic DEMO ONLY entries. No real collegiate networks are affected.</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-amber-700 bg-amber-500/20 px-2 py-0.5 rounded-full font-bold">DEMO VALUES</span>
+</div>
+<!-- Header & Context Actions -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md mb-space-xl">
+<div class="flex flex-col space-y-1">
+<div class="flex flex-wrap items-center gap-2 mb-1">
+<span class="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-bold uppercase tracking-wider">IADM-02 • DEMO ONLY</span>
+<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 font-label-sm text-label-sm font-semibold flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          Live Staged (DEMO)
+        </span>
+<span class="font-label-sm text-label-sm text-outline-variant font-mono">/platform/configuration/core.fabric.mesh.routing_timeout_ms [DEMO SCOPE]</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">Configuration Detail</h1>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-2">
+<span>Target key:</span>
+<code class="font-mono text-primary font-semibold bg-surface-container-high px-2 py-0.5 rounded">core.fabric.mesh.routing_timeout_ms (DEMO)</code>
+</p>
+</div>
+<!-- Quick Action Controls -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<button class="px-4 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all flex items-center gap-1.5 shadow-sm active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">undo</span>
+<span>Discard / Revert (DEMO)</span>
+</button>
+<button class="px-4 py-2 rounded-xl bg-surface-container-lowest text-primary hover:bg-primary/5 font-label-md text-label-md transition-all flex items-center gap-1.5 shadow-sm active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>Save Changes (DEMO)</span>
+</button>
+<button class="px-5 py-2 rounded-xl bg-gradient-to-r from-primary via-secondary to-tertiary hover:opacity-95 text-on-primary font-label-md text-label-md font-semibold transition-all shadow-[0_4px_20px_rgba(37,99,235,0.25)] flex items-center gap-2 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+<span>Publish to Fabric Mesh (DEMO)</span>
+</button>
+</div>
+</div>
+<!-- Bento Grid: Key Metadata & Visual Telemetry -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg mb-space-xl">
+<!-- Metadata Spec Card (8 Cols) -->
+<div class="xl:col-span-8 rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl p-space-xl shadow-[0_10px_30px_-10px_rgba(37,99,235,0.06)] flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-space-md mb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">tune</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Metadata Attributes</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold leading-none">Runtime Specification (DEMO)</h2>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-mono">HASH: 0x7f91..b2 (DEMO)</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Config Key Name</span>
+<span class="font-mono text-body-md font-semibold text-on-surface mt-1 break-all select-all">core.fabric.mesh.routing_timeout_ms (DEMO)</span>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Namespace Scope</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="material-symbols-outlined text-secondary text-[18px]">dns</span>
+<span class="font-mono text-body-md font-semibold text-secondary">ns:fabric-edge-01 (DEMO)</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Value Type &amp; Metric</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-mono font-bold text-label-sm">INTEGER</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Milliseconds (ms) (DEMO)</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Target Environment</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+<span class="font-body-md text-body-md font-semibold text-on-surface">Production Fabric Mesh (DEMO)</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-space-lg pt-space-md flex flex-wrap items-center justify-between gap-space-sm bg-surface-container-low/50 p-space-sm rounded-xl">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-[18px]">schedule</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Last Modified: <strong class="text-on-surface font-semibold">Oct 24, 2025 • 14:18 UTC by Operator R01 (DEMO)</strong></span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-emerald-600 text-[18px]">check_circle</span>
+<span class="font-label-sm text-label-sm text-emerald-700 font-bold uppercase tracking-wider">Attestation Validated (DEMO)</span>
+</div>
+</div>
+</div>
+<!-- Telemetry & Edge Gauge Card (4 Cols) -->
+<div class="xl:col-span-4 rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl p-space-xl shadow-[0_10px_30px_-10px_rgba(37,99,235,0.06)] flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">speed</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Bounds Gauge (DEMO)</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-label-sm text-label-sm font-semibold">4500 ms current</span>
+</div>
+<!-- Inline SVG Metric Visual -->
+<div class="relative flex items-center justify-center my-space-md">
+<svg class="w-44 h-44 -rotate-90" viewbox="0 0 120 120">
+<circle class="text-surface-container" cx="60" cy="60" fill="transparent" r="50" stroke="currentColor" stroke-width="10"></circle>
+<!-- Dynamic range indicator: min 500 to max 30000 ms, 4500 ms ~ 14% of bounds -->
+<circle class="text-primary" cx="60" cy="60" fill="transparent" r="50" stroke="currentColor" stroke-dasharray="314.159" stroke-dashoffset="240" stroke-linecap="round" stroke-width="10"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold leading-none">4,500</span>
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold mt-1">ms latency ceiling</span>
+<span class="font-label-sm text-label-sm text-primary font-mono mt-0.5">(DEMO VALUE)</span>
+</div>
+</div>
+<div class="space-y-2 mt-space-sm">
+<div class="flex justify-between items-center text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Min Safe Threshold:</span>
+<span class="font-mono font-semibold text-on-surface">500 ms (DEMO)</span>
+</div>
+<div class="flex justify-between items-center text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Default Fallback:</span>
+<span class="font-mono font-semibold text-on-surface">3,000 ms (DEMO)</span>
+</div>
+<div class="flex justify-between items-center text-body-sm font-body-sm">
+<span class="text-on-surface-variant">Absolute Ceiling:</span>
+<span class="font-mono font-semibold text-on-surface">30,000 ms (DEMO)</span>
+</div>
+</div>
+</div>
+<div class="p-2.5 rounded-xl bg-surface-container-high/60 mt-space-md flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">verified_user</span>
+<span class="font-label-sm text-label-sm text-on-surface font-medium">Safe operating band: 1,500ms - 8,000ms (DEMO)</span>
+</div>
+</div>
+</div>
+<!-- Interactive Value Editor Section -->
+<div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl p-space-xl shadow-[0_10px_30px_-10px_rgba(37,99,235,0.06)] mb-space-xl">
+<!-- Tab Controls -->
+<div class="flex flex-wrap items-center justify-between gap-space-md pb-space-lg mb-space-lg">
+<div class="flex items-center gap-2 bg-surface-container-low p-1 rounded-xl">
+<button class="px-4 py-2 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md font-semibold shadow-sm transition-all flex items-center gap-2" id="tab-interactive-btn" onclick="switchConfigTab('interactive')" type="button">
+<span class="material-symbols-outlined text-[18px]">sliders</span>
+<span>Interactive Value Editor (DEMO)</span>
+</button>
+<button class="px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium transition-all flex items-center gap-2" id="tab-schema-btn" onclick="switchConfigTab('schema')" type="button">
+<span class="material-symbols-outlined text-[18px]">code</span>
+<span>Raw Schema JSON / YAML (DEMO)</span>
+</button>
+</div>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-sm text-label-sm font-semibold">Validation Status: Valid syntax &amp; bounded ranges (DEMO)</span>
+</div>
+</div>
+<!-- Interactive Form Mode Content -->
+<div class="space-y-space-xl" id="tab-interactive-view">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl">
+<!-- Left: Value adjustment -->
+<div class="lg:col-span-7 space-y-space-md">
+<div>
+<label class="block font-label-md text-label-md text-on-surface font-semibold mb-1" for="timeout-input">
+              Epoch Sync Timeout Value <span class="text-tertiary font-bold">*</span>
+</label>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-sm">
+              Input value in integer milliseconds. Must satisfy the enclave fabric bounds.
+            </p>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="relative flex-1">
+<input class="w-full bg-surface-container-low rounded-xl px-4 py-3 font-mono font-bold text-headline-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40 focus:bg-surface-container-lowest transition-all" id="timeout-input" max="30000" min="500" step="100" type="number" value="4500"/>
+<div class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none">
+<span class="font-label-md text-label-md text-primary font-bold">ms</span>
+<span class="text-outline-variant font-mono text-label-sm">(DEMO)</span>
+</div>
+</div>
+<!-- Stepper Buttons -->
+<div class="flex flex-col gap-1">
+<button class="p-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface active:scale-90 transition-all shadow-sm" onclick="adjustValue(250)" type="button">
+<span class="material-symbols-outlined text-[18px] leading-none">expand_less</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface active:scale-90 transition-all shadow-sm" onclick="adjustValue(-250)" type="button">
+<span class="material-symbols-outlined text-[18px] leading-none">expand_more</span>
+</button>
+</div>
+</div>
+<!-- Slider representation -->
+<div class="pt-2">
+<input class="w-full accent-primary h-2 bg-surface-container rounded-lg cursor-pointer" id="timeout-slider" max="30000" min="500" oninput="syncSlider(this.value)" step="100" type="range" value="4500"/>
+<div class="flex justify-between items-center text-label-sm font-label-sm text-outline mt-1 font-mono">
+<span>MIN: 500 ms (DEMO)</span>
+<span class="text-secondary font-bold">PRESET: 4500 ms</span>
+<span>MAX: 30000 ms (DEMO)</span>
+</div>
+</div>
+<!-- Documentation note -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex items-start gap-space-sm mt-space-md">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">info</span>
+<div>
+<span class="font-label-md text-label-md text-on-surface font-semibold block mb-0.5">Parameter Behavior Documentation (DEMO)</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Defines maximum round-trip epoch synchronization timeout across federated collegiate nodes before initiating isolated replica failover (DEMO ONLY).
+              </p>
+</div>
+</div>
+</div>
+<!-- Right: Technical Specification Panel -->
+<div class="lg:col-span-5 rounded-xl bg-surface-container-low p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-md pb-space-sm">
+<span class="font-label-md text-label-md text-on-surface font-bold">Schema Bounds Reference</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-outline font-label-sm text-label-sm font-mono">STRICT_INT</span>
+</div>
+<div class="space-y-3 font-body-sm text-body-sm">
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-lowest">
+<span class="text-on-surface-variant">Default Baseline:</span>
+<span class="font-mono font-bold text-on-surface">3000 ms (DEMO)</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-lowest">
+<span class="text-on-surface-variant">Floor Limit:</span>
+<span class="font-mono font-bold text-on-surface">500 ms (DEMO)</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-lowest">
+<span class="text-on-surface-variant">Ceiling Limit:</span>
+<span class="font-mono font-bold text-on-surface">30000 ms (DEMO)</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-lowest">
+<span class="text-on-surface-variant">Epoch Fallback Policy:</span>
+<span class="font-mono text-tertiary font-semibold">REPLICA_QUORUM_DEGRADE (DEMO)</span>
+</div>
+</div>
+</div>
+<div class="mt-space-lg pt-space-md flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline">Cluster Quorum Required:</span>
+<span class="font-label-sm text-label-sm text-emerald-700 font-bold bg-emerald-500/15 px-2 py-0.5 rounded-full">5 of 6 Enclaves Active</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Schema Raw Code Mode View (Hidden by default) -->
+<div class="hidden" id="tab-schema-view">
+<div class="rounded-xl bg-inverse-surface p-space-lg font-mono text-body-sm text-inverse-on-surface overflow-x-auto shadow-inner">
+<div class="flex items-center justify-between pb-space-sm mb-space-sm text-outline-variant font-label-sm text-label-sm">
+<span>// SYNTHETIC YAML SCHEMA DEFINITION - DEMO VALUES</span>
+<span class="text-primary-fixed">read-only-preview</span>
+</div>
+<pre class="leading-relaxed"><code><span class="text-secondary-fixed">key</span>: <span class="text-emerald-400">"core.fabric.mesh.routing_timeout_ms"</span>
+<span class="text-secondary-fixed">scope</span>: <span class="text-emerald-400">"ns:fabric-edge-01"</span>
+<span class="text-secondary-fixed">type</span>: <span class="text-amber-300">integer</span>
+<span class="text-secondary-fixed">units</span>: <span class="text-amber-300">"ms"</span>
+<span class="text-secondary-fixed">value</span>: <span class="text-sky-300 font-bold">4500</span> <span class="text-outline"># staged update</span>
+<span class="text-secondary-fixed">fallback_default</span>: <span class="text-sky-300">3000</span>
+<span class="text-secondary-fixed">bounds</span>:
+  <span class="text-secondary-fixed">min</span>: <span class="text-sky-300">500</span>
+  <span class="text-secondary-fixed">max</span>: <span class="text-sky-300">30000</span>
+<span class="text-secondary-fixed">attestation</span>:
+  <span class="text-secondary-fixed">hash</span>: <span class="text-emerald-400">"0x7f91a0c49b882e3b2"</span>
+  <span class="text-secondary-fixed">operator</span>: <span class="text-emerald-400">"Operator R01 (DEMO)"</span>
+  <span class="text-secondary-fixed">status</span>: <span class="text-emerald-400">"VALID_BOUNDED"</span></code></pre>
+</div>
+</div>
+</div>
+<!-- Collegiate Enclave Propagation Matrix (DEMO) -->
+<div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl p-space-xl shadow-[0_10px_30px_-10px_rgba(37,99,235,0.06)] mb-space-xl">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-space-sm pb-space-md mb-space-md">
+<div>
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[22px]">hub</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Collegiate Enclave Propagation Matrix (DEMO)</h2>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+          Federated target network cluster instances currently assigned to this configuration policy.
+        </p>
+</div>
+<span class="px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold flex items-center gap-1.5 self-start sm:self-auto">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+<span>5 Synced • 1 Pending Publish</span>
+</span>
+</div>
+<!-- Responsive Enclave Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-4 rounded-l-xl">Enclave Name &amp; Institute</th>
+<th class="py-3 px-4">Enclave Node ID</th>
+<th class="py-3 px-4">Applied Value</th>
+<th class="py-3 px-4">Fabric Propagation State</th>
+<th class="py-3 px-4 rounded-r-xl text-right">Verification</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm divide-y-0 space-y-1">
+<!-- Corvallis -->
+<tr class="hover:bg-surface-container-low/70 transition-colors">
+<td class="py-3.5 px-4 font-semibold text-on-surface flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[20px]">account_balance</span>
+<div>
+<span>Corvallis College of Engineering</span>
+<span class="block font-label-sm text-label-sm text-outline font-normal">School of Computing &amp; Electrical Eng.</span>
+</div>
+</td>
+<td class="py-3.5 px-4 font-mono font-medium text-on-surface-variant">#ENG-CORVALLIS</td>
+<td class="py-3.5 px-4 font-mono font-bold text-on-surface">4500 ms</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Synced (4500 ms) (DEMO)
+              </span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<span class="material-symbols-outlined text-emerald-600 text-[18px]">verified</span>
+</td>
+</tr>
+<!-- Eugene -->
+<tr class="hover:bg-surface-container-low/70 transition-colors">
+<td class="py-3.5 px-4 font-semibold text-on-surface flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[20px]">account_balance</span>
+<div>
+<span>Eugene Institute of Letters &amp; Science</span>
+<span class="block font-label-sm text-label-sm text-outline font-normal">Department of Applied Mathematics</span>
+</div>
+</td>
+<td class="py-3.5 px-4 font-mono font-medium text-on-surface-variant">#SCI-EUGENE</td>
+<td class="py-3.5 px-4 font-mono font-bold text-on-surface">4500 ms</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Synced (4500 ms) (DEMO)
+              </span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<span class="material-symbols-outlined text-emerald-600 text-[18px]">verified</span>
+</td>
+</tr>
+<!-- Newport -->
+<tr class="hover:bg-surface-container-low/70 transition-colors">
+<td class="py-3.5 px-4 font-semibold text-on-surface flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[20px]">water</span>
+<div>
+<span>Pacific School of Marine Biology</span>
+<span class="block font-label-sm text-label-sm text-outline font-normal">Oceanographic Sensor Array Gateway</span>
+</div>
+</td>
+<td class="py-3.5 px-4 font-mono font-medium text-on-surface-variant">#MAR-NEWPORT</td>
+<td class="py-3.5 px-4 font-mono font-bold text-on-surface">4500 ms</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Synced (4500 ms) (DEMO)
+              </span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<span class="material-symbols-outlined text-emerald-600 text-[18px]">verified</span>
+</td>
+</tr>
+<!-- Portland (Staged / Pending) -->
+<tr class="bg-amber-500/5 hover:bg-amber-500/10 transition-colors">
+<td class="py-3.5 px-4 font-semibold text-on-surface flex items-center gap-3">
+<span class="material-symbols-outlined text-amber-600 text-[20px]">medical_services</span>
+<div>
+<span class="text-amber-950 font-bold">Horizon College of Medicine</span>
+<span class="block font-label-sm text-label-sm text-amber-800 font-normal">Clinical Trial Research Pods</span>
+</div>
+</td>
+<td class="py-3.5 px-4 font-mono font-medium text-on-surface-variant">#MED-PORTLAND</td>
+<td class="py-3.5 px-4 font-mono font-bold text-amber-900">3000 ms <span class="text-label-sm font-normal text-outline">(→ 4500 ms)</span></td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-900 font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>
+                Staged / Pending Publish (DEMO)
+              </span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<span class="material-symbols-outlined text-amber-600 text-[18px]">pending_actions</span>
+</td>
+</tr>
+<!-- Bend -->
+<tr class="hover:bg-surface-container-low/70 transition-colors">
+<td class="py-3.5 px-4 font-semibold text-on-surface flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[20px]">memory</span>
+<div>
+<span>Cascade Advanced Computing Center</span>
+<span class="block font-label-sm text-label-sm text-outline font-normal">Distributed High Performance Cluster</span>
+</div>
+</td>
+<td class="py-3.5 px-4 font-mono font-medium text-on-surface-variant">#COMP-BEND</td>
+<td class="py-3.5 px-4 font-mono font-bold text-on-surface">4500 ms</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Synced (4500 ms) (DEMO)
+              </span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<span class="material-symbols-outlined text-emerald-600 text-[18px]">verified</span>
+</td>
+</tr>
+<!-- Salem -->
+<tr class="hover:bg-surface-container-low/70 transition-colors">
+<td class="py-3.5 px-4 font-semibold text-on-surface flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[20px]">policy</span>
+<div>
+<span>Horizon Law &amp; Governance Enclave</span>
+<span class="block font-label-sm text-label-sm text-outline font-normal">Judicial Records &amp; Compliance Vault</span>
+</div>
+</td>
+<td class="py-3.5 px-4 font-mono font-medium text-on-surface-variant">#LAW-SALEM</td>
+<td class="py-3.5 px-4 font-mono font-bold text-on-surface">4500 ms</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Synced (4500 ms) (DEMO)
+              </span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<span class="material-symbols-outlined text-emerald-600 text-[18px]">verified</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Audit & Version History Panel -->
+<div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl p-space-xl shadow-[0_10px_30px_-10px_rgba(37,99,235,0.06)] mb-space-2xl">
+<div class="flex items-center justify-between pb-space-md mb-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">history</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Audit &amp; Version History (DEMO)</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Immutable ledger for key revision lifecycle.</span>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container font-mono text-label-sm text-label-sm text-outline">REVISIONS: 2</span>
+</div>
+<!-- History Timeline -->
+<div class="space-y-space-md relative pl-6 before:content-[''] before:absolute before:left-2 before:top-3 before:bottom-3 before:w-0.5 before:bg-surface-variant">
+<!-- Current Staged Entry -->
+<div class="relative">
+<div class="absolute -left-[1.625rem] top-1 w-3.5 h-3.5 rounded-full bg-primary ring-4 ring-primary-fixed"></div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-2">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-mono font-bold text-body-md text-on-surface">v4.18.2</span>
+<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-bold uppercase">Current Staged</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+              Adjusted timeout from 3000ms to 4500ms for high-load term finals (DEMO)
+            </p>
+</div>
+<div class="flex flex-col md:items-end text-label-sm font-label-sm text-outline">
+<span>Oct 24, 2025 • 14:18 UTC</span>
+<span class="text-on-surface font-medium">Operator R01 (DEMO)</span>
+</div>
+</div>
+</div>
+<!-- Initial Parameterized Allocation Entry -->
+<div class="relative">
+<div class="absolute -left-[1.625rem] top-1 w-3.5 h-3.5 rounded-full bg-outline-variant"></div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-2 opacity-90">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-mono font-semibold text-body-md text-on-surface">v4.17.9</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">Committed</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+              Initial parameterized threshold allocation (DEMO)
+            </p>
+</div>
+<div class="flex flex-col md:items-end text-label-sm font-label-sm text-outline">
+<span>Sep 12, 2025 • 09:44 UTC</span>
+<span class="text-on-surface font-medium">System Provisioner Daemon (DEMO)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Floating Sticky Action Bar at Bottom -->
+<div class="sticky bottom-6 z-30 w-full">
+<div class="w-full rounded-2xl bg-surface-container-lowest/90 backdrop-blur-2xl p-space-md shadow-[0_20px_50px_rgba(15,23,42,0.12)] flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[22px]">publish</span>
+<div>
+<span class="font-label-md text-label-md text-on-surface font-bold">Staged Changes Awaiting Release</span>
+<span class="block font-label-sm text-label-sm text-outline">1 enclave node awaiting synchronization (#MED-PORTLAND)</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm w-full sm:w-auto justify-end">
+<button class="px-4 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md font-semibold transition-all shadow-sm active:scale-95" type="button">
+          Discard Changes (DEMO)
+        </button>
+<button class="px-4 py-2.5 rounded-xl bg-surface-container-high text-on-surface hover:bg-surface-variant font-label-md text-label-md font-semibold transition-all shadow-sm flex items-center gap-1.5 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">rule</span>
+<span>Dry-Run Validate (DEMO)</span>
+</button>
+<button class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-primary via-secondary to-tertiary hover:opacity-95 text-on-primary font-label-md text-label-md font-bold transition-all shadow-[0_8px_24px_-4px_rgba(124,58,237,0.4)] flex items-center gap-2 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">rocket_launch</span>
+<span>Publish to Fabric (DEMO)</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Client-side Interactive Behaviors -->
+<script>
+  function switchConfigTab(mode) {
+    const interView = document.getElementById('tab-interactive-view');
+    const schemaView = document.getElementById('tab-schema-view');
+    const interBtn = document.getElementById('tab-interactive-btn');
+    const schemaBtn = document.getElementById('tab-schema-btn');
+
+    if (mode === 'interactive') {
+      interView.classList.remove('hidden');
+      schemaView.classList.add('hidden');
+      interBtn.className = "px-4 py-2 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md font-semibold shadow-sm transition-all flex items-center gap-2";
+      schemaBtn.className = "px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium transition-all flex items-center gap-2";
+    } else {
+      interView.classList.add('hidden');
+      schemaView.classList.remove('hidden');
+      schemaBtn.className = "px-4 py-2 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md font-semibold shadow-sm transition-all flex items-center gap-2";
+      interBtn.className = "px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium transition-all flex items-center gap-2";
+    }
+  }
+
+  function adjustValue(delta) {
+    const input = document.getElementById('timeout-input');
+    const slider = document.getElementById('timeout-slider');
+    let val = parseInt(input.value, 10) || 4500;
+    val = Math.max(500, Math.min(30000, val + delta));
+    input.value = val;
+    slider.value = val;
+  }
+
+  function syncSlider(val) {
+    const input = document.getElementById('timeout-input');
+    input.value = val;
+  }
+</script></main></div></body></html>

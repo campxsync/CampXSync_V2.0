@@ -527,6 +527,54 @@ public class DocumentController {
                 return json(200, documentLinkListNode(links), correlationId);
             }
 
+            // POST /api/v1/documents/cadm07/evidence — CADM-07 evidence upload (STM-06 owned storage)
+            if ("POST".equals(method) && "/api/v1/documents/cadm07/evidence".equals(normalized)) {
+                DocumentDomainService.Cadm07EvidenceResult result = domain.uploadCadm07Evidence(
+                        actor,
+                        text(json, "controlRef"),
+                        text(json, "fileName"),
+                        text(json, "mimeType"),
+                        json.has("sizeBytes") && !json.get("sizeBytes").isNull() ? json.get("sizeBytes").asLong() : null,
+                        text(json, "contentBase64"));
+                ObjectNode node = mapper.createObjectNode();
+                node.put("documentId", result.documentId.toString());
+                node.put("mimeType", result.mimeType);
+                node.put("sizeBytes", result.sizeBytes);
+                node.put("scanStatus", result.scanStatus);
+                node.put("classification", result.classification);
+                node.put("module", result.module);
+                return json(201, node, correlationId);
+            }
+
+            // POST /api/v1/documents/cadm07/download-token — CADM-07 signed download
+            if ("POST".equals(method) && "/api/v1/documents/cadm07/download-token".equals(normalized)) {
+                UUID documentId = UUID.fromString(text(json, "documentId"));
+                DocumentDomainService.SignedDownloadUrl signed = domain.issueCadm07DownloadToken(actor, documentId);
+                return json(200, signedDownloadNode(signed), correlationId);
+            }
+
+            // POST /api/v1/documents/cadm07/export-zip — CADM-07 bulk ZIP (trusted dept from CADM-07 only)
+            if ("POST".equals(method) && "/api/v1/documents/cadm07/export-zip".equals(normalized)) {
+                List<UUID> documentIds = new java.util.ArrayList<UUID>();
+                if (json.has("documentIds") && json.get("documentIds").isArray()) {
+                    for (JsonNode n : json.get("documentIds")) {
+                        documentIds.add(UUID.fromString(n.asText()));
+                    }
+                }
+                String trustedDeptHeader = header(headers, "x-trusted-department-id");
+                UUID trustedDept = trustedDeptHeader == null || trustedDeptHeader.trim().isEmpty()
+                        ? null : UUID.fromString(trustedDeptHeader.trim());
+                DocumentDomainService.Cadm07ZipExportResult zip = domain.exportCadm07Zip(actor, documentIds, trustedDept);
+                ObjectNode node = mapper.createObjectNode();
+                node.put("token", zip.token);
+                node.put("expiresAt", zip.expiresAt != null ? zip.expiresAt.toString() : null);
+                node.put("downloadPath", zip.downloadPath);
+                node.put("documentCount", zip.documentCount);
+                node.put("totalBytes", zip.totalBytes);
+                node.put("zipBase64", java.util.Base64.getEncoder().encodeToString(zip.zipBytes));
+                return json(200, node, correlationId);
+            }
+
             // POST /api/v1/documents/{id}/signed-url — STM-06-EN-003 issue signed download URL
             if ("POST".equals(method) && normalized.startsWith("/api/v1/documents/") && normalized.endsWith("/signed-url")) {
                 String idPart = normalized.substring("/api/v1/documents/".length(), normalized.length() - "/signed-url".length());

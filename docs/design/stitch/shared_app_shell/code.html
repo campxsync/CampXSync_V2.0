@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHARED - App Shell</title>
+  <!-- Google Fonts: Outfit & Inter / JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom subtle glass blur matching existing CampXSync vibrant style */
+    .glass-sidebar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-right: 1px solid rgba(226, 232, 240, 0.85);
+    }
+    .glass-topbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+    }
+  </style>
+</head>
+<body class="bg-[#f8faff] text-slate-800 antialiased font-sans h-screen flex overflow-hidden">
+
+  <!-- LEFT SIDEBAR: GLASS CHROME -->
+  <aside class="w-64 glass-sidebar flex flex-col justify-between shrink-0 z-30 select-none shadow-[2px_0_12px_rgba(0,0,0,0.02)]">
+    <!-- Top section of sidebar -->
+    <div class="flex flex-col">
+      <!-- Wordmark & Logo Header -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <!-- Geometric Shield / Sync Icon -->
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-blue-500/25">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-lg font-extrabold tracking-tight text-slate-900 leading-none">CampX<span class="text-blue-600">Sync</span></span>
+            <span class="text-[10px] font-semibold text-slate-400 tracking-wider uppercase mt-0.5">Desktop Shell</span>
+          </div>
+        </div>
+        <!-- Shell Badge Indicator -->
+        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200/60 font-mono">
+          CORE
+        </span>
+      </div>
+
+      <!-- DEMO Role Chip / Persona Context -->
+      <div class="px-4 py-3 border-b border-slate-100/80 bg-slate-50/50">
+        <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white border border-slate-200/80 shadow-sm">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+            <span class="text-xs font-semibold text-slate-700 truncate">Platform Operator</span>
+          </div>
+          <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 font-mono shrink-0">
+            DEMO ROLE
+          </span>
+        </div>
+      </div>
+
+      <!-- Navigation Section -->
+      <div class="px-3 py-4 space-y-1 overflow-y-auto max-h-[calc(100vh-280px)]">
+        <div class="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono">
+          System Desks
+        </div>
+
+        <!-- Active nav item (Workspace / Dashboard) -->
+        <a href="javascript:void(0)" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-blue-50/80 text-blue-700 font-semibold text-sm border border-blue-200/60 transition shadow-xs">
+          <svg class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+          </svg>
+          <span class="flex-1">Workspace</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+        </a>
+
+        <!-- Inactive nav item: Platform Configuration -->
+        <a href="javascript:void(0)" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-medium text-sm transition">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+          </svg>
+          <span>Configuration (IADM-02)</span>
+        </a>
+
+        <!-- Inactive nav item: Identity & Access -->
+        <a href="javascript:void(0)" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-medium text-sm transition">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+          <span>Identity & Access (IADM-03)</span>
+        </a>
+
+        <!-- Inactive nav item: Institutes Directory -->
+        <a href="javascript:void(0)" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-medium text-sm transition">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.333A48.243 48.243 0 0012 9.75c-2.551 0-5.056.2-7.5.583V21" />
+          </svg>
+          <span>Institutes (IADM-01)</span>
+        </a>
+
+        <!-- Inactive nav item: Platform Analytics -->
+        <a href="javascript:void(0)" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-medium text-sm transition">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          <span>Platform Analytics (IADM-06)</span>
+        </a>
+
+        <!-- Inactive nav item: Security Audit Desk -->
+        <a href="javascript:void(0)" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-medium text-sm transition">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+          <span>Security Desk (IADM-07)</span>
+        </a>
+
+        <!-- Inactive nav item: Operations Ledger -->
+        <a href="javascript:void(0)" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-medium text-sm transition">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+          </svg>
+          <span>Operations</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom sidebar footer: Shell Status and Reference Specs -->
+    <div class="p-4 border-t border-slate-200/80 bg-slate-50/60 flex flex-col gap-2">
+      <div class="flex items-center justify-between text-[11px] font-mono text-slate-500">
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+          Fabric Mesh v4.12
+        </span>
+        <span class="text-slate-400">DEMO</span>
+      </div>
+      <div class="text-[10px] text-slate-400 leading-tight">
+        Shared Layout Archetype<br>Top Bar + Persistent Left Sidebar
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN VIEWPORT WRAPPER -->
+  <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+
+    <!-- TOP BAR -->
+    <header class="h-16 glass-topbar px-6 flex items-center justify-between shrink-0 z-20">
+      <!-- Left side: Page Title & Breadcrumb -->
+      <div class="flex items-center gap-4 min-w-0">
+        <div class="flex items-center gap-2 text-sm text-slate-500">
+          <span class="font-medium hover:text-slate-800 cursor-pointer">Platform Administration</span>
+          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
+          <span class="font-bold text-slate-900">Workspace</span>
+        </div>
+        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/80 font-mono">
+          DESK CHROME
+        </span>
+      </div>
+
+      <!-- Right side: Session Context, DEMO Avatar Initials, Sign Out -->
+      <div class="flex items-center gap-3">
+        <!-- Environment Indicator Tag -->
+        <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-xs font-mono font-medium">
+          <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+          <span>DEMO SANDBOX (READ-ONLY)</span>
+        </div>
+
+        <!-- Notification Bell (Generic Chrome) -->
+        <button class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition relative" title="Notifications">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+          </svg>
+          <span class="w-2 h-2 rounded-full bg-blue-600 absolute top-2 right-2 ring-2 ring-white"></span>
+        </button>
+
+        <div class="h-6 w-px bg-slate-200"></div>
+
+        <!-- User Profile Pill with Initials & Role -->
+        <div class="flex items-center gap-2.5 pl-1">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-700 text-white flex items-center justify-center font-bold text-xs shadow-sm ring-2 ring-blue-100">
+            OP
+          </div>
+          <div class="hidden sm:flex flex-col text-left">
+            <span class="text-xs font-semibold text-slate-800 leading-tight">Operator (R01)</span>
+            <span class="text-[10px] text-slate-400 font-mono">admin@campxsync.demo</span>
+          </div>
+        </div>
+
+        <!-- Sign Out Action -->
+        <button class="ml-2 flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-lg border border-slate-200/90 transition" title="Sign out of workspace">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- DEMO ONLY PERSISTENT BANNER UNDER TOP BAR -->
+    <div class="bg-amber-500/10 border-b border-amber-500/25 px-6 py-2 flex items-center justify-between text-xs text-amber-900 shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-500 text-white font-mono uppercase tracking-wider">
+          DEMO ONLY
+        </span>
+        <span class="font-medium text-amber-950">
+          This is an interactive mock environment. All operations and synthetic records are scoped strictly to the evaluation sandbox.
+        </span>
+      </div>
+      <div class="hidden md:flex items-center gap-3 font-mono text-[11px] text-amber-800/80">
+        <span>ENCLAVE: #SANDBOX-MOCK</span>
+        <span>•</span>
+        <span>SECURITY: MOCKED</span>
+      </div>
+    </div>
+
+    <!-- MAIN SCROLLABLE CONTENT REGION -->
+    <main class="flex-1 overflow-y-auto p-6 md:p-8 flex flex-col justify-center items-center">
+      <!-- Empty State Panel matching specifications -->
+      <div class="w-full max-w-4xl border-2 border-dashed border-slate-300 rounded-2xl p-12 text-center bg-white/60 shadow-xs flex flex-col items-center justify-center transition">
+        <!-- Structural icon -->
+        <div class="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-200/80 flex items-center justify-center text-blue-600 mb-5 shadow-sm">
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+          </svg>
+        </div>
+
+        <!-- Primary title exactly as requested -->
+        <h2 class="text-xl font-bold text-slate-800 tracking-tight mb-2">
+          Content region — DEMO ONLY
+        </h2>
+
+        <!-- Context explanation -->
+        <p class="text-sm text-slate-500 max-w-md mx-auto mb-6 leading-relaxed">
+          This empty container serves as the persistent layout template for all desk pages (Configuration, Security, Identity, Onboarding, Analytics, Operations).
+        </p>
+
+        <!-- Structural Archetype Specifications Tag Bar -->
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-mono text-slate-600">
+          <span class="flex items-center gap-1.5 px-2.5 py-1 bg-white rounded-lg border border-slate-200/60 shadow-xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+            Glass Left Sidebar (w-64)
+          </span>
+          <span class="flex items-center gap-1.5 px-2.5 py-1 bg-white rounded-lg border border-slate-200/60 shadow-xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+            Top Bar (h-16) + Breadcrumb
+          </span>
+          <span class="flex items-center gap-1.5 px-2.5 py-1 bg-white rounded-lg border border-slate-200/60 shadow-xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            DEMO ONLY Under-Bar Banner
+          </span>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+</body>
+</html>

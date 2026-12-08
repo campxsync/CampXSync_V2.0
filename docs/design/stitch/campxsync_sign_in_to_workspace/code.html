@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampXSync - Sign In to Workspace</title>
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            title: ['Outfit', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#3b82f6',
+              600: '#1F6FEB', // Primary blue requested
+              700: '#1a5bc5',
+              800: '#164899',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+    }
+    .font-title {
+      font-family: 'Outfit', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 bg-[#F8FAFC] antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Top Minimal Header with Brand Wordmark -->
+  <header class="w-full max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <!-- Shield Logo Mark -->
+      <div class="w-9 h-9 rounded-xl bg-[#1F6FEB] flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+        </svg>
+      </div>
+      <span class="font-title text-2xl font-bold tracking-tight text-slate-900">
+        CampX<span class="text-[#1F6FEB]">Sync</span>
+      </span>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="text-xs font-medium text-slate-500 hidden sm:inline-block">Institutional Identity Portal</span>
+      <a href="#" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-sm transition hover:border-slate-300">
+        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Need Help?
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Centered Sign-in Container -->
+  <main class="flex-1 flex flex-col items-center justify-center px-4 py-8">
+    <div class="w-full max-w-[440px]">
+
+      <!-- DEV / DEMO ONLY STRIP -->
+      <div class="mb-4 bg-amber-50 border border-amber-200/80 rounded-xl p-3 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-amber-500 text-white">
+              DEMO / DEV ONLY
+            </span>
+            <span class="text-xs font-medium text-amber-900">Pre-authenticated Personas</span>
+          </div>
+          <span class="text-[10px] text-amber-700 font-mono">sandbox-v2.4</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-xs">
+          <button type="button" onclick="fillTestSession('provost@stanford.edu')" class="px-2 py-1.5 bg-white hover:bg-amber-100/70 border border-amber-200 rounded-lg text-left text-slate-700 font-medium transition text-[11px] truncate flex items-center justify-between group">
+            <span>Provost Office</span>
+            <span class="text-amber-500 opacity-0 group-hover:opacity-100 font-mono text-[10px]">↳</span>
+          </button>
+          <button type="button" onclick="fillTestSession('dean.engineering@campus.edu')" class="px-2 py-1.5 bg-white hover:bg-amber-100/70 border border-amber-200 rounded-lg text-left text-slate-700 font-medium transition text-[11px] truncate flex items-center justify-between group">
+            <span>Engineering Dean</span>
+            <span class="text-amber-500 opacity-0 group-hover:opacity-100 font-mono text-[10px]">↳</span>
+          </button>
+          <button type="button" onclick="fillTestSession('admin.sys@campxsync.edu')" class="px-2 py-1.5 bg-white hover:bg-amber-100/70 border border-amber-200 rounded-lg text-left text-slate-700 font-medium transition text-[11px] truncate flex items-center justify-between group">
+            <span>Central IT Admin</span>
+            <span class="text-amber-500 opacity-0 group-hover:opacity-100 font-mono text-[10px]">↳</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Login Card with soft elevation -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-[0_10px_30px_-5px_rgba(15,23,42,0.06),0_4px_6px_-2px_rgba(15,23,42,0.02)] p-8 sm:p-9">
+        
+        <!-- Card Header with Shield Icon & Titles in Outfit -->
+        <div class="text-center mb-7">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-50 text-[#1F6FEB] border border-blue-100 mb-4 shadow-xs">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+          </div>
+          <h1 class="font-title text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight">
+            Sign In to Workspace
+          </h1>
+          <p class="text-sm text-slate-500 mt-1.5">
+            Access your federated college node and academic intelligence
+          </p>
+        </div>
+
+        <!-- Single Sign-On Quick Link -->
+        <div class="mb-5">
+          <button type="button" class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100/80 text-xs font-semibold text-slate-700 transition">
+            <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
+            </svg>
+            Sign in with Campus SSO (SAML / Okta)
+          </button>
+          
+          <div class="relative flex items-center justify-center my-5">
+            <div class="border-t border-slate-200 w-full"></div>
+            <span class="bg-white px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400">or institutional credentials</span>
+          </div>
+        </div>
+
+        <!-- Primary Form -->
+        <form onsubmit="event.preventDefault();" class="space-y-4">
+          <!-- Institutional Email -->
+          <div>
+            <label for="institutional-email" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Institutional Email
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                </svg>
+              </div>
+              <input 
+                type="email" 
+                id="institutional-email" 
+                placeholder="name@university.edu" 
+                required
+                class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1F6FEB]/20 focus:border-[#1F6FEB] transition shadow-xs"
+              >
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div>
+            <label for="password" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Password
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <input 
+                type="password" 
+                id="password" 
+                placeholder="••••••••••••" 
+                required
+                class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1F6FEB]/20 focus:border-[#1F6FEB] transition shadow-xs"
+              >
+              <button 
+                type="button" 
+                onclick="togglePasswordVisibility()" 
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none"
+                aria-label="Toggle password view"
+              >
+                <svg id="eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Remember device & Forgot password row -->
+          <div class="flex items-center justify-between pt-1">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input 
+                type="checkbox" 
+                id="remember-device" 
+                class="w-4 h-4 rounded text-[#1F6FEB] border-slate-300 focus:ring-[#1F6FEB]/20 focus:ring-offset-0"
+              >
+              <span class="text-xs text-slate-600">Remember device</span>
+            </label>
+
+            <a href="#" class="text-xs font-semibold text-[#1F6FEB] hover:text-[#1a5bc5] transition">
+              Forgot password?
+            </a>
+          </div>
+
+          <!-- Submit Button (#1F6FEB primary blue) -->
+          <div class="pt-2">
+            <button 
+              type="submit" 
+              class="w-full py-3 px-4 rounded-xl bg-[#1F6FEB] hover:bg-[#1a5bc5] active:bg-[#164899] text-white font-semibold text-sm shadow-md shadow-blue-600/25 transition-all duration-150 flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-blue-600/30"
+            >
+              <span>Sign In to Workspace</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </button>
+          </div>
+        </form>
+
+        <!-- Node Status Indicator -->
+        <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Sync Core Engine Online
+          </span>
+          <span class="text-slate-400 font-mono">Node ID: US-WEST-2</span>
+        </div>
+      </div>
+
+      <!-- Bottom helper notes -->
+      <p class="text-center text-xs text-slate-500 mt-6">
+        Having trouble accessing your institution's node? 
+        <a href="#" class="text-[#1F6FEB] font-medium hover:underline">Contact Campus Registrar / IT</a>
+      </p>
+
+    </div>
+  </main>
+
+  <!-- Clean, Non-distracting Footer -->
+  <footer class="w-full max-w-6xl mx-auto px-6 py-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+    <div>
+      &copy; 2025 CampXSync Inc. Autonomous Campus Operating System.
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="#" class="hover:text-slate-800 transition">Privacy Policy</a>
+      <a href="#" class="hover:text-slate-800 transition">Terms of Service</a>
+      <a href="#" class="hover:text-slate-800 transition">System Status</a>
+    </div>
+  </footer>
+
+  <script>
+    function togglePasswordVisibility() {
+      const passwordInput = document.getElementById('password');
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+      } else {
+        passwordInput.type = 'password';
+      }
+    }
+
+    function fillTestSession(email) {
+      const emailInput = document.getElementById('institutional-email');
+      const passInput = document.getElementById('password');
+      emailInput.value = email;
+      passInput.value = 'FederatedNodeSecure2025!';
+      emailInput.classList.add('bg-blue-50/50');
+      setTimeout(() => emailInput.classList.remove('bg-blue-50/50'), 400);
+    }
+  </script>
+</body>
+</html>

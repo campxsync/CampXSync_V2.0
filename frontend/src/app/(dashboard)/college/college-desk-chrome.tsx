@@ -46,7 +46,8 @@ export type CadmDeskKey =
   | 'access-approvals'
   | 'access-review'
   | 'access-audit'
-  | 'reports';
+  | 'reports'
+  | 'audit-compliance';
 
 export interface CadmDeskMeta {
   eyebrow: string;
@@ -298,6 +299,12 @@ export const CADM_DESK_META: Record<CadmDeskKey, CadmDeskMeta> = {
     title: 'College Reporting & Analytics',
     description:
       'Constrained college-scoped reporting framework. Real catalogue ships empty until owner-approved report definitions and source contracts are published.',
+  },
+  'audit-compliance': {
+    eyebrow: 'CADM-07',
+    title: 'College Audit & Compliance',
+    description:
+      'Constrained college-scoped audit search and published-control checklist framework. Real shared-audit and IADM-07 contracts remain parked until owner-approved.',
   },
 };
 

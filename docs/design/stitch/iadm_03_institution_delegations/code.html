@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Outfit:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed-variant":"#8c0053","surface-container-low":"#f2f3ff","surface-variant":"#dae2fd","primary-container":"#2563eb","secondary-fixed":"#eaddff","on-error-container":"#93000a","on-background":"#131b2e","tertiary":"#a60063","surface-dim":"#d2d9f4","inverse-primary":"#b4c5ff","tertiary-fixed-dim":"#ffb0cd","surface":"#faf8ff","secondary":"#712ae2","error":"#ba1a1a","surface-bright":"#faf8ff","secondary-container":"#8a4cfc","on-secondary":"#ffffff","on-primary":"#ffffff","on-secondary-fixed":"#25005a","surface-container-high":"#e2e7ff","surface-tint":"#0053db","background":"#faf8ff","on-surface-variant":"#434655","on-secondary-fixed-variant":"#5a00c6","outline-variant":"#c3c6d7","on-primary-fixed":"#00174b","on-secondary-container":"#fffbff","primary-fixed-dim":"#b4c5ff","tertiary-container":"#c8297d","surface-container":"#eaedff","outline":"#737686","primary-fixed":"#dbe1ff","surface-container-lowest":"#ffffff","inverse-surface":"#283044","inverse-on-surface":"#eef0ff","on-primary-fixed-variant":"#003ea8","error-container":"#ffdad6","on-error":"#ffffff","on-surface":"#131b2e","primary":"#004ac6","on-tertiary":"#ffffff","surface-container-highest":"#dae2fd","secondary-fixed-dim":"#d2bbff","tertiary-fixed":"#ffd9e4","on-tertiary-container":"#ffecf0","on-primary-container":"#eeefff","on-tertiary-fixed":"#3e0022"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-3xl":"6rem","space-sm":"0.5rem","space-xl":"2.5rem","space-xs":"0.25rem","gutter":"1.5rem","space-lg":"1.5rem","space-2xl":"4rem","gutter-mobile":"1rem","margin-mobile":"1.25rem","margin":"3rem","space-md":"1rem"},"fontFamily":{"headline-xl-mobile":["Outfit"],"body-xl":["Inter"],"label-lg":["Plus Jakarta Sans"],"headline-xl":["Outfit"],"display-hero":["Outfit"],"body-sm":["Inter"],"label-sm":["Plus Jakarta Sans"],"body-md":["Inter"],"headline-sm":["Outfit"],"headline-lg":["Outfit"],"label-md":["Plus Jakarta Sans"],"body-lg":["Inter"],"headline-md":["Outfit"],"display-hero-mobile":["Outfit"]},"fontSize":{"headline-xl-mobile":["2rem",{"lineHeight":"2.5rem","letterSpacing":"-0.02em","fontWeight":"700"}],"body-xl":["1.25rem",{"lineHeight":"1.875rem","letterSpacing":"-0.01em","fontWeight":"400"}],"label-lg":["0.9375rem",{"lineHeight":"1.25rem","letterSpacing":"0.01em","fontWeight":"600"}],"headline-xl":["3rem",{"lineHeight":"3.5rem","letterSpacing":"-0.025em","fontWeight":"700"}],"display-hero":["4rem",{"lineHeight":"4.5rem","letterSpacing":"-0.03em","fontWeight":"700"}],"body-sm":["0.875rem",{"lineHeight":"1.375rem","fontWeight":"400"}],"label-sm":["0.6875rem",{"lineHeight":"1rem","letterSpacing":"0.05em","fontWeight":"700"}],"body-md":["1rem",{"lineHeight":"1.625rem","fontWeight":"400"}],"headline-sm":["1.25rem",{"lineHeight":"1.75rem","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["2.25rem",{"lineHeight":"2.75rem","letterSpacing":"-0.02em","fontWeight":"600"}],"label-md":["0.8125rem",{"lineHeight":"1.125rem","letterSpacing":"0.02em","fontWeight":"600"}],"body-lg":["1.125rem",{"lineHeight":"1.75rem","letterSpacing":"-0.005em","fontWeight":"400"}],"headline-md":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.015em","fontWeight":"600"}],"display-hero-mobile":["2.5rem",{"lineHeight":"3rem","letterSpacing":"-0.025em","fontWeight":"700"}]}}}}</script></head><body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative selection:bg-primary selection:text-on-primary"><div class="fixed inset-0 pointer-events-none overflow-hidden z-0"><div class="absolute -top-40 left-1/4 w-[36rem] h-[36rem] bg-primary/10 rounded-full blur-[120px]"></div><div class="absolute top-1/3 -left-20 w-[28rem] h-[28rem] bg-secondary/10 rounded-full blur-[100px]"></div><div class="absolute -bottom-20 right-10 w-[32rem] h-[32rem] bg-tertiary/10 rounded-full blur-[130px]"></div></div><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest/80 backdrop-blur-2xl z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="px-space-lg pt-space-lg pb-space-md"><div class="flex items-center gap-space-sm mb-space-sm"><div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[18px]">hub</span></div><span class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight">CampXSync</span><span class="px-space-xs py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm uppercase tracking-wider">Inst</span></div><div class="p-space-sm rounded-xl bg-surface-container-low/70 flex flex-col gap-0.5"><div class="flex items-center justify-between"><span class="font-label-md text-label-md text-on-surface font-semibold">Pacific Horizon</span><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-medium">PHU-FED</span></div><span class="font-label-sm text-label-sm text-on-surface-variant">Tier: Enterprise Federated</span></div></div><div class="px-space-lg py-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Institution Workspace</span></div><nav class="flex flex-col gap-1 px-space-md mt-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="institution-home" href="#"><span class="material-symbols-outlined text-[20px]">account_balance</span><span>Institution Home</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="profile" href="#"><span class="material-symbols-outlined text-[20px]">badge</span><span>Profile</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="colleges" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">school</span><span>Colleges</span></div><span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-semibold">6 DEMO</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="institution-access" href="#"><span class="material-symbols-outlined text-[20px]">key</span><span>Access</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="billing" href="#"><span class="material-symbols-outlined text-[20px]">credit_card</span><span>Billing</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="governance" href="#"><span class="material-symbols-outlined text-[20px]">verified_user</span><span>Governance</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="analytics" href="#"><span class="material-symbols-outlined text-[20px]">monitoring</span><span>Analytics</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="security" href="#"><span class="material-symbols-outlined text-[20px]">security</span><span>Security</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="operations" href="#"><span class="material-symbols-outlined text-[20px]">dns</span><span>Operations</span></a></nav></div><div class="p-space-md m-space-md rounded-xl bg-surface-container-low/90 backdrop-blur-md flex flex-col gap-space-xs"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span><span class="font-label-sm text-label-sm font-bold text-primary uppercase tracking-wide">Node: R03 Active</span></div><span class="font-label-sm text-label-sm text-on-surface font-medium truncate">Pacific Horizon Univ. System</span><div class="mt-space-xs pt-space-xs flex items-center justify-between text-outline"><span class="font-label-sm text-label-sm text-[10px] uppercase font-bold tracking-wider">Sandbox Environment</span><span class="material-symbols-outlined text-[14px]">lock</span></div></div></aside><div class="pl-72 flex flex-col min-h-screen relative z-10"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md"><span class="text-on-surface font-semibold">Institution Administration</span><span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span><span class="text-primary font-semibold">Access (IADM-03)</span></div><div class="hidden xl:flex items-center gap-space-xs"><span class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-error"></span>DEMO ENVIRONMENT (READ-ONLY)</span><span class="inline-flex items-center px-space-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">Pacific Horizon University System (PHU-FED-01)</span></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1.5 rounded-xl"><span class="material-symbols-outlined text-outline text-[18px]">search</span><input class="bg-transparent border-0 outline-none text-on-surface placeholder:text-outline font-body-sm text-body-sm w-44 lg:w-56" placeholder="Search access policies, keys..." type="text"/></div><button class="w-9 h-9 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors relative" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-tertiary"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="hidden sm:flex flex-col text-right"><span class="font-label-md text-label-md text-on-surface font-bold leading-tight">Dr. Robert Chen</span><span class="font-label-sm text-label-sm text-secondary font-semibold leading-tight">Institution Admin (R03)</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-transparent flex-1"><div class="flex flex-col w-full">
+<!-- Radial Spectrum Environmental Atmosphere -->
+<div class="relative w-full px-space-md lg:px-space-xl py-space-lg space-y-space-lg overflow-hidden">
+<div class="absolute -top-24 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[140px] pointer-events-none"></div>
+<div class="absolute top-1/2 -right-20 w-80 h-80 bg-secondary/10 rounded-full blur-[130px] pointer-events-none"></div>
+<div class="absolute -bottom-10 left-10 w-96 h-96 bg-tertiary/10 rounded-full blur-[120px] pointer-events-none"></div>
+<!-- Top Context & Navigation Strip -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high/80 text-on-surface-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px] text-primary">account_balance</span>
+          Institution Administration
+        </span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high/80 text-on-surface-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px] text-secondary">vpn_key</span>
+          Access (IADM-03)
+        </span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+          Delegations (DEMO ONLY)
+        </span>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-outline font-label-sm text-label-sm font-semibold tracking-wider uppercase">
+          Scope: <span class="text-on-surface font-bold">INSTITUTE_ROOT_R03</span>
+</span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-outline font-label-sm text-label-sm font-semibold">
+          Route: <span class="text-primary font-mono text-label-sm font-bold">/institution/access/delegations</span>
+</span>
+</div>
+</div>
+<!-- Prominent Demo Mode Security Cautionary Callout -->
+<div class="relative overflow-hidden rounded-xl bg-error-container/40 p-space-md shadow-sm">
+<div class="absolute inset-y-0 left-0 w-1.5 bg-error"></div>
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm pl-2">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px] text-error">warning</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-error-container tracking-tight">DEMO ONLY • DEMO VALUES</span>
+<p class="font-body-sm text-body-sm text-on-error-container/90">
+              Institution administrative scope (<code class="font-mono font-bold">R03</code>) running in simulated federation sandbox. No external cryptographic changes or ledger attestations committed.
+            </p>
+</div>
+</div>
+<span class="shrink-0 px-2.5 py-1 rounded-full bg-surface-container-lowest/80 text-on-surface-variant font-label-sm text-label-sm font-bold tracking-wide uppercase shadow-sm">
+          Node: PHU-FED-01 R03
+        </span>
+</div>
+</div>
+<!-- Header Section with Typographic Hierarchy and Actions -->
+<div class="flex flex-col xl:flex-row xl:items-end justify-between gap-space-lg">
+<div class="space-y-space-xs max-w-3xl">
+<div class="flex flex-wrap items-center gap-space-xs">
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Delegations</h1>
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold uppercase tracking-wider">
+            IADM-03 • DEMO ONLY
+          </span>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold uppercase tracking-wider">
+            ROLE DELEGATION PROTOCOLS (DEMO)
+          </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+          Institution-wide collegiate administrative and academic role delegation protocols for Pacific Horizon University System (DEMO). Inspect temporary authority handover, surrogate sign-off prerogatives, cryptographic surrogate escrows, and dual-key attestations across constituent college enclaves (DEMO ONLY).
+        </p>
+</div>
+<!-- Action Buttons with High-Impact Gradient Accent -->
+<div class="flex flex-wrap items-center gap-space-sm shrink-0">
+<button class="inline-flex items-center gap-2 px-space-md py-2.5 rounded-xl bg-surface-container-lowest/90 hover:bg-surface-container-low text-on-surface font-label-lg text-label-lg shadow-sm transition-all transform hover:-translate-y-0.5" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">sync</span>
+<span>Sync Delegation Mesh (DEMO)</span>
+</button>
+<button class="inline-flex items-center gap-2 px-space-md py-2.5 rounded-xl bg-surface-container-lowest/90 hover:bg-surface-container-low text-on-surface font-label-lg text-label-lg shadow-sm transition-all transform hover:-translate-y-0.5" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">fact_check</span>
+<span>Batch Audit Delegations (DEMO)</span>
+</button>
+<button class="inline-flex items-center gap-2 px-space-md py-2.5 rounded-xl bg-gradient-to-r from-primary via-secondary to-tertiary text-on-primary font-label-lg text-label-lg font-bold shadow-md hover:shadow-xl transition-all transform hover:-translate-y-0.5" type="button">
+<span class="material-symbols-outlined text-[18px]">add_moderator</span>
+<span>+ Grant Enclave Delegation (DEMO)</span>
+</button>
+</div>
+</div>
+<!-- Metric Stat Cards Bento Grid (4 Columns) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- Stat 1 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest/80 p-space-md shadow-sm transition-transform hover:-translate-y-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-outline">Active Delegations (DEMO)</span>
+<div class="w-8 h-8 rounded-lg bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</div>
+</div>
+<div class="mt-space-sm flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">5</span>
+<span class="font-label-md text-label-md font-bold text-primary">Enforced (DEMO)</span>
+</div>
+<div class="mt-space-xs flex items-center gap-1.5 text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+<span>2 Expiring within 24h (DEMO)</span>
+</div>
+</div>
+<!-- Stat 2 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest/80 p-space-md shadow-sm transition-transform hover:-translate-y-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-outline">Pending Review (DEMO)</span>
+<div class="w-8 h-8 rounded-lg bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">hourglass_top</span>
+</div>
+</div>
+<div class="mt-space-sm flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">3</span>
+<span class="font-label-md text-label-md font-bold text-secondary">Staged (DEMO)</span>
+</div>
+<div class="mt-space-xs flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px] text-secondary">group</span>
+<span>Dual-sign quorum required (DEMO)</span>
+</div>
+</div>
+<!-- Stat 3 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest/80 p-space-md shadow-sm transition-transform hover:-translate-y-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-outline">Revoked / Dormant (DEMO)</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">block</span>
+</div>
+</div>
+<div class="mt-space-sm flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">14</span>
+<span class="font-label-md text-label-md font-bold text-outline">Cleared (DEMO)</span>
+</div>
+<div class="mt-space-xs flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px] text-outline">key_off</span>
+<span>Surrogate keys invalidated (DEMO)</span>
+</div>
+</div>
+<!-- Stat 4 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest/80 p-space-md shadow-sm transition-transform hover:-translate-y-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-outline">Enclave Quorum (DEMO)</span>
+<div class="w-8 h-8 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">dns</span>
+</div>
+</div>
+<div class="mt-space-sm flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">5 of 6</span>
+<span class="font-label-md text-label-md font-bold text-tertiary">Enclaves (DEMO)</span>
+</div>
+<div class="mt-space-xs flex items-center gap-1.5 text-primary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+<span>Consortium consensus verified (DEMO)</span>
+</div>
+</div>
+</div>
+<!-- Filter Control Bar -->
+<div class="rounded-xl bg-surface-container-lowest/90 p-space-md shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-sm">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+<input class="w-full pl-10 pr-4 py-2 rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm outline-none transition-all focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20" placeholder="Filter delegations (Subject, surrogate, enclave, grant ID... DEMO)" type="text"/>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<select class="px-3 py-2 rounded-xl bg-surface-container-low text-on-surface font-label-sm text-label-sm outline-none font-semibold cursor-pointer">
+<option>All Enclaves (DEMO)</option>
+<option>#ENG-CORVALLIS (DEMO)</option>
+<option>#MED-PORTLAND (DEMO)</option>
+<option>#SCI-EUGENE (DEMO)</option>
+<option>#MAR-NEWPORT (DEMO)</option>
+<option>#COMP-BEND (DEMO)</option>
+<option>#LAW-SALEM (DEMO)</option>
+</select>
+<select class="px-3 py-2 rounded-xl bg-surface-container-low text-on-surface font-label-sm text-label-sm outline-none font-semibold cursor-pointer">
+<option>All Statuses (DEMO)</option>
+<option>Active / Enforced (DEMO)</option>
+<option>Pending Dual-Sign (DEMO)</option>
+<option>Revoked / Expired (DEMO)</option>
+</select>
+<select class="px-3 py-2 rounded-xl bg-surface-container-low text-on-surface font-label-sm text-label-sm outline-none font-semibold cursor-pointer">
+<option>All Types (DEMO)</option>
+<option>Academic Endorsement (DEMO)</option>
+<option>Administrative Provisioning (DEMO)</option>
+<option>Consortium Escrow Signer (DEMO)</option>
+</select>
+<select class="px-3 py-2 rounded-xl bg-surface-container-low text-on-surface font-label-sm text-label-sm outline-none font-semibold cursor-pointer">
+<option>All Risk Levels (DEMO)</option>
+<option>Tier 0 (Consortium Quorum)</option>
+<option>Tier 1 (Dean Surrogate)</option>
+<option>Tier 2 (Departmental Review)</option>
+</select>
+<button class="px-3 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-semibold transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">restart_alt</span>
+<span>Reset Filters</span>
+</button>
+</div>
+</div>
+<!-- Main Two-Column Delegations Workspace -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- Left Column: Registry Table & Delegation Queue (7 Cols) -->
+<div class="xl:col-span-7 flex flex-col space-y-space-md">
+<div class="rounded-xl bg-surface-container-lowest/90 shadow-sm overflow-hidden flex flex-col">
+<!-- Registry Card Header -->
+<div class="p-space-md bg-surface-container-low/60 flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">assignment_ind</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Institution Delegations Registry (DEMO)</h2>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">
+                5 of 14 Active Records (DEMO)
+              </span>
+</div>
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Mesh Consensus: LIVE</span>
+</div>
+<!-- Interactive Delegations Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-low/30 text-outline font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-space-md font-bold">Delegation &amp; Epoch (DEMO)</th>
+<th class="py-3 px-space-sm font-bold">Principal &gt; Surrogate (DEMO)</th>
+<th class="py-3 px-space-sm font-bold">Enclave Scope (DEMO)</th>
+<th class="py-3 px-space-sm font-bold">TTL Window (DEMO)</th>
+<th class="py-3 px-space-sm font-bold">Attestation (DEMO)</th>
+<th class="py-3 px-space-md text-right font-bold">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-low font-body-sm text-body-sm text-on-surface">
+<!-- Row 1: Selected Record -->
+<tr class="bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer group">
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-1 font-mono font-bold text-primary">
+<span class="material-symbols-outlined text-[14px]">token</span>
+<span>#DLG-2025-041</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Epoch #418 • Instant</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">Dr. Eleanor Vance</span>
+<div class="flex items-center gap-1 text-secondary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[12px]">subdirectory_arrow_right</span>
+<span class="font-semibold">Dr. Helena Morales</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-mono text-label-sm text-label-sm font-bold text-primary">#ENG-CORVALLIS (DEMO)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[140px]">Gradebook &amp; Lab Alloc</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-tertiary">Expires in 18h (DEMO)</span>
+<span class="font-label-sm text-label-sm text-outline">TTL: 24h</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                      Active • Attested
+                    </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2 py-1 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm font-semibold shadow-sm" type="button">
+                        Inspect
+                      </button>
+<button class="p-1 rounded-lg hover:bg-error-container text-outline hover:text-on-error-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors cursor-pointer">
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-1 font-mono font-bold text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-outline">token</span>
+<span>#DLG-2025-039</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Epoch #417</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">Dr. Aris Thorne</span>
+<div class="flex items-center gap-1 text-secondary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[12px]">subdirectory_arrow_right</span>
+<span class="font-semibold">Dr. Sarah Vance</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-mono text-label-sm text-label-sm font-bold text-secondary">#MED-PORTLAND (DEMO)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[140px]">Residency Clearances</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">TTL: 48h (DEMO)</span>
+<span class="font-label-sm text-label-sm text-outline">Grace: 46h</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+                      Pending Dual-Sign
+                    </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2 py-1 rounded-lg bg-surface-container-high hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold" type="button">
+                        Inspect
+                      </button>
+<button class="p-1 rounded-lg hover:bg-error-container text-outline hover:text-on-error-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors cursor-pointer">
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-1 font-mono font-bold text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-outline">token</span>
+<span>#DLG-2025-037</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Epoch #416</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">Dr. Maya Lin</span>
+<div class="flex items-center gap-1 text-secondary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[12px]">subdirectory_arrow_right</span>
+<span class="font-semibold">Prof. Marcus Sterling</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-mono text-label-sm text-label-sm font-bold text-primary">#SCI-EUGENE (DEMO)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[140px]">Quorum Voting Rights</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">6d remaining</span>
+<span class="font-label-sm text-label-sm text-outline">TTL: 7d</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                      Active (DEMO)
+                    </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2 py-1 rounded-lg bg-surface-container-high hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold" type="button">
+                        Inspect
+                      </button>
+<button class="p-1 rounded-lg hover:bg-error-container text-outline hover:text-on-error-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors cursor-pointer">
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-1 font-mono font-bold text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-outline">token</span>
+<span>#DLG-2025-033</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Epoch #414</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">Prof. Rachel Jiang</span>
+<div class="flex items-center gap-1 text-secondary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[12px]">subdirectory_arrow_right</span>
+<span class="font-semibold">Dr. Kenneth O'Neil</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-mono text-label-sm text-label-sm font-bold text-primary">#MAR-NEWPORT (DEMO)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[140px]">Curriculum Endorsement</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">5d remaining</span>
+<span class="font-label-sm text-label-sm text-outline">TTL: 14d</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                      Active (DEMO)
+                    </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2 py-1 rounded-lg bg-surface-container-high hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold" type="button">
+                        Inspect
+                      </button>
+<button class="p-1 rounded-lg hover:bg-error-container text-outline hover:text-on-error-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Revoked Sample -->
+<tr class="opacity-60 hover:opacity-100 transition-opacity bg-surface-container-low/20">
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-1 font-mono font-bold text-outline line-through">
+<span class="material-symbols-outlined text-[14px]">token</span>
+<span>#DLG-2025-028</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Epoch #409</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Dr. Julian Boyd</span>
+<div class="flex items-center gap-1 text-outline font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[12px]">subdirectory_arrow_right</span>
+<span>Dr. Tara Nguyen</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-mono text-label-sm text-label-sm font-bold text-outline">#COMP-BEND (DEMO)</span>
+<span class="font-label-sm text-label-sm text-outline truncate max-w-[140px]">Tier 0 Consortium Escrow</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-outline">Expired (DEMO)</span>
+<span class="font-label-sm text-label-sm text-outline">Terminated</span>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-high text-outline font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                      Revoked (DEMO)
+                    </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2 py-1 rounded-lg bg-surface-container text-outline font-label-sm text-label-sm font-semibold" type="button">
+                      Audit Log
+                    </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Bar -->
+<div class="p-space-md bg-surface-container-low/40 flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+              Showing <span class="font-bold text-on-surface">1</span> to <span class="font-bold text-on-surface">5</span> of <span class="font-bold text-on-surface">14</span> delegation grants (DEMO)
+            </span>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center justify-center disabled:opacity-40" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm font-bold" type="button">1</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold" type="button">2</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold" type="button">3</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Inline Visual: Dual-Key Cryptographic Lifecycle Track -->
+<div class="rounded-xl bg-surface-container-lowest/80 p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-outline">Delegation Cryptographic Attestation Pipeline (DEMO)</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">4-Stage HSM Verification</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2">
+<div class="p-2.5 rounded-xl bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-primary">01. Key Pair</span>
+<span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">HSM Root Token</span>
+<span class="font-mono text-label-sm text-label-sm text-outline">secp256r1 Valid</span>
+</div>
+<div class="p-2.5 rounded-xl bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-primary">02. Escrow Hash</span>
+<span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">Time-Lock Proof</span>
+<span class="font-mono text-label-sm text-label-sm text-outline">SHA-256 Merkle</span>
+</div>
+<div class="p-2.5 rounded-xl bg-secondary-fixed/50 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-secondary">03. Dual Quorum</span>
+<span class="material-symbols-outlined text-[16px] text-secondary animate-spin">sync</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">Co-Signer Auth</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold">Active Check</span>
+</div>
+<div class="p-2.5 rounded-xl bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-outline">04. Ledger Block</span>
+<span class="material-symbols-outlined text-[16px] text-outline">lock_clock</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Synchronous R03</span>
+<span class="font-mono text-label-sm text-label-sm text-outline">Sync Epoch</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Selected Delegation Specimen Inspector (5 Cols) -->
+<div class="xl:col-span-5 flex flex-col space-y-space-md">
+<!-- Inspector Dossier Main Container -->
+<div class="rounded-xl bg-surface-container-lowest/90 shadow-lg p-space-lg flex flex-col space-y-space-md relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-2xl pointer-events-none"></div>
+<!-- Dossier Top Header -->
+<div class="flex items-start justify-between gap-2">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-outline">Dossier Live Inspect (DEMO)</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">#DLG-2025-041 (DEMO)</h3>
+</div>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+              ENFORCED MESH
+            </span>
+</div>
+<!-- Principal -> Surrogate Interactive Graphic Transfer Badge -->
+<div class="p-space-md rounded-xl bg-gradient-to-r from-surface-container-low via-surface-container to-surface-container-low flex flex-col gap-3">
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-outline">Authority Delegation Trajectory</span>
+<div class="flex items-center justify-between gap-2">
+<!-- Principal (Grantor) -->
+<div class="flex items-center gap-space-xs">
+<div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center font-bold shadow-sm">
+<span class="material-symbols-outlined text-[20px]">person</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-bold text-on-surface truncate">Dr. Eleanor Vance</span>
+<span class="font-label-sm text-label-sm text-outline truncate">Dean R04 Principal</span>
+</div>
+</div>
+<!-- Animated Transfer Arrow -->
+<div class="flex flex-col items-center px-1">
+<span class="material-symbols-outlined text-secondary text-[22px] animate-pulse">arrow_forward</span>
+<span class="font-label-sm text-label-sm text-[10px] uppercase font-bold text-secondary">Surrogate</span>
+</div>
+<!-- Surrogate (Delegatee) -->
+<div class="flex items-center gap-space-xs">
+<div class="w-10 h-10 rounded-xl bg-secondary text-on-secondary flex items-center justify-center font-bold shadow-sm">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-bold text-on-surface truncate">Dr. Helena Morales</span>
+<span class="font-label-sm text-label-sm text-outline truncate">Assoc. Dean • Research</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Scope & Prerogatives Specimen Details -->
+<div class="space-y-space-xs">
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-outline">Surrogate Prerogatives &amp; Boundary</span>
+<div class="p-space-sm rounded-xl bg-surface-container-low/70 space-y-2">
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant">Constituent Enclave:</span>
+<span class="font-mono font-bold text-primary">#ENG-CORVALLIS (DEMO)</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant">Prerogative Mask:</span>
+<span class="font-mono text-label-sm text-label-sm font-bold text-on-surface bg-surface-container-high px-2 py-0.5 rounded">
+                  enclave.manage.provision
+                </span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant">Endorsement Capability:</span>
+<span class="font-label-sm text-label-sm font-bold text-secondary">Gradebook &amp; Lab Escrow</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-on-surface-variant">Cryptographic Token:</span>
+<span class="font-mono text-label-sm text-label-sm text-on-surface font-semibold truncate max-w-[180px]">
+                  0x9f8e4b12...c770 (Attested DEMO)
+                </span>
+</div>
+</div>
+</div>
+<!-- Grace Window Meter (SVG Progress Dial & TTL Status) -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex items-center justify-between gap-space-md">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-outline">TTL Grace Window Remaining</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">18 Hours</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Original Grant: 24h Epoch Window (DEMO)</span>
+</div>
+<!-- Mini Inline SVG Gauge Chart -->
+<div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 36 36">
+<!-- Background track -->
+<path class="text-surface-container-highest stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="3.5"></path>
+<!-- Progress track (75% remaining = 18/24h) -->
+<path class="text-primary stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-dasharray="75, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="absolute font-label-sm text-label-sm font-bold text-on-surface">75%</span>
+</div>
+</div>
+<!-- Dual-Key Verification Proof Checklist (Strict 4 Checkpoints) -->
+<div class="space-y-space-xs">
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-outline">Verification Proof Checklist (DEMO)</span>
+<div class="space-y-1.5">
+<div class="p-2 rounded-xl bg-surface-container-low/60 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">fingerprint</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Government ID &amp; WebAuthn Key</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">PASS (DEMO)</span>
+</div>
+<div class="p-2 rounded-xl bg-surface-container-low/60 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">school</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Academic Charter Dean Clearance</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">VERIFIED (DEMO)</span>
+</div>
+<div class="p-2 rounded-xl bg-surface-container-low/60 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-secondary">vpn_key</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Dual-Key HSM Escrow Active</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">ATTESTED (DEMO)</span>
+</div>
+<div class="p-2 rounded-xl bg-surface-container-low/60 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">security</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">No Cross-Enclave Data Leak</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">COMPLIANT (DEMO)</span>
+</div>
+</div>
+</div>
+<!-- Inspector Action Buttons -->
+<div class="pt-space-xs flex flex-col gap-2">
+<button class="w-full py-2.5 px-space-md rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-bold shadow-md hover:bg-primary-container transition-all flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span>Confirm / Re-attest Delegation (DEMO)</span>
+</button>
+<div class="grid grid-cols-2 gap-2">
+<button class="py-2 px-space-sm rounded-xl bg-error-container hover:bg-error/20 text-on-error-container font-label-sm text-label-sm font-bold transition-colors flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px] text-error">gavel</span>
+<span>Revoke Immediately</span>
+</button>
+<button class="py-2 px-space-sm rounded-xl bg-surface-container-high hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-bold transition-colors flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+<span>Export Audit Dossier</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Academic Authority Scope Ledger Card with Placeholder Image Context -->
+<div class="rounded-xl bg-surface-container-lowest/80 p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-outline">Delegation Attestation Ledger Site</span>
+<span class="font-mono text-label-sm text-label-sm text-primary font-bold">PHU Corvallis Node</span>
+</div>
+<div class="relative rounded-xl overflow-hidden h-36 bg-surface-container flex flex-col justify-end p-space-sm">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A modern university research engineering facility interior with glass partitions, digital network status screens, clean minimalist architecture, soft spectral ambient lighting reflecting electric blue and purple, ultra-sharp architectural photograph." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCm0emMyW4UuxY7GMwPd_GiwCrEPJWEmhFcORQx_WmLjmjA24PJzdz2tBPWMkD7huPwusgmW0igA6nH73f-JKhs0eqXDcaagsyVK1LHdfPjwmInIh2XUkxWqXTjw4uPjUPnv83DZpdA5tEWlvMoCxmRdEVu5GnOM9HiEQJpJGgpF11PDFQlJc9s8R8kOrVX_u37ztE3ur2mnBXSXQuf8C3RQG7kozK7eDPiQ8LC8D8Vo-unzwJRp1jxF8St4Ht42g')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/40 to-transparent"></div>
+<div class="relative z-10 flex items-center justify-between text-on-primary">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold leading-tight">College of Engineering • Corvallis</span>
+<span class="font-label-sm text-label-sm opacity-80">Enclave R04 Delegatee Clearance Zone</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/20 backdrop-blur-md text-on-primary font-label-sm text-label-sm font-semibold">
+                HSM RACK #04
+              </span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Section: Enclave Delegation Consensus Ledger Strip -->
+<div class="rounded-xl bg-surface-container-lowest/90 p-space-lg shadow-sm space-y-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[22px]">lan</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Enclave Delegation Consensus Ledger Strip (DEMO)</h3>
+</div>
+<span class="px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-bold">
+          Consensus Round #2025.104 • 6 Nodes Monitored
+        </span>
+</div>
+<!-- 6 Enclaves Grid Strip -->
+<div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-space-sm">
+<!-- Enclave 1 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low/80 flex flex-col gap-1 transition-all hover:bg-surface-container-high">
+<div class="flex items-center justify-between">
+<span class="font-mono text-label-sm text-label-sm font-bold text-primary">#ENG-CORVALLIS</span>
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">Corvallis Eng</span>
+<span class="font-label-sm text-label-sm text-outline">Latency: 14ms (DEMO)</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Steady • 2 Grants</span>
+</div>
+<!-- Enclave 2 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low/80 flex flex-col gap-1 transition-all hover:bg-surface-container-high">
+<div class="flex items-center justify-between">
+<span class="font-mono text-label-sm text-label-sm font-bold text-secondary">#MED-PORTLAND</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">Horizon Health</span>
+<span class="font-label-sm text-label-sm text-outline">Latency: 19ms (DEMO)</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Co-Sign Wait</span>
+</div>
+<!-- Enclave 3 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low/80 flex flex-col gap-1 transition-all hover:bg-surface-container-high">
+<div class="flex items-center justify-between">
+<span class="font-mono text-label-sm text-label-sm font-bold text-primary">#SCI-EUGENE</span>
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">Eugene Sciences</span>
+<span class="font-label-sm text-label-sm text-outline">Latency: 12ms (DEMO)</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Steady • 1 Grant</span>
+</div>
+<!-- Enclave 4 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low/80 flex flex-col gap-1 transition-all hover:bg-surface-container-high">
+<div class="flex items-center justify-between">
+<span class="font-mono text-label-sm text-label-sm font-bold text-primary">#MAR-NEWPORT</span>
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">Pacific Marine</span>
+<span class="font-label-sm text-label-sm text-outline">Latency: 28ms (DEMO)</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Steady • 1 Grant</span>
+</div>
+<!-- Enclave 5 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low/80 flex flex-col gap-1 transition-all hover:bg-surface-container-high">
+<div class="flex items-center justify-between">
+<span class="font-mono text-label-sm text-label-sm font-bold text-outline">#COMP-BEND</span>
+<span class="w-2 h-2 rounded-full bg-outline"></span>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">Cascade Comp</span>
+<span class="font-label-sm text-label-sm text-outline">Latency: 16ms (DEMO)</span>
+<span class="font-label-sm text-label-sm text-outline font-semibold">Idle • Revoked</span>
+</div>
+<!-- Enclave 6 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low/80 flex flex-col gap-1 transition-all hover:bg-surface-container-high">
+<div class="flex items-center justify-between">
+<span class="font-mono text-label-sm text-label-sm font-bold text-primary">#LAW-SALEM</span>
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">Horizon Law</span>
+<span class="font-label-sm text-label-sm text-outline">Latency: 11ms (DEMO)</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Steady • Zero Active</span>
+</div>
+</div>
+</div>
+<!-- Institutional Cryptographic Disclaimer Footer -->
+<div class="p-space-md rounded-xl bg-surface-container-low/60 flex flex-col sm:flex-row items-center justify-between gap-space-sm text-center sm:text-left">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-outline text-[18px]">verified</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+          DEMO VALUES ONLY • Scoped to Pacific Horizon University System (PHU-FED-01) • CampXSync Security Core v4.18.2. Strictly isolated testnet demonstration.
+        </span>
+</div>
+<span class="font-mono text-label-sm text-label-sm text-outline font-semibold">Dual-Key Consensus ID: 0xPHU-992F</span>
+</div>
+</div>
+</div></main></div></body></html>

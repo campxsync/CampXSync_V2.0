@@ -1,25 +1,30 @@
 ﻿# Next Task
 
-**STATUS: F2-CORRECTIVE owner-approved. Final evidence pack ready. Awaiting commit phrase. No commit/push yet.**
+**STATUS: CADM-07 Dependency & Contract Establishment Wave complete (docs only). HELD stories remain BLOCKED (0/8 ready). Constrained V1 still uncommitted.**
 
-## Ready for owner decision
+## This wave
 
 | Item | Result |
 |---|---|
-| Baseline | `14a01f2a` preserved |
-| Owner | `APPROVED F2-CORRECTIVE` |
-| Final evidence | `docs/reports/F2_FINAL_EVIDENCE_FOR_COMMIT.md` |
-| RBAC crosswalk | `docs/reports/F2_RBAC_CROSSWALK_RECONCILIATION.md` (seed lines 66–73, 563, 1581–1585) |
-| Fail-closed / isolation suites | F2 **22/0/0**, CADM-04 **8/0/0** |
-| Commit / push | **Not done** |
+| Plan | `docs/cadm/cadm-07/DEPENDENCY_ESTABLISHMENT_PLAN.md` |
+| Proposals | Shared Audit, IADM-07, STM-06, metadata schema, IAM, retention, remediation/notes, dependency graph |
+| Readiness | `IMPLEMENTATION_READINESS.md` — **0 / 8 IMPLEMENTATION READY** |
+| Code / migrations / keys / ZIP | **None** |
 
-## Suggested owner phrases
+## Owner / service next actions
 
-| Action | Phrase |
+1. Review and approve (or amend) contract and schema proposals.  
+2. Shared Audit owner: publish college-scoped READ.  
+3. IADM-07 owner: publish college-applicability control READ.  
+4. Decide STM-06 formal binding + ZIP scope; approve evidence allowlist/size.  
+5. Approve IAM key catalogue names + assignment purposes; then separate activation auth.  
+6. Set retention durations; name platform enforcer.  
+7. Re-run source gate; then explicit `IMPLEMENT CADM-07 HELD …` if ready.
+
+## Constrained V1
+
+| Phrase | Meaning |
 |---|---|
-| Commit corrective delta | `APPROVED F2-CORRECTIVE COMMIT` |
-| Request rework | `CHANGES F2-CORRECTIVE: <feedback>` |
+| `APPROVED CADM-07 COMMIT` | Commit constrained V1 (separate from HELD) |
 
-**D3:** Root timetable publish remains BFF platform_admin role-gate — not dept-scope proof.
-
-**Do not** commit or push without explicit owner authorization.
+**Do not** implement HELD stories or commit/push without explicit owner authorization.

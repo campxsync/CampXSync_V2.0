@@ -3,8 +3,92 @@
 **Date:** 2026-12-01  
 **Branch tip inspected:** `e802623` (`feature/java-backend-integration`, ahead of origin; **not pushed**)  
 **Environment:** DEV Supabase `azulbaxszsqxymqmlwfe` only  
-**Scope:** Originally read-only analysis. **Closure Wave A (same day)** mutated implementation/evidence — see §Wave A delta below.  
+**Scope:** Originally read-only analysis. **Closure Waves A–C** mutated evidence/docs — see deltas below.  
 **Backlog preserved:** Original 42 stories US-001…US-042; no renumbering.
+
+---
+
+## Final Seven attempt delta (2026-12-02) — D-02 still NOT FOUND
+
+**Baseline (after consolidated PARTIAL):** 31 COMPLETE / 7 PARTIAL / 3 HELD / 1 N/A.  
+**After Final Seven attempt:** **31 COMPLETE / 7 PARTIAL / 3 HELD / 1 N/A** (no promotions).  
+**Report:** `CADM-02_FINAL_SEVEN_STORY_CLOSURE_REPORT.md`.  
+**Escalation:** `final_seven/ACADEMIC_MODULES_CONTRACT_ESCALATION.md`.
+
+| ID | Change | Reason |
+|---|---|---|
+| US-009/015/018/019/031/035/037 | PARTIAL/BLOCKED (unchanged) | Academic Modules HOD dept-scope contract **NOT FOUND**; D-04 seed not executed; interim not promoted |
+
+---
+
+## Consolidated PARTIAL closure delta (2026-12-02) — status changes only with evidence
+
+**Baseline (after Wave C FINAL):** 26 COMPLETE / 12 PARTIAL / 3 HELD / 1 N/A.  
+**After consolidated PARTIAL closure:** **31 COMPLETE / 7 PARTIAL / 3 HELD / 1 N/A**.  
+**Report:** `CADM-02_CONSOLIDATED_PARTIAL_CLOSURE_REPORT.md`.
+
+| ID | Change | Reason |
+|---|---|---|
+| US-010 | PARTIAL → **COMPLETE** | Reuse/RLS/version evidenced; FORCE shared N/A; category OWNER-OPEN |
+| US-023 / US-024 | PARTIAL → **COMPLETE** | Ban/unban SUPPORTED; session revoke honest NOT_SUPPORTED; Stitch S05 |
+| US-026 | PARTIAL → **COMPLETE** | All rails headed + Stitch blocked side-by-side |
+| US-036 | PARTIAL → **COMPLETE** | Inventory + dry-run cleanup verified |
+| US-009/015/018/019/031/035/037 | PARTIAL | Remain — Academic Modules / R08 BLOCKED |
+
+---
+
+## Wave C FINAL delta (2026-12-02 completion & verification) — status changes only with evidence
+
+**Baseline (after Wave C interim):** 25 COMPLETE / 14 PARTIAL / 3 HELD.  
+**After Wave C FINAL (CSV recalculated):** **26 COMPLETE / 12 PARTIAL / 3 HELD / 1 N/A**.  
+**Report:** `CADM-02_CLOSURE_WAVE_C_FINAL_REPORT.md`.
+
+| ID | Change | Reason |
+|---|---|---|
+| US-028 | PARTIAL → **COMPLETE** | O4 AC(4) satisfied — `wave_c/US028_O4_FINAL_ACCEPTANCE_REVIEW.md` |
+| US-032 | PARTIAL → **COMPLETE** | Synthetic assignment soft-end executed + restored — `wave_c/US032_ASSIGNMENT_END_FINAL_EVIDENCE.md` |
+| US-026 | PARTIAL (improved) | Ceiling-on-target headed PASS; Stitch residual — `wave_c/US026_CEILING_ON_TARGET_FINAL_EVIDENCE.md` |
+| US-023/024 | PARTIAL | Final auth findings; session revoke NOT_SUPPORTED — `wave_c/AUTH_SESSION_REVOCATION_FINAL_FINDINGS.md` |
+| US-019 / D-02/D-04 | PARTIAL / BLOCKED | Contract boundary preserved — `wave_c/D02_D04_FINAL_CONTRACT_BOUNDARY.md` |
+| US-040–042 | HELD | unchanged |
+
+---
+
+## Wave C interim delta (2026-12-02 owner decisions + authorized execution) — superseded by FINAL
+
+**Baseline (after Wave B):** 25 COMPLETE / 14 PARTIAL / 3 HELD.  
+**After Wave C interim:** **25 COMPLETE / 14 PARTIAL / 3 HELD** (no COMPLETE promotions).  
+**Report:** `CADM-02_CLOSURE_WAVE_C_REPORT.md`.  
+**Owner decisions:** D-02 Option A; D-04 conditional; US-028 O4; US-026 fixture; US-032 investigate-only; US-023/024 session revoke OPEN.
+
+| ID | Change | Reason |
+|---|---|---|
+| US-019 / D-02 | PARTIAL (unchanged) | Academic Modules **required**; contract still unavailable; interim not promoted; R08 not seeded |
+| US-015/018/035/009 | PARTIAL | R08 cells open; HOD UI/BFF readiness prepared (`wave_c/HOD_UI_BFF_READINESS.md`) |
+| US-026 | PARTIAL (improved) | Last-admin headed **PASS** (`evidence/wave_c/us026/`); ceiling-on-target + Stitch remain |
+| US-028 | PARTIAL | O4 manual recovery documented (`wave_c/US028_O4_MANUAL_RECOVERY.md`); AC4 owner accept open |
+| US-032 | PARTIAL | Assignment-end feasible; live **not** executed |
+| US-023/024 | PARTIAL | Same-session report; session revoke still OPEN / NOT_SUPPORTED |
+| US-040–042 | HELD | unchanged |
+
+---
+
+## Wave B delta (2026-12-02 investigation + US-026 films) — status changes only with evidence
+
+**Baseline (after Wave A):** 25 COMPLETE / 14 PARTIAL / 3 HELD.  
+**After Wave B:** **25 COMPLETE / 14 PARTIAL / 3 HELD** (no COMPLETE promotions).  
+**Report:** `CADM-02_CLOSURE_WAVE_B_REPORT.md`.  
+**Deliverables:** `docs/cadm/cadm-02/wave_b/*`.
+
+| ID | Baseline → Wave B | Reason (evidence) |
+|---|---|---|
+| US-019 / D-02 | PARTIAL (unchanged) | Academic Modules **CONTRACT NOT FOUND**; competing candidates documented; interim not promoted — `wave_b/ACADEMIC_MODULES_DEPARTMENT_SCOPE_FINDINGS.md` |
+| US-015 / US-018 / US-035 / US-009 | PARTIAL | R08 still blocked (D-04); R05 Wave A retained |
+| US-023 / US-024 | PARTIAL (improved honesty) | Ban/unban SUPPORTED; session revoke confirmed **NOT_SUPPORTED** — `wave_b/AUTH_SESSION_REVOCATION_FINDINGS.md` |
+| US-026 | PARTIAL (improved) | Peer / other-college / ceiling / self headed PASS (`evidence/wave_b/us026/`); last-admin structural unit-only |
+| US-028 | PARTIAL | Auth/profile films retained; reconciliation **OWNER-OPEN** — `wave_b/US028_RECONCILIATION_DECISION.md` |
+| US-032 | PARTIAL | Live revoke runbook; live test **UNEXECUTED** — `wave_b/US032_LIVE_REVOCATION_RUNBOOK.md` |
+| US-040–042 | HELD | unchanged |
 
 ---
 
@@ -54,6 +138,24 @@
 |---|---:|---|
 | **COMPLETE** | **25** | Baseline 14 + US-006, US-016, US-017, US-020, US-021, US-022, US-027, US-029, US-030, US-033, US-034 |
 | **PARTIAL** | **14** | US-009, US-010, US-015, US-018, US-019, US-023, US-024, US-026, US-028, US-031, US-032, US-035, US-036, US-037 |
+| **HELD** | **3** | US-040, US-041, US-042 |
+| **Total** | **42** | |
+
+### After Wave B
+
+| Classification | Count | Story IDs |
+|---|---:|---|
+| **COMPLETE** | **25** | Unchanged from Wave A (no new COMPLETE) |
+| **PARTIAL** | **14** | Same set; evidence improved for US-023/024/026/028/032/019 docs |
+| **HELD** | **3** | US-040, US-041, US-042 |
+| **Total** | **42** | |
+
+### After Wave C
+
+| Classification | Count | Story IDs |
+|---|---:|---|
+| **COMPLETE** | **25** | Unchanged |
+| **PARTIAL** | **14** | Same set; last-admin filmed; HOD UI ready; D-02 blocks R08 completion |
 | **HELD** | **3** | US-040, US-041, US-042 |
 | **Total** | **42** | |
 

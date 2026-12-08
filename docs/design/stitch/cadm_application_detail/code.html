@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Outfit:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "error-container": "#ffdad6",
+          "tertiary-container": "#c8297d",
+          "surface-tint": "#0053db",
+          "secondary-fixed": "#eaddff",
+          "surface-container-high": "#e2e7ff",
+          "on-tertiary-fixed": "#3e0022",
+          "error": "#ba1a1a",
+          "on-tertiary-container": "#ffecf0",
+          "secondary-container": "#8a4cfc",
+          "on-primary-fixed": "#00174b",
+          "surface-container": "#eaedff",
+          "on-secondary": "#ffffff",
+          "on-secondary-container": "#fffbff",
+          "tertiary-fixed": "#ffd9e4",
+          "surface-container-highest": "#dae2fd",
+          "surface-container-lowest": "#ffffff",
+          "primary-container": "#2563eb",
+          "primary-fixed-dim": "#b4c5ff",
+          "inverse-on-surface": "#eef0ff",
+          "on-surface": "#131b2e",
+          "surface-container-low": "#f2f3ff",
+          "surface-dim": "#d2d9f4",
+          "on-error": "#ffffff",
+          "on-primary": "#ffffff",
+          "on-tertiary": "#ffffff",
+          "on-secondary-fixed-variant": "#5a00c6",
+          "surface": "#faf8ff",
+          "inverse-primary": "#b4c5ff",
+          "on-surface-variant": "#434655",
+          "surface-variant": "#dae2fd",
+          "secondary-fixed-dim": "#d2bbff",
+          "on-background": "#131b2e",
+          "inverse-surface": "#283044",
+          "tertiary-fixed-dim": "#ffb0cd",
+          "surface-bright": "#faf8ff",
+          "secondary": "#712ae2",
+          "background": "#faf8ff",
+          "primary": "#004ac6",
+          "on-error-container": "#93000a",
+          "on-secondary-fixed": "#25005a",
+          "on-primary-fixed-variant": "#003ea8",
+          "primary-fixed": "#dbe1ff",
+          "on-tertiary-fixed-variant": "#8c0053",
+          "on-primary-container": "#eeefff",
+          "tertiary": "#a60063",
+          "outline-variant": "#c3c6d7",
+          "outline": "#737686"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "gutter-mobile": "1rem",
+          "gutter": "1.5rem",
+          "margin": "3rem",
+          "space-md": "1rem",
+          "space-xs": "0.25rem",
+          "space-lg": "1.5rem",
+          "space-sm": "0.5rem",
+          "space-xl": "2.5rem",
+          "space-3xl": "6rem",
+          "space-2xl": "4rem",
+          "margin-mobile": "1.25rem"
+        },
+        "fontFamily": {
+          "body-lg": [
+            "Inter"
+          ],
+          "headline-sm": [
+            "Outfit"
+          ],
+          "display-hero": [
+            "Outfit"
+          ],
+          "label-sm": [
+            "Plus Jakarta Sans"
+          ],
+          "body-md": [
+            "Inter"
+          ],
+          "label-lg": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-xl": [
+            "Outfit"
+          ],
+          "body-xl": [
+            "Inter"
+          ],
+          "headline-md": [
+            "Outfit"
+          ],
+          "headline-xl-mobile": [
+            "Outfit"
+          ],
+          "body-sm": [
+            "Inter"
+          ],
+          "label-md": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-lg": [
+            "Outfit"
+          ],
+          "display-hero-mobile": [
+            "Outfit"
+          ]
+        },
+        "fontSize": {
+          "body-lg": [
+            "1.125rem",
+            {
+              "lineHeight": "1.75rem",
+              "letterSpacing": "-0.005em",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-sm": [
+            "1.25rem",
+            {
+              "lineHeight": "1.75rem",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "600"
+            }
+          ],
+          "display-hero": [
+            "4rem",
+            {
+              "lineHeight": "4.5rem",
+              "letterSpacing": "-0.03em",
+              "fontWeight": "700"
+            }
+          ],
+          "label-sm": [
+            "0.6875rem",
+            {
+              "lineHeight": "1rem",
+              "letterSpacing": "0.05em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-md": [
+            "1rem",
+            {
+              "lineHeight": "1.625rem",
+              "fontWeight": "400"
+            }
+          ],
+          "label-lg": [
+            "0.9375rem",
+            {
+              "lineHeight": "1.25rem",
+              "letterSpacing": "0.01em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-xl": [
+            "3rem",
+            {
+              "lineHeight": "3.5rem",
+              "letterSpacing": "-0.025em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-xl": [
+            "1.25rem",
+            {
+              "lineHeight": "1.875rem",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-md": [
+            "1.75rem",
+            {
+              "lineHeight": "2.25rem",
+              "letterSpacing": "-0.015em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-xl-mobile": [
+            "2rem",
+            {
+              "lineHeight": "2.5rem",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-sm": [
+            "0.875rem",
+            {
+              "lineHeight": "1.375rem",
+              "fontWeight": "400"
+            }
+          ],
+          "label-md": [
+            "0.8125rem",
+            {
+              "lineHeight": "1.125rem",
+              "letterSpacing": "0.02em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-lg": [
+            "2.25rem",
+            {
+              "lineHeight": "2.75rem",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "600"
+            }
+          ],
+          "display-hero-mobile": [
+            "2.5rem",
+            {
+              "lineHeight": "3rem",
+              "letterSpacing": "-0.025em",
+              "fontWeight": "700"
+            }
+          ]
+        }
+      },
+    },
+  }</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest/80 backdrop-blur-2xl z-50 flex flex-col justify-between shadow-[0_1px_12px_rgba(0,0,0,0.03)]"><div class="flex flex-col"><div class="px-space-lg pt-space-lg pb-space-md flex flex-col gap-space-xs"><div class="flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-on-primary shadow-[0_4px_16px_rgba(37,99,235,0.25)]"><span class="material-symbols-outlined text-[20px]">hub</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">CampXSync</span><span class="font-label-sm text-label-sm text-on-surface-variant font-medium">CADM ORCHESTRATION</span></div></div></div><div class="mt-space-sm inline-flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-container-high/60 backdrop-blur-md self-start"><span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span><span class="font-label-sm text-label-sm text-primary tracking-wider uppercase font-bold">Node #ENG-CORVALLIS (DEMO)</span></div></div><div class="px-space-md my-space-xs"><div class="h-px w-full bg-gradient-to-r from-transparent via-outline-variant/30 to-transparent"></div></div><nav class="px-space-sm py-space-xs space-y-space-xs flex flex-col" data-active-classes="bg-gradient-to-r from-primary-container to-secondary-container text-on-primary shadow-[0_6px_20px_-4px_rgba(37,99,235,0.35)] font-semibold"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="college-dashboard" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label-lg text-label-lg">Dashboard</span></a><div class="flex flex-col"><a class="flex items-center justify-between px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="college-admissions" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">how_to_reg</span><span class="font-label-lg text-label-lg">Admissions</span></div><span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span></a><div class="pl-space-xl pr-space-xs py-space-xs flex flex-col space-y-space-xs"><a class="flex items-center px-space-sm py-space-xs rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="admissions-overview-pipelines" href="#">Overview &amp; Pipelines</a><a class="flex items-center px-space-sm py-space-xs rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="admissions-intakes-cohorts" href="#">Intakes &amp; Cohorts</a><a class="flex items-center px-space-sm py-space-xs rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="admissions-offers-matriculation" href="#">Offers &amp; Matriculation</a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="admissions-dean-approvals-queue" href="#"><span>Dean Approvals Queue</span><span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span></a></div></div><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="college-enrollment" href="#"><span class="material-symbols-outlined text-[20px]">school</span><span class="font-label-lg text-label-lg">Enrollment</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="college-lifecycle" href="#"><span class="material-symbols-outlined text-[20px]">swap_horiz</span><span class="font-label-lg text-label-lg">Lifecycle &amp; Petitions</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="college-documents" href="#"><span class="material-symbols-outlined text-[20px]">folder_shared</span><span class="font-label-lg text-label-lg">Documents &amp; Audits</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="college-faculty" href="#"><span class="material-symbols-outlined text-[20px]">badge</span><span class="font-label-lg text-label-lg">Faculty &amp; Rosters</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="college-settings" href="#"><span class="material-symbols-outlined text-[20px]">tune</span><span class="font-label-lg text-label-lg">Settings</span></a></nav></div><div class="p-space-md m-space-md rounded-2xl bg-surface-container-low/70 backdrop-blur-xl shadow-[0_4px_16px_rgba(0,0,0,0.02)] flex flex-col gap-space-xs"><div class="flex items-center gap-space-xs"><div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(37,99,235,0.6)]"></div><span class="font-label-sm text-label-sm text-on-surface font-semibold">Node Connection</span></div><div class="font-body-sm text-body-sm text-on-surface-variant tracking-wide font-mono">#ENG-CORVALLIS</div><div class="mt-space-xs flex items-center justify-between"><span class="font-label-sm text-label-sm px-space-sm py-space-xs rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold">R04 College Admin</span><span class="font-label-sm text-label-sm text-outline font-medium">(DEMO)</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/75 backdrop-blur-xl z-40 shadow-[0_1px_12px_rgba(0,0,0,0.02)]"><div class="h-16 w-full px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-sm text-on-surface-variant"><span class="font-label-md text-label-md text-on-surface-variant">College Portal</span><span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span><span class="font-label-md text-label-md text-on-surface-variant">Admissions</span><span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span><span class="font-label-md text-label-md text-on-surface font-semibold">Dean Approvals Queue (DEMO)</span></div><div class="flex items-center gap-space-md"><div class="inline-flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-container-high/80 text-primary font-label-sm text-label-sm font-bold tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span><span>DEMO ENVIRONMENT (READ-ONLY)</span></div><button class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant flex items-center justify-center transition-all"><span class="material-symbols-outlined text-[20px]">notifications</span></button><button class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant flex items-center justify-center transition-all"><span class="material-symbols-outlined text-[20px]">help_outline</span></button><div class="flex items-center gap-space-sm px-space-sm py-space-xs rounded-full bg-surface-container-low"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col pr-space-xs"><span class="font-label-md text-label-md text-on-surface font-semibold leading-tight">Dean Eleanor Vance</span><span class="font-label-sm text-label-sm text-on-surface-variant">(DEMO)</span></div></div></div></div></header><div class="fixed top-16 left-72 right-0 h-8 bg-gradient-to-r from-surface-container-high via-surface-container to-surface-container-high/90 backdrop-blur-md z-30 flex items-center justify-center px-space-lg shadow-[0_1px_4px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant tracking-wider uppercase font-semibold"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span>DEMO VIEW • READ-ONLY • ROLE: R04 COLLEGE ADMIN — SIMULATION ENVIRONMENT • DEMO ONLY • SCOPE: #ENG-CORVALLIS</span></div></div><main class="relative pt-24 w-full px-space-lg pb-space-2xl min-h-screen bg-surface"><div class="flex flex-col w-full">
+<!-- Ambient Spectral Underglow (Constrained) -->
+<div class="relative w-full">
+<div class="absolute -top-16 left-12 w-96 h-72 bg-primary-container/15 rounded-full blur-[100px] pointer-events-none"></div>
+<div class="absolute top-10 right-20 w-80 h-64 bg-secondary/15 rounded-full blur-[100px] pointer-events-none"></div>
+<div class="absolute top-96 left-1/3 w-72 h-72 bg-tertiary-container/10 rounded-full blur-[90px] pointer-events-none"></div>
+<!-- Screen Inner Flow -->
+<div class="relative z-10 max-w-7xl mx-auto space-y-space-lg">
+<!-- Top Dedicated Dossier Header -->
+<section class="p-space-lg rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.03)] flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<span>College Portal</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span>Admissions</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span>Applications</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-bold">APP-2025-94021 (DEMO)</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm mt-space-xs">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Application detail</h1>
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold tracking-wide">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+              Under Review (DEMO)
+            </span>
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
+              Enclave Scope Active (DEMO)
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Undergraduate engineering admissions dossier review and dean sign-off (DEMO ONLY).
+          </p>
+</div>
+<!-- Action Control Cluster -->
+<div class="flex flex-wrap items-center gap-space-xs self-start md:self-auto">
+<button class="px-space-md py-space-sm rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-all shadow-sm flex items-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[18px]">pending_actions</span>
+<span>Hold / Request Info (DEMO)</span>
+</button>
+<button class="px-space-md py-space-sm rounded-xl bg-error-container/60 hover:bg-error-container text-on-error-container font-label-md text-label-md transition-all shadow-sm flex items-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[18px]">cancel</span>
+<span>Deny (DEMO)</span>
+</button>
+<button class="px-space-lg py-space-sm rounded-xl bg-gradient-to-r from-primary-container via-secondary-container to-tertiary-container text-on-primary font-label-md text-label-md font-semibold transition-all hover:brightness-110 shadow-[0_6px_20px_-4px_rgba(37,99,235,0.4)] flex items-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Approve (DEMO)</span>
+</button>
+</div>
+</section>
+<!-- Applicant Profile Summary Bento -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+<!-- Hero Candidate Identity Tile -->
+<div class="lg:col-span-8 p-space-xl rounded-2xl bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.03)] flex flex-col justify-between gap-space-lg">
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="relative">
+<div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-primary to-secondary text-on-primary flex items-center justify-center font-headline-md text-headline-md shadow-md">
+                  EV
+                </div>
+<div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-surface-container-lowest flex items-center justify-center">
+<span class="w-3.5 h-3.5 rounded-full bg-secondary"></span>
+</div>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface">Elena Marie Vance</span>
+<span class="font-label-sm text-label-sm text-primary font-bold px-space-xs py-0.5 rounded bg-primary-fixed text-on-primary-fixed">(DEMO)</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-space-sm text-on-surface-variant font-body-sm text-body-sm">
+<span>Dossier ID: <strong class="text-on-surface font-mono">APP-2025-94021 (DEMO)</strong></span>
+<span>•</span>
+<span>Westview STEM Prep (DEMO)</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-start sm:items-end">
+<span class="font-label-sm text-label-sm text-outline uppercase font-bold tracking-wider">Target Intake (DEMO)</span>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Fall 2025 – Term A (DEMO)</span>
+<span class="font-body-sm text-body-sm text-secondary font-medium">Corvallis Robotics Lab Cohort (DEMO)</span>
+</div>
+</div>
+<!-- Highlight Metric Strip -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm pt-space-md">
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline font-semibold">CUMULATIVE GPA</span>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-primary font-bold">3.94</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">(DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Unweighted • Rank top 2%</span>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline font-semibold">STANDARDIZED SAT</span>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">1550</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">(DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">M: 790 | R: 760 (DEMO)</span>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline font-semibold">DEGREE PROGRAM</span>
+<span class="font-label-md text-label-md text-on-surface font-bold line-clamp-1">B.S. Robotics</span>
+<span class="font-label-sm text-label-sm text-outline">Autonomous Systems (DEMO)</span>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline font-semibold">RESIDENCY CLASSIFICATION</span>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">home_pin</span>
+<span class="font-label-md text-label-md text-on-surface font-bold">In-State</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Oregon Resident (DEMO)</span>
+</div>
+</div>
+</div>
+<!-- Committee Status Panel -->
+<div class="lg:col-span-4 p-space-lg rounded-2xl bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.03)] flex flex-col justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase font-bold tracking-wider">Evaluation Scorecard</span>
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold">FELLOWSHIP TRACK (DEMO)</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Academic Index: 98.4/100</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Calculated CADM institutional index score based on AP STEM rigor &amp; laboratory portfolio (DEMO).</p>
+</div>
+<!-- Mini Radial Data Visual -->
+<div class="flex items-center gap-space-md p-space-sm rounded-xl bg-surface-container-low">
+<div class="w-16 h-16 shrink-0 relative flex items-center justify-center">
+<svg class="w-16 h-16 -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container-high" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+<path class="text-primary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="98, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="absolute font-label-md text-label-md text-on-surface font-bold">5-0</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-bold">Unanimous 5-0 Endorsement</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Faculty Review Committee #ENG-CORVALLIS (DEMO)</span>
+</div>
+</div>
+<div class="text-on-surface-variant font-label-sm text-label-sm flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-tertiary">priority_high</span>
+<span>Final sign-off assigned to: Dean Eleanor Vance (DEMO)</span>
+</div>
+</div>
+</section>
+<!-- Main Dossier Content & Timeline Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Left Side: Detailed Dossier Sections -->
+<div class="lg:col-span-8 space-y-space-md">
+<!-- Section 1: Academic Background & Transcripts -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.03)] flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">school</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Academic Background &amp; Official Transcripts (DEMO)</h3>
+</div>
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded bg-surface-container-high text-primary font-bold">VERIFIED VIA COMMON APP (DEMO)</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Course Record (DEMO)</span>
+<span class="font-label-lg text-label-lg text-on-surface font-bold mt-1">Calculus BC</span>
+<div class="mt-2 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Grade: A+ (5.0 Weighted)</span>
+<span class="font-label-sm text-label-sm font-bold text-primary">AP Score: 5</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Course Record (DEMO)</span>
+<span class="font-label-lg text-label-lg text-on-surface font-bold mt-1">AP Physics C (Mech &amp; E/M)</span>
+<div class="mt-2 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Grade: A (5.0 Weighted)</span>
+<span class="font-label-sm text-label-sm font-bold text-primary">AP Score: 5/5</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Capstone Honors (DEMO)</span>
+<span class="font-label-lg text-label-lg text-on-surface font-bold mt-1">Autonomous Systems Capstone</span>
+<div class="mt-2 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">State 1st Place Science Fair</span>
+<span class="font-label-sm text-label-sm font-bold text-secondary">A+ Honors</span>
+</div>
+</div>
+</div>
+<!-- Verified Seal Strip -->
+<div class="flex items-center gap-space-sm px-space-md py-space-xs rounded-xl bg-surface-container-high/40 text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px] text-primary">verified_user</span>
+<span>Westview STEM Prep Official Sealed PDF Ingested &amp; Hash-Validated on Sep 02, 2024 (DEMO ONLY).</span>
+</div>
+</div>
+<!-- Section 2: Personal Statement & Research Proposal Excerpt -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.03)] flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-secondary-fixed flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">description</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Research Statement &amp; Essay Submission (DEMO)</h3>
+</div>
+<span class="font-label-sm text-label-sm text-outline font-mono">DOC_ID: ESSAY-VANCE-01 (DEMO)</span>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low/70 flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded bg-surface-container-highest text-on-surface font-bold">PRIMARY ESSAY EXCERPT</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">“Research Proposal: Distributed Swarm Kinematics in Extreme Environments (DEMO excerpt)”</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant italic mt-space-xs leading-relaxed">
+                “When terrestrial navigation grids degrade under seismic collapse or ionizing conditions, monolithic robotic rovers routinely falter. My secondary school laboratory research investigates whether micro-quadrotor swarms utilizing decentralized consensus algorithms can maintain dynamic formation integrity without GPS or central compute relays. At the Corvallis Robotics Lab, I intend to synthesize these kinematics frameworks directly with the university’s active payload field testbeds...”
+              </p>
+<div class="flex items-center justify-between pt-space-xs mt-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span>Original length: 650 words (Common App Supplemental) (DEMO)</span>
+<button class="text-primary hover:underline font-semibold flex items-center gap-1" type="button">
+<span>View Full Statement PDF</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Section 3: Letters of Recommendation -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.03)] flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-tertiary-fixed flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[18px]">recommend</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Letters of Recommendation (DEMO - 2 Received)</h3>
+</div>
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded bg-surface-container-high text-on-surface font-semibold">CONFIDENTIAL (DEMO)</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm">
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">contact_page</span>
+<span class="font-label-md text-label-md text-on-surface font-bold">Dr. H. Zimmerman (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Westview STEM Prep</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Department Head &amp; AP Physics Instructor</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  “Elena ranks among the top 1% of independent student researchers I have mentored in 22 years of secondary teaching. Her mathematical formulation for distributed PID controllers matches early graduate work (DEMO).”
+                </p>
+<div class="mt-space-xs flex items-center justify-between font-label-sm text-label-sm text-outline">
+<span>Rating: Highest Recommendation (DEMO)</span>
+<span class="text-primary font-bold">Verified</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[18px]">contact_page</span>
+<span class="font-label-md text-label-md text-on-surface font-bold">M. Rivera (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Robotics Coach</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Head Coach, Regional Robotics League</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  “Exceptional technical grit and team cohesion. Led our robotics build team to consecutive state championships with zero component failure under tournament pressure (DEMO).”
+                </p>
+<div class="mt-space-xs flex items-center justify-between font-label-sm text-label-sm text-outline">
+<span>Rating: Highest Recommendation (DEMO)</span>
+<span class="text-secondary font-bold">Verified</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 4: Department Faculty Review Notes -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.03)] flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[18px]">rate_review</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Department Faculty Committee Review Notes (DEMO)</h3>
+</div>
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-bold">VOTE: 5-0 APPROVE</span>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-bold">Robotics &amp; Autonomous Systems Committee Consensus (DEMO)</span>
+<span class="font-label-sm text-label-sm text-outline">Logged: Sep 28, 2024 (DEMO)</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+                “Unanimous 5-0 faculty committee endorsement for direct lab fellowship track (DEMO). Candidate possesses prerequisites to bypass intro C++ sequences and immediately join Undergraduate Research Track Alpha under Dr. K. Sorenson at Corvallis Robotics Enclave (DEMO).”
+              </p>
+<div class="flex flex-wrap items-center gap-space-md pt-space-xs mt-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span>Faculty Reviewers: Prof. Chen, Dr. Sorenson, Dr. Miller, Dr. Al-Mansoor, Prof. Wu (DEMO)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Side: Structured Timeline & Enclave Metadata -->
+<div class="lg:col-span-4 space-y-space-md">
+<!-- Application Timeline Card -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.03)] flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-primary">timeline</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Dossier Milestones (DEMO)</h3>
+</div>
+<span class="font-label-sm text-label-sm text-outline font-mono">AUDIT TRAIL</span>
+</div>
+<!-- Chronological Track -->
+<div class="relative pl-6 space-y-space-lg before:content-[''] before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-container-high">
+<!-- Milestone 1 -->
+<div class="relative flex flex-col gap-0.5">
+<span class="absolute -left-6 top-1 w-3.5 h-3.5 rounded-full bg-primary ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-bold">Common App Ingestion (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Aug 15, 2024 • 09:14 AM</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Application Ingested via Common App Sync (DEMO)</p>
+</div>
+<!-- Milestone 2 -->
+<div class="relative flex flex-col gap-0.5">
+<span class="absolute -left-6 top-1 w-3.5 h-3.5 rounded-full bg-primary ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-bold">Transcripts Verified (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Sep 02, 2024 • 02:40 PM</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Official Transcripts &amp; Test Scores Verified (DEMO)</p>
+</div>
+<!-- Milestone 3 -->
+<div class="relative flex flex-col gap-0.5">
+<span class="absolute -left-6 top-1 w-3.5 h-3.5 rounded-full bg-primary ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-bold">Faculty Review Completed (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Sep 28, 2024 • 04:15 PM</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Department Faculty Committee Review Completed (DEMO)</p>
+</div>
+<!-- Milestone 4 -->
+<div class="relative flex flex-col gap-0.5">
+<span class="absolute -left-6 top-1 w-3.5 h-3.5 rounded-full bg-secondary ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-bold">Escalated to Dean Queue (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Oct 18, 2024 • 11:05 AM</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Borderline/Fellowship Escalated to Dean Approvals Queue (DEMO)</p>
+</div>
+<!-- Milestone 5 (Active Stage) -->
+<div class="relative flex flex-col gap-0.5 p-space-sm rounded-xl bg-surface-container-low">
+<span class="absolute -left-6 top-3 w-3.5 h-3.5 rounded-full bg-tertiary animate-pulse ring-4 ring-surface-container-lowest"></span>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-tertiary font-bold">Current Stage (DEMO)</span>
+<span class="w-2 h-2 rounded-full bg-tertiary animate-ping"></span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Pending Action</span>
+<p class="font-body-sm text-body-sm text-on-surface font-semibold">
+                  Awaiting Dean Eleanor Vance Sign-Off (DEMO)
+                </p>
+</div>
+</div>
+</div>
+<!-- Academic Enclave Security Scope Tile -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.03)] flex flex-col gap-space-sm">
+<span class="font-label-sm text-label-sm text-outline uppercase font-bold tracking-wider">Node Enclave Parameters (DEMO)</span>
+<div class="space-y-space-xs font-body-sm text-body-sm">
+<div class="flex items-center justify-between py-1">
+<span class="text-on-surface-variant">Campus Node</span>
+<span class="font-mono text-on-surface font-semibold">#ENG-CORVALLIS (DEMO)</span>
+</div>
+<div class="flex items-center justify-between py-1">
+<span class="text-on-surface-variant">Security Partition</span>
+<span class="font-mono text-on-surface font-semibold">SEC-CORV-401A (DEMO)</span>
+</div>
+<div class="flex items-center justify-between py-1">
+<span class="text-on-surface-variant">Admissions Cycle</span>
+<span class="font-mono text-on-surface font-semibold">2025-CYCLE-A (DEMO)</span>
+</div>
+<div class="flex items-center justify-between py-1">
+<span class="text-on-surface-variant">Role Authorization</span>
+<span class="px-space-xs py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">R04 COLLEGE ADMIN (DEMO)</span>
+</div>
+</div>
+<div class="mt-space-xs p-space-sm rounded-xl bg-surface-container-high/50 flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">lock</span>
+<span>All signatures digitally sealed in simulation log (DEMO ONLY).</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

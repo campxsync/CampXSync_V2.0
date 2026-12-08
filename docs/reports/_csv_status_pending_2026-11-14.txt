@@ -1,0 +1,5 @@
+Applied 2026-11-14 after editor unlock:
+
+STM-03-EN-001=completed
+STM-03-EN-002=completed
+STM-03-EN-003=completed

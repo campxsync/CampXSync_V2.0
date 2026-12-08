@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Outfit:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface":"#f8f9ff","surface-dim":"#cbdbf5","surface-container-lowest":"#ffffff","on-error-container":"#93000a","primary":"#0057c3","surface-tint":"#0059c8","tertiary-container":"#a46800","primary-container":"#1f6feb","surface-container-low":"#eff4ff","error-container":"#ffdad6","tertiary-fixed-dim":"#ffb95f","on-error":"#ffffff","secondary-fixed-dim":"#6bd8cb","outline-variant":"#c2c6d6","on-tertiary":"#ffffff","on-surface-variant":"#424754","on-secondary-fixed":"#00201d","outline":"#727786","tertiary":"#835200","secondary-container":"#86f2e4","on-background":"#0b1c30","tertiary-fixed":"#ffddb8","on-secondary-fixed-variant":"#005049","surface-bright":"#f8f9ff","surface-container-high":"#dce9ff","primary-fixed-dim":"#afc6ff","on-secondary-container":"#006f66","on-primary-fixed-variant":"#004299","error":"#ba1a1a","primary-fixed":"#d9e2ff","inverse-primary":"#afc6ff","on-primary-container":"#fffcff","secondary":"#006a61","inverse-on-surface":"#eaf1ff","on-primary":"#ffffff","background":"#f8f9ff","surface-container-highest":"#d3e4fe","on-surface":"#0b1c30","on-tertiary-fixed-variant":"#653e00","on-secondary":"#ffffff","on-primary-fixed":"#001944","on-tertiary-container":"#fffdff","surface-container":"#e5eeff","surface-variant":"#d3e4fe","inverse-surface":"#213145","secondary-fixed":"#89f5e7","on-tertiary-fixed":"#2a1700"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"margin-desktop":"1.5rem","space-xs":"0.25rem","margin":"1rem","space-xl":"1.5rem","space-sm":"0.375rem","gutter":"0.75rem","space-lg":"1rem","space-md":"0.75rem","gutter-desktop":"1rem"},fontFamily:{"headline-lg-mobile":["Outfit"],"display":["Outfit"],"headline-sm":["Outfit"],"label-sm":["Inter"],"body-lg":["Inter"],"body-md":["Inter"],"code-inline":["JetBrains Mono"],"body-sm":["Inter"],"headline-md":["Outfit"],"label-md":["Inter"],"headline-lg":["Outfit"]},fontSize:{"headline-lg-mobile":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"display":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-sm":["15px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"500"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"500"}],"body-lg":["14px",{"lineHeight":"20px","fontWeight":"400"}],"body-md":["13px",{"lineHeight":"18px","fontWeight":"400"}],"code-inline":["11px",{"lineHeight":"14px","fontWeight":"400"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"headline-md":["18px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"500"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"500"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-60 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between select-none"><div class="flex flex-col"><div class="h-14 px-space-lg flex items-center justify-between bg-surface-container-lowest"><div class="flex items-center gap-space-sm"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">CampXSync</span><span class="font-code-inline text-code-inline px-1.5 py-0.5 rounded bg-surface-container-high text-primary font-medium tracking-wide">IADM-01</span></div><span class="material-symbols-outlined text-outline text-[18px]">terminal</span></div><div class="px-space-md py-space-sm"><div class="px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-wider text-outline font-medium">Management Rail</div><nav class="flex flex-col gap-0.5 mt-1" data-active-classes="bg-primary-container text-on-primary-container font-medium rounded-lg"><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[18px]">grid_view</span><span>Dashboard</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="institutes" href="#"><span class="material-symbols-outlined text-[18px]">account_balance</span><span>Institutes</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="identity" href="#"><span class="material-symbols-outlined text-[18px]">fingerprint</span><span>Identity</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="billing" href="#"><span class="material-symbols-outlined text-[18px]">credit_card</span><span>Billing</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="analytics" href="#"><span class="material-symbols-outlined text-[18px]">monitoring</span><span>Analytics</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="security" href="#"><span class="material-symbols-outlined text-[18px]">shield</span><span>Security</span></a><a class="flex items-center gap-space-md px-space-md h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-md text-body-md" data-path="operations" href="#"><span class="material-symbols-outlined text-[18px]">instant_mix</span><span>Operations</span></a></nav></div></div><div class="p-space-md m-space-md rounded-lg bg-surface-container-low"><div class="flex items-center justify-between mb-1.5"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm font-medium text-on-surface">Fabric Engine</span></div><span class="font-code-inline text-code-inline text-secondary font-medium">ACTIVE</span></div><div class="flex items-center justify-between text-on-surface-variant font-code-inline text-code-inline"><span>v4.18.2-rev0</span><span>$\\varepsilon=0.12$</span></div></div></aside><div class="pl-60 min-h-screen flex flex-col bg-surface"><header class="fixed top-0 left-60 right-0 h-14 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs px-2.5 py-1 rounded bg-surface-container-low text-on-surface"><span class="material-symbols-outlined text-[16px] text-outline">domain</span><select class="bg-transparent text-body-sm font-body-sm font-medium text-on-surface outline-none cursor-pointer pr-1"><option>Global Institute Fabric (Primary)</option><option>EU Central Research Consortium</option><option>North American Health Grid</option><option>APAC Academic Federation</option></select><span class="material-symbols-outlined text-[16px] text-outline">expand_more</span></div><div class="flex items-center gap-1 px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-code-inline text-code-inline font-medium uppercase"><span class="material-symbols-outlined text-[14px]">lock</span><span>DEMO ENVIRONMENT (READ-ONLY)</span></div></div><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm"><span class="px-2 py-0.5 rounded bg-surface-container-high text-primary font-code-inline text-code-inline font-medium uppercase">Audit Tier 0</span><div class="text-right hidden xl:block"><div class="font-label-md text-label-md text-on-surface font-medium leading-none">Platform Operator (R01)</div><div class="font-label-sm text-label-sm text-on-surface-variant leading-none mt-1">System Administrator</div></div></div><div class="flex items-center gap-space-sm pl-space-sm"><button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-14 flex-1 bg-surface"><div class="flex flex-col w-full relative">
+<!-- Ambient Luminous Mesh Undercurrent -->
+<div class="absolute -top-10 left-1/4 w-[600px] h-[350px] bg-gradient-to-r from-primary/10 via-secondary/10 to-tertiary/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute top-96 right-10 w-[450px] h-[320px] bg-gradient-to-br from-secondary/10 via-primary/5 to-tertiary/5 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<!-- Mandatory Notice Banner (Isolated Sandbox Guard) -->
+<div class="w-full bg-gradient-to-r from-tertiary-fixed via-primary-fixed to-secondary-fixed px-margin-desktop py-space-sm shadow-sm flex items-center justify-between text-on-surface">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-[18px] text-tertiary" style="font-variation-settings: 'FILL' 1;">gite</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-bold text-on-surface">DEMO ENVIRONMENT • ISOLATED IDENTITY SANDBOX</span>
+<span class="hidden md:inline font-body-sm text-body-sm text-on-surface-variant font-medium">| Synthetic platform identity profiles isolated from collegiate production IdP (Azure Entra / Shibboleth).</span>
+</div>
+<div class="flex items-center gap-space-xs shrink-0 bg-surface-container-lowest/80 backdrop-blur-md px-2.5 py-1 rounded shadow-sm">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold tracking-wide uppercase">Fabric Mock-IdP v4</span>
+</div>
+</div>
+<div class="p-margin-desktop flex flex-col gap-space-lg max-w-[1520px] mx-auto w-full">
+<!-- Breadcrumb & Workspace Header Section -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-1">
+<!-- Breadcrumb Hierarchy -->
+<nav class="flex items-center gap-space-xs text-outline font-label-sm text-label-sm tracking-wide">
+<span class="hover:text-primary transition-colors cursor-pointer">Platform Administration</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="hover:text-primary transition-colors cursor-pointer">Identity &amp; Access (IADM-03)</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-semibold">Profiles (DEMO)</span>
+</nav>
+<div class="flex items-center gap-space-md mt-1">
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-semibold tracking-tight">Profiles</h1>
+<span class="bg-primary-container/10 text-primary-container px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-semibold tracking-wider uppercase">DEMO REGISTRY</span>
+<span class="bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded font-label-sm text-label-sm font-medium">IADM-03 / NODE-7</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-4xl leading-relaxed">
+          Collegiate identity profiles registry. Manage federated persona mappings, verified attributes, enclave bindings, and cryptographic key attestation states across collegiate consortium nodes (DEMO ONLY).
+        </p>
+</div>
+<!-- Quick Primary Action Set -->
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="px-space-md h-9 rounded-lg bg-surface-container-lowest shadow-sm hover:shadow text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-all" id="btnSyncMock">
+<span class="material-symbols-outlined text-[16px] text-primary">sync</span>
+<span>Sync Profiles (DEMO)</span>
+</button>
+<button class="px-space-md h-9 rounded-lg bg-gradient-to-r from-primary via-primary-container to-secondary text-on-primary shadow-sm hover:shadow-md hover:scale-[1.01] font-label-md text-label-md font-semibold flex items-center gap-1.5 transition-all">
+<span class="material-symbols-outlined text-[16px]">person_add</span>
+<span>+ Provision New Profile (DEMO)</span>
+</button>
+</div>
+</div>
+<!-- Grounded Quick Stats / Metric Summary Bar -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Metric 1 -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl p-space-md rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow transition-shadow">
+<div class="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full pointer-events-none"></div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm uppercase font-semibold text-outline tracking-wider">Total Registered (DEMO)</span>
+<span class="p-1 rounded bg-primary-fixed text-primary">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md font-semibold text-on-surface">142</span>
+<span class="font-label-sm text-label-sm font-semibold text-secondary">Active Entities [DEMO]</span>
+</div>
+<div class="mt-2 text-on-surface-variant font-body-sm text-body-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span>Synced across 4 collegiate realms</span>
+</div>
+</div>
+<!-- Metric 2 -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl p-space-md rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow transition-shadow">
+<div class="absolute top-0 right-0 w-24 h-24 bg-secondary/5 rounded-bl-full pointer-events-none"></div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm uppercase font-semibold text-outline tracking-wider">Federated Personas</span>
+<span class="p-1 rounded bg-secondary-fixed text-secondary">
+<span class="material-symbols-outlined text-[18px]">group_work</span>
+</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md font-semibold text-on-surface">4 Personas</span>
+<span class="font-label-sm text-label-sm text-outline font-medium">(DEMO)</span>
+</div>
+<div class="mt-2 text-on-surface-variant font-body-sm text-body-sm truncate">
+          Faculty, Student, Deanery, Service Daemon
+        </div>
+</div>
+<!-- Metric 3 -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl p-space-md rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow transition-shadow">
+<div class="absolute top-0 right-0 w-24 h-24 bg-secondary-container/10 rounded-bl-full pointer-events-none"></div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm uppercase font-semibold text-outline tracking-wider">Attestation Sync</span>
+<span class="p-1 rounded bg-surface-container text-primary">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md font-semibold text-on-surface">98.4%</span>
+<span class="font-label-sm text-label-sm font-semibold text-secondary">Verified [DEMO]</span>
+</div>
+<div class="mt-2 text-on-surface-variant font-body-sm text-body-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">key</span>
+<span>139 of 142 Hardware Keys Bound</span>
+</div>
+</div>
+<!-- Metric 4 -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl p-space-md rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow transition-shadow">
+<div class="absolute top-0 right-0 w-24 h-24 bg-tertiary/5 rounded-bl-full pointer-events-none"></div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm uppercase font-semibold text-outline tracking-wider">Scope Boundaries</span>
+<span class="p-1 rounded bg-tertiary-fixed text-tertiary">
+<span class="material-symbols-outlined text-[18px]">lan</span>
+</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md font-semibold text-on-surface">6 Enclaves</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Online [DEMO]</span>
+</div>
+<div class="mt-2 text-on-surface-variant font-body-sm text-body-sm flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm bg-surface-container px-1 rounded text-on-surface-variant">#ENG</span>
+<span class="font-label-sm text-label-sm bg-surface-container px-1 rounded text-on-surface-variant">#SCI</span>
+<span class="font-label-sm text-label-sm bg-surface-container px-1 rounded text-on-surface-variant">#MED</span>
+<span class="font-label-sm text-label-sm bg-surface-container px-1 rounded text-on-surface-variant">+3</span>
+</div>
+</div>
+</div>
+<!-- Search, Filters and Control Toolbar -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-md p-space-md rounded-xl shadow-sm flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-space-md">
+<!-- Search Bar -->
+<div class="relative flex-1 max-w-2xl">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full h-10 pl-9 pr-4 rounded-lg bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all" id="profileSearchInput" placeholder="Search identity profiles (Name, Canonical UPN, UUID, Enclave)..." type="text"/>
+</div>
+<!-- Filters Row -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Persona Filter -->
+<div class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-outline">group</span>
+<select class="bg-transparent font-medium outline-none cursor-pointer text-body-sm" id="personaFilter">
+<option value="all">Persona: All Personas (DEMO)</option>
+<option value="faculty">Faculty Principal</option>
+<option value="student">Student Scholar</option>
+<option value="deanery">Deanery / Admin</option>
+<option value="daemon">Service Daemon</option>
+</select>
+</div>
+<!-- Enclave Scope Filter -->
+<div class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-outline">domain_verification</span>
+<select class="bg-transparent font-medium outline-none cursor-pointer text-body-sm" id="enclaveFilter">
+<option value="all">Enclave Scope: All Enclaves (DEMO)</option>
+<option value="corvallis">#ENG-CORVALLIS</option>
+<option value="eugene">#SCI-EUGENE</option>
+<option value="portland">#MED-PORTLAND</option>
+<option value="rob">#ROB-DEPT</option>
+<option value="cs">#CS-DEPT</option>
+</select>
+</div>
+<!-- Attestation Status Filter -->
+<div class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-outline">lock_clock</span>
+<select class="bg-transparent font-medium outline-none cursor-pointer text-body-sm" id="statusFilter">
+<option value="all">Attestation: All Statuses (DEMO)</option>
+<option value="verified">Verified (DEMO)</option>
+<option value="pending">Pending Attestation (DEMO)</option>
+<option value="suspended">Suspended (DEMO)</option>
+</select>
+</div>
+<button class="h-9 px-3 rounded-lg text-outline hover:text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors flex items-center gap-1" id="resetFiltersBtn">
+<span class="material-symbols-outlined text-[16px]">restart_alt</span>
+<span>Reset</span>
+</button>
+</div>
+</div>
+<!-- Main Workspace Split: Identity Profiles Table (Left 8 Cols / Flexible) + Specimen Inspector (Right 4 Cols) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Central Identity Profiles Table (8 Columns on desktop) -->
+<div class="lg:col-span-8 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest/90 backdrop-blur-xl rounded-xl shadow-sm overflow-hidden flex flex-col">
+<!-- Table Header Metabar -->
+<div class="px-space-md py-space-sm bg-surface-container-low/60 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-on-surface">Collegiate Directory Node Registry</span>
+<span class="bg-surface-container-highest px-2 py-0.5 rounded font-label-sm text-label-sm font-medium text-on-surface-variant">DEMO DATASET</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Showing active enclave bindings</span>
+</div>
+<!-- Table Container -->
+<div class="overflow-x-auto min-w-0">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low/40 text-on-surface-variant font-label-sm text-label-sm tracking-wider uppercase select-none">
+<th class="py-space-sm px-space-md font-semibold">Principal / User</th>
+<th class="py-space-sm px-space-md font-semibold">Primary Persona</th>
+<th class="py-space-sm px-space-md font-semibold">Home Enclave</th>
+<th class="py-space-sm px-space-md font-semibold">Binding</th>
+<th class="py-space-sm px-space-md font-semibold">Status (DEMO)</th>
+<th class="py-space-sm px-space-md font-semibold text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm divide-y divide-surface-container" id="profileTableBody">
+<!-- Specimen 1: Dr. Eleanor Vance (Selected by default) -->
+<tr class="profile-row group hover:bg-surface-container/60 transition-colors cursor-pointer bg-primary-fixed/20" data-binding="FIDO2 / Hardware YubiKey 5C NFC" data-enclave="#ENG-CORVALLIS" data-hwid="HW-ATTEST-0988-VANC" data-id="specimen-1" data-name="Dr. Eleanor Vance" data-role="Faculty Principal / Dean Designate" data-status="Active / Verified (DEMO)" data-ttl="07:44:12 Remaining" data-upn="e.vance@corvallis.demo.internal">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center shrink-0 shadow-sm">
+                        EV
+                      </div>
+<div class="min-w-0">
+<div class="font-label-md text-label-md font-semibold text-on-surface group-hover:text-primary transition-colors truncate">Dr. Eleanor Vance</div>
+<div class="font-label-sm text-label-sm text-outline truncate font-mono">e.vance@corvallis.demo.internal</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-medium text-on-surface">Faculty Principal</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline">Dean Designate</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-mono font-medium text-label-sm">#ENG-CORVALLIS</span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[15px] text-secondary">fingerprint</span>
+<span>FIDO2 / WebAuthn</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline font-mono">Slot 01: Bound</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span>Verified [DEMO]</span>
+</span>
+</td>
+<td class="py-3 px-space-md text-right whitespace-nowrap">
+<button class="px-2.5 py-1 rounded bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface-variant font-label-sm text-label-sm font-medium transition-colors inspect-trigger">
+                      Inspect [DEMO]
+                    </button>
+</td>
+</tr>
+<!-- Specimen 2: Marcus Sterling -->
+<tr class="profile-row group hover:bg-surface-container/60 transition-colors cursor-pointer" data-binding="Passkey (FIDO2 Level 2)" data-enclave="#ENG-CORVALLIS" data-hwid="HW-ATTEST-4102-STER" data-id="specimen-2" data-name="Marcus Sterling" data-role="Student Scholar (Graduate Senior)" data-status="Active / Verified (DEMO)" data-ttl="03:12:00 Remaining" data-upn="sterling.m@corvallis.demo.internal">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-container to-secondary-container text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center shrink-0 shadow-sm">
+                        MS
+                      </div>
+<div class="min-w-0">
+<div class="font-label-md text-label-md font-semibold text-on-surface group-hover:text-primary transition-colors truncate">Marcus Sterling</div>
+<div class="font-label-sm text-label-sm text-outline truncate font-mono">sterling.m@corvallis.demo.internal</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="font-medium text-on-surface">Student Scholar</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline">Cohort 2024-B</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-mono font-medium text-label-sm">#ENG-CORVALLIS</span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[15px] text-primary">passkey</span>
+<span>SAML/SSO v2</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline font-mono">IdP Delegated</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span>Verified [DEMO]</span>
+</span>
+</td>
+<td class="py-3 px-space-md text-right whitespace-nowrap">
+<button class="px-2.5 py-1 rounded bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface-variant font-label-sm text-label-sm font-medium transition-colors inspect-trigger">
+                      Inspect [DEMO]
+                    </button>
+</td>
+</tr>
+<!-- Specimen 3: Dr. Aris Thorne -->
+<tr class="profile-row group hover:bg-surface-container/60 transition-colors cursor-pointer" data-binding="mTLS Physical Cryptotoken" data-enclave="#ROB-DEPT" data-hwid="HW-ATTEST-7711-THOR" data-id="specimen-3" data-name="Dr. Aris Thorne" data-role="Faculty Principal (Robotics Dept)" data-status="Pending Attestation (DEMO)" data-ttl="00:18:42 Remaining" data-upn="a.thorne@eng-corvallis.demo.internal">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-tertiary-container to-tertiary text-on-tertiary font-label-md text-label-md font-semibold flex items-center justify-center shrink-0 shadow-sm">
+                        AT
+                      </div>
+<div class="min-w-0">
+<div class="font-label-md text-label-md font-semibold text-on-surface group-hover:text-primary transition-colors truncate">Dr. Aris Thorne</div>
+<div class="font-label-sm text-label-sm text-outline truncate font-mono">a.thorne@eng-corvallis.demo.internal</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-medium text-on-surface">Faculty Principal</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline">Autonomous Systems</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-mono font-medium text-label-sm">#ROB-DEPT</span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[15px] text-tertiary">key</span>
+<span>mTLS Cert (RSA 4K)</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline font-mono">Awaiting Re-attest</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+<span>Pending [DEMO]</span>
+</span>
+</td>
+<td class="py-3 px-space-md text-right whitespace-nowrap">
+<button class="px-2.5 py-1 rounded bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface-variant font-label-sm text-label-sm font-medium transition-colors inspect-trigger">
+                      Inspect [DEMO]
+                    </button>
+</td>
+</tr>
+<!-- Specimen 4: Horizon Med Ingest Daemon -->
+<tr class="profile-row group hover:bg-surface-container/60 transition-colors cursor-pointer" data-binding="mTLS Microservice SPIFFE/SPIRE" data-enclave="#MED-PORTLAND" data-hwid="HW-DAEMON-8820-SPIFFE" data-id="specimen-4" data-name="Horizon Med Ingest Daemon" data-role="Automated System Node / Service Daemon" data-status="Active / Verified (DEMO)" data-ttl="23:59:59 Remaining" data-upn="svc_med_hub_01@node.demo.internal">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface font-label-md text-label-md font-semibold flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-primary">smart_toy</span>
+</div>
+<div class="min-w-0">
+<div class="font-label-md text-label-md font-semibold text-on-surface group-hover:text-primary transition-colors truncate">Horizon Med Ingest Daemon</div>
+<div class="font-label-sm text-label-sm text-outline truncate font-mono">svc_med_hub_01</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+<span class="font-medium text-on-surface">Service Daemon</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline">Clinical Data Conduit</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-mono font-medium text-label-sm">#MED-PORTLAND</span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[15px] text-secondary">encrypted</span>
+<span>SPIFFE x509 SVID</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline font-mono">Auto-rotated (DEMO)</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span>Verified [DEMO]</span>
+</span>
+</td>
+<td class="py-3 px-space-md text-right whitespace-nowrap">
+<button class="px-2.5 py-1 rounded bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface-variant font-label-sm text-label-sm font-medium transition-colors inspect-trigger">
+                      Inspect [DEMO]
+                    </button>
+</td>
+</tr>
+<!-- Specimen 5: Devon Brooks -->
+<tr class="profile-row group hover:bg-surface-container/60 transition-colors cursor-pointer" data-binding="FIDO2 WebAuthn (Touch ID)" data-enclave="#CS-DEPT" data-hwid="HW-ATTEST-3011-BROO" data-id="specimen-5" data-name="Devon Brooks" data-role="Undergraduate Assistant / Lab Proctor" data-status="Active / Verified (DEMO)" data-ttl="06:05:18 Remaining" data-upn="d.brooks@corvallis.demo.internal">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-secondary to-primary-container text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center shrink-0 shadow-sm">
+                        DB
+                      </div>
+<div class="min-w-0">
+<div class="font-label-md text-label-md font-semibold text-on-surface group-hover:text-primary transition-colors truncate">Devon Brooks</div>
+<div class="font-label-sm text-label-sm text-outline truncate font-mono">d.brooks@corvallis.demo.internal</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="font-medium text-on-surface">Student Scholar</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline">Undergrad Proctor</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-mono font-medium text-label-sm">#CS-DEPT</span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[15px] text-secondary">fingerprint</span>
+<span>FIDO2 / TouchID</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline font-mono">Biometric Enclave</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span>Verified [DEMO]</span>
+</span>
+</td>
+<td class="py-3 px-space-md text-right whitespace-nowrap">
+<button class="px-2.5 py-1 rounded bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface-variant font-label-sm text-label-sm font-medium transition-colors inspect-trigger">
+                      Inspect [DEMO]
+                    </button>
+</td>
+</tr>
+<!-- Specimen 6: Dr. Maya Lin -->
+<tr class="profile-row group hover:bg-surface-container/60 transition-colors cursor-pointer" data-binding="Hardware YubiKey 5 FIPS" data-enclave="#ENG-CORVALLIS" data-hwid="HW-ATTEST-9921-LINM" data-id="specimen-6" data-name="Dr. Maya Lin" data-role="Tenure Faculty (Quantum Info)" data-status="Suspended (DEMO)" data-ttl="00:00:00 Suspended" data-upn="lin.m@corvallis.demo.internal">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container-high text-outline font-label-md text-label-md font-semibold flex items-center justify-center shrink-0 shadow-sm">
+                        ML
+                      </div>
+<div class="min-w-0">
+<div class="font-label-md text-label-md font-semibold text-on-surface group-hover:text-primary transition-colors truncate">Dr. Maya Lin</div>
+<div class="font-label-sm text-label-sm text-outline truncate font-mono">lin.m@corvallis.demo.internal</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-medium text-on-surface">Faculty Principal</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline">Quantum Computing</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-mono font-medium text-label-sm">#ENG-CORVALLIS</span>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[15px] text-error">lock_reset</span>
+<span>Hardware Token (FIPS)</span>
+</div>
+<div class="font-label-sm text-label-sm text-error font-mono">Key Revoked (DEMO)</div>
+</td>
+<td class="py-3 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+<span>Suspended [DEMO]</span>
+</span>
+</td>
+<td class="py-3 px-space-md text-right whitespace-nowrap">
+<button class="px-2.5 py-1 rounded bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface-variant font-label-sm text-label-sm font-medium transition-colors inspect-trigger">
+                      Inspect [DEMO]
+                    </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Bottom Pagination Bar -->
+<div class="p-space-md bg-surface-container-low/40 flex flex-col sm:flex-row items-center justify-between gap-space-sm text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex items-center gap-2">
+<span class="font-medium">Showing 6 of 142 Profiles</span>
+<span class="text-outline">•</span>
+<span class="font-label-sm text-label-sm font-semibold uppercase text-secondary">Synthetic Demo View</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="font-label-sm text-label-sm text-outline mr-2">Page 1 of 24 (DEMO)</span>
+<button class="w-8 h-8 rounded flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded flex items-center justify-center bg-primary text-on-primary font-medium text-label-sm">1</button>
+<button class="w-8 h-8 rounded flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors text-label-sm">2</button>
+<button class="w-8 h-8 rounded flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors text-label-sm">3</button>
+<span class="px-1 text-outline">...</span>
+<button class="w-8 h-8 rounded flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors text-label-sm">24</button>
+<button class="w-8 h-8 rounded flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Side Specimen Inspector Card (4 Columns on desktop) -->
+<div class="lg:col-span-4 flex flex-col gap-space-md sticky top-16">
+<div class="bg-surface-container-lowest/90 backdrop-blur-2xl rounded-xl shadow-lg p-space-lg flex flex-col gap-space-md relative overflow-hidden">
+<!-- Top Accent Light Bar -->
+<div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+<!-- Inspector Header -->
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-2">
+<span class="p-1.5 rounded-lg bg-primary-fixed text-primary">
+<span class="material-symbols-outlined text-[20px]">manage_accounts</span>
+</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm font-semibold text-on-surface">Specimen Inspector</h2>
+<span class="font-label-sm text-label-sm text-outline font-medium uppercase tracking-wider">Identity Specimen (DEMO)</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-secondary font-semibold">LIVE INSPECT</span>
+</div>
+<!-- Selected Profile Hero Block -->
+<div class="p-space-md rounded-xl bg-gradient-to-br from-surface-container-low to-surface-container flex items-start gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-primary to-secondary text-on-primary font-headline-sm text-headline-sm font-semibold flex items-center justify-center shrink-0 shadow-md" id="inspectorAvatar">
+              EV
+            </div>
+<div class="min-w-0 flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold truncate leading-tight" id="inspectorName">Dr. Eleanor Vance</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant font-medium mt-0.5 truncate" id="inspectorRole">Faculty Principal / Dean Designate</p>
+<div class="mt-2 flex items-center gap-1.5">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-lowest text-secondary font-label-sm text-label-sm font-bold shadow-xs" id="inspectorStatusBadge">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span id="inspectorStatusText">Verified (DEMO)</span>
+</span>
+<span class="text-outline font-label-sm text-label-sm font-mono">[DEMO SANDBOX]</span>
+</div>
+</div>
+</div>
+<!-- Micro Specimen Attestation Graph / Visual Ring -->
+<div class="p-space-md rounded-xl bg-surface-container-low/80 flex items-center justify-between gap-space-md">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase font-semibold text-outline">Attestation Confidence</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface mt-0.5">99.82%</span>
+<span class="font-label-sm text-label-sm text-secondary flex items-center gap-1 mt-1 font-medium">
+<span class="material-symbols-outlined text-[13px]">verified</span>
+<span>FIDO2 Tier-3 Authenticated</span>
+</span>
+</div>
+<!-- Grounded Micro Radial Sparkline SVG -->
+<div class="w-16 h-16 shrink-0 relative flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+<path class="text-primary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="98, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="material-symbols-outlined absolute text-[18px] text-primary">security</span>
+</div>
+</div>
+<!-- Grounded Specimen Identity Metadata Attributes -->
+<div class="flex flex-col gap-2.5 font-body-sm text-body-sm">
+<div class="flex justify-between items-center py-1.5 px-2 rounded bg-surface-container-low/50">
+<span class="text-outline font-medium">Canonical UPN:</span>
+<span class="font-mono text-on-surface font-medium truncate max-w-[210px] text-right" id="inspectorUPN">e.vance@corvallis.demo.internal</span>
+</div>
+<div class="flex justify-between items-center py-1.5 px-2 rounded bg-surface-container-low/50">
+<span class="text-outline font-medium">Primary Enclave:</span>
+<span class="font-mono text-primary font-semibold" id="inspectorEnclave">#ENG-CORVALLIS</span>
+</div>
+<div class="flex justify-between items-center py-1.5 px-2 rounded bg-surface-container-low/50">
+<span class="text-outline font-medium">Hardware Key ID:</span>
+<span class="font-mono text-on-surface text-label-sm bg-surface-container px-1.5 py-0.5 rounded" id="inspectorHWID">HW-ATTEST-0988-VANC</span>
+</div>
+<div class="flex justify-between items-center py-1.5 px-2 rounded bg-surface-container-low/50">
+<span class="text-outline font-medium">Cryptographic Binding:</span>
+<span class="font-medium text-on-surface truncate max-w-[190px]" id="inspectorBinding">FIDO2 / Hardware YubiKey</span>
+</div>
+<div class="flex justify-between items-center py-1.5 px-2 rounded bg-surface-container-low/50">
+<span class="text-outline font-medium">Ephemeral Session TTL:</span>
+<span class="font-mono text-secondary font-semibold flex items-center gap-1" id="inspectorTTL">
+<span class="material-symbols-outlined text-[14px]">timelapse</span>
+<span>07:44:12 Remaining</span>
+</span>
+</div>
+<div class="flex flex-col gap-1.5 py-1.5 px-2 rounded bg-surface-container-low/50">
+<span class="text-outline font-medium">Active Scope Bindings:</span>
+<div class="flex flex-wrap gap-1 mt-1">
+<span class="bg-primary/10 text-primary px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold">eng:lab-access:write</span>
+<span class="bg-secondary/10 text-secondary px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold">audit:records:read</span>
+<span class="bg-surface-container text-on-surface-variant px-2 py-0.5 rounded font-label-sm text-label-sm">faculty:board:vote</span>
+</div>
+</div>
+</div>
+<!-- Specimen Detail Action Buttons -->
+<div class="flex flex-col gap-2 pt-2">
+<button class="w-full h-10 rounded-lg bg-gradient-to-r from-primary to-secondary text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 shadow-sm hover:shadow transition-all" id="btnInspectToken">
+<span class="material-symbols-outlined text-[16px]">key_vertical</span>
+<span>Inspect Attestation Token (DEMO)</span>
+</button>
+<button class="w-full h-9 rounded-lg bg-surface-container hover:bg-error-container text-on-surface-variant hover:text-on-error-container font-label-md text-label-md font-medium flex items-center justify-center gap-1.5 transition-colors" id="btnRevokeToken">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+<span>Revoke Ephemeral Token (DEMO)</span>
+</button>
+</div>
+<!-- Micro Banner in Inspector -->
+<div class="text-center font-label-sm text-label-sm text-outline pt-1">
+            SPECIMEN ID: <span class="font-mono text-on-surface">SYNTH-SPECIMEN-0922</span> (READ-ONLY)
+          </div>
+</div>
+</div>
+</div>
+<!-- Prominent Visible Footer Notice Indicating Synthetic Profiles Isolated from Production IdP -->
+<div class="mt-space-lg p-space-md rounded-xl bg-surface-container-low/60 backdrop-blur-md flex flex-col md:flex-row items-center justify-between gap-space-sm text-outline font-body-sm text-body-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">verified</span>
+<span class="font-medium text-on-surface">DEMO VALUES ONLY</span>
+<span class="text-outline">•</span>
+<span>Synthetic platform identity profiles registry. No production Azure Entra, Keycloak, Okta, or collegiate LDAP directories are affected.</span>
+</div>
+<div class="flex items-center gap-space-md shrink-0 font-label-sm text-label-sm">
+<span class="font-mono text-outline">ENCLAVE-ID: DEMO-ENV-CORVALLIS-01</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-bold text-on-surface">AIR-GAPPED SYNTHETIC IDP</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Inline JavaScript for Table Interaction & Specimen Inspector Sync -->
+<script>
+  (function initIdentityProfilesWorkspace() {
+    const tableRows = document.querySelectorAll('.profile-row');
+    const inspectorAvatar = document.getElementById('inspectorAvatar');
+    const inspectorName = document.getElementById('inspectorName');
+    const inspectorRole = document.getElementById('inspectorRole');
+    const inspectorUPN = document.getElementById('inspectorUPN');
+    const inspectorEnclave = document.getElementById('inspectorEnclave');
+    const inspectorHWID = document.getElementById('inspectorHWID');
+    const inspectorBinding = document.getElementById('inspectorBinding');
+    const inspectorTTL = document.getElementById('inspectorTTL');
+    const inspectorStatusText = document.getElementById('inspectorStatusText');
+    const inspectorStatusBadge = document.getElementById('inspectorStatusBadge');
+
+    const searchInput = document.getElementById('profileSearchInput');
+    const personaFilter = document.getElementById('personaFilter');
+    const enclaveFilter = document.getElementById('enclaveFilter');
+    const statusFilter = document.getElementById('statusFilter');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+    // Row selection and inspector updater
+    tableRows.forEach(row => {
+      row.addEventListener('click', function() {
+        // Toggle active row highlight
+        tableRows.forEach(r => {
+          r.classList.remove('bg-primary-fixed/20');
+        });
+        this.classList.add('bg-primary-fixed/20');
+
+        // Extract metadata
+        const name = this.getAttribute('data-name') || '';
+        const role = this.getAttribute('data-role') || '';
+        const upn = this.getAttribute('data-upn') || '';
+        const enclave = this.getAttribute('data-enclave') || '';
+        const binding = this.getAttribute('data-binding') || '';
+        const hwid = this.getAttribute('data-hwid') || '';
+        const ttl = this.getAttribute('data-ttl') || '';
+        const status = this.getAttribute('data-status') || '';
+
+        // Compute initials
+        let initials = 'ID';
+        if (name.includes('Daemon')) {
+          initials = 'DM';
+        } else {
+          const parts = name.replace('Dr. ', '').split(' ');
+          if (parts.length >= 2) {
+            initials = parts[0][0] + parts[1][0];
+          } else if (parts.length === 1) {
+            initials = parts[0].substring(0, 2).toUpperCase();
+          }
+        }
+
+        // Apply to Inspector Card
+        if (inspectorAvatar) inspectorAvatar.textContent = initials;
+        if (inspectorName) inspectorName.textContent = name;
+        if (inspectorRole) inspectorRole.textContent = role;
+        if (inspectorUPN) inspectorUPN.textContent = upn;
+        if (inspectorEnclave) inspectorEnclave.textContent = enclave;
+        if (inspectorHWID) inspectorHWID.textContent = hwid;
+        if (inspectorBinding) inspectorBinding.textContent = binding;
+        if (inspectorTTL) {
+          inspectorTTL.innerHTML = '<span class="material-symbols-outlined text-[14px]">timelapse</span><span>' + ttl + '</span>';
+        }
+        if (inspectorStatusText) inspectorStatusText.textContent = status;
+
+        if (inspectorStatusBadge) {
+          if (status.includes('Suspended')) {
+            inspectorStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-bold shadow-xs';
+          } else if (status.includes('Pending')) {
+            inspectorStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold shadow-xs';
+          } else {
+            inspectorStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-lowest text-secondary font-label-sm text-label-sm font-bold shadow-xs';
+          }
+        }
+      });
+    });
+
+    // Client-side quick filter simulation
+    function applyFilters() {
+      const q = (searchInput?.value || '').toLowerCase().trim();
+      const pVal = personaFilter?.value || 'all';
+      const eVal = enclaveFilter?.value || 'all';
+      const sVal = statusFilter?.value || 'all';
+
+      tableRows.forEach(row => {
+        const name = (row.getAttribute('data-name') || '').toLowerCase();
+        const upn = (row.getAttribute('data-upn') || '').toLowerCase();
+        const role = (row.getAttribute('data-role') || '').toLowerCase();
+        const enclave = (row.getAttribute('data-enclave') || '').toLowerCase();
+        const status = (row.getAttribute('data-status') || '').toLowerCase();
+
+        let matchesSearch = !q || name.includes(q) || upn.includes(q) || enclave.includes(q) || role.includes(q);
+        
+        let matchesPersona = true;
+        if (pVal === 'faculty') matchesPersona = role.includes('faculty');
+        if (pVal === 'student') matchesPersona = role.includes('student');
+        if (pVal === 'deanery') matchesPersona = role.includes('dean');
+        if (pVal === 'daemon') matchesPersona = role.includes('daemon');
+
+        let matchesEnclave = true;
+        if (eVal === 'corvallis') matchesEnclave = enclave.includes('corvallis');
+        if (eVal === 'eugene') matchesEnclave = enclave.includes('eugene');
+        if (eVal === 'portland') matchesEnclave = enclave.includes('portland');
+        if (eVal === 'rob') matchesEnclave = enclave.includes('rob');
+        if (eVal === 'cs') matchesEnclave = enclave.includes('cs');
+
+        let matchesStatus = true;
+        if (sVal === 'verified') matchesStatus = status.includes('verified');
+        if (sVal === 'pending') matchesStatus = status.includes('pending');
+        if (sVal === 'suspended') matchesStatus = status.includes('suspended');
+
+        if (matchesSearch && matchesPersona && matchesEnclave && matchesStatus) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (personaFilter) personaFilter.addEventListener('change', applyFilters);
+    if (enclaveFilter) enclaveFilter.addEventListener('change', applyFilters);
+    if (statusFilter) statusFilter.addEventListener('change', applyFilters);
+
+    if (resetFiltersBtn) {
+      resetFiltersBtn.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        if (personaFilter) personaFilter.value = 'all';
+        if (enclaveFilter) enclaveFilter.value = 'all';
+        if (statusFilter) statusFilter.value = 'all';
+        applyFilters();
+      });
+    }
+
+    // Demo notification micro-actions
+    const btnSyncMock = document.getElementById('btnSyncMock');
+    if (btnSyncMock) {
+      btnSyncMock.addEventListener('click', () => {
+        btnSyncMock.classList.add('opacity-60');
+        btnSyncMock.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">refresh</span><span>Syncing (DEMO)...</span>';
+        setTimeout(() => {
+          btnSyncMock.classList.remove('opacity-60');
+          btnSyncMock.innerHTML = '<span class="material-symbols-outlined text-[16px] text-secondary">check</span><span>Synced (DEMO)</span>';
+          setTimeout(() => {
+            btnSyncMock.innerHTML = '<span class="material-symbols-outlined text-[16px] text-primary">sync</span><span>Sync Profiles (DEMO)</span>';
+          }, 1800);
+        }, 800);
+      });
+    }
+
+    const btnInspectToken = document.getElementById('btnInspectToken');
+    if (btnInspectToken) {
+      btnInspectToken.addEventListener('click', () => {
+        alert('[DEMO ONLY] Attestation Token Specimen:\n\nAlgorithm: ES256 / WebAuthn Level-2\nAuthenticator: YubiKey 5C NFC\nAttestation GUID: 0988-VANC-FABRIC-REV0\nHash: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\n(Synthetic Specimen - No Production Directory Modified)');
+      });
+    }
+
+    const btnRevokeToken = document.getElementById('btnRevokeToken');
+    if (btnRevokeToken) {
+      btnRevokeToken.addEventListener('click', () => {
+        alert('[DEMO ONLY] Ephemeral Attestation Session Revocation:\n\nMock token successfully purged from the synthetic fabric cache. Session expired.');
+      });
+    }
+  })();
+</script></main></div></body></html>

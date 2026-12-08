@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Outfit:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface":"#faf8ff","background":"#faf8ff","surface-container-low":"#f2f3ff","on-surface":"#131b2e","error-container":"#ffdad6","secondary-fixed":"#eaddff","tertiary-fixed-dim":"#ffb0cd","on-surface-variant":"#434655","on-primary-fixed":"#00174b","outline-variant":"#c3c6d7","on-tertiary":"#ffffff","primary":"#004ac6","inverse-surface":"#283044","secondary-container":"#8a4cfc","surface-container":"#eaedff","primary-fixed-dim":"#b4c5ff","on-error-container":"#93000a","surface-container-highest":"#dae2fd","on-tertiary-container":"#ffecf0","on-secondary-fixed":"#25005a","surface-container-high":"#e2e7ff","tertiary":"#a60063","surface-variant":"#dae2fd","on-error":"#ffffff","primary-container":"#2563eb","tertiary-fixed":"#ffd9e4","on-secondary-fixed-variant":"#5a00c6","on-secondary":"#ffffff","surface-dim":"#d2d9f4","on-primary-container":"#eeefff","secondary":"#712ae2","on-secondary-container":"#fffbff","tertiary-container":"#c8297d","on-tertiary-fixed":"#3e0022","surface-container-lowest":"#ffffff","outline":"#737686","on-primary":"#ffffff","on-background":"#131b2e","surface-tint":"#0053db","inverse-on-surface":"#eef0ff","surface-bright":"#faf8ff","on-tertiary-fixed-variant":"#8c0053","secondary-fixed-dim":"#d2bbff","error":"#ba1a1a","inverse-primary":"#b4c5ff","primary-fixed":"#dbe1ff","on-primary-fixed-variant":"#003ea8"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-2xl":"4rem","space-md":"1rem","space-3xl":"6rem","space-xl":"2.5rem","space-lg":"1.5rem","space-sm":"0.5rem","space-xs":"0.25rem","margin":"3rem","gutter-mobile":"1rem","margin-mobile":"1.25rem","gutter":"1.5rem"},fontFamily:{"display-hero":["Outfit"],"body-sm":["Inter"],"body-lg":["Inter"],"display-hero-mobile":["Outfit"],"body-xl":["Inter"],"label-md":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"headline-sm":["Outfit"],"headline-xl":["Outfit"],"body-md":["Inter"],"headline-md":["Outfit"],"headline-xl-mobile":["Outfit"],"headline-lg":["Outfit"],"label-lg":["Plus Jakarta Sans"]},fontSize:{"display-hero":["4rem",{lineHeight:"4.5rem",letterSpacing:"-0.03em",fontWeight:"700"}],"body-sm":["0.875rem",{lineHeight:"1.375rem",fontWeight:"400"}],"body-lg":["1.125rem",{lineHeight:"1.75rem",letterSpacing:"-0.005em",fontWeight:"400"}],"display-hero-mobile":["2.5rem",{lineHeight:"3rem",letterSpacing:"-0.025em",fontWeight:"700"}],"body-xl":["1.25rem",{lineHeight:"1.875rem",letterSpacing:"-0.01em",fontWeight:"400"}],"label-md":["0.8125rem",{lineHeight:"1.125rem",letterSpacing:"0.02em",fontWeight:"600"}],"label-sm":["0.6875rem",{lineHeight:"1rem",letterSpacing:"0.05em",fontWeight:"700"}],"headline-sm":["1.25rem",{lineHeight:"1.75rem",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-xl":["3rem",{lineHeight:"3.5rem",letterSpacing:"-0.025em",fontWeight:"700"}],"body-md":["1rem",{lineHeight:"1.625rem",fontWeight:"400"}],"headline-md":["1.75rem",{lineHeight:"2.25rem",letterSpacing:"-0.015em",fontWeight:"600"}],"headline-xl-mobile":["2rem",{lineHeight:"2.5rem",letterSpacing:"-0.02em",fontWeight:"700"}],"headline-lg":["2.25rem",{lineHeight:"2.75rem",letterSpacing:"-0.02em",fontWeight:"600"}],"label-lg":["0.9375rem",{lineHeight:"1.25rem",letterSpacing:"0.01em",fontWeight:"600"}]}}}}</script></head><body class="bg-surface text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest/85 backdrop-blur-2xl z-50 flex flex-col justify-between shadow-[0_10px_35px_-10px_rgba(37,99,235,0.08)] overflow-y-auto"><div class="flex flex-col"><div class="px-6 pt-6 pb-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary via-secondary to-tertiary-container flex items-center justify-center shadow-[0_4px_16px_rgba(37,99,235,0.25)]"><span class="material-symbols-outlined text-on-primary text-[22px]">token</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-none">CampXSync</span><span class="font-label-sm text-label-sm text-secondary tracking-wider uppercase mt-1">College Admin (R04)</span></div></div><div class="mt-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low"><span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span><span class="font-label-sm text-label-sm text-primary tracking-wide">#ENG-CORVALLIS (DEMO)</span></div></div><nav class="flex flex-col gap-1 px-4 mt-2" data-active-classes="bg-primary-container text-on-primary-container font-label-md rounded-xl shadow-[0_4px_14px_rgba(37,99,235,0.25)]"><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="dashboard" href="#">Dashboard</a><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="admissions" href="#">Admissions</a><div class="ml-4 pl-3 py-1 flex flex-col gap-1"><a class="flex items-center px-3 py-1.5 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="admissions-overview-pipelines" href="#">Overview &amp; Pipelines</a><a aria-current="page" class="flex items-center px-3 py-1.5 transition-all duration-200 bg-primary-container text-on-primary-container font-label-md rounded-xl shadow-[0_4px_14px_rgba(37,99,235,0.25)]" data-path="admissions-intakes-cohorts" href="#">Intakes &amp; Cohorts</a><a class="flex items-center px-3 py-1.5 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="admissions-offers-matriculation" href="#">Offers &amp; Matriculation</a><a class="flex items-center px-3 py-1.5 rounded-lg text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="admissions-dean-approvals" href="#">Dean Approvals</a></div><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="enrollment" href="#">Enrollment</a><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="lifecycle-petitions" href="#">Lifecycle &amp; Petitions</a><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="documents-audits" href="#">Documents &amp; Audits</a><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="faculty-rosters" href="#">Faculty &amp; Rosters</a><a class="flex items-center px-3.5 py-2.5 rounded-xl text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="settings" href="#">Settings</a></nav></div><div class="p-4 mx-4 mb-4 rounded-xl bg-surface-container-low flex flex-col gap-1.5"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Enclave Connection</span><span class="w-2 h-2 rounded-full bg-secondary-container"></span></div><div class="font-label-md text-label-md text-on-surface font-semibold">#ENG-CORVALLIS</div><div class="font-body-sm text-body-sm text-on-surface-variant">Role: R04 College Admin (DEMO)</div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 flex items-center justify-between px-8 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-4"><div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant"><span class="hover:text-primary transition-colors cursor-pointer">College Portal</span><span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span><span class="hover:text-primary transition-colors cursor-pointer">Enclave #ENG-CORVALLIS</span><span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span><span class="text-on-surface font-semibold">Admissions</span></div><div class="hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high"><span class="material-symbols-outlined text-[14px] text-tertiary">visibility</span><span class="font-label-sm text-label-sm text-tertiary tracking-wider uppercase font-semibold">DEMO ENVIRONMENT (READ-ONLY)</span></div></div><div class="flex items-center gap-5"><button class="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span></button><button class="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">help_outline</span></button><div class="h-6 w-px bg-surface-container-highest"></div><div class="flex items-center gap-3"><div class="flex flex-col text-right hidden sm:flex"><span class="font-label-md text-label-md text-on-surface font-semibold leading-tight">Dean Eleanor Vance (DEMO)</span><span class="font-body-sm text-body-sm text-on-surface-variant leading-none">College Admin (R04)</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="relative pt-16 w-full min-h-screen bg-surface px-8 py-8"><div class="flex flex-col w-full relative">
+<!-- Ambient Luminous Background Gradients -->
+<div class="absolute -top-16 -left-20 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute top-40 right-10 w-[28rem] h-[28rem] bg-secondary-container/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute bottom-10 left-1/3 w-80 h-80 bg-tertiary-container/5 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<!-- Global Demo Notice Banner -->
+<div class="w-full mb-6 px-4 py-2.5 rounded-xl bg-surface-container-high/70 backdrop-blur-md flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-2.5">
+<span class="flex h-2.5 w-2.5 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-secondary-container"></span>
+</span>
+<span class="font-label-sm text-label-sm text-secondary tracking-widest uppercase font-bold">
+        DEMO ENVIRONMENT • ENCLAVE #ENG-CORVALLIS (DEMO ONLY)
+      </span>
+<span class="text-outline-variant text-[12px]">•</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+        Synthetic preview mode with DEMO values. Live campus writeback disabled.
+      </span>
+</div>
+<div class="px-2.5 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm">
+      STRICT READ/DEMO ACCESS
+    </div>
+</div>
+<!-- Sub-navigation Tabs -->
+<div class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm mb-8 overflow-x-auto">
+<a class="px-4 py-2 rounded-xl font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-all duration-200 whitespace-nowrap" href="#">
+      Overview &amp; Pipelines (DEMO)
+    </a>
+<a class="px-4 py-2 rounded-xl font-label-md text-label-md bg-gradient-to-r from-primary-container via-secondary to-secondary-container text-on-primary shadow-md shadow-primary/20 transition-all duration-200 whitespace-nowrap flex items-center gap-1.5" href="#">
+<span>Intakes &amp; Cohorts (DEMO)</span>
+<span class="w-1.5 h-1.5 rounded-full bg-surface-bright animate-pulse"></span>
+</a>
+<a class="px-4 py-2 rounded-xl font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-all duration-200 whitespace-nowrap" href="#">
+      Offers &amp; Matriculation (DEMO)
+    </a>
+<a class="px-4 py-2 rounded-xl font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-all duration-200 whitespace-nowrap" href="#">
+      Dean Approvals Queue (DEMO)
+    </a>
+<a class="px-4 py-2 rounded-xl font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-all duration-200 whitespace-nowrap" href="#">
+      Historical Archives (DEMO)
+    </a>
+</div>
+<!-- Page Header & Action Bar -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm uppercase tracking-wider font-bold">
+          ENCLAVE #ENG-CORVALLIS (DEMO)
+        </span>
+<span class="px-2 py-0.5 rounded-md bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm">
+          DEMO VALUES ONLY
+        </span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight leading-none">
+        Intakes
+      </h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+        Collegiate applicant intake windows, program cohort allocations, and active admission cycle schedules (DEMO ONLY).
+      </p>
+</div>
+<!-- Actions -->
+<div class="flex items-center gap-3 shrink-0">
+<button class="px-4 py-2.5 rounded-xl bg-surface-container-lowest/90 backdrop-blur-md text-on-surface hover:bg-surface-container-high font-label-md text-label-md shadow-sm transition-all duration-200 flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">tune</span>
+<span>Batch Edit Intakes (DEMO)</span>
+</button>
+<button class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary-container via-secondary to-tertiary-container text-on-primary font-label-lg text-label-lg shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-secondary/35 hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span>Create New Intake (DEMO)</span>
+</button>
+</div>
+</div>
+<!-- Main Intakes Card -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-2xl rounded-2xl shadow-xl shadow-primary/5 p-6 mb-10">
+<!-- Table Controls / Filters Bar -->
+<div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-6">
+<div class="flex flex-wrap items-center gap-3 flex-1">
+<!-- Search -->
+<div class="relative min-w-[260px] flex-1 max-w-md">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full pl-10 pr-4 py-2 rounded-xl bg-surface-container-low/70 text-on-surface placeholder:text-outline text-body-sm font-body-sm focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_3px_rgba(37,99,235,0.15)] transition-all duration-200" placeholder="Search intake or program (DEMO)..." type="text"/>
+</div>
+<!-- Filter 1: Program -->
+<div class="relative">
+<select class="appearance-none pl-3.5 pr-8 py-2 rounded-xl bg-surface-container-low/70 text-on-surface font-label-md text-label-md focus:outline-none focus:bg-surface-container-lowest cursor-pointer">
+<option>All Engineering Programs (DEMO)</option>
+<option>Robotics &amp; Autonomous Systems (DEMO)</option>
+<option>Computer Science &amp; Systems (DEMO)</option>
+<option>Neural Engineering (DEMO)</option>
+<option>Ph.D. Distributed Control (DEMO)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-outline text-[16px] pointer-events-none">expand_more</span>
+</div>
+<!-- Filter 2: Status -->
+<div class="relative">
+<select class="appearance-none pl-3.5 pr-8 py-2 rounded-xl bg-surface-container-low/70 text-on-surface font-label-md text-label-md focus:outline-none focus:bg-surface-container-lowest cursor-pointer">
+<option>All Intakes (DEMO)</option>
+<option>Active / Open (DEMO)</option>
+<option>Scheduled (DEMO)</option>
+<option>Closed / Under Review (DEMO)</option>
+<option>Drafting (DEMO)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-outline text-[16px] pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- DEMO Pill -->
+<div class="flex items-center gap-2 self-end md:self-center shrink-0">
+<span class="px-3 py-1 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed font-label-sm text-label-sm font-semibold tracking-wide">
+          DEMO DATASET ACTIVE (6 RECORDS)
+        </span>
+</div>
+</div>
+<!-- Table Container -->
+<div class="overflow-x-auto -mx-6 px-6">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low/50">
+<th class="py-3 px-4 rounded-l-xl font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Program / Department (DEMO)</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Intake Term / Cycle (DEMO)</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Application Window (DEMO)</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider text-center">Seat Target / Quota (DEMO)</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider text-center">Status (DEMO)</th>
+<th class="py-3 px-4 rounded-r-xl font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider text-right">Actions (DEMO)</th>
+</tr>
+</thead>
+<tbody class="divide-y-0">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-4 px-4 align-middle">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold group-hover:text-primary transition-colors">
+                  B.S. Robotics &amp; Autonomous Systems (DEMO)
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+                  Dept of Mechanical &amp; Autonomy Engineering
+                </span>
+</div>
+</td>
+<td class="py-4 px-4 align-middle">
+<span class="font-label-md text-label-md text-on-surface font-medium">Fall 2025 - Term A (DEMO)</span>
+</td>
+<td class="py-4 px-4 align-middle">
+<div class="flex items-center gap-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">calendar_today</span>
+<span>Aug 15, 2024 – Jan 15, 2025 (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-4 align-middle text-center">
+<span class="font-label-md text-label-md px-3 py-1 rounded-full bg-surface-container-high text-on-surface font-semibold inline-block">
+                110 Seats (DEMO)
+              </span>
+</td>
+<td class="py-4 px-4 align-middle text-center">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest text-primary font-label-sm text-label-sm font-semibold shadow-sm">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+                Active / Open (DEMO)
+              </span>
+</td>
+<td class="py-4 px-4 align-middle text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors" type="button">
+                  View Details (DEMO)
+                </button>
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all shadow-sm" type="button">
+                  Edit Intake (DEMO)
+                </button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-4 px-4 align-middle">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold group-hover:text-primary transition-colors">
+                  B.S. Computer Science &amp; Systems (DEMO)
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+                  School of Electrical Engineering &amp; CS
+                </span>
+</div>
+</td>
+<td class="py-4 px-4 align-middle">
+<span class="font-label-md text-label-md text-on-surface font-medium">Fall 2025 - Term A (DEMO)</span>
+</td>
+<td class="py-4 px-4 align-middle">
+<div class="flex items-center gap-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">calendar_today</span>
+<span>Aug 15, 2024 – Jan 15, 2025 (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-4 align-middle text-center">
+<span class="font-label-md text-label-md px-3 py-1 rounded-full bg-surface-container-high text-on-surface font-semibold inline-block">
+                160 Seats (DEMO)
+              </span>
+</td>
+<td class="py-4 px-4 align-middle text-center">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest text-primary font-label-sm text-label-sm font-semibold shadow-sm">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+                Active / Open (DEMO)
+              </span>
+</td>
+<td class="py-4 px-4 align-middle text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors" type="button">
+                  View Details (DEMO)
+                </button>
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all shadow-sm" type="button">
+                  Edit Intake (DEMO)
+                </button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-4 px-4 align-middle">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold group-hover:text-primary transition-colors">
+                  B.S. Neural Engineering (DEMO)
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+                  Bioengineering &amp; Synthetic Systems Division
+                </span>
+</div>
+</td>
+<td class="py-4 px-4 align-middle">
+<span class="font-label-md text-label-md text-on-surface font-medium">Fall 2025 - Term A (DEMO)</span>
+</td>
+<td class="py-4 px-4 align-middle">
+<div class="flex items-center gap-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">calendar_today</span>
+<span>Sep 01, 2024 – Feb 01, 2025 (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-4 align-middle text-center">
+<span class="font-label-md text-label-md px-3 py-1 rounded-full bg-surface-container-high text-on-surface font-semibold inline-block">
+                60 Seats (DEMO)
+              </span>
+</td>
+<td class="py-4 px-4 align-middle text-center">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest text-primary font-label-sm text-label-sm font-semibold shadow-sm">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+                Active / Open (DEMO)
+              </span>
+</td>
+<td class="py-4 px-4 align-middle text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors" type="button">
+                  View Details (DEMO)
+                </button>
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all shadow-sm" type="button">
+                  Edit Intake (DEMO)
+                </button>
+</div>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-4 px-4 align-middle">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold group-hover:text-primary transition-colors">
+                  M.S. Autonomous Systems (Direct Track) (DEMO)
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+                  Graduate Engineering Studies
+                </span>
+</div>
+</td>
+<td class="py-4 px-4 align-middle">
+<span class="font-label-md text-label-md text-on-surface font-medium">Spring 2026 (DEMO)</span>
+</td>
+<td class="py-4 px-4 align-middle">
+<div class="flex items-center gap-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-secondary">calendar_today</span>
+<span>Nov 01, 2024 – Apr 15, 2025 (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-4 align-middle text-center">
+<span class="font-label-md text-label-md px-3 py-1 rounded-full bg-surface-container-high text-on-surface font-semibold inline-block">
+                35 Seats (DEMO)
+              </span>
+</td>
+<td class="py-4 px-4 align-middle text-center">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed/50 text-secondary font-label-sm text-label-sm font-semibold shadow-sm">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+                Scheduled (DEMO)
+              </span>
+</td>
+<td class="py-4 px-4 align-middle text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors" type="button">
+                  View Details (DEMO)
+                </button>
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all shadow-sm" type="button">
+                  Edit Intake (DEMO)
+                </button>
+</div>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-4 px-4 align-middle">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold group-hover:text-primary transition-colors">
+                  Ph.D. Distributed Robotics &amp; Control (DEMO)
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+                  Doctoral Program Advisory Committee
+                </span>
+</div>
+</td>
+<td class="py-4 px-4 align-middle">
+<span class="font-label-md text-label-md text-on-surface font-medium">Fall 2025 (DEMO)</span>
+</td>
+<td class="py-4 px-4 align-middle">
+<div class="flex items-center gap-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-tertiary">calendar_today</span>
+<span>Aug 01, 2024 – Dec 15, 2024 (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-4 align-middle text-center">
+<span class="font-label-md text-label-md px-3 py-1 rounded-full bg-surface-container-high text-on-surface font-semibold inline-block">
+                15 Seats (DEMO)
+              </span>
+</td>
+<td class="py-4 px-4 align-middle text-center">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tertiary-fixed text-tertiary font-label-sm text-label-sm font-semibold shadow-sm">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+                Closed / Under Review (DEMO)
+              </span>
+</td>
+<td class="py-4 px-4 align-middle text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors" type="button">
+                  View Details (DEMO)
+                </button>
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all shadow-sm" type="button">
+                  Edit Intake (DEMO)
+                </button>
+</div>
+</td>
+</tr>
+<!-- Row 6 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-4 px-4 align-middle">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold group-hover:text-primary transition-colors">
+                  Certificate in Autonomous Field Robotics (DEMO)
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+                  Continuing Professional Engineering
+                </span>
+</div>
+</td>
+<td class="py-4 px-4 align-middle">
+<span class="font-label-md text-label-md text-on-surface font-medium">Summer 2025 (DEMO)</span>
+</td>
+<td class="py-4 px-4 align-middle">
+<div class="flex items-center gap-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-outline">calendar_today</span>
+<span>Jan 10, 2025 – May 01, 2025 (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-4 align-middle text-center">
+<span class="font-label-md text-label-md px-3 py-1 rounded-full bg-surface-container-high text-on-surface font-semibold inline-block">
+                40 Seats (DEMO)
+              </span>
+</td>
+<td class="py-4 px-4 align-middle text-center">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold shadow-sm">
+<span class="w-2 h-2 rounded-full bg-outline"></span>
+                Drafting (DEMO)
+              </span>
+</td>
+<td class="py-4 px-4 align-middle text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors" type="button">
+                  View Details (DEMO)
+                </button>
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all shadow-sm" type="button">
+                  Edit Intake (DEMO)
+                </button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Pagination / Summary Note -->
+<div class="mt-6 pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-on-surface-variant font-body-sm text-body-sm">
+<div>Showing 1 to 6 of 6 Intake records (DEMO dataset only)</div>
+<div class="flex items-center gap-1.5">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low text-outline cursor-not-allowed font-label-sm text-label-sm" disabled="" type="button">Previous (DEMO)</button>
+<span class="px-3 py-1 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm font-bold">1</span>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low text-outline cursor-not-allowed font-label-sm text-label-sm" disabled="" type="button">Next (DEMO)</button>
+</div>
+</div>
+</div>
+<!-- Secondary Inline Intake Quick-Edit Panel Specimen Preview (DEMO ONLY) -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-2xl rounded-2xl shadow-xl shadow-secondary/5 p-6 mb-8">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-6">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-secondary to-primary-container flex items-center justify-center text-on-primary shadow-md shadow-secondary/20">
+<span class="material-symbols-outlined text-[20px]">edit_calendar</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+              Selected Intake Specimen (DEMO ONLY)
+            </h2>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold uppercase tracking-wider">
+              EDIT SPECIMEN
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Interactive mockup for editing program dates, cohort capacities, and admission lifecycle status.
+          </p>
+</div>
+</div>
+<div class="mt-2 sm:mt-0 font-label-sm text-label-sm text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">info</span>
+<span>CHANGES ARE SIMULATED (DEMO)</span>
+</div>
+</div>
+<!-- Edit Form Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-6">
+<!-- Field 1: Program -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Program Name (DEMO)</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_3px_rgba(113,42,226,0.15)]" type="text" value="B.S. Robotics &amp; Autonomous Systems (DEMO)"/>
+</div>
+<!-- Field 2: Intake Term -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Intake Cycle / Term (DEMO)</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_3px_rgba(113,42,226,0.15)]" type="text" value="Fall 2025 - Term A (DEMO)"/>
+</div>
+<!-- Field 3: Seat Allocation -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Seat Allocation Quota (DEMO)</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_3px_rgba(113,42,226,0.15)]" type="number" value="110"/>
+</div>
+<!-- Field 4: Opening Date -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Opening Date (DEMO)</label>
+<div class="relative">
+<input class="w-full pl-3.5 pr-9 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_3px_rgba(113,42,226,0.15)]" type="text" value="Aug 15, 2024 (DEMO)"/>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">event</span>
+</div>
+</div>
+<!-- Field 5: Deadline Date -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Deadline / Close Date (DEMO)</label>
+<div class="relative">
+<input class="w-full pl-3.5 pr-9 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_3px_rgba(113,42,226,0.15)]" type="text" value="Jan 15, 2025 (DEMO)"/>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">event</span>
+</div>
+</div>
+<!-- Field 6: Status -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Intake Status (DEMO)</label>
+<div class="relative">
+<select class="w-full appearance-none px-3.5 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-label-md text-label-md focus:outline-none focus:bg-surface-container-lowest cursor-pointer">
+<option selected="">Active / Open (DEMO)</option>
+<option>Scheduled (DEMO)</option>
+<option>Closed / Under Review (DEMO)</option>
+<option>Drafting (DEMO)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline text-[18px] pointer-events-none">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Edit Panel Footer Buttons -->
+<div class="flex items-center justify-end gap-3 pt-3">
+<button class="px-4 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant font-label-md text-label-md transition-colors" type="button">
+        Cancel (DEMO)
+      </button>
+<button class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary-container to-secondary text-on-primary font-label-md text-label-md shadow-md shadow-primary/20 hover:shadow-lg transition-all" type="button">
+        Save Changes (DEMO)
+      </button>
+</div>
+</div>
+</div></main></div></body></html>

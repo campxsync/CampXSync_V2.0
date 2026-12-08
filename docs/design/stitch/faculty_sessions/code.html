@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><title>FACULTY - Dashboard</title><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Outfit:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "tertiary": "#a60063",
+          "on-secondary-container": "#fffbff",
+          "surface-variant": "#dae2fd",
+          "secondary": "#712ae2",
+          "tertiary-fixed": "#ffd9e4",
+          "on-tertiary-container": "#ffecf0",
+          "on-surface-variant": "#434655",
+          "on-primary-fixed-variant": "#003ea8",
+          "inverse-primary": "#b4c5ff",
+          "on-secondary": "#ffffff",
+          "on-error": "#ffffff",
+          "surface-dim": "#d2d9f4",
+          "error": "#ba1a1a",
+          "background": "#faf8ff",
+          "on-primary-container": "#eeefff",
+          "surface-container": "#eaedff",
+          "outline-variant": "#c3c6d7",
+          "surface-bright": "#faf8ff",
+          "on-surface": "#131b2e",
+          "tertiary-container": "#c8297d",
+          "primary": "#004ac6",
+          "on-primary-fixed": "#00174b",
+          "surface-container-lowest": "#ffffff",
+          "primary-container": "#2563eb",
+          "on-tertiary": "#ffffff",
+          "outline": "#737686",
+          "inverse-on-surface": "#eef0ff",
+          "inverse-surface": "#283044",
+          "error-container": "#ffdad6",
+          "surface-tint": "#0053db",
+          "primary-fixed": "#dbe1ff",
+          "on-error-container": "#93000a",
+          "surface-container-highest": "#dae2fd",
+          "on-primary": "#ffffff",
+          "surface": "#faf8ff",
+          "surface-container-high": "#e2e7ff",
+          "on-tertiary-fixed-variant": "#8c0053",
+          "secondary-container": "#8a4cfc",
+          "primary-fixed-dim": "#b4c5ff",
+          "on-secondary-fixed": "#25005a",
+          "on-tertiary-fixed": "#3e0022",
+          "surface-container-low": "#f2f3ff",
+          "on-background": "#131b2e",
+          "on-secondary-fixed-variant": "#5a00c6",
+          "tertiary-fixed-dim": "#ffb0cd",
+          "secondary-fixed-dim": "#d2bbff",
+          "secondary-fixed": "#eaddff"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "gutter": "1.5rem",
+          "margin-mobile": "1.25rem",
+          "space-md": "1rem",
+          "space-3xl": "6rem",
+          "space-xs": "0.25rem",
+          "margin": "3rem",
+          "space-sm": "0.5rem",
+          "space-lg": "1.5rem",
+          "space-xl": "2.5rem",
+          "space-2xl": "4rem",
+          "gutter-mobile": "1rem"
+        },
+        "fontFamily": {
+          "body-sm": [
+            "Inter"
+          ],
+          "headline-sm": [
+            "Outfit"
+          ],
+          "label-md": [
+            "Plus Jakarta Sans"
+          ],
+          "label-sm": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-xl": [
+            "Outfit"
+          ],
+          "headline-lg": [
+            "Outfit"
+          ],
+          "headline-md": [
+            "Outfit"
+          ],
+          "display-hero": [
+            "Outfit"
+          ],
+          "body-md": [
+            "Inter"
+          ],
+          "body-lg": [
+            "Inter"
+          ],
+          "display-hero-mobile": [
+            "Outfit"
+          ],
+          "body-xl": [
+            "Inter"
+          ],
+          "label-lg": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-xl-mobile": [
+            "Outfit"
+          ]
+        },
+        "fontSize": {
+          "body-sm": [
+            "0.875rem",
+            {
+              "lineHeight": "1.375rem",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-sm": [
+            "1.25rem",
+            {
+              "lineHeight": "1.75rem",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "600"
+            }
+          ],
+          "label-md": [
+            "0.8125rem",
+            {
+              "lineHeight": "1.125rem",
+              "letterSpacing": "0.02em",
+              "fontWeight": "600"
+            }
+          ],
+          "label-sm": [
+            "0.6875rem",
+            {
+              "lineHeight": "1rem",
+              "letterSpacing": "0.05em",
+              "fontWeight": "700"
+            }
+          ],
+          "headline-xl": [
+            "3rem",
+            {
+              "lineHeight": "3.5rem",
+              "letterSpacing": "-0.025em",
+              "fontWeight": "700"
+            }
+          ],
+          "headline-lg": [
+            "2.25rem",
+            {
+              "lineHeight": "2.75rem",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-md": [
+            "1.75rem",
+            {
+              "lineHeight": "2.25rem",
+              "letterSpacing": "-0.015em",
+              "fontWeight": "600"
+            }
+          ],
+          "display-hero": [
+            "4rem",
+            {
+              "lineHeight": "4.5rem",
+              "letterSpacing": "-0.03em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-md": [
+            "1rem",
+            {
+              "lineHeight": "1.625rem",
+              "fontWeight": "400"
+            }
+          ],
+          "body-lg": [
+            "1.125rem",
+            {
+              "lineHeight": "1.75rem",
+              "letterSpacing": "-0.005em",
+              "fontWeight": "400"
+            }
+          ],
+          "display-hero-mobile": [
+            "2.5rem",
+            {
+              "lineHeight": "3rem",
+              "letterSpacing": "-0.025em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-xl": [
+            "1.25rem",
+            {
+              "lineHeight": "1.875rem",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "400"
+            }
+          ],
+          "label-lg": [
+            "0.9375rem",
+            {
+              "lineHeight": "1.25rem",
+              "letterSpacing": "0.01em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-xl-mobile": [
+            "2rem",
+            {
+              "lineHeight": "2.5rem",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ]
+        }
+      },
+    },
+  };</script></head><body class="bg-background font-body-md text-on-surface relative min-h-screen selection:bg-secondary-fixed selection:text-on-secondary-fixed"><div class="fixed inset-0 pointer-events-none overflow-hidden z-0"><div class="absolute -top-32 left-48 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px]"></div><div class="absolute top-1/3 -left-32 w-[420px] h-[420px] bg-secondary/10 rounded-full blur-[100px]"></div><div class="absolute bottom-10 right-20 w-[450px] h-[450px] bg-tertiary/10 rounded-full blur-[120px]"></div></div><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest/80 backdrop-blur-2xl z-50 flex flex-col justify-between shadow-[0_1px_12px_rgba(0,74,198,0.06)]"><div class="flex flex-col"><div class="h-24 px-6 flex flex-col justify-center"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[26px]">hub</span><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface">CampX<span class="text-primary">Sync</span></span></div><div class="mt-1 flex items-center"><span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed tracking-wider uppercase">Faculty Portal</span></div></div><div class="px-6 py-2"><div class="flex items-center justify-between px-3 py-2 rounded-xl bg-surface-container-low shadow-[0_2px_8px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-secondary text-[18px]">event_available</span><span class="font-label-md text-label-md text-on-surface">TERM 2025-A</span></div><div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container-lowest shadow-[0_0_8px_rgba(37,99,235,0.15)]"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span class="font-label-sm text-label-sm text-primary uppercase">Live</span></div></div></div><nav class="flex flex-col gap-1 px-4 mt-4" data-active-classes="bg-gradient-to-r from-primary via-secondary to-tertiary text-on-primary font-bold shadow-[0_8px_20px_-6px_rgba(113,42,226,0.45)]"><a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="home" href="#"><span class="material-symbols-outlined text-[20px]">home</span><span>Home</span></a><a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="attendance" href="#"><span class="material-symbols-outlined text-[20px]">how_to_reg</span><span>Attendance</span></a><a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="sessions" href="#"><span class="material-symbols-outlined text-[20px]">cast_for_education</span><span>Sessions</span></a><a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="timetable" href="#"><span class="material-symbols-outlined text-[20px]">calendar_month</span><span>Timetable</span></a><a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="advisees" href="#"><span class="material-symbols-outlined text-[20px]">groups</span><span>Advisees</span></a><a class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="roster" href="#"><span class="material-symbols-outlined text-[20px]">format_list_bulleted</span><span>Roster</span></a></nav></div><div class="p-4"><div class="p-3 rounded-xl bg-surface-container-low flex items-center gap-3 shadow-[0_2px_10px_rgba(0,0,0,0.03)]"><div class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-lg text-label-lg font-bold shadow-[0_0_12px_rgba(113,42,226,0.35)]">AT</div><div class="flex flex-col min-w-0"><div class="flex items-center gap-1.5"><span class="font-label-md text-label-md text-on-surface truncate">Dr. Aris Thorne</span></div><span class="font-label-sm text-label-sm text-on-surface-variant truncate">Faculty Advisor DEMO</span></div></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 z-40 flex flex-col bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]"><div class="h-6 bg-gradient-to-r from-primary via-secondary to-tertiary px-6 flex items-center justify-center"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-on-primary animate-ping"></span><span class="font-label-sm text-label-sm text-on-primary tracking-widest uppercase">Simulation Environment • Demo Only • Changes Are Transient</span></div></div><div class="h-16 px-gutter flex items-center justify-between gap-4"><div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant"><span class="hover:text-primary transition-colors cursor-pointer">Faculty Portal</span><span class="material-symbols-outlined text-[16px]">chevron_right</span><span class="text-on-surface font-semibold">Dashboard</span></div><div class="flex-1 max-w-lg mx-6"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant text-[20px] pointer-events-none">search</span><input class="w-full pl-10 pr-4 py-2 rounded-xl bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all" placeholder="Search advisees, sessions, courses..." type="text"/></div></div><div class="flex items-center gap-4"><button aria-label="Notifications" class="relative w-9 h-9 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-tertiary ring-2 ring-surface-container-lowest"></span></button><div class="flex items-center gap-3 pl-2 py-1 pr-3 rounded-full bg-surface-container-low"><div class="flex flex-col text-right"><span class="font-label-md text-label-md text-on-surface leading-tight">Dr. Aris Thorne (DEMO)</span><span class="font-label-sm text-label-sm text-primary leading-tight font-semibold">FAC-78102 DEMO</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="relative pt-[5.5rem] w-full px-gutter min-h-screen z-10"><div class="flex flex-col w-full pb-16">
+<!-- Top Ambient Glow Field (Contained) -->
+<div class="relative w-full">
+<div class="absolute -top-12 left-1/4 w-96 h-48 bg-primary/10 rounded-full blur-[100px] pointer-events-none"></div>
+<div class="absolute -top-10 right-1/3 w-80 h-44 bg-secondary/15 rounded-full blur-[90px] pointer-events-none"></div>
+<div class="absolute top-20 right-10 w-72 h-40 bg-tertiary/10 rounded-full blur-[90px] pointer-events-none"></div>
+<!-- Header Section -->
+<div class="relative flex flex-col gap-6 pt-4 pb-8">
+<!-- Breadcrumb / Term pill row -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<span class="px-3 py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm uppercase tracking-wider shadow-sm flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+            Academic Term: Fall 2024 – Spring 2028 (DEMO)
+          </span>
+<span class="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold uppercase tracking-wider">
+            DEMO VIEW
+          </span>
+</div>
+<!-- Metric micro-summary badge -->
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-container-lowest/80 backdrop-blur-md shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[18px]">verified</span>
+<span class="font-label-md text-label-md text-on-surface">Telemetry Status: Active Synchronized (DEMO)</span>
+</div>
+</div>
+<!-- Main Title Block & Action Controls -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+<div class="flex flex-col max-w-3xl">
+<div class="flex items-center gap-3">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Teaching Sessions</h1>
+<span class="px-2 py-0.5 rounded-md bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm uppercase tracking-wider font-bold">Term 2025-A</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">
+            Collegiate instructional sessions ledger &amp; attendance archive. Record, conduct, and review historical classroom telemetry for Term 2025-A.
+          </p>
+</div>
+<!-- Action Header Controls -->
+<div class="flex items-center gap-3 shrink-0">
+<!-- Secondary Action Button -->
+<button class="group relative px-4 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface font-label-lg text-label-lg shadow-sm hover:shadow-md hover:bg-surface-container-low transition-all duration-200 flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-secondary text-[20px] transition-transform group-hover:scale-110">checklist_rtl</span>
+<span>Mark Roster (DEMO)</span>
+</button>
+<!-- Primary Gradient Hero Action Button -->
+<button class="relative px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary via-secondary to-tertiary text-on-primary font-label-lg text-label-lg shadow-[0_8px_20px_-6px_rgba(113,42,226,0.45)] hover:shadow-[0_12px_28px_-4px_rgba(113,42,226,0.55)] hover:scale-[1.02] transition-all duration-200 flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-on-primary text-[20px]">sensors</span>
+<span>Conduct New Session (DEMO)</span>
+</button>
+</div>
+</div>
+<!-- Filtering Panel (Micro-Glass Surface) -->
+<div class="p-4 rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_4px_20px_-4px_rgba(0,74,198,0.06)] flex flex-wrap items-center justify-between gap-4 mt-2">
+<div class="flex flex-wrap items-center gap-3">
+<!-- Course Filter Select -->
+<div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-container-low text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">school</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Course:</span>
+<select class="bg-transparent font-label-md text-label-md text-on-surface focus:outline-none cursor-pointer pr-2">
+<option>All Courses (DEMO)</option>
+<option>ROB-402: Advanced Robotics (DEMO)</option>
+<option>CS-350: Distributed Systems (DEMO)</option>
+<option>MATH-310: Discrete Math (DEMO)</option>
+<option>ROB-499: Capstone Review (DEMO)</option>
+</select>
+</div>
+<!-- Session Type Filter Select -->
+<div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-container-low text-on-surface">
+<span class="material-symbols-outlined text-secondary text-[18px]">category</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Type:</span>
+<select class="bg-transparent font-label-md text-label-md text-on-surface focus:outline-none cursor-pointer pr-2">
+<option>All Types (DEMO)</option>
+<option>Instructional Lecture (DEMO)</option>
+<option>Lab Session (DEMO)</option>
+<option>Discussion &amp; Lab (DEMO)</option>
+<option>Seminar (DEMO)</option>
+<option>Consultation (DEMO)</option>
+<option>Office Hours (DEMO)</option>
+</select>
+</div>
+<!-- Date Range Selector -->
+<div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-container-low text-on-surface">
+<span class="material-symbols-outlined text-tertiary text-[18px]">date_range</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Range:</span>
+<span class="font-label-md text-label-md text-on-surface font-medium">Term 2025-A (Oct 01 – Nov 15) (DEMO)</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Active Filter: <strong class="text-on-surface">Term 2025-A (DEMO)</strong></span>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Reset Filters (DEMO)" type="button">
+<span class="material-symbols-outlined text-[18px]">restart_alt</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Sessions Table / Archive Container -->
+<div class="w-full flex flex-col gap-4">
+<div class="rounded-2xl bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,74,198,0.05)] overflow-hidden">
+<!-- Archive Table Header -->
+<div class="px-6 py-4.5 bg-surface-container-low/60 flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">history_edu</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface leading-snug">Teaching Sessions Archive (DEMO)</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Centralized telemetry, synchronizations, and institutional ledgers</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+            Showing 6 of 18 Enrolled Sessions (DEMO)
+          </span>
+<span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+</div>
+</div>
+<!-- Ledger Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low/30 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
+<th class="py-3.5 px-6 font-semibold" scope="col">Session ID &amp; Date/Time</th>
+<th class="py-3.5 px-6 font-semibold" scope="col">Course &amp; Cohort</th>
+<th class="py-3.5 px-6 font-semibold" scope="col">Session Type &amp; Venue</th>
+<th class="py-3.5 px-6 font-semibold" scope="col">Attendance &amp; Telemetry</th>
+<th class="py-3.5 px-6 font-semibold" scope="col">Ledger Status</th>
+<th class="py-3.5 px-6 font-semibold text-right" scope="col">Actions</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm text-on-surface">
+<!-- Item 1: SES-9821 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group">
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md font-bold text-primary">SES-9821 (DEMO)</span>
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">Live Track</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface mt-1">Today, Oct 24, 2025</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">10:00 AM – 11:30 AM (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col max-w-xs">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">ROB-402: Advanced Robotics &amp; Autonomous Kinematics</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">groups</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Cohort: 28 Students (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col gap-1 items-start">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
+                    Instructional Lecture
+                  </span>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-label-sm text-label-sm">Lab 408-B (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between gap-4">
+<span class="font-label-md text-label-md text-on-surface font-semibold">25 / 28 Present (DEMO)</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">92.8% (DEMO)</span>
+</div>
+<div class="w-36 h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style="width: 92.8%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">3 Absent / Unexcused (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-on-surface">
+<span class="material-symbols-outlined text-primary text-[16px]">lock</span>
+<span class="font-label-sm text-label-sm font-semibold">Submitted &amp; Locked (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary font-label-sm text-label-sm font-semibold transition-all" type="button">
+                    View Ledger (DEMO)
+                  </button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Audit Trail (DEMO)" type="button">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Item 2: SES-9814 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group">
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md font-bold text-primary">SES-9814 (DEMO)</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface mt-1">Yesterday, Oct 23, 2025</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">02:00 PM – 03:30 PM (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col max-w-xs">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">CS-350: Distributed Consensus Protocols</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">groups</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Cohort: 22 Students (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col gap-1 items-start">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">
+                    Discussion &amp; Lab
+                  </span>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-label-sm text-label-sm">Hall Turing-102 (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between gap-4">
+<span class="font-label-md text-label-md text-on-surface font-semibold">21 / 22 Present (DEMO)</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">95.4% (DEMO)</span>
+</div>
+<div class="w-36 h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style="width: 95.4%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">1 Excused Absence (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-on-surface">
+<span class="material-symbols-outlined text-primary text-[16px]">lock</span>
+<span class="font-label-sm text-label-sm font-semibold">Submitted &amp; Locked (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary font-label-sm text-label-sm font-semibold transition-all" type="button">
+                    View Ledger (DEMO)
+                  </button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Audit Trail (DEMO)" type="button">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Item 3: SES-9802 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group">
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md font-bold text-primary">SES-9802 (DEMO)</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface mt-1">Oct 22, 2025</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">10:00 AM – 12:00 PM (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col max-w-xs">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">ROB-402: Autonomous Kinematics Lab Practicum</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">groups</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Cohort: 28 Students (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col gap-1 items-start">
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">
+                    Lab Session
+                  </span>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-label-sm text-label-sm">Simulation Hall Alpha (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between gap-4">
+<span class="font-label-md text-label-md text-on-surface font-semibold">27 / 28 Present (DEMO)</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">96.4% (DEMO)</span>
+</div>
+<div class="w-36 h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style="width: 96.4%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">1 Tardy / Recorded (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-on-surface">
+<span class="material-symbols-outlined text-primary text-[16px]">lock</span>
+<span class="font-label-sm text-label-sm font-semibold">Submitted &amp; Locked (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary font-label-sm text-label-sm font-semibold transition-all" type="button">
+                    View Ledger (DEMO)
+                  </button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Audit Trail (DEMO)" type="button">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Item 4: SES-9788 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group">
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md font-bold text-primary">SES-9788 (DEMO)</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface mt-1">Oct 20, 2025</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">02:00 PM – 03:30 PM (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col max-w-xs">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">CS-350: Distributed State Machines</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">groups</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Cohort: 22 Students (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col gap-1 items-start">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
+                    Seminar
+                  </span>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-label-sm text-label-sm">Hall Turing-102 (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between gap-4">
+<span class="font-label-md text-label-md text-on-surface font-semibold">20 / 22 Present (DEMO)</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">90.9% (DEMO)</span>
+</div>
+<div class="w-36 h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style="width: 90.9%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">2 Unexcused Absences (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-on-surface">
+<span class="material-symbols-outlined text-primary text-[16px]">lock</span>
+<span class="font-label-sm text-label-sm font-semibold">Submitted &amp; Locked (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary font-label-sm text-label-sm font-semibold transition-all" type="button">
+                    View Ledger (DEMO)
+                  </button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Audit Trail (DEMO)" type="button">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Item 5: SES-9775 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group">
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md font-bold text-primary">SES-9775 (DEMO)</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface mt-1">Oct 18, 2025</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">03:45 PM – 05:00 PM (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col max-w-xs">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">ROB-499: Capstone Advising Review</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">groups</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Cohort: 3 Students (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col gap-1 items-start">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-semibold">
+                    Consultation
+                  </span>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-label-sm text-label-sm">Faculty Office CXS-RM104 (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between gap-4">
+<span class="font-label-md text-label-md text-on-surface font-semibold">3 / 3 Present (DEMO)</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">100.0% (DEMO)</span>
+</div>
+<div class="w-36 h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style="width: 100%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Full Cohort Engaged (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-on-surface">
+<span class="material-symbols-outlined text-secondary text-[16px]">done_all</span>
+<span class="font-label-sm text-label-sm font-semibold">Completed (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary font-label-sm text-label-sm font-semibold transition-all" type="button">
+                    View Ledger (DEMO)
+                  </button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Audit Trail (DEMO)" type="button">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Item 6: SES-9760 (Draft State Entry) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors group">
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md font-bold text-tertiary">SES-9760 (DEMO)</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">Active Session</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface mt-1">Oct 16, 2025</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">09:00 AM – 10:30 AM (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col max-w-xs">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">MATH-310: Discrete Computational Structures</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">groups</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Cohort: 34 Students (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col gap-1 items-start">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
+                    Instructional Lecture
+                  </span>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-label-sm text-label-sm">Euler Auditorium E-20 (DEMO)</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between gap-4">
+<span class="font-label-md text-label-md text-on-surface font-semibold">31 / 34 Recorded (DEMO)</span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">91.1% (DEMO)</span>
+</div>
+<div class="w-36 h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r from-secondary to-tertiary" style="width: 91.1%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-medium">Draft sync pending verification</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-tertiary text-[16px]">edit_note</span>
+<span class="font-label-sm text-label-sm font-bold">Draft (DEMO)</span>
+</div>
+</td>
+<td class="py-4 px-6 align-top text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-secondary to-tertiary text-on-primary font-label-sm text-label-sm font-bold shadow-sm hover:opacity-95 transition-all" type="button">
+                    Resume Session (DEMO)
+                  </button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Audit Trail (DEMO)" type="button">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination / Footer Meta Bar -->
+<div class="px-6 py-4 bg-surface-container-low/40 flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-2 font-label-sm text-label-sm text-on-surface-variant">
+<span>Row display format:</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-semibold text-on-surface">Standard Density (DEMO)</span>
+<span>• Archive records are tamper-sealed per Faculty Senate Bylaws (DEMO)</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1 rounded-lg bg-surface-container-low text-outline font-label-sm text-label-sm opacity-50 cursor-not-allowed" disabled="" type="button">Previous</button>
+<span class="font-label-sm text-label-sm font-bold text-on-surface px-2">Page 1 of 3 (DEMO)</span>
+<button class="px-3 py-1 rounded-lg bg-surface-container-low text-primary hover:bg-surface-container-high font-label-sm text-label-sm font-semibold transition-colors" type="button">Next</button>
+</div>
+</div>
+</div>
+<!-- Secondary State Reference / Preview Card -->
+<div class="mt-6 p-6 rounded-2xl bg-surface-container-lowest/60 backdrop-blur-md shadow-[0_4px_16px_rgba(0,74,198,0.03)] flex flex-col md:flex-row items-center justify-between gap-6">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-2xl bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">inbox</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface">No teaching sessions yet — DEMO</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Empty State Preview</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 max-w-2xl">
+            Secondary preview state when no teaching sessions or instructional blocks are scheduled for the selected filter (DEMO). All attendance counts, session timestamps, and ledger verification hashes reflect simulated data for testing purposes.
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="px-4 py-2 rounded-xl bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors" type="button">
+          Reset Filter Parameters (DEMO)
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Ensure the Sessions link in the parent shell's nav is visually highlighted as active
+  (function() {
+    const navLinks = document.querySelectorAll('aside nav a');
+    navLinks.forEach(link => {
+      const path = link.getAttribute('data-path');
+      if (path === 'sessions') {
+        link.className = 'flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label-lg text-label-lg bg-gradient-to-r from-primary via-secondary to-tertiary text-on-primary font-bold shadow-[0_8px_20px_-6px_rgba(113,42,226,0.45)] transition-all duration-200';
+      } else {
+        link.className = 'flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200';
+      }
+    });
+
+    // Update Header Breadcrumb text to accurately match current screen
+    const breadcrumbContainer = document.querySelector('header .h-16 .font-semibold');
+    if (breadcrumbContainer) {
+      breadcrumbContainer.textContent = 'Sessions';
+    }
+  })();
+</script></main></div></body></html>

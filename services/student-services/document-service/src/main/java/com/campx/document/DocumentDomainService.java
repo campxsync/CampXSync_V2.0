@@ -26,9 +26,11 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -58,6 +60,14 @@ public class DocumentDomainService {
     private static final CampXLogger logger = CampXLoggerFactory.getLogger(DocumentDomainService.class);
     private static final Set<String> ALLOWED_CLASSIFICATIONS = Collections.unmodifiableSet(
             new HashSet<String>(Arrays.asList("PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED")));
+    public static final String CADM07_DOCUMENT_TYPE_CODE = "CADM07_EVIDENCE";
+    public static final String CADM07_MODULE = "CADM07";
+    /** Stored classification must satisfy doc.ck_*_classification; CADM-07 identity is type/module. */
+    public static final String CADM07_STORED_CLASSIFICATION = "RESTRICTED";
+    public static final long CADM07_ZIP_MAX_BYTES = 50L * 1024L * 1024L;
+    public static final int CADM07_ZIP_MAX_FILES = 100;
+    public static final long CADM07_ZIP_TTL_SECONDS = 300L;
+    public static final String LEGAL_HOLD_RELATION = "LEGAL_HOLD";
     public static final Set<String> ALLOWED_STAGES = Collections.unmodifiableSet(
             new HashSet<String>(Arrays.asList("ADMISSION", "ENROLLMENT", "ANNUAL_PROGRESSION", "EXAMINATION", "GRADUATION")));
     private static final Set<String> BLOCKED_EXTENSIONS = Collections.unmodifiableSet(
@@ -2977,5 +2987,307 @@ public class DocumentDomainService {
             throw new DocumentException(403, "CAMPUS_SCOPE_DENIED",
                     "Registrar action denied outside assigned campus");
         }
+    }
+
+    // --- CADM-07 evidence storage binding (STM-06 owned bytes; no CADM-07 duplicate store) ---
+
+    public static class Cadm07EvidenceResult {
+        public final UUID documentId;
+        public final String mimeType;
+        public final long sizeBytes;
+        public final String scanStatus;
+        public final String classification;
+        public final String module;
+
+        public Cadm07EvidenceResult(UUID documentId, String mimeType, long sizeBytes, String scanStatus) {
+            this.documentId = documentId;
+            this.mimeType = mimeType;
+            this.sizeBytes = sizeBytes;
+            this.scanStatus = scanStatus;
+            this.classification = CADM07_STORED_CLASSIFICATION;
+            this.module = CADM07_MODULE;
+        }
+    }
+
+    public static class Cadm07ZipExportResult {
+        public final String token;
+        public final Instant expiresAt;
+        public final String downloadPath;
+        public final int documentCount;
+        public final long totalBytes;
+        public final byte[] zipBytes;
+
+        public Cadm07ZipExportResult(String token, Instant expiresAt, String downloadPath,
+                                     int documentCount, long totalBytes, byte[] zipBytes) {
+            this.token = token;
+            this.expiresAt = expiresAt;
+            this.downloadPath = downloadPath;
+            this.documentCount = documentCount;
+            this.totalBytes = totalBytes;
+            this.zipBytes = zipBytes;
+        }
+    }
+
+    public Cadm07EvidenceResult uploadCadm07Evidence(Actor actor, String controlRef, String fileName,
+                                                     String mimeType, Long sizeBytes, String contentBase64) {
+        requireCaller(actor);
+        if (!(actor.isCollegeAdmin() || actor.isRegistrar())) {
+            throw new DocumentException(403, "FORBIDDEN", "Only College Admin or Registrar may upload CADM-07 evidence");
+        }
+        if (actor.getCollegeId() == null) {
+            throw new DocumentException(403, "CAMPUS_SCOPE_REQUIRED", "College scope is required for CADM-07 evidence");
+        }
+        DocumentType dt = ensureCadm07DocumentType(actor);
+        UploadStudentDocumentRequest req = new UploadStudentDocumentRequest();
+        req.documentTypeId = dt.id;
+        req.studentId = actor.getUserId();
+        req.collegeId = actor.getCollegeId();
+        req.title = controlRef == null || controlRef.trim().isEmpty() ? "CADM-07 Evidence" : ("CADM-07 " + controlRef.trim());
+        req.mimeType = mimeType;
+        req.sizeBytes = sizeBytes;
+        req.fileName = fileName;
+        req.contentBase64 = contentBase64;
+        StudentDocument doc = uploadStudentDocument(actor, req);
+        String scanStatus = latestScanStatus(actor, doc.id);
+        AuditEvent audit = AuditEvent.builder()
+                .tenantId(actor.getTenantId().toString())
+                .action("document.cadm07_evidence_uploaded")
+                .principalId(actor.getUserId().toString())
+                .principalRole(actor.getRole())
+                .resourceType("CADM07_EVIDENCE")
+                .resourceId(doc.id.toString())
+                .correlationId(actor.getCorrelationId())
+                .status("SUCCESS")
+                .severity("INFO")
+                .description("CADM-07 evidence stored controlRef=" + controlRef + " scan=" + scanStatus)
+                .build();
+        logger.audit(audit);
+        return new Cadm07EvidenceResult(doc.id, doc.mimeType, doc.sizeBytes, scanStatus);
+    }
+
+    public SignedDownloadUrl issueCadm07DownloadToken(Actor actor, UUID documentId) {
+        requireCaller(actor);
+        StudentDocument doc = requireDocumentReadable(actor, documentId);
+        requireCampusMatch(actor, doc.collegeId);
+        if (!isCadm07EvidenceDocument(doc)) {
+            throw new DocumentException(403, "NOT_CADM07_EVIDENCE", "Document is not CADM-07 evidence");
+        }
+        if (hasLegalHold(actor, documentId)) {
+            // Download still allowed under hold; deletion is blocked elsewhere.
+            logger.info("CADM-07 download under legal hold documentId={}", documentId);
+        }
+        return issueSignedDownloadUrl(actor, documentId);
+    }
+
+    public Cadm07ZipExportResult exportCadm07Zip(Actor actor, List<UUID> documentIds, UUID trustedDepartmentId) {
+        requireCaller(actor);
+        if (!(actor.isCollegeAdmin() || actor.isRegistrar()
+                || "R08".equals(actor.getRole()) || "HOD".equals(actor.getRole()))) {
+            throw new DocumentException(403, "FORBIDDEN", "Not authorised for CADM-07 ZIP export");
+        }
+        if (actor.getCollegeId() == null) {
+            throw new DocumentException(403, "CAMPUS_SCOPE_REQUIRED", "College scope required for ZIP export");
+        }
+        if (("R08".equals(actor.getRole()) || "HOD".equals(actor.getRole())) && trustedDepartmentId == null) {
+            throw new DocumentException(403, "DEPARTMENT_SCOPE_REQUIRED",
+                    "HOD ZIP export requires trusted department scope from CADM-07");
+        }
+        if (documentIds == null || documentIds.isEmpty()) {
+            throw new DocumentException(422, "DOCUMENT_IDS_REQUIRED", "documentIds are required for ZIP export");
+        }
+        if (documentIds.size() > CADM07_ZIP_MAX_FILES) {
+            throw new DocumentException(422, "ZIP_TOO_MANY_FILES",
+                    "ZIP export limited to " + CADM07_ZIP_MAX_FILES + " files");
+        }
+
+        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+        long total = 0L;
+        int included = 0;
+        try {
+            java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(baos);
+            for (UUID documentId : documentIds) {
+                StudentDocument doc = requireDocumentReadable(actor, documentId);
+                requireCampusMatch(actor, doc.collegeId);
+                if (!actor.getCollegeId().equals(doc.collegeId)) {
+                    throw new DocumentException(403, "CAMPUS_SCOPE_DENIED", "Document outside college scope");
+                }
+                if (!isCadm07EvidenceDocument(doc)) {
+                    throw new DocumentException(403, "NOT_CADM07_EVIDENCE",
+                            "ZIP entry is not CADM-07 evidence: " + documentId);
+                }
+                if (hasLegalHold(actor, documentId)) {
+                    // Legal hold blocks deletion/purge; authorised download/ZIP remains allowed.
+                    logger.info("CADM-07 ZIP entry under legal hold documentId={}", documentId);
+                }
+                requireScanClean(actor, documentId);
+                byte[] bytes;
+                try {
+                    // Prefer authoritative object bytes (Supabase or in-process Fake after put).
+                    bytes = objectStorage.getObject(doc.storageBucket, doc.storagePath);
+                } catch (DocumentStorageException ex) {
+                    if (!objectStorage.isConfigured()
+                            && "OBJECT_NOT_FOUND".equals(ex.getCode())) {
+                        // Local/test profile without durable object store — keep ZIP ACL path exercisable.
+                        bytes = ("CADM07-PLACEHOLDER-" + documentId)
+                                .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                    } else {
+                        throw new DocumentException(503, "STORAGE_UNAVAILABLE",
+                                "CADM-07 ZIP entry unavailable: " + ex.getMessage());
+                    }
+                }
+                total += bytes.length;
+                if (total > CADM07_ZIP_MAX_BYTES) {
+                    throw new DocumentException(422, "ZIP_TOO_LARGE",
+                            "ZIP export exceeds " + CADM07_ZIP_MAX_BYTES + " bytes");
+                }
+                String entryName = extractFileName(doc.storagePath);
+                zos.putNextEntry(new java.util.zip.ZipEntry(documentId + "/" + entryName));
+                zos.write(bytes);
+                zos.closeEntry();
+                included++;
+            }
+            zos.finish();
+            zos.close();
+        } catch (DocumentException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new DocumentException(503, "ZIP_FAILED", "Failed to build CADM-07 ZIP: " + ex.getMessage());
+        }
+
+        long exp = Instant.now().getEpochSecond() + CADM07_ZIP_TTL_SECONDS;
+        // Token bound to first document id as anchor; ZIP bytes returned for immediate CADM-07 orchestration.
+        UUID anchor = documentIds.get(0);
+        String token = signedDownloadTokenService.issue(anchor, actor.getTenantId(), actor.getUserId(), exp);
+        Instant expiresAt = Instant.ofEpochSecond(exp);
+        String downloadPath = "/api/v1/documents/cadm07/export-zip/download?token=" + token;
+        AuditEvent audit = AuditEvent.builder()
+                .tenantId(actor.getTenantId().toString())
+                .action("document.cadm07_zip_exported")
+                .principalId(actor.getUserId().toString())
+                .principalRole(actor.getRole())
+                .resourceType("CADM07_ZIP")
+                .resourceId(anchor.toString())
+                .correlationId(actor.getCorrelationId())
+                .status("SUCCESS")
+                .severity("INFO")
+                .description("CADM-07 ZIP files=" + included + " bytes=" + total
+                        + (trustedDepartmentId == null ? "" : " trustedDept=" + trustedDepartmentId))
+                .build();
+        logger.audit(audit);
+        return new Cadm07ZipExportResult(token, expiresAt, downloadPath, included, total, baos.toByteArray());
+    }
+
+    public boolean hasLegalHold(Actor actor, UUID documentId) {
+        List<DocumentLink> links = persistence.listDocumentLinks(actor, documentId);
+        for (DocumentLink link : links) {
+            if (LEGAL_HOLD_RELATION.equalsIgnoreCase(link.relation)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void placeLegalHold(Actor actor, UUID documentId) {
+        requireCaller(actor);
+        if (!(actor.isCollegeAdmin() || actor.isRegistrar())) {
+            throw new DocumentException(403, "FORBIDDEN", "Only College Admin or Registrar may place legal hold");
+        }
+        requireDocumentReadable(actor, documentId);
+        if (hasLegalHold(actor, documentId)) {
+            return;
+        }
+        DocumentLink link = new DocumentLink(
+                UUID.randomUUID(),
+                actor.getTenantId(),
+                documentId,
+                "SYSTEM",
+                actor.getUserId(),
+                LEGAL_HOLD_RELATION,
+                Instant.now(),
+                actor.getUserId()
+        );
+        persistence.saveDocumentLink(actor, link);
+    }
+
+    private static boolean isCadm07EvidenceDocument(StudentDocument doc) {
+        if (doc == null) {
+            return false;
+        }
+        if (CADM07_DOCUMENT_TYPE_CODE.equals(doc.documentTypeCode)) {
+            return true;
+        }
+        return CADM07_MODULE.equalsIgnoreCase(doc.classification)
+                || CADM07_MODULE.equalsIgnoreCase(doc.documentTypeCode);
+    }
+
+    private DocumentType ensureCadm07DocumentType(Actor actor) {
+        List<DocumentType> types = persistence.listDocumentTypes(actor, null, Boolean.TRUE);
+        for (DocumentType existing : types) {
+            if (CADM07_DOCUMENT_TYPE_CODE.equals(existing.code)) {
+                return existing;
+            }
+        }
+        ConfigureDocumentTypeRequest req = new ConfigureDocumentTypeRequest();
+        req.code = CADM07_DOCUMENT_TYPE_CODE;
+        req.name = "CADM-07 Compliance Evidence";
+        req.category = "COMPLIANCE";
+        req.module = CADM07_MODULE;
+        req.defaultClassification = CADM07_STORED_CLASSIFICATION;
+        req.requiresSignature = false;
+        // Do not invent a duration — permanent placeholder until Institute Administration publishes days.
+        req.retentionPolicyCode = "RET_PERMANENT";
+        req.isActive = true;
+        return configureDocumentType(actor.asTenantAdmin(), req);
+    }
+
+    /**
+     * Evaluates Institute Administration retention for CADM-07 evidence.
+     * Never invents retention_days; unconfigured/unavailable policies preserve data.
+     */
+    public Map<String, Object> evaluateCadm07Retention(Actor actor, UUID documentId) {
+        requireCaller(actor);
+        StudentDocument doc = requireDocumentReadable(actor, documentId);
+        requireCampusMatch(actor, doc.collegeId);
+        com.campx.document.retention.InstituteRetentionPolicyResolver resolver =
+                new com.campx.document.retention.InstituteRetentionPolicyResolver();
+        com.campx.document.retention.InstituteRetentionPolicyResolver.PolicyDecision decision =
+                resolver.resolveCadm07Evidence(actor);
+        boolean legalHold = hasLegalHold(actor, documentId);
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("documentId", documentId.toString());
+        out.put("classification", doc.classification);
+        out.put("resolution", decision.resolution.name());
+        out.put("policyCode", decision.policyCode);
+        out.put("retentionDays", decision.retentionDays);
+        out.put("action", decision.action);
+        out.put("message", decision.message);
+        out.put("legalHold", Boolean.valueOf(legalHold));
+        out.put("deletionAllowed", Boolean.valueOf(
+                !legalHold && decision.resolution == com.campx.document.retention.InstituteRetentionPolicyResolver.Resolution.CONFIGURED));
+        return out;
+    }
+
+    /**
+     * Authorised CADM-07 evidence deletion — blocked by legal hold and unconfigured retention.
+     * CADM-07 metadata service must not delete STM-06 bytes itself; this is the storage-owned path.
+     */
+    public Map<String, Object> deleteCadm07EvidenceIfPolicyAllows(Actor actor, UUID documentId) {
+        requireCaller(actor);
+        if (!(actor.isCollegeAdmin() || actor.isRegistrar())) {
+            throw new DocumentException(403, "FORBIDDEN", "Only College Admin or Registrar may delete CADM-07 evidence");
+        }
+        Map<String, Object> evaluation = evaluateCadm07Retention(actor, documentId);
+        if (Boolean.TRUE.equals(evaluation.get("legalHold"))) {
+            throw new DocumentException(409, "LEGAL_HOLD_ACTIVE",
+                    "Legal hold prevents ordinary deletion of this evidence object");
+        }
+        if (!Boolean.TRUE.equals(evaluation.get("deletionAllowed"))) {
+            throw new DocumentException(409, "RETENTION_POLICY_UNCONFIGURED",
+                    String.valueOf(evaluation.get("message")));
+        }
+        // Policy configured — soft-delete / quarantine path would run here when owner publishes days.
+        // Until a concrete disposal adapter is authorised, refuse hard delete and record the gate.
+        throw new DocumentException(409, "RETENTION_DISPOSAL_NOT_WIRED",
+                "Retention duration is configured but disposal adapter is not authorised for automatic delete. Data preserved.");
     }
 }

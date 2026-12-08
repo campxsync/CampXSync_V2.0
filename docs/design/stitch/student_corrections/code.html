@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Outfit:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-primary-fixed": "#00174b", "on-tertiary-container": "#ffecf0", "error-container": "#ffdad6", "secondary-fixed-dim": "#d2bbff", "inverse-surface": "#283044", "on-secondary-container": "#fffbff", "surface-variant": "#dae2fd", "tertiary-fixed-dim": "#ffb0cd", "tertiary-container": "#c8297d", "on-primary": "#ffffff", "error": "#ba1a1a", "on-tertiary-fixed-variant": "#8c0053", "surface-container-highest": "#dae2fd", "surface-dim": "#d2d9f4", "on-surface-variant": "#434655", "secondary-container": "#8a4cfc", "primary-container": "#2563eb", "surface-bright": "#faf8ff", "on-surface": "#131b2e", "on-secondary-fixed": "#25005a", "on-error-container": "#93000a", "primary-fixed": "#dbe1ff", "background": "#faf8ff", "outline-variant": "#c3c6d7", "secondary-fixed": "#eaddff", "outline": "#737686", "on-background": "#131b2e", "on-primary-fixed-variant": "#003ea8", "inverse-primary": "#b4c5ff", "on-tertiary-fixed": "#3e0022", "secondary": "#712ae2", "inverse-on-surface": "#eef0ff", "surface-container-low": "#f2f3ff", "surface-tint": "#0053db", "surface-container-high": "#e2e7ff", "surface": "#faf8ff", "on-secondary": "#ffffff", "primary-fixed-dim": "#b4c5ff", "tertiary-fixed": "#ffd9e4", "on-primary-container": "#eeefff", "primary": "#004ac6", "surface-container-lowest": "#ffffff", "on-secondary-fixed-variant": "#5a00c6", "on-tertiary": "#ffffff", "on-error": "#ffffff", "surface-container": "#eaedff", "tertiary": "#a60063" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xl": "2.5rem", "gutter": "1.5rem", "space-2xl": "4rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "gutter-mobile": "1rem", "margin": "3rem", "space-3xl": "6rem", "margin-mobile": "1.25rem", "space-md": "1rem" }, "fontFamily": { "label-sm": ["Plus Jakarta Sans"], "body-md": ["Inter"], "headline-lg": ["Outfit"], "body-sm": ["Inter"], "headline-xl-mobile": ["Outfit"], "headline-sm": ["Outfit"], "headline-md": ["Outfit"], "label-lg": ["Plus Jakarta Sans"], "display-hero-mobile": ["Outfit"], "body-lg": ["Inter"], "display-hero": ["Outfit"], "label-md": ["Plus Jakarta Sans"], "headline-xl": ["Outfit"], "body-xl": ["Inter"] }, "fontSize": { "label-sm": ["0.6875rem", { "lineHeight": "1rem", "letterSpacing": "0.05em", "fontWeight": "700" }], "body-md": ["1rem", { "lineHeight": "1.625rem", "fontWeight": "400" }], "headline-lg": ["2.25rem", { "lineHeight": "2.75rem", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-sm": ["0.875rem", { "lineHeight": "1.375rem", "fontWeight": "400" }], "headline-xl-mobile": ["2rem", { "lineHeight": "2.5rem", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-sm": ["1.25rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-md": ["1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-lg": ["0.9375rem", { "lineHeight": "1.25rem", "letterSpacing": "0.01em", "fontWeight": "600" }], "display-hero-mobile": ["2.5rem", { "lineHeight": "3rem", "letterSpacing": "-0.025em", "fontWeight": "700" }], "body-lg": ["1.125rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.005em", "fontWeight": "400" }], "display-hero": ["4rem", { "lineHeight": "4.5rem", "letterSpacing": "-0.03em", "fontWeight": "700" }], "label-md": ["0.8125rem", { "lineHeight": "1.125rem", "letterSpacing": "0.02em", "fontWeight": "600" }], "headline-xl": ["3rem", { "lineHeight": "3.5rem", "letterSpacing": "-0.025em", "fontWeight": "700" }], "body-xl": ["1.25rem", { "lineHeight": "1.875rem", "letterSpacing": "-0.01em", "fontWeight": "400" }] } } } };</script></head><body class="bg-background font-body-md text-body-md text-on-surface relative min-h-screen selection:bg-primary-container selection:text-on-primary-container"><div class="fixed inset-0 pointer-events-none z-0 overflow-hidden"><div class="absolute -top-32 -left-32 w-96 h-96 bg-primary-container/20 rounded-full blur-[120px]"></div><div class="absolute top-1/3 -left-20 w-80 h-80 bg-secondary/15 rounded-full blur-[100px]"></div><div class="absolute top-10 right-1/4 w-[28rem] h-[28rem] bg-tertiary-container/10 rounded-full blur-[140px]"></div></div><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest/80 backdrop-blur-2xl z-50 flex flex-col shadow-[0_1px_16px_rgba(37,99,235,0.06)]"><div class="h-20 px-space-lg flex items-center gap-space-sm"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary via-secondary to-tertiary p-[1px] flex items-center justify-center shadow-[0_0_16px_rgba(37,99,235,0.35)]"><div class="w-full h-full bg-surface-container-lowest rounded-[11px] flex items-center justify-center"><span class="material-symbols-outlined text-primary text-[22px]">hub</span></div></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold">CampXSync</span><span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest">Collegiate OS</span></div></div><div class="px-space-md py-space-xs"><div class="px-space-md py-space-sm rounded-xl bg-surface-container/60 flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Term 2025-A</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-semibold">LIVE</span></div></div><nav class="flex-1 px-space-md py-space-sm space-y-1 overflow-y-auto" data-active-classes="bg-gradient-to-r from-primary-container to-secondary-container text-on-primary-container font-semibold shadow-[0_4px_16px_rgba(37,99,235,0.25)]"><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="home" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Home</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="timetable" href="#"><span class="material-symbols-outlined text-[20px]">calendar_today</span><span>Timetable</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="admissions" href="#"><span class="material-symbols-outlined text-[20px]">how_to_reg</span><span>Admissions</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="enrollment" href="#"><span class="material-symbols-outlined text-[20px]">assignment_turned_in</span><span>Enrollment</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="lifecycle" href="#"><span class="material-symbols-outlined text-[20px]">timeline</span><span>Lifecycle</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="guardians" href="#"><span class="material-symbols-outlined text-[20px]">supervisor_account</span><span>Guardians</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="documents" href="#"><span class="material-symbols-outlined text-[20px]">folder_shared</span><span>Documents</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="address" href="#"><span class="material-symbols-outlined text-[20px]">pin_drop</span><span>Address</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="corrections" href="#"><span class="material-symbols-outlined text-[20px]">edit_document</span><span>Corrections</span></a></nav><div class="p-space-md"><div class="p-space-md rounded-2xl bg-gradient-to-br from-surface-container-high/80 to-surface-container-low/90 backdrop-blur-md shadow-[0_4px_12px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-full bg-gradient-to-tr from-primary to-secondary p-[1.5px] flex items-center justify-center shrink-0"><div class="w-full h-full rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md text-on-surface font-semibold truncate">Elena Vance</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate">STU-94021 DEMO</span></div></div></div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 z-40 bg-surface-container-lowest/80 backdrop-blur-2xl shadow-[0_1px_12px_rgba(0,0,0,0.03)] flex flex-col"><div class="w-full bg-gradient-to-r from-primary via-secondary to-tertiary px-space-lg py-1.5 flex items-center justify-between text-on-primary shadow-inner"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">warning</span><span class="font-label-sm text-label-sm tracking-wide uppercase font-semibold">SIMULATION ENVIRONMENT • DEMO ONLY • CHANGES ARE TRANSIENT</span></div><span class="font-label-sm text-label-sm opacity-90">CAMPUS-ID: CXS-94021-ALPHA</span></div><div class="h-14 px-space-lg flex items-center justify-between"><div class="flex items-center gap-2 font-label-md text-label-md"><span class="text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer">Student Portal</span><span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span><span class="text-primary font-semibold">Timetable</span></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">search</span><input class="bg-transparent font-body-sm text-body-sm text-on-surface focus:outline-none w-44 placeholder:text-outline" placeholder="Search portal modules..." type="text"/></div><button class="w-9 h-9 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-tertiary"></span></button><div class="h-6 w-[1px] bg-outline-variant/60"></div><div class="flex items-center gap-2.5"><div class="text-right hidden sm:block"><div class="font-label-md text-label-md text-on-surface font-semibold leading-tight">Elena Vance</div><div class="font-label-sm text-label-sm text-secondary font-medium leading-none">STU-94021</div></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_0_10px_rgba(0,74,198,0.3)]"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="relative pt-[5.5rem] bg-transparent flex-1 w-full px-space-lg lg:px-space-xl pb-space-2xl"><div class="flex flex-col w-full">
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const currentNavs = document.querySelectorAll("aside nav a");
+      currentNavs.forEach((a) => {
+        if (a.getAttribute("data-path") === "corrections") {
+          a.className = "flex items-center gap-3 px-space-md py-2.5 rounded-xl font-label-md text-label-md bg-gradient-to-r from-primary-container to-secondary-container text-on-primary-container font-semibold shadow-[0_4px_16px_rgba(37,99,235,0.25)] transition-all";
+        } else {
+          a.className = "flex items-center gap-3 px-space-md py-2.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all";
+        }
+      });
+    });
+  </script>
+<section class="w-full max-w-[80rem] mx-auto space-y-space-lg">
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl p-space-lg shadow-[0_10px_30px_-10px_rgba(37,99,235,0.06)]">
+<div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-gradient-to-br from-primary-container/15 via-secondary/10 to-tertiary/10 blur-3xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex items-start sm:items-center gap-space-md">
+<div class="relative w-16 h-16 rounded-2xl bg-gradient-to-tr from-primary via-secondary to-tertiary-container p-[2px] shadow-[0_0_20px_rgba(37,99,235,0.25)] shrink-0">
+<div class="w-full h-full rounded-[14px] overflow-hidden bg-surface-container-high flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Portrait of student Elena Vance in modern clean robotics research laboratory setting with soft diffuse blue lighting, natural collegiate presentation, high-resolution academic portfolio aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5MB5M9hhyAN2zHzdjGUN-eUJg3bDI_XNzrGiLgPLgyldJrQA3LpjxvcUk_bVqxRJ0LyuRueXKcuaxPZuekZLZwIrgIJBlKeyzlKoWZubr8JjWKdi1ZibaejK1QkIogx6pBfjXv3bRC7_xM1688zaejmDHSJNTvcl_3X_qy3gGSdhlEtrhSnLL8fqivx3LCEmWem5uF9acJIDZFXKqJSXir9ZDZJTau8rwnzUiaQUNI7875Nv9sBUguC-Pz3zTzA"/>
+</div>
+<span class="absolute -bottom-1 -right-1 flex h-4 w-4">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 ring-2 ring-surface-container-lowest"></span>
+</span>
+</div>
+<div class="flex flex-col space-y-0.5">
+<div class="flex flex-wrap items-center gap-2">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Elena Vance</h1>
+<span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-semibold uppercase tracking-wider">STU-94021 DEMO</span>
+<span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-surface-container-highest text-primary font-semibold uppercase tracking-wider">DEMO ONLY</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">school</span>
+              B.S. Robotics &amp; Autonomous Systems (DEMO) • Year 3 Cohort Alpha
+            </p>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm pt-2 lg:pt-0">
+<div class="px-space-md py-2 rounded-xl bg-surface-container-low/90 backdrop-blur-md flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Academic Term</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">2025-A (Enrolled DEMO)</span>
+</div>
+<div class="px-space-md py-2 rounded-xl bg-surface-container-low/90 backdrop-blur-md flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Identity Attestation</span>
+<span class="font-label-md text-label-md text-emerald-600 font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+              Tier-1 Verified (DEMO)
+            </span>
+</div>
+<div class="px-space-md py-2 rounded-xl bg-surface-container-low/90 backdrop-blur-md flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Active Inquiries</span>
+<span class="font-label-md text-label-md text-primary font-semibold">2 Pending Reviews</span>
+</div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<div class="lg:col-span-7 space-y-space-lg">
+<div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl p-space-lg shadow-[0_10px_30px_-10px_rgba(37,99,235,0.06)] space-y-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary font-bold">Ledger</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-semibold">DEMO LEDGER</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">Record Correction Ledger</h2>
+</div>
+<div class="flex items-center gap-2 font-label-sm text-label-sm text-on-surface-variant bg-surface-container-low px-3 py-1.5 rounded-full">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+              Self-Service Record Audit
+            </div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Track student-initiated demographic, residency, and personal registry amendments. Review registrar processing notes and resolution timestamps.
+          </p>
+<div class="space-y-space-md">
+<div class="p-space-md rounded-xl bg-surface-container-low/80 hover:bg-surface-container-high/60 transition-all shadow-sm space-y-space-sm group">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-md text-label-md font-bold text-primary tracking-wide">CR-9021-DEMO</span>
+<span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 font-semibold">Under Review (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Oct 14, 2024</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm pt-1">
+<div class="p-2.5 rounded-lg bg-surface-container-lowest/90">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider block">Target Field</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Legal Name Spelling</span>
+<div class="mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="text-outline text-label-sm block">Current Synced Value (DEMO):</span>
+<span class="font-medium text-on-surface">Elena Vance</span>
+</div>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest/90">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider block">Proposed Modification</span>
+<span class="font-label-md text-label-md font-semibold text-secondary">Elena Marie Vance</span>
+<div class="mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="text-outline text-label-sm block">Supporting Doc (DEMO):</span>
+<span class="font-medium text-on-surface truncate flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-primary">description</span>
+                      passport_attestation_2024.pdf
+                    </span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant italic">Note: Registrar review in progress with Academic Records Unit (DEMO).</span>
+<button class="font-label-sm text-label-sm text-primary hover:text-secondary flex items-center gap-1 font-semibold transition-colors" type="button">
+<span>View Details (DEMO)</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low/80 hover:bg-surface-container-high/60 transition-all shadow-sm space-y-space-sm group">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-md text-label-md font-bold text-primary tracking-wide">CR-8834-DEMO</span>
+<span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-semibold">Pending Registrar Attestation (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Sep 28, 2024</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm pt-1">
+<div class="p-2.5 rounded-lg bg-surface-container-lowest/90">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider block">Target Field</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Primary Residential Address</span>
+<div class="mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="text-outline text-label-sm block">Current Synced Value (DEMO):</span>
+<span class="font-medium text-on-surface">428 University Crescent, Apt 3B</span>
+</div>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest/90">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider block">Proposed Modification</span>
+<span class="font-label-md text-label-md font-semibold text-secondary">104 Innovation Way, Suite 812</span>
+<div class="mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="text-outline text-label-sm block">Supporting Doc (DEMO):</span>
+<span class="font-medium text-on-surface truncate flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-primary">description</span>
+                      residential_lease_oct2024.pdf
+                    </span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant italic">Scheduled for automated SIS synchronization pipeline (DEMO).</span>
+<button class="font-label-sm text-label-sm text-primary hover:text-secondary flex items-center gap-1 font-semibold transition-colors" type="button">
+<span>View Details (DEMO)</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low/80 hover:bg-surface-container-high/60 transition-all shadow-sm space-y-space-sm group">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-md text-label-md font-bold text-primary tracking-wide">CR-8109-DEMO</span>
+<span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 font-semibold">Approved &amp; Synced (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Aug 12, 2024</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm pt-1">
+<div class="p-2.5 rounded-lg bg-surface-container-lowest/90">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider block">Target Field</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Emergency Contact Phone</span>
+<div class="mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="text-outline text-label-sm block">Current Synced Value (DEMO):</span>
+<span class="font-medium text-on-surface">+1 (555) 019-2834</span>
+</div>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest/90">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider block">Updated &amp; Synced Record</span>
+<span class="font-label-md text-label-md font-semibold text-emerald-600">+1 (555) 438-9901</span>
+<div class="mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="text-outline text-label-sm block">Resolution:</span>
+<span class="font-medium text-on-surface">Verified via SMS 2FA Attestation</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Archived in official identity audit trail.</span>
+<button class="font-label-sm text-label-sm text-primary hover:text-secondary flex items-center gap-1 font-semibold transition-colors" type="button">
+<span>Audit Memo (DEMO)</span>
+<span class="material-symbols-outlined text-[16px]">receipt_long</span>
+</button>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low/80 hover:bg-surface-container-high/60 transition-all shadow-sm space-y-space-sm group">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-md text-label-md font-bold text-primary tracking-wide">CR-7450-DEMO</span>
+<span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-semibold">Clarification Required (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Jul 04, 2024</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm pt-1">
+<div class="p-2.5 rounded-lg bg-surface-container-lowest/90">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider block">Target Field</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Date of Birth Attestation</span>
+<div class="mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="text-outline text-label-sm block">Current Synced Value (DEMO):</span>
+<span class="font-medium text-on-surface">2003-05-18</span>
+</div>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest/90">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider block">Proposed Modification</span>
+<span class="font-label-md text-label-md font-semibold text-secondary">2003-05-19</span>
+<div class="mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="text-outline text-label-sm block">Action Requested:</span>
+<span class="font-medium text-tertiary font-semibold">Re-upload certified birth certificate</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant italic">Official seal was illegible on scan page 2 (DEMO).</span>
+<button class="font-label-sm text-label-sm text-tertiary hover:text-tertiary-container flex items-center gap-1 font-semibold transition-colors" type="button">
+<span>Respond with Evidence (DEMO)</span>
+<span class="material-symbols-outlined text-[16px]">upload_file</span>
+</button>
+</div>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low/50 flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+</div>
+<div class="flex-1 min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface block">Ledger Synchronization Status</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant block">No additional corrections pending — DEMO. Synced with Institutional Identity Directory.</span>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-5 space-y-space-lg">
+<div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl p-space-lg shadow-[0_10px_30px_-10px_rgba(37,99,235,0.06)] space-y-space-md">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">Self-Service</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-semibold">REQUEST PORTAL</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">Submit Record Correction Request (DEMO)</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Request demographic or identity modifications. All requests require valid legal attestation documents.
+            </p>
+</div>
+<form class="space-y-space-md" id="correction-form" onsubmit="event.preventDefault(); alert('DEMO ONLY: Correction request submitted to Registrar simulation queue.');">
+<div class="space-y-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between" for="target-field-select">
+<span>Select Target Field (DEMO)</span>
+<span class="font-label-sm text-label-sm text-tertiary">*Required</span>
+</label>
+<div class="relative">
+<select class="w-full px-space-md py-2.5 rounded-xl bg-surface-container-low font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer" id="target-field-select">
+<option data-current="Marie" value="legal-middle-name">Legal Middle Name</option>
+<option data-current="Ellie Vance" value="preferred-name">Preferred First Name</option>
+<option data-current="428 University Crescent, Apt 3B, New Haven, CT" value="home-address">Permanent Home Address Line</option>
+<option data-current="Mother (Dr. Sarah Vance)" value="emergency-relationship">Emergency Contact Relationship</option>
+<option data-current="MIT Lincoln Laboratory Summer Fellowship (2022)" value="prior-institution">Prior Institution Record Name</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-[18px] text-outline pointer-events-none">expand_more</span>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant font-medium flex items-center justify-between">
+<span>Current Synced Record (DEMO)</span>
+<span class="font-label-sm text-label-sm text-outline">Read-only auto-fill</span>
+</label>
+<div class="px-space-md py-2.5 rounded-xl bg-surface-container font-body-md text-body-md text-on-surface font-medium flex items-center gap-2" id="current-value-display">
+<span class="material-symbols-outlined text-[18px] text-outline">lock</span>
+<span id="current-value-text">Marie</span>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between" for="proposed-value-input">
+<span>New Proposed Value (DEMO)</span>
+<span class="font-label-sm text-label-sm text-tertiary">*Required</span>
+</label>
+<input class="w-full px-space-md py-2.5 rounded-xl bg-surface-container-low font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="proposed-value-input" placeholder="Enter verified updated value..." required="" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between" for="correction-justification">
+<span>Reason / Legal Justification (DEMO)</span>
+<span class="font-label-sm text-label-sm text-outline">Identity Governance</span>
+</label>
+<textarea class="w-full px-space-md py-2.5 rounded-xl bg-surface-container-low font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary transition-all" id="correction-justification" placeholder="Provide context regarding legal name decree, residential lease transition, or passport amendment..." required="" rows="3"></textarea>
+<span class="font-body-sm text-body-sm text-outline block leading-relaxed">
+                Helper: Collegiate identity policies require formal rationale compliant with State Educational Registry standards (DEMO).
+              </span>
+</div>
+<div class="space-y-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between">
+<span>Supporting Document Attestation (DEMO)</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">PDF, JPG, PNG ≤ 15MB</span>
+</label>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center justify-center text-center space-y-2 cursor-pointer hover:bg-surface-container transition-colors group">
+<div class="w-10 h-10 rounded-full bg-primary-container/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[20px]">cloud_upload</span>
+</div>
+<div class="space-y-0.5">
+<span class="font-label-md text-label-md font-semibold text-on-surface block">Attach official verification document</span>
+<span class="font-body-sm text-body-sm text-outline block">Government ID, utility statement, or legal deed scan (DEMO)</span>
+</div>
+<span class="font-label-sm text-label-sm px-3 py-1 rounded-full bg-surface-container-highest text-primary font-semibold">Browse Device (DEMO)</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex items-start gap-3">
+<input class="mt-1 h-4 w-4 rounded accent-primary cursor-pointer" id="honor-code-confirm" required="" type="checkbox"/>
+<label class="font-body-sm text-body-sm text-on-surface cursor-pointer select-none" for="honor-code-confirm">
+                I confirm under collegiate honor code that this correction represents verified factual identity data (DEMO).
+              </label>
+</div>
+<div class="flex items-center gap-space-sm pt-2">
+<button class="flex-1 px-space-md py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high font-label-md text-label-md text-on-surface font-semibold transition-all text-center" type="reset">
+                Reset Form
+              </button>
+<button class="flex-[2] px-space-md py-2.5 rounded-xl bg-gradient-to-r from-primary via-secondary to-tertiary-container hover:brightness-105 font-label-md text-label-md text-on-primary font-bold shadow-[0_8px_20px_rgba(37,99,235,0.3)] transition-all flex items-center justify-center gap-2" type="submit">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Submit Correction Request (DEMO)</span>
+</button>
+</div>
+</form>
+</div>
+<div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl p-space-md shadow-[0_10px_30px_-10px_rgba(37,99,235,0.06)] flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-fixed to-secondary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[24px]">verified_user</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md font-bold text-on-surface">Registrar Identity SLA</span>
+<span class="font-label-sm text-label-sm px-2 py-0.2 bg-emerald-500/10 text-emerald-600 rounded-full font-semibold">24-48h</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Approved amendments automatically propagate across campus badge NFC, official transcripts, and housing allocations (DEMO).
+            </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<script>
+    const selectElem = document.getElementById("target-field-select");
+    const currentValElem = document.getElementById("current-value-text");
+    if (selectElem && currentValElem) {
+      selectElem.addEventListener("change", (e) => {
+        const selectedOption = e.target.options[e.target.selectedIndex];
+        currentValElem.textContent = selectedOption.getAttribute("data-current") || "N/A DEMO";
+      });
+    }
+  </script>
+</div></main></div></body></html>

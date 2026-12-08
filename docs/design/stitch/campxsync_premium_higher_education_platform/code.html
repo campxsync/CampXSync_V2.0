@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CampXSync | The Autonomous Campus Operating System</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Outfit:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#2563eb",
+            "on-tertiary-fixed": "#3e0022",
+            "primary-fixed": "#dbe1ff",
+            "tertiary": "#a60063",
+            "surface-container-high": "#e2e7ff",
+            "on-background": "#131b2e",
+            "surface-dim": "#d2d9f4",
+            "on-secondary-fixed-variant": "#5a00c6",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed": "#25005a",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-container": "#ffecf0",
+            "primary": "#004ac6",
+            "inverse-on-surface": "#eef0ff",
+            "tertiary-fixed": "#ffd9e4",
+            "on-surface-variant": "#434655",
+            "secondary-fixed-dim": "#d2bbff",
+            "secondary": "#712ae2",
+            "on-primary-fixed-variant": "#003ea8",
+            "surface-variant": "#dae2fd",
+            "primary-fixed-dim": "#b4c5ff",
+            "outline-variant": "#c3c6d7",
+            "tertiary-fixed-dim": "#ffb0cd",
+            "secondary-fixed": "#eaddff",
+            "on-tertiary-fixed-variant": "#8c0053",
+            "outline": "#737686",
+            "surface-tint": "#0053db",
+            "surface": "#faf8ff",
+            "on-error-container": "#93000a",
+            "on-secondary-container": "#fffbff",
+            "inverse-primary": "#b4c5ff",
+            "inverse-surface": "#283044",
+            "tertiary-container": "#c8297d",
+            "background": "#faf8ff",
+            "on-secondary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "on-error": "#ffffff",
+            "surface-bright": "#faf8ff",
+            "on-primary-fixed": "#00174b",
+            "error": "#ba1a1a",
+            "on-primary-container": "#eeefff",
+            "surface-container-highest": "#dae2fd",
+            "on-surface": "#131b2e",
+            "secondary-container": "#8a4cfc",
+            "surface-container": "#eaedff",
+            "surface-container-low": "#f2f3ff",
+            "error-container": "#ffdad6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-3xl": "6rem",
+            "gutter-mobile": "1rem",
+            "margin": "3rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "margin-mobile": "1.25rem",
+            "space-xl": "2.5rem",
+            "space-lg": "1.5rem",
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-2xl": "4rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter", "sans-serif"],
+            "label-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "body-sm": ["Inter", "sans-serif"],
+            "headline-sm": ["Outfit", "sans-serif"],
+            "body-xl": ["Inter", "sans-serif"],
+            "label-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-xl-mobile": ["Outfit", "sans-serif"],
+            "headline-md": ["Outfit", "sans-serif"],
+            "headline-xl": ["Outfit", "sans-serif"],
+            "display-hero": ["Outfit", "sans-serif"],
+            "headline-lg": ["Outfit", "sans-serif"],
+            "body-lg": ["Inter", "sans-serif"],
+            "display-hero-mobile": ["Outfit", "sans-serif"],
+            "label-md": ["Plus Jakarta Sans", "sans-serif"]
+          },
+          "fontSize": {
+            "body-md": ["1rem", { "lineHeight": "1.625rem", "fontWeight": "400" }],
+            "label-lg": ["0.9375rem", { "lineHeight": "1.25rem", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "body-sm": ["0.875rem", { "lineHeight": "1.375rem", "fontWeight": "400" }],
+            "headline-sm": ["1.25rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-xl": ["1.25rem", { "lineHeight": "1.875rem", "letterSpacing": "-0.01em", "fontWeight": "400" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "1rem", "letterSpacing": "0.05em", "fontWeight": "700" }],
+            "headline-xl-mobile": ["2rem", { "lineHeight": "2.5rem", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-xl": ["3rem", { "lineHeight": "3.5rem", "letterSpacing": "-0.025em", "fontWeight": "700" }],
+            "display-hero": ["4rem", { "lineHeight": "4.5rem", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "headline-lg": ["2.25rem", { "lineHeight": "2.75rem", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["1.125rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.005em", "fontWeight": "400" }],
+            "display-hero-mobile": ["2.5rem", { "lineHeight": "3rem", "letterSpacing": "-0.025em", "fontWeight": "700" }],
+            "label-md": ["0.8125rem", { "lineHeight": "1.125rem", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 0.8; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    .animate-pulse-subtle {
+      animation: pulse-subtle 4s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.7; }
+    }
+    .animate-pulse-dot {
+      animation: pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes float-slow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float-slow {
+      animation: float-slow 6s ease-in-out infinite;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: 200%;
+      animation: marquee 30s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+
+    /* Ambient glass styling */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 30px -10px rgba(37, 99, 235, 0.05), 0 4px 6px -2px rgba(15, 23, 42, 0.02);
+    }
+    .glass-panel-elevated {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 20px 40px -15px rgba(124, 58, 237, 0.1), 0 0 1px 1px rgba(255, 255, 255, 0.8) inset;
+    }
+    .glass-panel-dark {
+      background: rgba(18, 24, 43, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Hide horizontal scrollbar but keep capability */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-[#FAFAFD] text-on-surface font-body-md text-body-md antialiased overflow-x-hidden selection:bg-primary-container selection:text-white relative">
+<!-- Ambient Light Orbs (Background Atmosphere) -->
+<div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+<div class="absolute -top-[15%] left-[10%] w-[650px] h-[650px] rounded-full bg-gradient-to-br from-blue-400/20 via-indigo-300/15 to-transparent blur-[130px] animate-pulse-subtle"></div>
+<div class="absolute top-[25%] -right-[10%] w-[600px] h-[600px] rounded-full bg-gradient-to-bl from-purple-400/18 via-pink-300/15 to-transparent blur-[140px]"></div>
+<div class="absolute top-[60%] left-[-8%] w-[550px] h-[550px] rounded-full bg-gradient-to-tr from-cyan-300/18 via-blue-200/10 to-transparent blur-[130px]"></div>
+<div class="absolute top-[80%] right-[15%] w-[700px] h-[700px] rounded-full bg-gradient-to-tl from-amber-300/12 via-rose-300/12 to-transparent blur-[150px]"></div>
+</div>
+<!-- ========================================================================= -->
+<!-- 1. HEADER / TOP NAVIGATION (Shared Component TopNavBar)                   -->
+<!-- ========================================================================= -->
+<header class="fixed top-0 left-0 w-full z-50 bg-surface/80 dark:bg-inverse-surface/80 backdrop-blur-xl shadow-sm dark:shadow-none transition-all duration-300">
+<div class="max-w-7xl mx-auto px-margin flex items-center justify-between h-20 w-full">
+<!-- Brand Logo Anchor -->
+<a class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface dark:text-inverse-on-surface flex items-center gap-2 group" href="#">
+<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-[1.5px] shadow-sm group-hover:scale-105 transition-transform duration-200">
+<div class="w-full h-full bg-white dark:bg-inverse-surface rounded-[10px] flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="hub">hub</span>
+</div>
+</div>
+<span class="tracking-tight">Camp<span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 font-extrabold">X</span>Sync</span>
+</a>
+<!-- Navigation Links (Active mapping: Platform is active destination) -->
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-primary dark:text-inverse-primary font-label-lg text-label-lg font-semibold relative after:content-[''] after:absolute after:-bottom-1 after:left-0 after:w-full after:h-0.5 after:bg-primary after:rounded-full" href="#platform">Platform</a>
+<a class="text-on-surface-variant dark:text-outline-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#solutions">Solutions</a>
+<a class="text-on-surface-variant dark:text-outline-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#intelligence">Intelligence</a>
+<a class="text-on-surface-variant dark:text-outline-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#ecosystem">Ecosystem</a>
+<a class="text-on-surface-variant dark:text-outline-variant font-label-lg text-label-lg hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#pricing">Pricing</a>
+</nav>
+<!-- Trailing Action Buttons -->
+<div class="flex items-center gap-3">
+<a class="text-on-surface-variant dark:text-outline-variant font-label-lg text-label-lg px-4 py-2 rounded-full hover:text-primary transition-colors duration-200" href="#signin">Sign In</a>
+<a class="relative group p-[1px] rounded-full overflow-hidden transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]" href="#demo">
+<span class="absolute inset-0 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 rounded-full animate-pulse-subtle"></span>
+<span class="relative block px-5 py-2.5 rounded-full bg-white font-label-lg text-label-lg text-on-surface group-hover:bg-opacity-95 transition-all duration-200 flex items-center gap-1.5 shadow-sm">
+<span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 font-semibold">Request a Demo</span>
+<span class="material-symbols-outlined text-[16px] text-purple-600 group-hover:translate-x-0.5 transition-transform" data-icon="arrow_forward">arrow_forward</span>
+</span>
+</a>
+</div>
+</div>
+</header>
+<!-- Main Content Wrap -->
+<main class="relative z-10 pt-28">
+<!-- ========================================================================= -->
+<!-- 2. HERO SECTION                                                           -->
+<!-- ========================================================================= -->
+<section class="max-w-7xl mx-auto px-margin pt-12 pb-space-2xl flex flex-col items-center text-center" id="platform">
+<!-- Eyebrow Chip -->
+<div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 shadow-sm backdrop-blur-md mb-8">
+<span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse-dot shadow-[0_0_8px_#2563EB]"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-blue-700 font-bold">The Next-Gen Campus Operating System</span>
+</div>
+<!-- Dominant Display Headline -->
+<h1 class="font-display-hero text-display-hero max-w-5xl tracking-tight leading-none text-on-surface mb-6">
+        Remember. <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Understand.</span> <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600">Act.</span> <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500">Evolve.</span>
+</h1>
+<!-- Value Subtitle -->
+<p class="font-body-xl text-body-xl text-on-surface-variant max-w-3xl mb-10 leading-relaxed font-normal">
+        The unified intelligence core synchronizing academic lifecycle, multi-college governance, and real-time student success across 150+ campus touchpoints.
+      </p>
+<!-- CTAs & Interactive Buttons -->
+<div class="flex flex-wrap items-center justify-center gap-4 mb-10">
+<a class="px-8 py-4 rounded-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 text-white font-label-lg text-label-lg shadow-[0_10px_25px_-5px_rgba(124,58,237,0.4)] hover:shadow-[0_15px_30px_-5px_rgba(124,58,237,0.55)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 flex items-center gap-2 font-bold" href="#demo">
+<span>Request a Demo</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+</a>
+<a class="px-7 py-4 rounded-full glass-panel hover:bg-white text-on-surface font-label-lg text-label-lg transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] flex items-center gap-2.5 border border-slate-200/80 shadow-sm" href="#interactive-hub">
+<div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+<span class="material-symbols-outlined text-[14px]" data-icon="play_arrow" data-weight="fill" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+<span>Explore the Platform</span>
+</a>
+</div>
+<!-- Metrics Badge -->
+<div class="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-6 px-6 py-2.5 rounded-full bg-surface-container-low/70 border border-white/80 shadow-sm backdrop-blur-md mb-16 text-on-surface-variant font-label-md text-label-md">
+<span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span> Trusted by <strong>42+ Universities</strong></span>
+<span class="text-outline-variant hidden sm:inline">|</span>
+<span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span> <strong>450,000+</strong> Active Students</span>
+<span class="text-outline-variant hidden sm:inline">|</span>
+<span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> <strong>99.98%</strong> Operational Uptime</span>
+</div>
+<!-- Hero Interactive Graphic Hub -->
+<div class="w-full relative glass-panel rounded-3xl p-6 sm:p-10 shadow-2xl border border-white/90 overflow-hidden" id="interactive-hub">
+<!-- Live Header Bar Inside Graphic -->
+<div class="flex flex-wrap items-center justify-between pb-6 mb-8 border-b border-slate-100 gap-4">
+<div class="flex items-center gap-3">
+<div class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></div>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Campus Neural Fabric — Real-Time Synced Topology</span>
+</div>
+<div class="flex items-center gap-4 text-xs font-medium text-slate-500">
+<span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-label-sm text-label-sm border border-blue-100 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px]" data-icon="bolt">bolt</span> Sync Latency: 12ms
+            </span>
+<span class="px-3 py-1 rounded-full bg-purple-50 text-purple-700 font-label-sm text-label-sm border border-purple-100 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px]" data-icon="autorenew">autorenew</span> Automated Workflows: 4.8M/mo
+            </span>
+</div>
+</div>
+<!-- Distributed Visual Architecture Graph -->
+<div class="relative w-full h-[400px] flex items-center justify-center">
+<!-- Concentric Ambient Glow Rings -->
+<div class="absolute w-[360px] h-[360px] rounded-full border border-blue-400/15 animate-pulse-subtle pointer-events-none"></div>
+<div class="absolute w-[520px] h-[520px] rounded-full border border-purple-400/10 pointer-events-none"></div>
+<div class="absolute w-[680px] h-[680px] rounded-full border border-dashed border-indigo-400/10 pointer-events-none"></div>
+<!-- Central Core Node -->
+<div class="relative z-20 w-44 h-44 rounded-3xl p-[2px] bg-gradient-to-tr from-blue-600 via-indigo-600 to-rose-500 shadow-[0_0_50px_rgba(99,102,241,0.35)] animate-float-slow">
+<div class="w-full h-full rounded-[22px] bg-white flex flex-col items-center justify-center p-4 text-center">
+<div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-white mb-2 shadow-md">
+<span class="material-symbols-outlined text-[26px]" data-icon="all_inclusive">all_inclusive</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface leading-tight">CampX Core</h4>
+<p class="font-label-sm text-label-sm text-purple-600 font-bold uppercase mt-0.5 tracking-wider">Sync State: Active</p>
+</div>
+</div>
+<!-- Radial Surrounding Satellites -->
+<!-- Top Left: Admissions -->
+<div class="absolute -top-2 left-6 sm:left-16 z-20 glass-panel-elevated p-3.5 rounded-2xl flex items-center gap-3 border border-indigo-100 hover:scale-105 transition-all">
+<div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[20px]" data-icon="how_to_reg">how_to_reg</span>
+</div>
+<div class="text-left">
+<p class="font-label-sm text-label-sm text-slate-400 uppercase">Admissions</p>
+<p class="font-label-md text-label-md font-bold text-on-surface">3,240 Applicants / hr</p>
+</div>
+</div>
+<!-- Top Right: Registrar ERP -->
+<div class="absolute -top-2 right-6 sm:right-16 z-20 glass-panel-elevated p-3.5 rounded-2xl flex items-center gap-3 border border-blue-100 hover:scale-105 transition-all">
+<div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[20px]" data-icon="storage">storage</span>
+</div>
+<div class="text-left">
+<p class="font-label-sm text-label-sm text-slate-400 uppercase">Registrar ERP</p>
+<p class="font-label-md text-label-md font-bold text-on-surface">Degree Audits: Instant</p>
+</div>
+</div>
+<!-- Bottom Left: Financial Aid -->
+<div class="absolute -bottom-2 left-6 sm:left-20 z-20 glass-panel-elevated p-3.5 rounded-2xl flex items-center gap-3 border border-teal-100 hover:scale-105 transition-all">
+<div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[20px]" data-icon="payments">payments</span>
+</div>
+<div class="text-left">
+<p class="font-label-sm text-label-sm text-slate-400 uppercase">Financial Aid</p>
+<p class="font-label-md text-label-md font-bold text-on-surface">$14.2M Disbursed Auto</p>
+</div>
+</div>
+<!-- Bottom Right: LMS & Exams -->
+<div class="absolute -bottom-2 right-6 sm:right-20 z-20 glass-panel-elevated p-3.5 rounded-2xl flex items-center gap-3 border border-pink-100 hover:scale-105 transition-all">
+<div class="w-10 h-10 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[20px]" data-icon="school">school</span>
+</div>
+<div class="text-left">
+<p class="font-label-sm text-label-sm text-slate-400 uppercase">LMS &amp; Assessment</p>
+<p class="font-label-md text-label-md font-bold text-on-surface">98.4% Quiz Sync Rate</p>
+</div>
+</div>
+<!-- Middle Left: Student Pulse -->
+<div class="absolute top-1/2 -translate-y-1/2 left-0 sm:left-4 z-20 glass-panel-elevated p-3.5 rounded-2xl flex items-center gap-3 border border-amber-100 hover:scale-105 transition-all">
+<div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[20px]" data-icon="favorite">favorite</span>
+</div>
+<div class="text-left">
+<p class="font-label-sm text-label-sm text-slate-400 uppercase">Student Care</p>
+<p class="font-label-md text-label-md font-bold text-on-surface">Zero At-Risk Gaps</p>
+</div>
+</div>
+<!-- Middle Right: Faculty Suite -->
+<div class="absolute top-1/2 -translate-y-1/2 right-0 sm:right-4 z-20 glass-panel-elevated p-3.5 rounded-2xl flex items-center gap-3 border border-purple-100 hover:scale-105 transition-all">
+<div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[20px]" data-icon="badge">badge</span>
+</div>
+<div class="text-left">
+<p class="font-label-sm text-label-sm text-slate-400 uppercase">Faculty Ops</p>
+<p class="font-label-md text-label-md font-bold text-on-surface">32,100 Grants Active</p>
+</div>
+</div>
+<!-- SVG Traces Connecting Hub -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="beamGrad" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#3B82F6" stop-opacity="0.4"></stop>
+<stop offset="50%" stop-color="#8B5CF6" stop-opacity="0.6"></stop>
+<stop offset="100%" stop-color="#EC4899" stop-opacity="0.4"></stop>
+</lineargradient>
+</defs>
+<line stroke="url(#beamGrad)" stroke-dasharray="4 4" stroke-width="2" x1="20%" x2="50%" y1="15%" y2="50%"></line>
+<line stroke="url(#beamGrad)" stroke-dasharray="4 4" stroke-width="2" x1="80%" x2="50%" y1="15%" y2="50%"></line>
+<line stroke="url(#beamGrad)" stroke-dasharray="4 4" stroke-width="2" x1="20%" x2="50%" y1="85%" y2="50%"></line>
+<line stroke="url(#beamGrad)" stroke-dasharray="4 4" stroke-width="2" x1="80%" x2="50%" y1="85%" y2="50%"></line>
+<line stroke="url(#beamGrad)" stroke-dasharray="4 4" stroke-width="2" x1="10%" x2="50%" y1="50%" y2="50%"></line>
+<line stroke="url(#beamGrad)" stroke-dasharray="4 4" stroke-width="2" x1="90%" x2="50%" y1="50%" y2="50%"></line>
+</svg>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- 3. WHO IT SERVES (Horizontal Sliding Interactive Chips)                   -->
+<!-- ========================================================================= -->
+<section class="py-space-2xl border-y border-slate-100/80 bg-white/60 backdrop-blur-md" id="solutions">
+<div class="max-w-7xl mx-auto px-margin">
+<div class="text-center max-w-3xl mx-auto mb-12">
+<p class="font-label-sm text-label-sm uppercase tracking-wider text-purple-600 font-bold mb-2">Omnipresent Campus Intelligence</p>
+<h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">
+            Built for every stakeholder across the academic continuum
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-3">
+            CampXSync eliminates context-switching with role-tailored real-time workspaces that keep all roles synchronized.
+          </p>
+</div>
+<!-- 8 Horizontal Interactive Stakeholder Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- 1. Students -->
+<div class="group glass-panel p-6 rounded-2xl hover:border-cyan-300 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-500 flex items-center justify-center text-white mb-4 shadow-sm group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[24px]" data-icon="backpack">backpack</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Students</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Frictionless degree planning, real-time guidance, and unified campus life at your fingertips.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-cyan-600 font-label-sm text-label-sm">
+<span>Personalized Portal</span>
+<span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- 2. Faculty -->
+<div class="group glass-panel p-6 rounded-2xl hover:border-indigo-300 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center text-white mb-4 shadow-sm group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[24px]" data-icon="auto_stories">auto_stories</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Faculty</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Automated grading workflows, research grant tracking, and instant lecture assistance.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-indigo-600 font-label-sm text-label-sm">
+<span>Smart Gradebook</span>
+<span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- 3. Administrators -->
+<div class="group glass-panel p-6 rounded-2xl hover:border-blue-400 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-white mb-4 shadow-sm group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[24px]" data-icon="admin_panel_settings">admin_panel_settings</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Administrators</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Zero-silo operations, compliance automation, and cross-departmental telemetry.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-blue-600 font-label-sm text-label-sm">
+<span>Control Hub</span>
+<span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- 4. Parents -->
+<div class="group glass-panel p-6 rounded-2xl hover:border-amber-400 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-white mb-4 shadow-sm group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[24px]" data-icon="family_restroom">family_restroom</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Parents</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Transparent milestones, instant fee reconciliations, and academic progress insight.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-amber-600 font-label-sm text-label-sm">
+<span>Parent Companion</span>
+<span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- 5. Management / Deans -->
+<div class="group glass-panel p-6 rounded-2xl hover:border-pink-400 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-rose-500 to-pink-600 flex items-center justify-center text-white mb-4 shadow-sm group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[24px]" data-icon="insights">insights</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Management</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Executive predictive analytics, institutional ROI metrics, and accreditation readiness.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-rose-600 font-label-sm text-label-sm">
+<span>Executive Cockpit</span>
+<span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- 6. Alumni -->
+<div class="group glass-panel p-6 rounded-2xl hover:border-emerald-400 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white mb-4 shadow-sm group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[24px]" data-icon="workspace_premium">workspace_premium</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Alumni</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Lifelong mentorship networks, alumni giving portals, and career advancement hubs.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-emerald-600 font-label-sm text-label-sm">
+<span>Endowment Portal</span>
+<span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- 7. External Partners -->
+<div class="group glass-panel p-6 rounded-2xl hover:border-purple-400 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-purple-500 to-rose-400 flex items-center justify-center text-white mb-4 shadow-sm group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[24px]" data-icon="handshake">handshake</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">External Partners</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Direct internship pipelines, industrial research sync, and sponsored laboratories.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-purple-600 font-label-sm text-label-sm">
+<span>Industry Gateway</span>
+<span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+<!-- 8. AI Autonomous Agents -->
+<div class="group glass-panel p-6 rounded-2xl hover:border-blue-500 hover:shadow-xl transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-4 -top-4 w-20 h-20 bg-gradient-to-bl from-blue-400/20 to-purple-400/20 rounded-full blur-xl"></div>
+<div>
+<div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-pink-500 flex items-center justify-center text-white mb-4 shadow-sm group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[24px]" data-icon="psychology">psychology</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2 flex items-center gap-1.5">
+                AI Agents <span class="px-1.5 py-0.5 rounded text-[10px] bg-purple-100 text-purple-700 font-bold uppercase">Autonomous</span>
+</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Autonomous 24/7 student concierge, triage assistants, and proactive predictive alerts.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-primary font-label-sm text-label-sm">
+<span>Agentic Mesh</span>
+<span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- 4. ACCESS CHANNELS (Horizontal Marquee + Circuit Node Distribution)       -->
+<!-- ========================================================================= -->
+<section class="py-space-2xl max-w-7xl mx-auto px-margin">
+<div class="text-center max-w-2xl mx-auto mb-10">
+<p class="font-label-sm text-label-sm uppercase tracking-wider text-blue-600 font-bold mb-2">Omnichannel Campus Reach</p>
+<h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">
+          Connect every student on the platforms they live in
+        </h2>
+</div>
+<!-- Marquee Stream -->
+<div class="relative overflow-hidden w-full py-4 mb-16 rounded-2xl bg-surface-container-low/50 border border-slate-200/60">
+<div class="animate-marquee whitespace-nowrap flex items-center gap-6">
+<span class="px-4 py-2 rounded-full glass-panel text-on-surface font-label-md text-label-md flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-blue-600" data-icon="language">language</span> Web Portal</span>
+<span class="px-4 py-2 rounded-full glass-panel text-on-surface font-label-md text-label-md flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-indigo-600" data-icon="smartphone">smartphone</span> Native iOS &amp; Android</span>
+<span class="px-4 py-2 rounded-full glass-panel text-on-surface font-label-md text-label-md flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-purple-600" data-icon="forum">forum</span> Conversational AI</span>
+<span class="px-4 py-2 rounded-full glass-panel text-on-surface font-label-md text-label-md flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-teal-600" data-icon="mail">mail</span> Bi-directional Email Sync</span>
+<span class="px-4 py-2 rounded-full glass-panel text-on-surface font-label-md text-label-md flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-amber-600" data-icon="sms">sms</span> SMS Gateway</span>
+<span class="px-4 py-2 rounded-full glass-panel text-on-surface font-label-md text-label-md flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-emerald-600" data-icon="chat">chat</span> WhatsApp Enterprise</span>
+<span class="px-4 py-2 rounded-full glass-panel text-on-surface font-label-md text-label-md flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-rose-600" data-icon="notifications_active">notifications_active</span> Push Notifications</span>
+<span class="px-4 py-2 rounded-full glass-panel text-on-surface font-label-md text-label-md flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-blue-600" data-icon="api">api</span> Open REST &amp; Webhooks</span>
+<!-- Duplicate for seamless scroll -->
+<span class="px-4 py-2 rounded-full glass-panel text-on-surface font-label-md text-label-md flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-blue-600" data-icon="language">language</span> Web Portal</span>
+<span class="px-4 py-2 rounded-full glass-panel text-on-surface font-label-md text-label-md flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-indigo-600" data-icon="smartphone">smartphone</span> Native iOS &amp; Android</span>
+<span class="px-4 py-2 rounded-full glass-panel text-on-surface font-label-md text-label-md flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-purple-600" data-icon="forum">forum</span> Conversational AI</span>
+<span class="px-4 py-2 rounded-full glass-panel text-on-surface font-label-md text-label-md flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-teal-600" data-icon="mail">mail</span> Bi-directional Email Sync</span>
+</div>
+</div>
+<!-- Circuit Architecture Diagram (Card Layout) -->
+<div class="glass-panel p-8 rounded-3xl border border-white relative overflow-hidden">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 relative z-10">
+<div class="glass-panel-elevated p-5 rounded-2xl border border-slate-100">
+<div class="flex items-center justify-between mb-3">
+<span class="material-symbols-outlined text-blue-600 text-[28px]" data-icon="phone_iphone">phone_iphone</span>
+<span class="px-2 py-0.5 text-[11px] font-bold bg-blue-50 text-blue-700 rounded-full">Sub-second</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-1">Mobile Native SDK</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Instant push notifications with in-app deep linking into fee payments &amp; attendance logs.</p>
+</div>
+<div class="glass-panel-elevated p-5 rounded-2xl border border-slate-100">
+<div class="flex items-center justify-between mb-3">
+<span class="material-symbols-outlined text-emerald-600 text-[28px]" data-icon="chat_bubble">chat_bubble</span>
+<span class="px-2 py-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-700 rounded-full">Bi-directional</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-1">WhatsApp Verified</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Instant exam result delivery, tuition invoice downloads, and parent advisory bot.</p>
+</div>
+<div class="glass-panel-elevated p-5 rounded-2xl border border-slate-100">
+<div class="flex items-center justify-between mb-3">
+<span class="material-symbols-outlined text-purple-600 text-[28px]" data-icon="webhook">webhook</span>
+<span class="px-2 py-0.5 text-[11px] font-bold bg-purple-50 text-purple-700 rounded-full">Event Driven</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-1">Enterprise Webhooks</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Trigger external workflows in Salesforce, Ellucian, or Workday in sub-80ms frames.</p>
+</div>
+<div class="glass-panel-elevated p-5 rounded-2xl border border-slate-100">
+<div class="flex items-center justify-between mb-3">
+<span class="material-symbols-outlined text-amber-600 text-[28px]" data-icon="smart_toy">smart_toy</span>
+<span class="px-2 py-0.5 text-[11px] font-bold bg-amber-50 text-amber-700 rounded-full">Autonomous</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-1">Conversational Voice</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Multi-lingual voice concierge resolving student registration roadblocks seamlessly.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- 5. THE TWELVE CORE MODULES (Compact Colorful Borderless Tile Grid)        -->
+<!-- ========================================================================= -->
+<section class="py-space-2xl bg-surface-container-low/40">
+<div class="max-w-7xl mx-auto px-margin">
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+<div>
+<p class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold mb-2">Modular Operating Grid</p>
+<h2 class="font-headline-lg text-headline-lg font-bold text-on-surface max-w-xl">
+              12 Autonomous Modules. One Unified Nervous System.
+            </h2>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+            Activate modules independently or harmonize them as a singular orchestrator. Zero data fragmentation guaranteed.
+          </p>
+</div>
+<!-- 4x3 Compact Borderless Tile Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+<!-- 1. Admissions & Enrollment -->
+<div class="group p-6 rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative">
+<div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center mb-4 shadow-md shadow-indigo-200">
+<span class="material-symbols-outlined text-[20px]" data-icon="assignment_ind">assignment_ind</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Admissions &amp; Enrollment</h4>
+<p class="font-body-sm text-body-sm text-slate-500 mb-4">Lead nurture, dynamic application routing, and instant offer letters.</p>
+<ul class="text-xs text-slate-600 space-y-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-indigo-600"></span> AI Document Verification</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-indigo-600"></span> Predictive Yield Scoring</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-indigo-600"></span> One-Click Seat Acceptance</li>
+</ul>
+</div>
+<!-- 2. Student Information System -->
+<div class="group p-6 rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative">
+<div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-4 shadow-md shadow-blue-200">
+<span class="material-symbols-outlined text-[20px]" data-icon="badge">badge</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Student Information System</h4>
+<p class="font-body-sm text-body-sm text-slate-500 mb-4">Complete biographical registry, dynamic transcripts, and degree audits.</p>
+<ul class="text-xs text-slate-600 space-y-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-blue-600"></span> Real-time Credits Ledger</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-blue-600"></span> Automated Hold Governance</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-blue-600"></span> Verifiable Digital Credentials</li>
+</ul>
+</div>
+<!-- 3. Financial Aid & Billing -->
+<div class="group p-6 rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative">
+<div class="w-10 h-10 rounded-xl bg-cyan-600 text-white flex items-center justify-center mb-4 shadow-md shadow-cyan-200">
+<span class="material-symbols-outlined text-[20px]" data-icon="account_balance">account_balance</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Financial Aid &amp; Billing</h4>
+<p class="font-body-sm text-body-sm text-slate-500 mb-4">Tuition installment plans, scholarship rules, and reconciliation.</p>
+<ul class="text-xs text-slate-600 space-y-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-cyan-600"></span> Automated FAFSA Packets</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-cyan-600"></span> Multi-Currency Gateway</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-cyan-600"></span> Zero-Manual Ledger Sync</li>
+</ul>
+</div>
+<!-- 4. Curriculum & Scheduling -->
+<div class="group p-6 rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative">
+<div class="w-10 h-10 rounded-xl bg-sky-500 text-white flex items-center justify-center mb-4 shadow-md shadow-sky-200">
+<span class="material-symbols-outlined text-[20px]" data-icon="calendar_month">calendar_month</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Curriculum &amp; Scheduling</h4>
+<p class="font-body-sm text-body-sm text-slate-500 mb-4">Algorithmic timetable solver avoiding classroom &amp; instructor clashes.</p>
+<ul class="text-xs text-slate-600 space-y-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-sky-500"></span> Constraint Optimization AI</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-sky-500"></span> Syllabus Version Control</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-sky-500"></span> Dynamic Room Capacity Allocation</li>
+</ul>
+</div>
+<!-- 5. Learning Management & Exams -->
+<div class="group p-6 rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative">
+<div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center mb-4 shadow-md shadow-violet-200">
+<span class="material-symbols-outlined text-[20px]" data-icon="quiz">quiz</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Learning Management &amp; Exams</h4>
+<p class="font-body-sm text-body-sm text-slate-500 mb-4">Hybrid assessments, proctoring integrations, and grading curves.</p>
+<ul class="text-xs text-slate-600 space-y-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-violet-600"></span> Secure Online Bluebook</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-violet-600"></span> Rubric-driven Marking</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-violet-600"></span> Instant Grade Publishing</li>
+</ul>
+</div>
+<!-- 6. Faculty Lifecycle & HR -->
+<div class="group p-6 rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative">
+<div class="w-10 h-10 rounded-xl bg-pink-600 text-white flex items-center justify-center mb-4 shadow-md shadow-pink-200">
+<span class="material-symbols-outlined text-[20px]" data-icon="co_present">co_present</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Faculty Lifecycle &amp; HR</h4>
+<p class="font-body-sm text-body-sm text-slate-500 mb-4">Tenure review dossiers, workload tracking, and payroll sync.</p>
+<ul class="text-xs text-slate-600 space-y-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-pink-600"></span> Workload Credit Balancing</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-pink-600"></span> Confidential Peer Appraisals</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-pink-600"></span> Sabbatical Flow Approvals</li>
+</ul>
+</div>
+<!-- 7. Campus Housing & Facilities -->
+<div class="group p-6 rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative">
+<div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-4 shadow-md shadow-amber-200">
+<span class="material-symbols-outlined text-[20px]" data-icon="apartment">apartment</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Campus Housing &amp; Facilities</h4>
+<p class="font-body-sm text-body-sm text-slate-500 mb-4">Dorm lottery assignments, maintenance tickets, and meal plans.</p>
+<ul class="text-xs text-slate-600 space-y-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-amber-500"></span> Roommate Matching Algorithm</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-amber-500"></span> IoT Access Card Sync</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-amber-500"></span> Dining Hall Flex-Pass Billing</li>
+</ul>
+</div>
+<!-- 8. Research & Grant Management -->
+<div class="group p-6 rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative">
+<div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center mb-4 shadow-md shadow-purple-200">
+<span class="material-symbols-outlined text-[20px]" data-icon="biotech">biotech</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Research &amp; Grant Management</h4>
+<p class="font-body-sm text-body-sm text-slate-500 mb-4">Post-award tracking, IRB protocol approvals, and expense logging.</p>
+<ul class="text-xs text-slate-600 space-y-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-purple-600"></span> NSF/NIH Compliance Engine</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-purple-600"></span> Lab Equipment Booking</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-purple-600"></span> Patent Pipeline Tracking</li>
+</ul>
+</div>
+<!-- 9. Student Well-being & Care -->
+<div class="group p-6 rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative">
+<div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-4 shadow-md shadow-emerald-200">
+<span class="material-symbols-outlined text-[20px]" data-icon="health_and_safety">health_and_safety</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Student Well-being &amp; Care</h4>
+<p class="font-body-sm text-body-sm text-slate-500 mb-4">Confidential counseling scheduling, early alerts, and wellness checks.</p>
+<ul class="text-xs text-slate-600 space-y-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-emerald-600"></span> HIPAA-Secured Notes</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-emerald-600"></span> Anonymized Stress Index</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-emerald-600"></span> Multi-Disciplinary Care Triage</li>
+</ul>
+</div>
+<!-- 10. Career Services & Placements -->
+<div class="group p-6 rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative">
+<div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center mb-4 shadow-md shadow-rose-200">
+<span class="material-symbols-outlined text-[20px]" data-icon="work">work</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Career Services &amp; Placements</h4>
+<p class="font-body-sm text-body-sm text-slate-500 mb-4">On-campus recruiting, resume builder, and verified outcome stats.</p>
+<ul class="text-xs text-slate-600 space-y-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-rose-600"></span> Recruiter Interview Kiosk</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-rose-600"></span> Skill Gap Micro-Recommendations</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-rose-600"></span> First-Destination Reporting</li>
+</ul>
+</div>
+<!-- 11. Alumni & Donor Relations -->
+<div class="group p-6 rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative">
+<div class="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center mb-4 shadow-md shadow-orange-200">
+<span class="material-symbols-outlined text-[20px]" data-icon="volunteer_activism">volunteer_activism</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Alumni &amp; Donor Relations</h4>
+<p class="font-body-sm text-body-sm text-slate-500 mb-4">Capital campaigns, recurring gifts, and graduate community boards.</p>
+<ul class="text-xs text-slate-600 space-y-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-orange-500"></span> Smart Endowment Allocator</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-orange-500"></span> Reunion Engagement CRM</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-orange-500"></span> Direct Student Mentorship Link</li>
+</ul>
+</div>
+<!-- 12. Statutory Compliance & Audits -->
+<div class="group p-6 rounded-2xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative">
+<div class="w-10 h-10 rounded-xl bg-fuchsia-600 text-white flex items-center justify-center mb-4 shadow-md shadow-fuchsia-200">
+<span class="material-symbols-outlined text-[20px]" data-icon="policy">policy</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Statutory Compliance &amp; Audits</h4>
+<p class="font-body-sm text-body-sm text-slate-500 mb-4">Automated IPEDS, Title IX, FERPA logging, and accreditation bundles.</p>
+<ul class="text-xs text-slate-600 space-y-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-fuchsia-600"></span> One-Click Federal IPEDS Export</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-fuchsia-600"></span> Immutable Audit Hash Ledger</li>
+<li class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-fuchsia-600"></span> Continuous Accreditation Watchdog</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- 6. CAMPUS ADMINISTRATION & FEDERATION ARCHITECTURE                        -->
+<!-- ========================================================================= -->
+<section class="py-space-3xl max-w-7xl mx-auto px-margin relative">
+<div class="text-center max-w-3xl mx-auto mb-16">
+<p class="font-label-sm text-label-sm uppercase tracking-wider text-purple-600 font-bold mb-2">Federated Multi-Tenant Topology</p>
+<h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">
+          One Institute Governing Many Colleges
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-3">
+          Maintain central provost sovereignty while granting autonomous schools their own grading curves, custom calendars, and departmental budgets.
+        </p>
+</div>
+<!-- Two Airy Open Architectural Areas Connected via Data Mesh -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-stretch">
+<!-- Left Open Area: Central University Governance -->
+<div class="glass-panel p-8 sm:p-10 rounded-3xl border border-blue-100/80 relative flex flex-col justify-between">
+<div class="absolute -top-3 left-8 px-4 py-1 rounded-full bg-blue-600 text-white font-label-sm text-label-sm font-bold shadow-md">
+            Central University Governance
+          </div>
+<div>
+<div class="flex items-center gap-3 mb-6 mt-2">
+<div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+<span class="material-symbols-outlined text-[26px]" data-icon="account_balance">account_balance</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Provost &amp; Executive Control</h3>
+<p class="text-xs text-slate-500">Universal policies · Institutional Data Lake</p>
+</div>
+</div>
+<div class="space-y-4 mb-8">
+<div class="p-4 rounded-xl bg-white/70 border border-slate-100 flex items-start gap-3">
+<span class="material-symbols-outlined text-blue-600 text-[20px] mt-0.5" data-icon="security">security</span>
+<div>
+<h4 class="font-label-md text-label-md font-bold text-on-surface">Global Policy Enforcement</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Uniform Title IX, FERPA protocols, and minimum graduation thresholds pushed dynamically.</p>
+</div>
+</div>
+<div class="p-4 rounded-xl bg-white/70 border border-slate-100 flex items-start gap-3">
+<span class="material-symbols-outlined text-blue-600 text-[20px] mt-0.5" data-icon="database">database</span>
+<div>
+<h4 class="font-label-md text-label-md font-bold text-on-surface">Federated Campus Data Lake</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Consolidated longitudinal student profiles without copying sensitive records across silos.</p>
+</div>
+</div>
+<div class="p-4 rounded-xl bg-white/70 border border-slate-100 flex items-start gap-3">
+<span class="material-symbols-outlined text-blue-600 text-[20px] mt-0.5" data-icon="verified_user">verified_user</span>
+<div>
+<h4 class="font-label-md text-label-md font-bold text-on-surface">Master Single Sign-On (SSO)</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Central Okta/Azure AD syncing privileges across every subsidiary college instantaneously.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 flex items-center justify-between">
+<span class="text-xs font-semibold text-blue-800">Master Governance Health: Synchronized</span>
+<span class="flex items-center gap-1 text-xs text-blue-600 font-bold">
+<span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span> 0 Sync Conflicts
+            </span>
+</div>
+</div>
+<!-- Right Open Area: Autonomous College Nodes -->
+<div class="glass-panel p-8 sm:p-10 rounded-3xl border border-purple-100/80 relative flex flex-col justify-between">
+<div class="absolute -top-3 left-8 px-4 py-1 rounded-full bg-purple-600 text-white font-label-sm text-label-sm font-bold shadow-md">
+            Autonomous College Nodes
+          </div>
+<div>
+<div class="flex items-center gap-3 mb-6 mt-2">
+<div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
+<span class="material-symbols-outlined text-[26px]" data-icon="domain">domain</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Sub-College Independence</h3>
+<p class="text-xs text-slate-500">Autonomous schemas · Custom timelines</p>
+</div>
+</div>
+<!-- College Nodes Grid -->
+<div class="grid grid-cols-2 gap-3.5 mb-8">
+<div class="p-4 rounded-2xl bg-white/80 border border-slate-100 hover:border-purple-200 transition-colors">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-md text-label-md font-bold text-on-surface">Engineering</span>
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+</div>
+<p class="text-xs text-slate-500 leading-tight">Strict prerequisite trees, ABET reporting, GPU lab fees.</p>
+</div>
+<div class="p-4 rounded-2xl bg-white/80 border border-slate-100 hover:border-purple-200 transition-colors">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-md text-label-md font-bold text-on-surface">Medicine</span>
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+</div>
+<p class="text-xs text-slate-500 leading-tight">Clinical rotation hours, HIPAA tier, LCME compliance.</p>
+</div>
+<div class="p-4 rounded-2xl bg-white/80 border border-slate-100 hover:border-purple-200 transition-colors">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-md text-label-md font-bold text-on-surface">Business</span>
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+</div>
+<p class="text-xs text-slate-500 leading-tight">Executive modular trimesters, corporate sponsorships.</p>
+</div>
+<div class="p-4 rounded-2xl bg-white/80 border border-slate-100 hover:border-purple-200 transition-colors">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-md text-label-md font-bold text-on-surface">School of Law</span>
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+</div>
+<p class="text-xs text-slate-500 leading-tight">Blind grading curve policies, ABA bar eligibility tracking.</p>
+</div>
+</div>
+</div>
+<div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-100 flex items-center justify-between">
+<span class="text-xs font-semibold text-purple-800">Departmental Autonomy Index: 100% Flexible</span>
+<span class="text-xs text-purple-600 font-bold">4 of 4 Nodes Active</span>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- 7. THE INTELLIGENCE LAYER (Dark-to-Vivid Gradient Cinematic Stage)        -->
+<!-- ========================================================================= -->
+<section class="py-space-3xl bg-gradient-to-b from-[#0B0F19] via-[#131127] to-[#1E1035] text-white relative overflow-hidden" id="intelligence">
+<!-- Volumetric Gradient Accents -->
+<div class="absolute -top-32 -left-32 w-96 h-96 bg-purple-600/25 rounded-full blur-[120px] pointer-events-none"></div>
+<div class="absolute top-1/2 -right-32 w-96 h-96 bg-pink-600/20 rounded-full blur-[140px] pointer-events-none"></div>
+<div class="absolute -bottom-32 left-1/3 w-96 h-96 bg-blue-600/20 rounded-full blur-[130px] pointer-events-none"></div>
+<div class="max-w-7xl mx-auto px-margin relative z-10">
+<div class="text-center max-w-3xl mx-auto mb-16">
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md mb-4">
+<span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse-dot"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-pink-300 font-bold">Autonomous Decision Infrastructure</span>
+</div>
+<h2 class="font-headline-xl text-headline-xl font-bold tracking-tight text-white mb-4">
+            AI-driven at its Core. <br class="hidden sm:inline"/>
+<span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-300 to-pink-400">Autonomous by Design.</span>
+</h2>
+<p class="font-body-lg text-body-lg text-slate-300">
+            CampXSync isn't an ERP with a chatbot skin. Eight dedicated neural engines listen, deliberate, and enact administrative actions without human friction.
+          </p>
+</div>
+<!-- 8 Expanding Engines (4x2 responsive layout) -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-14">
+<!-- Engine 1: Context Engine -->
+<div class="glass-panel-dark p-6 rounded-2xl hover:border-blue-500/50 transition-all duration-300 group hover:-translate-y-1">
+<div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[22px]" data-icon="psychology">psychology</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-white mb-2">1. Context Engine</h4>
+<p class="font-body-sm text-body-sm text-slate-300 leading-relaxed mb-3">
+              Understands holistic student journey, historical sentiment, prerequisites, and individual life constraints.
+            </p>
+<div class="text-xs text-blue-400 font-semibold flex items-center gap-1">
+<span>Deep Memory Store</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="north_east">north_east</span>
+</div>
+</div>
+<!-- Engine 2: Knowledge Graph -->
+<div class="glass-panel-dark p-6 rounded-2xl hover:border-purple-500/50 transition-all duration-300 group hover:-translate-y-1">
+<div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 border border-purple-500/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[22px]" data-icon="schema">schema</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-white mb-2">2. Knowledge Graph</h4>
+<p class="font-body-sm text-body-sm text-slate-300 leading-relaxed mb-3">
+              14M+ institutional entities mapped across credits, prerequisites, faculty research, and laboratory equipment.
+            </p>
+<div class="text-xs text-purple-400 font-semibold flex items-center gap-1">
+<span>Relational Graph</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="north_east">north_east</span>
+</div>
+</div>
+<!-- Engine 3: Decision Engine -->
+<div class="glass-panel-dark p-6 rounded-2xl hover:border-pink-500/50 transition-all duration-300 group hover:-translate-y-1">
+<div class="w-10 h-10 rounded-xl bg-pink-500/20 text-pink-400 border border-pink-500/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[22px]" data-icon="tune">tune</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-white mb-2">3. Decision Engine</h4>
+<p class="font-body-sm text-body-sm text-slate-300 leading-relaxed mb-3">
+              Dynamic priority weighting, probabilistic intervention triggers, and configurable institutional governance rules.
+            </p>
+<div class="text-xs text-pink-400 font-semibold flex items-center gap-1">
+<span>Probabilistic Logic</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="north_east">north_east</span>
+</div>
+</div>
+<!-- Engine 4: Insight Engine -->
+<div class="glass-panel-dark p-6 rounded-2xl hover:border-cyan-500/50 transition-all duration-300 group hover:-translate-y-1">
+<div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[22px]" data-icon="analytics">analytics</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-white mb-2">4. Insight Engine</h4>
+<p class="font-body-sm text-body-sm text-slate-300 leading-relaxed mb-3">
+              Real-time cohort retention projections, executive forecasts, and systemic enrollment bottleneck detection.
+            </p>
+<div class="text-xs text-cyan-400 font-semibold flex items-center gap-1">
+<span>Predictive Models</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="north_east">north_east</span>
+</div>
+</div>
+<!-- Engine 5: Action Engine -->
+<div class="glass-panel-dark p-6 rounded-2xl hover:border-emerald-500/50 transition-all duration-300 group hover:-translate-y-1">
+<div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[22px]" data-icon="bolt">bolt</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-white mb-2">5. Action Engine</h4>
+<p class="font-body-sm text-body-sm text-slate-300 leading-relaxed mb-3">
+              Self-executing administrative tasks, automated document dispatch, and autonomous registration hold clearance.
+            </p>
+<div class="text-xs text-emerald-400 font-semibold flex items-center gap-1">
+<span>Auto-Execution</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="north_east">north_east</span>
+</div>
+</div>
+<!-- Engine 6: Notification Engine -->
+<div class="glass-panel-dark p-6 rounded-2xl hover:border-amber-500/50 transition-all duration-300 group hover:-translate-y-1">
+<div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[22px]" data-icon="cell_tower">cell_tower</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-white mb-2">6. Notification Engine</h4>
+<p class="font-body-sm text-body-sm text-slate-300 leading-relaxed mb-3">
+              Omnichannel smart delivery, quiet hours logic, and sentiment-aware tone modulation across channels.
+            </p>
+<div class="text-xs text-amber-400 font-semibold flex items-center gap-1">
+<span>Smart Delivery</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="north_east">north_east</span>
+</div>
+</div>
+<!-- Engine 7: Workflow Engine -->
+<div class="glass-panel-dark p-6 rounded-2xl hover:border-indigo-500/50 transition-all duration-300 group hover:-translate-y-1">
+<div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[22px]" data-icon="account_tree">account_tree</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-white mb-2">7. Workflow Engine</h4>
+<p class="font-body-sm text-body-sm text-slate-300 leading-relaxed mb-3">
+              Visual event-driven BPMN orchestrator with transparent human-in-the-loop fallback and approval chains.
+            </p>
+<div class="text-xs text-indigo-400 font-semibold flex items-center gap-1">
+<span>BPMN Flow</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="north_east">north_east</span>
+</div>
+</div>
+<!-- Engine 8: Audit & Compliance -->
+<div class="glass-panel-dark p-6 rounded-2xl hover:border-rose-500/50 transition-all duration-300 group hover:-translate-y-1">
+<div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[22px]" data-icon="gavel">gavel</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm font-bold text-white mb-2">8. Audit &amp; Compliance</h4>
+<p class="font-body-sm text-body-sm text-slate-300 leading-relaxed mb-3">
+              Immutable tamper-proof logs, FERPA/GDPR boundary checks, and strict algorithmic explainability.
+            </p>
+<div class="text-xs text-rose-400 font-semibold flex items-center gap-1">
+<span>Verifiable Ledger</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="north_east">north_east</span>
+</div>
+</div>
+</div>
+<!-- Continuous Glowing Connector Bar with Gradient Pulse -->
+<div class="w-full relative py-4">
+<div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden relative">
+<div class="absolute inset-0 bg-gradient-to-r from-blue-500 via-purple-500 via-pink-500 to-amber-500 rounded-full animate-marquee opacity-80"></div>
+</div>
+<div class="flex justify-between items-center text-xs text-slate-400 mt-3 font-mono">
+<span>INPUT: Raw Student Events</span>
+<span class="text-purple-300">Continuous Event Bus · Latency &lt; 20ms</span>
+<span>OUTPUT: Autonomous Actions</span>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- 8. INFORMATION FLOWS & END-TO-END LIFECYCLE SCENE                         -->
+<!-- ========================================================================= -->
+<section class="py-space-3xl max-w-7xl mx-auto px-margin">
+<div class="text-center max-w-3xl mx-auto mb-16">
+<p class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold mb-2">Frictionless Lifecycle</p>
+<h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">
+          What happens when every campus node talks to each other?
+        </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">
+          Experience an end-to-end autonomous journey executed in milliseconds without manual administrative intervention.
+        </p>
+</div>
+<!-- Featured End-to-End Scene: 'A Student Enrolls in Advanced Robotics' -->
+<div class="glass-panel p-8 sm:p-12 rounded-3xl border border-white relative shadow-xl">
+<div class="flex flex-wrap items-center justify-between gap-4 pb-8 mb-8 border-b border-slate-100">
+<div>
+<span class="text-xs uppercase tracking-wider font-bold text-purple-600 bg-purple-50 px-3 py-1 rounded-full border border-purple-100">Scenario Simulation</span>
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface mt-2">A Student Enrolls in Advanced Robotics (ROB-402)</h3>
+</div>
+<div class="flex items-center gap-2 text-sm text-emerald-700 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-100 font-bold">
+<span class="material-symbols-outlined text-[18px]" data-icon="timer">timer</span> Total Elapsed Time: 840ms
+          </div>
+</div>
+<!-- 6 Sequential Steps -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative">
+<!-- Step 1 -->
+<div class="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm relative">
+<div class="flex items-center justify-between mb-3">
+<span class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-sm">1</span>
+<span class="text-[11px] text-slate-400 font-mono">0ms</span>
+</div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface mb-1">Instant Intent</h4>
+<p class="font-body-sm text-body-sm text-slate-500">Student taps 1-click registration via WhatsApp prompt or Native Mobile App.</p>
+</div>
+<!-- Step 2 -->
+<div class="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm relative">
+<div class="flex items-center justify-between mb-3">
+<span class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm">2</span>
+<span class="text-[11px] text-slate-400 font-mono">+110ms</span>
+</div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface mb-1">Prerequisite Graph Validation</h4>
+<p class="font-body-sm text-body-sm text-slate-500">Context Engine verifies linear algebra &amp; physics credits from transcript in real time.</p>
+</div>
+<!-- Step 3 -->
+<div class="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm relative">
+<div class="flex items-center justify-between mb-3">
+<span class="w-8 h-8 rounded-full bg-teal-100 text-teal-700 font-bold flex items-center justify-center text-sm">3</span>
+<span class="text-[11px] text-slate-400 font-mono">+320ms</span>
+</div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface mb-1">Financial Subsidy Allocation</h4>
+<p class="font-body-sm text-body-sm text-slate-500">Billing Engine applies an active engineering lab grant subsidy without manual forms.</p>
+</div>
+<!-- Step 4 -->
+<div class="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm relative">
+<div class="flex items-center justify-between mb-3">
+<span class="w-8 h-8 rounded-full bg-purple-100 text-purple-700 font-bold flex items-center justify-center text-sm">4</span>
+<span class="text-[11px] text-slate-400 font-mono">+510ms</span>
+</div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface mb-1">Timetable Conflict Solver</h4>
+<p class="font-body-sm text-body-sm text-slate-500">Scheduling Engine assigns bench seat 14 in Robotics Lab A with 0 schedule clash.</p>
+</div>
+<!-- Step 5 -->
+<div class="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm relative">
+<div class="flex items-center justify-between mb-3">
+<span class="w-8 h-8 rounded-full bg-pink-100 text-pink-700 font-bold flex items-center justify-center text-sm">5</span>
+<span class="text-[11px] text-slate-400 font-mono">+690ms</span>
+</div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface mb-1">LMS &amp; Lab Cloud Credentials</h4>
+<p class="font-body-sm text-body-sm text-slate-500">Canvas course shell unlocks and AWS cloud simulator token generated via webhook.</p>
+</div>
+<!-- Step 6 -->
+<div class="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm relative">
+<div class="flex items-center justify-between mb-3">
+<span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm">6</span>
+<span class="text-[11px] text-slate-400 font-mono">+840ms</span>
+</div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface mb-1">Complete Synchronization</h4>
+<p class="font-body-sm text-body-sm text-slate-500">Confirmation receipt pinged to student and course calendar populated seamlessly.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- 9. EXTERNAL SYSTEMS ECOSYSTEM                                             -->
+<!-- ========================================================================= -->
+<section class="py-space-2xl bg-white border-y border-slate-100" id="ecosystem">
+<div class="max-w-7xl mx-auto px-margin">
+<div class="text-center max-w-2xl mx-auto mb-14">
+<p class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold mb-2">Zero Rip-And-Replace</p>
+<h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">
+            Works with your existing technology stack
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">
+            CampXSync acts as the connective nervous tissue above your legacy ERPs, payment gateways, and federal reporting systems.
+          </p>
+</div>
+<!-- Ecosystem Categories Clustered -->
+<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
+<!-- Category 1: Payments -->
+<div class="glass-panel p-5 rounded-2xl border border-slate-100">
+<h4 class="font-label-md text-label-md font-bold text-on-surface mb-3 flex items-center gap-1.5 text-blue-700">
+<span class="material-symbols-outlined text-[18px]" data-icon="credit_card">credit_card</span> Payment Gateways
+            </h4>
+<div class="space-y-2">
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>Stripe Connect</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>Razorpay Uni</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>Flywire Global</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>PayPal HigherEd</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+</div>
+</div>
+<!-- Category 2: Federal Portals -->
+<div class="glass-panel p-5 rounded-2xl border border-slate-100">
+<h4 class="font-label-md text-label-md font-bold text-on-surface mb-3 flex items-center gap-1.5 text-indigo-700">
+<span class="material-symbols-outlined text-[18px]" data-icon="account_balance">account_balance</span> Government &amp; Aid
+            </h4>
+<div class="space-y-2">
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>Natl Clearinghouse</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>FAFSA Direct Sync</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>HEERF Reporting</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>SEVIS International</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+</div>
+</div>
+<!-- Category 3: Comms -->
+<div class="glass-panel p-5 rounded-2xl border border-slate-100">
+<h4 class="font-label-md text-label-md font-bold text-on-surface mb-3 flex items-center gap-1.5 text-purple-700">
+<span class="material-symbols-outlined text-[18px]" data-icon="mark_email_read">mark_email_read</span> Comms &amp; SMS
+            </h4>
+<div class="space-y-2">
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>Twilio Communications</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>SendGrid Engine</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>AWS SES Secure</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>Meta WhatsApp Cloud</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+</div>
+</div>
+<!-- Category 4: BI Analytics -->
+<div class="glass-panel p-5 rounded-2xl border border-slate-100">
+<h4 class="font-label-md text-label-md font-bold text-on-surface mb-3 flex items-center gap-1.5 text-pink-700">
+<span class="material-symbols-outlined text-[18px]" data-icon="monitoring">monitoring</span> Analytics &amp; BI
+            </h4>
+<div class="space-y-2">
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>Snowflake Data</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>Tableau Enterprise</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>Microsoft PowerBI</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>Google BigQuery</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+</div>
+</div>
+<!-- Category 5: Core Enterprise -->
+<div class="glass-panel p-5 rounded-2xl border border-slate-100">
+<h4 class="font-label-md text-label-md font-bold text-on-surface mb-3 flex items-center gap-1.5 text-teal-700">
+<span class="material-symbols-outlined text-[18px]" data-icon="hub">hub</span> Core Enterprise
+            </h4>
+<div class="space-y-2">
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>Canvas LMS</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>Salesforce Education</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>Ellucian Banner</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+<div class="p-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-700 flex justify-between items-center">
+<span>Workday Student</span> <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- 10. FIVE PILLARS & VALUE FOUNDATION ('Why CampXSync')                     -->
+<!-- ========================================================================= -->
+<section class="py-space-3xl max-w-7xl mx-auto px-margin">
+<div class="text-center max-w-2xl mx-auto mb-16">
+<p class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold mb-2">Architectural Superiority</p>
+<h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">
+          Why premier universities build on CampXSync
+        </h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
+<!-- Pillar 1 -->
+<div class="glass-panel p-6 rounded-2xl hover:border-blue-400 transition-all text-center flex flex-col items-center">
+<div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[24px]" data-icon="bubble_chart">bubble_chart</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Unified Campus Graph</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Zero fragmented relational tables. One continuous living graph of campus entities.</p>
+</div>
+<!-- Pillar 2 -->
+<div class="glass-panel p-6 rounded-2xl hover:border-purple-400 transition-all text-center flex flex-col items-center">
+<div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[24px]" data-icon="speed">speed</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Sub-second Sync</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Changes in registrar records or financial aid reflect across student apps under 500ms.</p>
+</div>
+<!-- Pillar 3 -->
+<div class="glass-panel p-6 rounded-2xl hover:border-pink-400 transition-all text-center flex flex-col items-center">
+<div class="w-12 h-12 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[24px]" data-icon="lock">lock</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">FERPA Sovereignty</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">SOC2 Type II, ISO 27001 certified with zero data mining and client data tenancy.</p>
+</div>
+<!-- Pillar 4 -->
+<div class="glass-panel p-6 rounded-2xl hover:border-teal-400 transition-all text-center flex flex-col items-center">
+<div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[24px]" data-icon="terminal">terminal</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Extensible API</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">100% headless API-first design for university IT teams building bespoke experiences.</p>
+</div>
+<!-- Pillar 5 -->
+<div class="glass-panel p-6 rounded-2xl hover:border-amber-400 transition-all text-center flex flex-col items-center">
+<div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[24px]" data-icon="sentiment_very_satisfied">sentiment_very_satisfied</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-2">Frictionless UX</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Delightful for 18-year-old digital natives and intuitive for 65-year-old tenured deans alike.</p>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- 11. HIGH-CONVERSION DEMO FORM SECTION & ANTHEM                            -->
+<!-- ========================================================================= -->
+<section class="py-space-3xl relative overflow-hidden bg-gradient-to-b from-[#FAFAFD] via-surface-container-low to-white" id="demo">
+<div class="max-w-7xl mx-auto px-margin relative z-10">
+<!-- Closing Anthem Line -->
+<div class="text-center max-w-4xl mx-auto mb-16">
+<h2 class="font-headline-xl text-headline-xl font-bold tracking-tight text-on-surface leading-tight">
+            Intelligently connecting education. <br/>
+<span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-rose-500">Today. Tomorrow. Together.</span>
+</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-4 max-w-2xl mx-auto">
+            Schedule an institutional strategy walkthrough tailored to your multi-college topology, accreditation cycle, and legacy ERP environment.
+          </p>
+</div>
+<!-- Premium Floating Demo Request Card -->
+<div class="max-w-2xl mx-auto glass-panel-elevated p-8 sm:p-12 rounded-3xl border border-white shadow-2xl relative">
+<form class="space-y-5" onsubmit="event.preventDefault(); alert('Demo request submitted for review. An academic solution engineer will reach out within 4 business hours.');">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block font-label-md text-label-md font-semibold text-on-surface mb-1.5">First &amp; Last Name</label>
+<input class="w-full px-4 py-3 rounded-xl bg-white/80 border border-slate-200 text-on-surface placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 font-body-sm text-body-sm transition-all" placeholder="Dr. Elena Vance" required="" type="text"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md font-semibold text-on-surface mb-1.5">Institutional Email</label>
+<input class="w-full px-4 py-3 rounded-xl bg-white/80 border border-slate-200 text-on-surface placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 font-body-sm text-body-sm transition-all" placeholder="e.vance@stanford.edu" required="" type="email"/>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block font-label-md text-label-md font-semibold text-on-surface mb-1.5">Institution Name</label>
+<input class="w-full px-4 py-3 rounded-xl bg-white/80 border border-slate-200 text-on-surface placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 font-body-sm text-body-sm transition-all" placeholder="Stanford University" required="" type="text"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md font-semibold text-on-surface mb-1.5">Your Role</label>
+<select class="w-full px-4 py-3 rounded-xl bg-white/80 border border-slate-200 text-on-surface focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 font-body-sm text-body-sm transition-all">
+<option value="provost">Provost / VP Academic Affairs</option>
+<option value="cio">Chief Information Officer (CIO)</option>
+<option value="dean">Academic Dean / Dept Head</option>
+<option value="registrar">University Registrar</option>
+<option value="director">Director of Student Success</option>
+<option value="other">Other HigherEd Leader</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md font-semibold text-on-surface mb-1.5">Primary Focus Area</label>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+<label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 bg-white/60 text-xs cursor-pointer hover:bg-white">
+<input checked="" class="rounded text-primary focus:ring-0" type="checkbox"/>
+<span>SIS &amp; Admissions</span>
+</label>
+<label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 bg-white/60 text-xs cursor-pointer hover:bg-white">
+<input checked="" class="rounded text-primary focus:ring-0" type="checkbox"/>
+<span>Student Well-Being</span>
+</label>
+<label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 bg-white/60 text-xs cursor-pointer hover:bg-white">
+<input checked="" class="rounded text-primary focus:ring-0" type="checkbox"/>
+<span>Federated ERP</span>
+</label>
+</div>
+</div>
+<button class="w-full py-4 rounded-xl bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 text-white font-label-lg text-label-lg font-bold shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2" type="submit">
+<span>Experience CampXSync</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+<p class="text-center text-xs text-slate-500 mt-3">
+              Join 42+ leading universities already transforming their campuses with CampXSync.
+            </p>
+</form>
+</div>
+</div>
+</section>
+</main>
+<!-- ========================================================================= -->
+<!-- 12. FOOTER (Shared Component Footer)                                      -->
+<!-- ========================================================================= -->
+<footer class="w-full bg-surface-container-low dark:bg-inverse-surface border-t border-slate-200/60 transition-colors">
+<div class="max-w-7xl mx-auto px-margin py-space-3xl flex flex-col md:flex-row justify-between items-center gap-space-lg w-full">
+<!-- Brand & Copyright -->
+<div class="flex flex-col items-center md:items-start text-center md:text-left">
+<a class="font-headline-sm text-headline-sm font-bold text-on-surface dark:text-inverse-on-surface flex items-center gap-2 mb-2" href="#">
+<div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-white text-xs">
+<span class="material-symbols-outlined text-[16px]" data-icon="hub">hub</span>
+</div>
+<span>Camp<span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-500">X</span>Sync</span>
+</a>
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-outline-variant max-w-sm">
+          © 2025 CampXSync Inc. All rights reserved. Intelligently connecting education.
+        </p>
+</div>
+<!-- Legal & Navigation Links -->
+<nav class="flex flex-wrap justify-center items-center gap-6">
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200 font-label-md text-label-md" href="#privacy">Privacy Policy</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200 font-label-md text-label-md" href="#terms">Terms of Service</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200 font-label-md text-label-md" href="#security">Security</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200 font-label-md text-label-md flex items-center gap-1.5" href="#status">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Status
+        </a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200 font-label-md text-label-md" href="#trust">Trust Center</a>
+</nav>
+</div>
+</footer>
+</body></html>
