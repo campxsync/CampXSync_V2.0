@@ -1,0 +1,11 @@
+{
+  "storyId": "US-003",
+  "target": "azulbaxszsqxymqmlwfe",
+  "servicePort": 8118,
+  "createdCycleId": "4c65dda2-7c36-4422-88c4-83c3ca56fd79",
+  "code": "PERF_RST_79270",
+  "createStatus": 201,
+  "readBackAfterRestartStatus": 200,
+  "persistedAfterRestart": true,
+  "timestamp": "2026-12-10T07:14:50.203Z"
+}

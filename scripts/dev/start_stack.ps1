@@ -55,6 +55,18 @@ if (-not $env:CAMPX_CADM09_ALLOWLIST_ENFORCED) {
 if (-not $env:CAMPX_HRM01_ALLOWLIST) {
     $env:CAMPX_HRM01_ALLOWLIST = "R17,R18,R05,R08,R04,R28,HR_MANAGER,HR_OFFICER,PRINCIPAL,HOD,COLLEGE_ADMIN,AUDITOR"
 }
+# HRM-02 non-prod allowlist (code default in middleware.ts stays empty = deny all).
+if (-not $env:CAMPX_HRM02_ALLOWLIST) {
+    $env:CAMPX_HRM02_ALLOWLIST = "R17,R18,R05,R08,R04,R10,R28,HR_MANAGER,HR_OFFICER,PRINCIPAL,HOD,COLLEGE_ADMIN,FACULTY,AUDITOR"
+}
+# HRM-03 non-prod allowlist (code default in middleware.ts stays empty = deny all).
+if (-not $env:CAMPX_HRM03_ALLOWLIST) {
+    $env:CAMPX_HRM03_ALLOWLIST = "R17,R18,R05,R08,R04,R10,R07,R09,R31,R28,HR_MANAGER,HR_OFFICER,PRINCIPAL,HOD,COLLEGE_ADMIN,FACULTY,DEAN,PROGRAM_COORDINATOR,REGISTRAR,AUDITOR"
+}
+# HRM-04 non-prod allowlist (code default in middleware.ts stays empty = deny all; R04 excluded per D-RBAC-M12).
+if (-not $env:CAMPX_HRM04_ALLOWLIST) {
+    $env:CAMPX_HRM04_ALLOWLIST = "R17,R18,R05,R08,R10,R07,R09,R31,R28,HR_MANAGER,HR_OFFICER,PRINCIPAL,HOD,FACULTY,DEAN,PROGRAM_COORDINATOR,REGISTRAR,AUDITOR"
+}
 if (-not $env:CAMPX_CADM08_TEST_FIXTURE) {
     $env:CAMPX_CADM08_TEST_FIXTURE = "true"
 }
@@ -95,7 +107,7 @@ catch {
 
 # 2. Stop old listeners on core + academic ports
 # Wave D G-RAM-01: include Curriculum 8084, Calendar 8089, Learning Resources 8090, Assessment 8091
-$targetPorts = @(8080, 8081, 8093, 8098, 8096, 8083, 8084, 8085, 8086, 8087, 8088, 8089, 8090, 8091, 8092, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 8107, 8108, 8109, 8110, 8111, 8112, 8113, 8114, 8115, 3000)
+$targetPorts = @(8080, 8081, 8093, 8098, 8096, 8083, 8084, 8085, 8086, 8087, 8088, 8089, 8090, 8091, 8092, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 8107, 8108, 8109, 8110, 8111, 8112, 8113, 8114, 8115, 8116, 8117, 8118, 3000)
 foreach ($p in $targetPorts) {
     $conns = Get-NetTCPConnection -LocalPort $p -ErrorAction SilentlyContinue
     if ($conns) {
@@ -780,6 +792,69 @@ if (Test-Path "$hrm01Dir\classpath.txt") {
 }
 else {
     Write-Host "HRM-01 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
+}
+
+# 3g. Launch HRM-02 Leave Management Service on port 8116
+Write-Host "Starting HRM-02 Leave Management Service on port 8116 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$hrm02Dir = "$baseDir\services\hrm-services\hrm-02-leave-management-service"
+if (Test-Path "$hrm02Dir\classpath.txt") {
+    $hrm02Cp = (Get-Content "$hrm02Dir\classpath.txt" -Raw).Trim()
+    $hrm02Proc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-cp",
+        "target\classes;$hrm02Cp",
+        "com.campx.hrm.leave.Hrm02Application",
+        "8116"
+    ) -WorkingDirectory $hrm02Dir -RedirectStandardOutput "$logDir\hrm-02.log" -RedirectStandardError "$logDir\hrm-02.err" -WindowStyle Minimized -PassThru
+    Write-Host "HRM-02 launched with PID $($hrm02Proc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "HRM-02 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
+}
+
+# 3h. Launch HRM-03 Attendance Management Service on port 8117
+Write-Host "Starting HRM-03 Attendance Management Service on port 8117 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$hrm03Dir = "$baseDir\services\hrm-services\hrm-03-attendance-service"
+if (Test-Path "$hrm03Dir\classpath.txt") {
+    $hrm03Cp = (Get-Content "$hrm03Dir\classpath.txt" -Raw).Trim()
+    $hrm03Proc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-cp",
+        "target\classes;$hrm03Cp",
+        "com.campx.hrm.attendance.Hrm03Application",
+        "8117"
+    ) -WorkingDirectory $hrm03Dir -RedirectStandardOutput "$logDir\hrm-03.log" -RedirectStandardError "$logDir\hrm-03.err" -WindowStyle Minimized -PassThru
+    Write-Host "HRM-03 launched with PID $($hrm03Proc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "HRM-03 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
+}
+
+# 3i. Launch HRM-04 Performance Management Service on port 8118
+Write-Host "Starting HRM-04 Performance Management Service on port 8118 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$hrm04Dir = "$baseDir\services\hrm-services\hrm-04-performance-service"
+if (Test-Path "$hrm04Dir\classpath.txt") {
+    $hrm04Cp = (Get-Content "$hrm04Dir\classpath.txt" -Raw).Trim()
+    $hrm04Proc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-cp",
+        "target\classes;$hrm04Cp",
+        "com.campx.hrm.performance.Hrm04Application",
+        "8118"
+    ) -WorkingDirectory $hrm04Dir -RedirectStandardOutput "$logDir\hrm-04.log" -RedirectStandardError "$logDir\hrm-04.err" -WindowStyle Minimized -PassThru
+    Write-Host "HRM-04 launched with PID $($hrm04Proc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "HRM-04 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 4. Launch API Gateway on port 8080

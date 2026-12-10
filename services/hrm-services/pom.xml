@@ -21,5 +21,8 @@
 
     <modules>
         <module>hrm-01-employee-info-service</module>
+        <module>hrm-02-leave-management-service</module>
+        <module>hrm-03-attendance-service</module>
+        <module>hrm-04-performance-service</module>
     </modules>
 </project>

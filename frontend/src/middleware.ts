@@ -614,6 +614,97 @@ export async function middleware(request: NextRequest) {
       if (isHrm01Path && !hrm01Ok) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
       }
+      // HRM-02 /college/leave — allowlisted roles from CAMPX_HRM02_ALLOWLIST only (empty = deny all).
+      const isHrm02CollegePath =
+        pathname === '/college/leave' || pathname.startsWith('/college/leave/');
+      const hrm02AllowlistRaw = (process.env.CAMPX_HRM02_ALLOWLIST || '').trim();
+      const hrm02AllowedCodes = new Set(
+        hrm02AllowlistRaw
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+      );
+      const callerHrm02Code =
+        rawRole === 'HR_MANAGER' || rawRole === 'R17'
+          ? 'R17'
+          : rawRole === 'HR_OFFICER' || rawRole === 'R18'
+            ? 'R18'
+            : isPrincipalUser
+              ? 'R05'
+              : isHodUser
+                ? 'R08'
+                : isCollegeAdminUser
+                  ? 'R04'
+                  : isAuditorUser
+                    ? 'R28'
+                    : '';
+      const hrm02CollegeOk =
+        isHrm02CollegePath &&
+        callerHrm02Code !== '' &&
+        (hrm02AllowedCodes.has(callerHrm02Code) || hrm02AllowedCodes.has(rawRole));
+      if (isHrm02CollegePath && !hrm02CollegeOk) {
+        return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+      }
+      // HRM-03 /college/attendance-hr — allowlisted roles from CAMPX_HRM03_ALLOWLIST only (empty = deny all).
+      // Auditor (R28) is excluded from direct raw-punch/attendance-hr desk per HRM03-OPEN-20.
+      const isHrm03CollegePath =
+        pathname === '/college/attendance-hr' || pathname.startsWith('/college/attendance-hr/');
+      const hrm03AllowlistRaw = (process.env.CAMPX_HRM03_ALLOWLIST || '').trim();
+      const hrm03AllowedCodes = new Set(
+        hrm03AllowlistRaw
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+      );
+      const callerHrm03Code =
+        rawRole === 'HR_MANAGER' || rawRole === 'R17'
+          ? 'R17'
+          : rawRole === 'HR_OFFICER' || rawRole === 'R18'
+            ? 'R18'
+            : isPrincipalUser
+              ? 'R05'
+              : isHodUser
+                ? 'R08'
+                : isCollegeAdminUser
+                  ? 'R04'
+                  : '';
+      const hrm03CollegeOk =
+        isHrm03CollegePath &&
+        callerHrm03Code !== '' &&
+        (hrm03AllowedCodes.has(callerHrm03Code) || hrm03AllowedCodes.has(rawRole));
+      if (isHrm03CollegePath && !hrm03CollegeOk) {
+        return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+      }
+      // HRM-04 /college/performance — allowlisted roles from CAMPX_HRM04_ALLOWLIST only (empty = deny all).
+      // College Admin (R04) is explicitly denied per D-RBAC-M12 & HRM04-OD-11.
+      const isHrm04CollegePath =
+        pathname === '/college/performance' || pathname.startsWith('/college/performance/');
+      const hrm04AllowlistRaw = (process.env.CAMPX_HRM04_ALLOWLIST || '').trim();
+      const hrm04AllowedCodes = new Set(
+        hrm04AllowlistRaw
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+      );
+      const callerHrm04Code =
+        rawRole === 'HR_MANAGER' || rawRole === 'R17'
+          ? 'R17'
+          : rawRole === 'HR_OFFICER' || rawRole === 'R18'
+            ? 'R18'
+            : isPrincipalUser
+              ? 'R05'
+              : isHodUser
+                ? 'R08'
+                : isAuditorUser
+                  ? 'R28'
+                  : '';
+      const hrm04CollegeOk =
+        isHrm04CollegePath &&
+        callerHrm04Code !== '' &&
+        (hrm04AllowedCodes.has(callerHrm04Code) || hrm04AllowedCodes.has(rawRole));
+      if (isHrm04CollegePath && !hrm04CollegeOk) {
+        return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+      }
       // STM-07-US-003 / B3-D5 — R01 platform admin may open staff account-link desk
       const platformAccountDeskOk =
         isPlatformUser &&
@@ -634,6 +725,9 @@ export async function middleware(request: NextRequest) {
         !cadm07AuditOk &&
         !cadm08IntegrationsOk &&
         !hrm01Ok &&
+        !hrm02CollegeOk &&
+        !hrm03CollegeOk &&
+        !hrm04CollegeOk &&
         !platformAccountDeskOk
       ) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
@@ -641,6 +735,71 @@ export async function middleware(request: NextRequest) {
     }
 
     if (pathname.startsWith('/faculty')) {
+      if (pathname === '/faculty/performance' || pathname.startsWith('/faculty/performance/')) {
+        const hrm04Allow = new Set(
+          (process.env.CAMPX_HRM04_ALLOWLIST || '').trim().split(',').map((s) => s.trim().toUpperCase()).filter(Boolean)
+        );
+        const roleMap04: Record<string, string> = {
+          FACULTY: 'R10',
+          HR_MANAGER: 'R17',
+          HR_OFFICER: 'R18',
+          PRINCIPAL: 'R05',
+          HOD: 'R08',
+          DEAN: 'R07',
+          COORDINATOR: 'R09',
+          REGISTRAR: 'R31',
+          AUDITOR: 'R28',
+        };
+        const cCode = roleMap04[rawRole.toUpperCase()] || '';
+        if (!cCode || (!hrm04Allow.has(cCode) && !hrm04Allow.has(rawRole))) {
+          return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+        }
+        return NextResponse.next({ request: { headers: requestHeaders } });
+      }
+      if (pathname === '/faculty/attendance-hr' || pathname.startsWith('/faculty/attendance-hr/')) {
+        const hrm03Allow = new Set(
+          (process.env.CAMPX_HRM03_ALLOWLIST || '').trim().split(',').map((s) => s.trim().toUpperCase()).filter(Boolean)
+        );
+        const roleMap03: Record<string, string> = {
+          FACULTY: 'R10',
+          HR_MANAGER: 'R17',
+          HR_OFFICER: 'R18',
+          PRINCIPAL: 'R05',
+          HOD: 'R08',
+          DEAN: 'R07',
+          COORDINATOR: 'R09',
+          REGISTRAR: 'R31',
+          COLLEGE_ADMIN: 'R04',
+          AUDITOR: 'R28',
+        };
+        const cCode = roleMap03[rawRole.toUpperCase()] || rawRole.toUpperCase();
+        if (!hrm03Allow.has(cCode) && !hrm03Allow.has(rawRole)) {
+          return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+        }
+        return NextResponse.next({ request: { headers: requestHeaders } });
+      }
+      if (pathname === '/faculty/leave' || pathname.startsWith('/faculty/leave/')) {
+        const hrm02Allow = new Set(
+          (process.env.CAMPX_HRM02_ALLOWLIST || '').trim().split(',').map((s) => s.trim().toUpperCase()).filter(Boolean)
+        );
+        const roleMap: Record<string, string> = {
+          FACULTY: 'R10',
+          HR_MANAGER: 'R17',
+          HR_OFFICER: 'R18',
+          PRINCIPAL: 'R05',
+          HOD: 'R08',
+          DEAN: 'R07',
+          COORDINATOR: 'R09',
+          REGISTRAR: 'R31',
+          COLLEGE_ADMIN: 'R04',
+          AUDITOR: 'R28',
+        };
+        const fCode = roleMap[rawRole] || (isFacultyUser ? 'R10' : rawRole);
+        if (!hrm02Allow.has(fCode) && !hrm02Allow.has(rawRole)) {
+          return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+        }
+        return NextResponse.next();
+      }
       // HOD / Dean / Coordinator must not inherit faculty desks.
       if (!isFacultyUser && !isCollegeAdminUser) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));

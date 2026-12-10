@@ -85,6 +85,12 @@ public class GatewayConfig {
         routeTable.put("/api/v1/cadm/08", "http://localhost:8114/api/v1/cadm/08");
         // HRM-01 Employee Information Service (port 8115) — authoritative employee master
         routeTable.put("/api/v1/hrm/01", "http://localhost:8115/api/v1/hrm/01");
+        // HRM-02 Leave Management Service (port 8116) — authoritative leave lifecycle & balances
+        routeTable.put("/api/v1/hrm/02", "http://localhost:8116/api/v1/hrm/02");
+        // HRM-03 Attendance Management Service (port 8117) — authoritative attendance & punch ledger
+        routeTable.put("/api/v1/hrm/03", "http://localhost:8117/api/v1/hrm/03");
+        // HRM-04 Performance Management Service (port 8118) — authoritative appraisals, KRAs, calibration & snapshots
+        routeTable.put("/api/v1/hrm/04", "http://localhost:8118/api/v1/hrm/04");
         routeTable.put("/api/v1/admin/internal/delegations",
                 "http://localhost:8081/api/v1/admin/internal/delegations");
         routeTable.put("/api/v1/admin/internal/roles",

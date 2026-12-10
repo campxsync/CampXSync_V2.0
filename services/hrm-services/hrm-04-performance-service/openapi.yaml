@@ -1,0 +1,113 @@
+openapi: 3.0.3
+info:
+  title: CampXSync HRM-04 Performance Management Service
+  version: 1.1.0
+  description: Authoritative appraisal cycles, KRA/KPI goals (OKRs excluded per US-068), self/manager/360 reviews, calibration, PIPs, and immutable snapshots.
+servers:
+  - url: http://localhost:8080/api/v1/hrm/04
+    description: API Gateway
+  - url: http://localhost:8118/api/v1/hrm/04
+    description: Direct Service (Internal HMAC)
+paths:
+  /cycles:
+    get:
+      summary: List appraisal cycles
+      responses:
+        '200': { description: Cycle list }
+    post:
+      summary: Create appraisal cycle (HR Manager R17)
+      responses:
+        '201': { description: Created }
+        '403': { description: Forbidden (R04 denied per D-RBAC-M12) }
+  /cycles/{cycleId}/phase:
+    post:
+      summary: Transition cycle phase (R17)
+      responses:
+        '200': { description: Phase transitioned }
+        '409': { description: Illegal transition or concurrency conflict }
+  /cycles/{cycleId}/participants:
+    post:
+      summary: Enroll participants with department-based routing
+      responses:
+        '200': { description: Enrolled }
+  /cycles/{cycleId}/goals:
+    post:
+      summary: Save or submit KRA/KPI goals (100% weightage enforced; OKRs rejected)
+      responses:
+        '200': { description: Saved/Submitted }
+        '422': { description: Weightage != 100% or OKR held }
+  /cycles/{cycleId}/goals/{employeeId}/decide:
+    post:
+      summary: Approve or return employee goals (HOD/Principal, SoD enforced)
+      responses:
+        '200': { description: Decided }
+  /delegations:
+    post:
+      summary: Create time-bounded reviewer delegation
+      responses:
+        '201': { description: Created }
+  /appraisals/{appraisalId}:
+    get:
+      summary: Get appraisal workspace (P4 masked, 360 min-responder enforced, privacy-safe HRM-02/03 aggregates)
+      responses:
+        '200': { description: Workspace }
+  /appraisals/{appraisalId}/self-review:
+    post:
+      summary: Save draft or submit self-appraisal
+      responses:
+        '200': { description: Saved/Submitted }
+  /appraisals/{appraisalId}/review:
+    post:
+      summary: Submit manager/HOD, 360 peer, or continuous feedback review
+      responses:
+        '200': { description: Submitted }
+  /appraisals/{appraisalId}/calibrate:
+    post:
+      summary: Calibrate appraisal score/band (R17/R05, SoD enforced)
+      responses:
+        '200': { description: Calibrated }
+  /appraisals/{appraisalId}/finalize:
+    post:
+      summary: Finalize appraisal & create immutable AppraisalSnapshot (R05, 3-actor separation, HRM04-OD-16 Option b)
+      responses:
+        '200': { description: Finalized }
+  /appraisals/{appraisalId}/override:
+    post:
+      summary: Initiate (R17) or re-approve (R05) post-lock override
+      responses:
+        '200': { description: Override recorded/re-approved }
+  /appraisals/{appraisalId}/acknowledge:
+    post:
+      summary: Acknowledge finalized appraisal or file appeal
+      responses:
+        '200': { description: Acknowledged/Appealed }
+  /pips:
+    post:
+      summary: Create or close Performance Improvement Plan
+      responses:
+        '200': { description: PIP updated }
+  /audit:
+    get:
+      summary: Read-only Shared Audit trail for Auditor (R28)
+      responses:
+        '200': { description: Audit events }
+  /integrations/payroll/ratings:
+    get:
+      summary: P2 finalized rating projection for HRM-05 (zero salary math)
+      responses:
+        '200': { description: Ratings projection }
+  /integrations/training/skill-gaps:
+    get:
+      summary: Skill-gap projection for HRM-09
+      responses:
+        '200': { description: Skill-gap tags }
+  /integrations/analytics/summary:
+    get:
+      summary: Cycle completion & band distribution for HRM-08
+      responses:
+        '200': { description: Analytics summary }
+  /integrations/hrm01/events:
+    post:
+      summary: Idempotent inbound HRM-01 lifecycle event consumer
+      responses:
+        '200': { description: Processed or duplicate no-op }

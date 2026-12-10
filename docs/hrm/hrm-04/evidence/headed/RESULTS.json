@@ -1,0 +1,47 @@
+{
+  "project": "azulbaxszsqxymqmlwfe",
+  "viewport": "1440x900",
+  "timestamp": "2026-12-10T07:18:21.297Z",
+  "results": [
+    {
+      "step": "01_empty_allowlist_denied",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "step": "02_r04_college_admin_denied",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/performance deniedCard=true len=882"
+    },
+    {
+      "step": "03_r17_hr_manager_performance_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/performance deniedCard=false len=911"
+    },
+    {
+      "step": "04_r18_hr_officer_performance_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/performance deniedCard=false len=911"
+    },
+    {
+      "step": "05_r05_principal_performance_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/performance deniedCard=false len=952"
+    },
+    {
+      "step": "06_r08_hod_performance_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/performance deniedCard=false len=923"
+    },
+    {
+      "step": "07_r10_faculty_self_performance",
+      "ok": true,
+      "detail": "url=http://localhost:3000/faculty/performance deniedCard=false len=865"
+    },
+    {
+      "step": "08_r28_auditor_readonly_audit_trail",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/performance deniedCard=false len=921"
+    }
+  ]
+}

@@ -1,0 +1,355 @@
+{
+  "targetProjectRef": "azulbaxszsqxymqmlwfe",
+  "appliedAt": "2026-12-10T06:50:54.931Z",
+  "migrations": [
+    {
+      "file": "20261210100000_hrm04_foundation_schema_and_force_rls.sql",
+      "sha256": "1f7b0a8fde02b1858eeca1d15f22637b746ce412b600f4f3bb341bfeed10c95d"
+    },
+    {
+      "file": "20261210101000_hrm04_iam_grants.sql",
+      "sha256": "4d117008738d10bda2c2930fa7a1650db339ce1abc21b280f224a8f2477acd6d"
+    }
+  ],
+  "perfTables": [
+    {
+      "tablename": "perf_appraisals",
+      "relrowsecurity": true,
+      "relforcerowsecurity": true,
+      "policy_count": 2
+    },
+    {
+      "tablename": "perf_calibration",
+      "relrowsecurity": true,
+      "relforcerowsecurity": true,
+      "policy_count": 2
+    },
+    {
+      "tablename": "perf_cycles",
+      "relrowsecurity": true,
+      "relforcerowsecurity": true,
+      "policy_count": 2
+    },
+    {
+      "tablename": "perf_delegations",
+      "relrowsecurity": true,
+      "relforcerowsecurity": true,
+      "policy_count": 2
+    },
+    {
+      "tablename": "perf_goals",
+      "relrowsecurity": true,
+      "relforcerowsecurity": true,
+      "policy_count": 2
+    },
+    {
+      "tablename": "perf_idempotency_keys",
+      "relrowsecurity": true,
+      "relforcerowsecurity": true,
+      "policy_count": 2
+    },
+    {
+      "tablename": "perf_participants",
+      "relrowsecurity": true,
+      "relforcerowsecurity": true,
+      "policy_count": 2
+    },
+    {
+      "tablename": "perf_pip",
+      "relrowsecurity": true,
+      "relforcerowsecurity": true,
+      "policy_count": 2
+    },
+    {
+      "tablename": "perf_reviews",
+      "relrowsecurity": true,
+      "relforcerowsecurity": true,
+      "policy_count": 2
+    },
+    {
+      "tablename": "perf_snapshots",
+      "relrowsecurity": true,
+      "relforcerowsecurity": true,
+      "policy_count": 2
+    }
+  ],
+  "r04Hrm04GrantCount": 0,
+  "roleTemplatePermissions": [
+    {
+      "role_code": "ACADEMIC_ADMIN",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "ACADEMIC_ADMIN",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "ACCOUNTANT",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "ACCOUNTANT",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "AUDITOR",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "AUDITOR",
+      "permission_code": "hrm04.view.own"
+    },
+    {
+      "role_code": "COMM_MANAGER",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "COMM_MANAGER",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "DEAN",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "DEAN",
+      "permission_code": "hrm04.view.own"
+    },
+    {
+      "role_code": "DEAN",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "EMPLOYEE",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "EMPLOYEE",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "EXAM_CELL",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "EXAM_CELL",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "EXAM_CONTROLLER",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "EXAM_CONTROLLER",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "FACILITY_MANAGER",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "FACILITY_MANAGER",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "FACULTY",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "FACULTY",
+      "permission_code": "hrm04.view.own"
+    },
+    {
+      "role_code": "FACULTY",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "FINANCE_MANAGER",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "FINANCE_MANAGER",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "HOD",
+      "permission_code": "hrm04.review"
+    },
+    {
+      "role_code": "HOD",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "HOD",
+      "permission_code": "hrm04.view.all"
+    },
+    {
+      "role_code": "HOD",
+      "permission_code": "hrm04.view.own"
+    },
+    {
+      "role_code": "HOD",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "HOSTEL_WARDEN",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "HOSTEL_WARDEN",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "HR_MANAGER",
+      "permission_code": "hrm04.manage"
+    },
+    {
+      "role_code": "HR_MANAGER",
+      "permission_code": "hrm04.review"
+    },
+    {
+      "role_code": "HR_MANAGER",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "HR_MANAGER",
+      "permission_code": "hrm04.view.all"
+    },
+    {
+      "role_code": "HR_MANAGER",
+      "permission_code": "hrm04.view.own"
+    },
+    {
+      "role_code": "HR_MANAGER",
+      "permission_code": "hrm04.write"
+    },
+    {
+      "role_code": "HR_MANAGER",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "HR_OFFICER",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "HR_OFFICER",
+      "permission_code": "hrm04.view.all"
+    },
+    {
+      "role_code": "HR_OFFICER",
+      "permission_code": "hrm04.view.own"
+    },
+    {
+      "role_code": "HR_OFFICER",
+      "permission_code": "hrm04.write"
+    },
+    {
+      "role_code": "HR_OFFICER",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "LIBRARIAN",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "LIBRARIAN",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "PLACEMENT_OFFICER",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "PLACEMENT_OFFICER",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "PRINCIPAL",
+      "permission_code": "hrm04.approve"
+    },
+    {
+      "role_code": "PRINCIPAL",
+      "permission_code": "hrm04.review"
+    },
+    {
+      "role_code": "PRINCIPAL",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "PRINCIPAL",
+      "permission_code": "hrm04.view.all"
+    },
+    {
+      "role_code": "PRINCIPAL",
+      "permission_code": "hrm04.view.own"
+    },
+    {
+      "role_code": "PRINCIPAL",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "PROGRAM_COORDINATOR",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "PROGRAM_COORDINATOR",
+      "permission_code": "hrm04.view.own"
+    },
+    {
+      "role_code": "PROGRAM_COORDINATOR",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "REGISTRAR",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "REGISTRAR",
+      "permission_code": "hrm04.view.own"
+    },
+    {
+      "role_code": "REGISTRAR",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "SECTION_COORDINATOR",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "SECTION_COORDINATOR",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "TRANSPORT_MANAGER",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "TRANSPORT_MANAGER",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "VALUATOR",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "VALUATOR",
+      "permission_code": "hrm04.write.own"
+    },
+    {
+      "role_code": "VICE_PRINCIPAL",
+      "permission_code": "hrm04.approve"
+    },
+    {
+      "role_code": "VICE_PRINCIPAL",
+      "permission_code": "hrm04.view"
+    },
+    {
+      "role_code": "VICE_PRINCIPAL",
+      "permission_code": "hrm04.view.all"
+    },
+    {
+      "role_code": "VICE_PRINCIPAL",
+      "permission_code": "hrm04.write.own"
+    }
+  ]
+}
