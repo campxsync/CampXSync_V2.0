@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "total": 6,
+  "passedCount": 6,
+  "viewport": "1440x900",
+  "timestamp": "2026-12-09T08:02:20.834Z",
+  "results": [
+    {
+      "step": "01a_r17_sidebar_click",
+      "ok": true,
+      "detail": "http://localhost:3000/college/leave"
+    },
+    {
+      "step": "01b_r18_sidebar_click",
+      "ok": true,
+      "detail": "http://localhost:3000/college/leave"
+    },
+    {
+      "step": "02_faculty_submit_click",
+      "ok": true,
+      "detail": "Faculty submitted via UI"
+    },
+    {
+      "step": "03_hod_approve_click",
+      "ok": true,
+      "detail": "HOD clicked Approve"
+    },
+    {
+      "step": "05_delegation_click",
+      "ok": true,
+      "detail": "Created delegation via UI"
+    },
+    {
+      "step": "04_principal_reject_click",
+      "ok": true,
+      "detail": "Principal clicked Reject"
+    }
+  ]
+}

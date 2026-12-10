@@ -10,18 +10,33 @@ public class GatewayHmacVerifier {
 
     private final boolean authEnabled;
     private final String internalSecret;
+    private final String previousInternalSecret;
     private final long replayWindowSeconds;
 
     public GatewayHmacVerifier() {
         this.authEnabled = GatewayHmacSecurityConfig.isInternalAuthEnabled();
         this.internalSecret = this.authEnabled ? GatewayHmacSecurityConfig.getInternalSecret() : null;
+        this.previousInternalSecret = this.authEnabled ? firstNonBlank(
+                System.getProperty("campx.internal.secret.previous"),
+                System.getenv("CAMPX_INTERNAL_SECRET_PREVIOUS")) : null;
         this.replayWindowSeconds = GatewayHmacSecurityConfig.getReplayWindowSeconds();
     }
 
     public GatewayHmacVerifier(boolean authEnabled, String internalSecret, long replayWindowSeconds) {
+        this(authEnabled, internalSecret, null, replayWindowSeconds);
+    }
+
+    public GatewayHmacVerifier(boolean authEnabled, String internalSecret, String previousInternalSecret, long replayWindowSeconds) {
         this.authEnabled = authEnabled;
         this.internalSecret = internalSecret;
+        this.previousInternalSecret = previousInternalSecret;
         this.replayWindowSeconds = replayWindowSeconds;
+    }
+
+    private static String firstNonBlank(String a, String b) {
+        if (a != null && !a.trim().isEmpty()) return a.trim();
+        if (b != null && !b.trim().isEmpty()) return b.trim();
+        return null;
     }
 
     public static final class VerificationResult {
@@ -107,7 +122,12 @@ public class GatewayHmacVerifier {
         String canonical = GatewayHmacProtocol.buildCanonicalPayload(
                 tsHeader.trim(), method, path, userId, tenantId, bodySha256);
         String expected = GatewayHmacProtocol.calculateHmac(canonical, internalSecret);
-        if (!GatewayHmacProtocol.constantTimeEquals(expected, signature)) {
+        boolean matched = GatewayHmacProtocol.constantTimeEquals(expected, signature);
+        if (!matched && previousInternalSecret != null && !previousInternalSecret.trim().isEmpty()) {
+            String expectedPrev = GatewayHmacProtocol.calculateHmac(canonical, previousInternalSecret);
+            matched = GatewayHmacProtocol.constantTimeEquals(expectedPrev, signature);
+        }
+        if (!matched) {
             return VerificationResult.failure(401, "Unauthorized", "GATEWAY_INVALID_INTERNAL_AUTH",
                     "Gateway HMAC signature verification failed");
         }

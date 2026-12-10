@@ -1,0 +1,17 @@
+{
+  "targetProjectRef": "azulbaxszsqxymqmlwfe",
+  "appliedAt": "2026-12-10T05:35:59.918Z",
+  "migration": "20261210110000_hrm03_r04_r28_write_own.sql",
+  "before": {
+    "iamPermissionsCount": 730,
+    "iamPermissionsSha256": "9ce1af21d2f865b4674189d1741e1e7d0d699373bb5fa0dac7931df38b24e31c",
+    "roleTemplatePermissionsCount": 2385,
+    "rolePermissionsCount": 302778
+  },
+  "after": {
+    "iamPermissionsCount": 730,
+    "iamPermissionsSha256": "9ce1af21d2f865b4674189d1741e1e7d0d699373bb5fa0dac7931df38b24e31c",
+    "roleTemplatePermissionsCount": 2387,
+    "rolePermissionsCount": 303032
+  }
+}

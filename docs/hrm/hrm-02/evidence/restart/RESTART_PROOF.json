@@ -1,0 +1,11 @@
+{
+  "storyId": "US-003",
+  "target": "azulbaxszsqxymqmlwfe",
+  "servicePort": 8116,
+  "createdLeaveTypeId": "a1b0e405-3931-4023-8742-d1e7abd17fae",
+  "code": "SYNTH_RST_92462",
+  "createStatus": 201,
+  "readBackAfterRestartStatus": 200,
+  "persistedAfterRestart": true,
+  "timestamp": "2026-12-09T06:43:20.067Z"
+}

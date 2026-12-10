@@ -1,0 +1,10 @@
+{
+  "target": "azulbaxszsqxymqmlwfe",
+  "timestamp": "2026-12-09T07:11:11.725Z",
+  "indexes": [
+    {
+      "indexname": "uq_leave_ledger_opening_balance_once",
+      "indexdef": "CREATE UNIQUE INDEX uq_leave_ledger_opening_balance_once ON hrm.leave_ledger USING btree (tenant_id, employee_id, leave_type_id, EXTRACT(year FROM effective_date)) WHERE (entry_type = ANY (ARRAY['OPENING'::text, 'OPENING_BALANCE'::text]))"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "project": "azulbaxszsqxymqmlwfe",
+  "viewport": "1440x900",
+  "timestamp": "2026-12-10T04:53:48.244Z",
+  "results": [
+    {
+      "step": "01_empty_allowlist_denied",
+      "ok": true,
+      "detail": "http://localhost:3000/access-denied?reason=forbidden"
+    },
+    {
+      "step": "02_r17_hr_manager_attendance_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/attendance-hr len=980"
+    },
+    {
+      "step": "03_r18_hr_officer_attendance_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/attendance-hr len=980"
+    },
+    {
+      "step": "04_r05_principal_approver_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/attendance-hr len=811"
+    },
+    {
+      "step": "05_r08_hod_dept_approver_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/attendance-hr len=782"
+    },
+    {
+      "step": "06_r04_college_admin_readonly",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/attendance-hr len=1094"
+    },
+    {
+      "step": "07_r10_faculty_self_attendance",
+      "ok": true,
+      "detail": "url=http://localhost:3000/faculty/attendance-hr len=685"
+    },
+    {
+      "step": "08_r28_auditor_raw_punch_denied",
+      "ok": true,
+      "detail": "url=http://localhost:3000/access-denied?reason=forbidden len=424"
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+openapi: 3.0.3
+info:
+  title: CampXSync HRM-02 Leave Management Service
+  version: 1.1.0
+  description: Authoritative employee leave lifecycle, versioned policies, holiday calendars, immutable ledger balances, approvals, delegations, and downstream contracts behind the API Gateway (:8080 -> :8116).
+servers:
+  - url: http://localhost:8080/api/v1/hrm/02
+    description: API Gateway Ingress
+paths:
+  /health:
+    get:
+      summary: Service and PostgreSQL readiness probe (US-077)
+      responses:
+        '200': { description: UP }
+        '503': { description: DOWN }
+  /metrics:
+    get:
+      summary: Service metrics endpoint (US-077)
+      responses:
+        '200': { description: JSON metrics }
+  /leave-types:
+    get:
+      summary: List leave types within tenant scope (US-022)
+      responses:
+        '200': { description: Leave types }
+    post:
+      summary: Create leave type (R17 only, US-022)
+      responses:
+        '201': { description: Created }
+        '409': { description: Duplicate code }
+  /leave-types/{id}:
+    patch:
+      summary: Update or deactivate leave type with rowVersion (R17 only, US-022)
+      responses:
+        '200': { description: Updated }
+        '409': { description: Stale rowVersion }
+  /policies:
+    get:
+      summary: List leave policies and active versions (US-023, US-024)
+      responses:
+        '200': { description: Policies }
+    post:
+      summary: Create leave policy + initial V1 version (R17 only, US-023..025)
+      responses:
+        '201': { description: Policy V1 created }
+  /policies/{id}/versions:
+    get:
+      summary: List immutable policy versions (US-024)
+      responses:
+        '200': { description: Versions }
+    post:
+      summary: Publish new effective-dated policy version V2+ (R17 only, US-024)
+      responses:
+        '201': { description: Version published }
+  /holidays:
+    get:
+      summary: List holiday calendars and weekly-off rules (US-026)
+      responses:
+        '200': { description: Holidays }
+    post:
+      summary: Create holiday calendar entry (R17 only, US-026)
+      responses:
+        '201': { description: Holiday created }
+  /entitlements/allocate:
+    post:
+      summary: Single employee leave entitlement allocation with Idempotency-Key (R17/R18, US-030)
+      responses:
+        '201': { description: Allocated }
+  /entitlements/allocate:bulk:
+    post:
+      summary: Bounded bulk allocation with dryRun and partial-failure report (R17/R18, US-030)
+      responses:
+        '200': { description: Dry-run or bulk result }
+        '422': { description: Batch size exceeds limit }
+  /balances:
+    get:
+      summary: Real-time period-based leave balances (US-032)
+      responses:
+        '200': { description: Balances }
+  /balances/opening-import:
+    post:
+      summary: Idempotent opening-balance import with dryRun reconciliation (R17, US-009)
+      responses:
+        '200': { description: Dry-run or committed import }
+  /balances/adjustments:
+    post:
+      summary: Compensating manual balance adjustment or manual COMP credit (R17, US-034)
+      responses:
+        '201': { description: Compensating ledger entry created }
+  /balances/rollover:
+    post:
+      summary: Period-end carry-forward and expiry rollover (R17, US-031)
+      responses:
+        '200': { description: Rollover completed }
+  /ledger:
+    get:
+      summary: Paginated chronological immutable leave transaction ledger (US-036)
+      responses:
+        '200': { description: Ledger entries }
+  /applications/preview:
+    post:
+      summary: Dry-run leave calculation and validation without DB mutation (US-038)
+      responses:
+        '200': { description: Preview breakdown }
+  /applications:
+    get:
+      summary: Bounded scoped search of leave applications (US-045)
+      responses:
+        '200': { description: Applications }
+    post:
+      summary: Create DRAFT leave application (US-039)
+      responses:
+        '201': { description: Draft created }
+  /applications/{id}:
+    get:
+      summary: Get single leave application (role-projected, R04 strips medical reason/docs, US-016, US-045)
+      responses:
+        '200': { description: Application }
+    patch:
+      summary: Update DRAFT/RETURNED leave application (US-039, US-048)
+      responses:
+        '200': { description: Updated }
+  /applications/{id}/submit:
+    post:
+      summary: Submit application, bind policyVersionId, reserve balance with Idempotency-Key (US-040..043)
+      responses:
+        '200': { description: Submitted -> PENDING_APPROVAL }
+        '409': { description: Insufficient balance, overlap, or invalid state }
+  /applications/{id}/approve:
+    post:
+      summary: Approve pending application with SoD & delegation provenance (R08/R05/delegate, US-020, US-046)
+      responses:
+        '200': { description: Approved }
+        '403': { description: Self-approval or scope violation }
+        '409': { description: Invalid state or concurrency conflict }
+  /applications/{id}/reject:
+    post:
+      summary: Reject pending application with remarks and release reservation (US-047)
+      responses:
+        '200': { description: Rejected }
+  /applications/{id}/return:
+    post:
+      summary: Return pending application for revision (US-048)
+      responses:
+        '200': { description: Returned }
+  /applications/{id}/withdraw:
+    post:
+      summary: Withdraw pending application by applicant and release reservation (US-049)
+      responses:
+        '200': { description: Withdrawn }
+  /applications/{id}/modify:
+    post:
+      summary: Full/partial cancel, curtailment, or approver recall with compensating restoration (US-050)
+      responses:
+        '200': { description: Modified/Cancelled }
+  /delegations:
+    get:
+      summary: List approval delegations within scope (US-021)
+      responses:
+        '200': { description: Delegations }
+    post:
+      summary: Create time-bounded approval delegation (no self/sub-delegation, US-021)
+      responses:
+        '201': { description: Delegation created }
+  /delegations/{id}/revoke:
+    post:
+      summary: Revoke active delegation (US-021)
+      responses:
+        '200': { description: Revoked }
+  /scheduler/progress-lifecycle:
+    post:
+      summary: Idempotent daily lifecycle tail progression APPROVED->SCHEDULED->AVAILED->COMPLETED (US-051)
+      responses:
+        '200': { description: Progressed count }
+  /views/away-calendar:
+    get:
+      summary: Scoped team away-calendar (zero medical reasons/docs, US-059)
+      responses:
+        '200': { description: Away calendar }
+  /views/register:
+    get:
+      summary: Scoped leave register & year-end statement (US-059)
+      responses:
+        '200': { description: Register & statements }
+  /integrations/attendance/leave-outcomes:
+    get:
+      summary: Governed HRM-03 approved/modified leave outcome contract (US-053)
+      responses:
+        '200': { description: Leave outcomes }
+  /integrations/payroll/lwp-impact:
+    get:
+      summary: Governed HRM-05 LWP pay-impact & adjustment deltas (US-054)
+      responses:
+        '200': { description: LWP pay-impact facts }
+  /integrations/exit/leave-summary:
+    get:
+      summary: Governed HRM-07 exit final leave balance & encashment-eligible days (US-058)
+      responses:
+        '200': { description: Exit leave summary }
+  /integrations/hrm01/events:
+    post:
+      summary: Inbound HRM-01 joiner/transfer/deactivation/exit lifecycle consumer (US-055..058)
+      responses:
+        '200': { description: Processed }
+  /integrations/employees/summary:batch:
+    post:
+      summary: Batched employee leave balance/status summary (max 100 IDs, US-062)
+      responses:
+        '200': { description: Batched summaries }

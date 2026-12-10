@@ -49,9 +49,11 @@ public final class GatewayRateLimiter {
     public static final String GROUP_CADM08_EXPORT = "cadm08-export";
     public static final String GROUP_CADM08_CONNECTION_TEST = "cadm08-connection-test";
     public static final String GROUP_TIMETABLE_BULK = "timetable-bulk";
+    public static final String GROUP_HRM02_BULK = "hrm02-bulk";
+    public static final String GROUP_HRM03_BULK = "hrm03-bulk";
 
     private static final String[] DATA_MOVEMENT_GROUPS = {
-            GROUP_ACD01_BULK, GROUP_CADM08_IMPORT, GROUP_CADM08_EXPORT, GROUP_CADM08_CONNECTION_TEST, GROUP_TIMETABLE_BULK
+            GROUP_ACD01_BULK, GROUP_CADM08_IMPORT, GROUP_CADM08_EXPORT, GROUP_CADM08_CONNECTION_TEST, GROUP_TIMETABLE_BULK, GROUP_HRM02_BULK, GROUP_HRM03_BULK
     };
 
     private final boolean enabled;
@@ -122,6 +124,8 @@ public final class GatewayRateLimiter {
                 GROUP_CADM08_CONNECTION_TEST, 20, 5, windowMs));
         groups.put(GROUP_TIMETABLE_BULK, readDataMovementGroup(
                 GROUP_TIMETABLE_BULK, 10, 3, windowMs));
+        groups.put(GROUP_HRM02_BULK, readDataMovementGroup(
+                GROUP_HRM02_BULK, 10, 3, windowMs));
 
         return new Settings(enabled, windowMs, defaultLimit, idleTtlMs, maxKeys, groups);
     }
@@ -192,6 +196,14 @@ public final class GatewayRateLimiter {
         if ((path.startsWith("/api/v1/timetables/") || path.startsWith("/api/v1/academics/timetables/"))
                 && path.contains("/entries/bulk")) {
             return GROUP_TIMETABLE_BULK;
+        }
+        if (path.startsWith("/api/v1/hrm/02/")
+                && (path.contains(":bulk") || path.contains("opening-import") || path.contains(":batch"))) {
+            return GROUP_HRM02_BULK;
+        }
+        if (path.startsWith("/api/v1/hrm/03/")
+                && (path.contains(":bulk") || path.contains(":batch") || path.contains("/daily-records/generate") || path.contains("/reconciliation/run") || path.contains("/summaries/rebuild"))) {
+            return GROUP_HRM03_BULK;
         }
         if (path.startsWith("/api/v1/cadm/01")) {
             return "cadm01";

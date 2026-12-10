@@ -1,0 +1,191 @@
+{
+  "targetProjectRef": "azulbaxszsqxymqmlwfe",
+  "appliedAt": "2026-12-09T11:52:17.850Z",
+  "migrations": [
+    "20261209150000_hrm03_foundation_schema_and_force_rls.sql",
+    "20261209151000_hrm03_iam_grants.sql"
+  ],
+  "before": {
+    "iamPermissionsCount": 730,
+    "iamPermissionsSha256": "9ce1af21d2f865b4674189d1741e1e7d0d699373bb5fa0dac7931df38b24e31c",
+    "roleTemplatePermissionsCount": 2373,
+    "rolePermissionsCount": 301254,
+    "hrmRowCounts": {
+      "employees": 21,
+      "employee_assignments": 16,
+      "employment_events": 32,
+      "employee_change_requests": 5,
+      "employee_document_refs": 2,
+      "employee_idempotency_keys": 7,
+      "leave_applications": 53,
+      "employee_leave_balances": 49,
+      "shifts": 0,
+      "shift_assignments": 0,
+      "attendance_policies": 0,
+      "attendance_punches": 0,
+      "attendance_days": 0,
+      "attendance_regularizations": 0
+    },
+    "rlsStatus": [
+      {
+        "tablename": "attendance_days",
+        "rowsecurity": true,
+        "relforcerowsecurity": false
+      },
+      {
+        "tablename": "attendance_policies",
+        "rowsecurity": true,
+        "relforcerowsecurity": false
+      },
+      {
+        "tablename": "attendance_punches",
+        "rowsecurity": true,
+        "relforcerowsecurity": false
+      },
+      {
+        "tablename": "attendance_regularizations",
+        "rowsecurity": true,
+        "relforcerowsecurity": false
+      },
+      {
+        "tablename": "shift_assignments",
+        "rowsecurity": true,
+        "relforcerowsecurity": false
+      },
+      {
+        "tablename": "shifts",
+        "rowsecurity": true,
+        "relforcerowsecurity": false
+      }
+    ],
+    "punchPartitions": [
+      "attendance_punches_default",
+      "attendance_punches_p202610",
+      "attendance_punches_p202611",
+      "attendance_punches_p202612",
+      "attendance_punches_p202701"
+    ]
+  },
+  "after": {
+    "iamPermissionsCount": 730,
+    "iamPermissionsSha256": "9ce1af21d2f865b4674189d1741e1e7d0d699373bb5fa0dac7931df38b24e31c",
+    "roleTemplatePermissionsCount": 2385,
+    "rolePermissionsCount": 302778,
+    "hrmRowCounts": {
+      "employees": 21,
+      "employee_assignments": 16,
+      "employment_events": 32,
+      "employee_change_requests": 5,
+      "employee_document_refs": 2,
+      "employee_idempotency_keys": 7,
+      "leave_applications": 53,
+      "employee_leave_balances": 49,
+      "shifts": 0,
+      "shift_assignments": 0,
+      "attendance_policies": 0,
+      "attendance_punches": 0,
+      "attendance_days": 0,
+      "attendance_regularizations": 0
+    },
+    "rlsStatus": [
+      {
+        "tablename": "attendance_adjustments",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "attendance_calculations",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "attendance_daily_summaries",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "attendance_days",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "attendance_delegations",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "attendance_history",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "attendance_idempotency_keys",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "attendance_monthly_summaries",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "attendance_policies",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "attendance_policy_versions",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "attendance_punches",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "attendance_regularization_approvals",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "attendance_regularizations",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "attendance_schedules",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "shift_assignments",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      },
+      {
+        "tablename": "shifts",
+        "rowsecurity": true,
+        "relforcerowsecurity": true
+      }
+    ],
+    "punchPartitions": [
+      "attendance_punches_default",
+      "attendance_punches_p202610",
+      "attendance_punches_p202611",
+      "attendance_punches_p202612",
+      "attendance_punches_p202701",
+      "attendance_punches_p202702",
+      "attendance_punches_p202703",
+      "attendance_punches_p202704",
+      "attendance_punches_p202705",
+      "attendance_punches_p202706",
+      "attendance_punches_p202707",
+      "attendance_punches_p202708",
+      "attendance_punches_p202709",
+      "attendance_punches_p202710",
+      "attendance_punches_p202711",
+      "attendance_punches_p202712"
+    ]
+  }
+}

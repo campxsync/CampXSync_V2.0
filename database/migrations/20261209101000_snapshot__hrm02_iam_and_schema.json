@@ -1,0 +1,109 @@
+{
+  "target": "azulbaxszsqxymqmlwfe",
+  "timestamp": "2026-12-09T06:15:08.698Z",
+  "before": {
+    "permissionsCount": 730,
+    "permissionsSha256": "03abdee32740700c01c2d9fdd0605c41fa7a191b50bdcf16ab97fd4c41914c62",
+    "roleTemplatePermissionsCount": 2373,
+    "rolePermissionsCount": 301254,
+    "hrmCounts": {
+      "employees": 19,
+      "employee_assignments": 16,
+      "employment_events": 32,
+      "employee_change_requests": 5,
+      "employee_document_refs": 2,
+      "employee_idempotency_keys": 7
+    }
+  },
+  "after": {
+    "permissionsCount": 730,
+    "permissionsSha256": "03abdee32740700c01c2d9fdd0605c41fa7a191b50bdcf16ab97fd4c41914c62",
+    "roleTemplatePermissionsCount": 2373,
+    "rolePermissionsCount": 301254,
+    "hrmCounts": {
+      "employees": 19,
+      "employee_assignments": 16,
+      "employment_events": 32,
+      "employee_change_requests": 5,
+      "employee_document_refs": 2,
+      "employee_idempotency_keys": 7
+    }
+  },
+  "rlsCheck": [
+    {
+      "tablename": "employee_leave_balances",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "tablename": "holiday_calendars",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "tablename": "leave_application_days",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "tablename": "leave_applications",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "tablename": "leave_approvals",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "tablename": "leave_cancellations_modifications",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "tablename": "leave_delegations",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "tablename": "leave_entitlement_rules",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "tablename": "leave_entitlements",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "tablename": "leave_history",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "tablename": "leave_idempotency_keys",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "tablename": "leave_ledger",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "tablename": "leave_policies",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "tablename": "leave_policy_versions",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    },
+    {
+      "tablename": "leave_types",
+      "rowsecurity": true,
+      "relforcerowsecurity": true
+    }
+  ]
+}

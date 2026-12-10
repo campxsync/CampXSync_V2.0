@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: CampXSync HRM-03 Attendance Management Service
+  version: 1.1.0
+  description: Authoritative employee attendance, raw punch ledger, schedules, shifts, versioned policies, regularizations, absence reconciliation, and outbox service.
+servers:
+  - url: http://localhost:8080/api/v1/hrm/03
+    description: API Gateway
+paths:
+  /health:
+    get:
+      summary: Service liveness and DB readiness probe
+      responses:
+        '200': { description: Healthy }
+        '503': { description: Database unavailable }
+  /metrics:
+    get:
+      summary: Operational attendance & outbox counters
+      responses:
+        '200': { description: Metrics JSON }
+  /schedules:
+    get:
+      summary: List work schedules
+      responses: { '200': { description: Schedule list } }
+    post:
+      summary: Create work schedule (HR Manager R17)
+      responses: { '201': { description: Created } }
+  /shifts:
+    get:
+      summary: List shift definitions
+      responses: { '200': { description: Shift list } }
+    post:
+      summary: Create shift definition (HR Manager R17)
+      responses: { '201': { description: Created } }
+  /shift-assignments:
+    get:
+      summary: List effective-dated shift assignments
+      responses: { '200': { description: Shift assignments } }
+    post:
+      summary: Assign shift to active HRM-01 employee
+      responses: { '201': { description: Assigned }, '409': { description: Overlap conflict } }
+  /policies:
+    get:
+      summary: List attendance policies
+      responses: { '200': { description: Policies } }
+    post:
+      summary: Create attendance policy with V1 snapshot (HR Manager R17)
+      responses: { '201': { description: Created } }
+  /policies/{id}/versions:
+    post:
+      summary: Publish immutable policy version (HR Manager R17)
+      responses: { '201': { description: Published } }
+  /daily-records/generate:
+    post:
+      summary: Idempotent Daily Record Generator (SCHEDULED baseline)
+      responses: { '200': { description: Generation summary } }
+  /punches/check-in:
+    post:
+      summary: Record employee check-in (Idempotency-Key + duplicate fingerprint guard)
+      responses: { '201': { description: Checked in }, '409': { description: Conflict } }
+  /punches/check-out:
+    post:
+      summary: Record employee check-out
+      responses: { '201': { description: Checked out }, '409': { description: Sequence/state conflict } }
+  /punches:
+    get:
+      summary: List raw punches (Auditor R28 denied; uses Shared Audit)
+      responses: { '200': { description: Punches }, '403': { description: Forbidden } }
+  /records:
+    get:
+      summary: List daily attendance records within ABAC scope
+      responses: { '200': { description: Daily attendance records } }
+  /regularizations:
+    get:
+      summary: List attendance regularization requests
+      responses: { '200': { description: Regularizations } }
+    post:
+      summary: Create DRAFT regularization request
+      responses: { '201': { description: Created }, '409': { description: Duplicate/finalized }, '422': { description: Guard rail violation } }
+  /regularizations/{id}/submit:
+    post:
+      summary: Submit regularization into PENDING_APPROVAL
+      responses: { '200': { description: Submitted } }
+  /regularizations/{id}/approve:
+    post:
+      summary: Approve regularization with SoD & department scope
+      responses: { '200': { description: Approved & finalized }, '403': { description: SoD/scope denied } }
+  /regularizations/{id}/reject:
+    post:
+      summary: Reject regularization with mandatory remarks
+      responses: { '200': { description: Rejected } }
+  /regularizations/{id}/return:
+    post:
+      summary: Return regularization for rework
+      responses: { '200': { description: Returned } }
+  /regularizations/{id}/withdraw:
+    post:
+      summary: Requester withdraws pending regularization
+      responses: { '200': { description: Withdrawn } }
+  /regularizations/{id}/record-external-approval:
+    post:
+      summary: HR Manager (R17) records external approval for Principal (R05)
+      responses: { '200': { description: Recorded } }
+  /adjustments:
+    post:
+      summary: Direct HR administrative adjustment & post-finalization restatement
+      responses: { '200': { description: Adjusted } }
+  /delegations:
+    post:
+      summary: Create time-bounded attendance approval delegation
+      responses: { '201': { description: Created } }
+  /finalization/lock:
+    post:
+      summary: Finalize CALCULATED days (CALCULATED -> FINALIZED)
+      responses: { '200': { description: Finalized } }
+  /reconciliation/run:
+    post:
+      summary: Leave-aware Absence Reconciliation Job
+      responses: { '200': { description: Reconciliation summary } }
+  /summaries/rebuild:
+    post:
+      summary: Rebuild monthly attendance summary projections
+      responses: { '200': { description: Rebuilt } }
+  /summaries/monthly:
+    get:
+      summary: Query monthly attendance summaries
+      responses: { '200': { description: Monthly summaries } }
+  /integrations/leave/presence:
+    get:
+      summary: Scoped read-only presence lookup for HRM-02 Leave Management
+      responses: { '200': { description: Presence indicators } }
+  /integrations/payroll/facts:
+    get:
+      summary: Attendance facts only for HRM-05 Payroll Fixation (zero salary math)
+      responses: { '200': { description: Payroll attendance facts } }
+  /integrations/payroll/acknowledge:
+    post:
+      summary: HRM-05 receipt acknowledgement (FINALIZED -> PROCESSED)
+      responses: { '200': { description: Acknowledged } }
+  /integrations/analytics/projections:
+    get:
+      summary: Allowlisted attendance projections for HRM-08 HR Analytics
+      responses: { '200': { description: Analytics projections } }
+  /integrations/hrm01/events:
+    post:
+      summary: Inbound HRM-01 employee lifecycle events
+      responses: { '200': { description: Processed } }
+  /integrations/hrm02/events:
+    post:
+      summary: Inbound HRM-02 leave events (Approved/Cancelled/Withdrawn/Modified)
+      responses: { '200': { description: Processed } }
