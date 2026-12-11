@@ -1,0 +1,59 @@
+{
+  "project": "azulbaxszsqxymqmlwfe",
+  "viewport": "1440x900",
+  "timestamp": "2026-12-11T11:02:37.664Z",
+  "passed": 10,
+  "total": 10,
+  "results": [
+    {
+      "step": "01_empty_allowlist_denied",
+      "ok": true,
+      "detail": "http://localhost:3095/access-denied?reason=forbidden"
+    },
+    {
+      "step": "02_r04_admin_denied",
+      "ok": true,
+      "detail": "url=http://localhost:3095/access-denied?reason=forbidden testId=false"
+    },
+    {
+      "step": "03_r04_self_compensation_allowed",
+      "ok": true,
+      "detail": "url=http://localhost:3095/my/compensation testId=true"
+    },
+    {
+      "step": "04_r08_hod_admin_denied",
+      "ok": true,
+      "detail": "url=http://localhost:3095/access-denied?reason=forbidden testId=false"
+    },
+    {
+      "step": "05_r08_hod_self_compensation_allowed",
+      "ok": true,
+      "detail": "url=http://localhost:3095/my/compensation testId=true"
+    },
+    {
+      "step": "06_r17_catalog_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3095/college/payroll-fixation/catalog testId=true"
+    },
+    {
+      "step": "07_r18_fixations_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3095/college/payroll-fixation/fixations testId=true"
+    },
+    {
+      "step": "08_r05_approvals_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3095/college/payroll-fixation/approvals testId=true"
+    },
+    {
+      "step": "09_r17_batches_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3095/college/payroll-fixation/batches testId=true"
+    },
+    {
+      "step": "10_r10_faculty_my_compensation",
+      "ok": true,
+      "detail": "url=http://localhost:3095/my/compensation testId=true"
+    }
+  ]
+}

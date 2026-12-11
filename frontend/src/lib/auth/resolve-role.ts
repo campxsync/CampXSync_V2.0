@@ -325,6 +325,9 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         } else if (rawRole === 'HR_MANAGER' || rawRole === 'R17' || rawRole === 'HR_OFFICER' || rawRole === 'R18') {
           effectiveRole = 'college_admin';
           iamRoleCode = rawRole === 'R17' ? 'HR_MANAGER' : rawRole === 'R18' ? 'HR_OFFICER' : rawRole;
+        } else if (rawRole === 'FINANCE_MANAGER' || rawRole === 'R15' || rawRole === 'ACCOUNTANT' || rawRole === 'R16') {
+          effectiveRole = 'college_admin';
+          iamRoleCode = rawRole === 'R15' ? 'FINANCE_MANAGER' : rawRole === 'R16' ? 'ACCOUNTANT' : rawRole;
         } else if (rawRole.includes('ADMIN') && rawRole !== 'SUPER_ADMIN') {
           effectiveRole = 'college_admin';
         } else if (rawRole.includes('FACULTY') || rawRole === 'TEACHER') {
@@ -482,10 +485,14 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         code === 'HR_MANAGER' ||
         code === 'R17' ||
         code === 'HR_OFFICER' ||
-        code === 'R18'
+        code === 'R18' ||
+        code === 'FINANCE_MANAGER' ||
+        code === 'R15' ||
+        code === 'ACCOUNTANT' ||
+        code === 'R16'
       ) {
         resolvedRole = 'college_admin';
-        matchedIamRoleCode = code;
+        matchedIamRoleCode = code === 'R15' ? 'FINANCE_MANAGER' : code === 'R16' ? 'ACCOUNTANT' : code;
         break;
       } else if (code === 'HOD' || code === 'R08') {
         // CADM-02 R08 — limited department view; do not inherit faculty attendance/roster desks.

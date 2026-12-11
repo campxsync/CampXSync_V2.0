@@ -1,0 +1,171 @@
+openapi: 3.0.3
+info:
+  title: CampXSync HRM-05 Payroll Fixation Service API
+  version: 1.1.0
+  description: >
+    Authoritative employee compensation structure, pay grades (Total CTC bands per HRM05-OD-08),
+    effective-dated salary fixations, 2-stage SoD approval (HRM05-OD-11), statutory applicability
+    profiles (UAN/ESIC only; zero PAN/bank per HRM05-OD-12), tax declarations, and sealed
+    REGULAR/SUPPLEMENTARY batches for FIN-06 consumption (HRM05-OD-13, HRM05-OD-14).
+servers:
+  - url: http://localhost:8080/api/v1/hrm/05
+    description: API Gateway (:8080 -> :8119)
+paths:
+  /health:
+    get:
+      summary: Health & readiness probe
+      responses:
+        '200': { description: Service healthy }
+        '503': { description: Database unavailable }
+  /pay-components:
+    get:
+      summary: List institutional pay components
+      responses: { '200': { description: Component list } }
+    post:
+      summary: Create or version pay component (R17 only)
+      responses: { '201': { description: Created }, '409': { description: Duplicate active code } }
+  /pay-components/{id}:
+    patch:
+      summary: Deactivate pay component without hard delete (R17 only)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Deactivated } }
+  /pay-grades:
+    get:
+      summary: List versioned pay grades (Total CTC min/max)
+      responses: { '200': { description: Pay grade list } }
+    post:
+      summary: Create pay grade (R17 only)
+      responses: { '201': { description: Created }, '422': { description: Invalid CTC bounds } }
+  /pay-grades/{id}/template:
+    post:
+      summary: Attach cycle-checked salary structure template to pay grade (R17 only)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Attached }, '422': { description: FORMULA_CYCLE_DETECTED } }
+  /statutory-slabs:
+    get:
+      summary: List effective-dated statutory slabs (EPF/ESI/PT/LWF/NPS)
+      responses: { '200': { description: Slabs list } }
+    post:
+      summary: Create statutory slab (stateCode required for PT; R17 only)
+      responses: { '201': { description: Created } }
+  /increment-policies:
+    post:
+      summary: Create rating-to-increment policy (R17 only)
+      responses: { '201': { description: Created } }
+  /tax-declaration-windows:
+    post:
+      summary: Configure FY tax declaration submission window (R17 only)
+      responses: { '201': { description: Configured } }
+  /fixations/preview:
+    post:
+      summary: Server-side BigDecimal Gross & Total CTC preview (zero net-pay/payslip math)
+      responses: { '200': { description: Calculated preview } }
+  /fixations:
+    get:
+      summary: List fixations (HR/Principal)
+      responses: { '200': { description: Fixation list } }
+    post:
+      summary: Draft salary fixation (R18/R17; no self-modification)
+      responses: { '201': { description: Drafted }, '422': { description: Out-of-band or designation mismatch } }
+  /fixations/{id}:
+    put:
+      summary: Edit DRAFT/REJECTED fixation with optimistic concurrency (If-Match/version)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Updated }, '409': { description: Version conflict } }
+  /fixations/{id}/submit:
+    post:
+      summary: Submit DRAFT fixation (R18 -> PENDING_HR_REVIEW; small-team R17 -> PENDING_APPROVAL)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Submitted } }
+  /fixations/{id}/hr-review:
+    post:
+      summary: Stage-1 HR Manager review (R17 != drafter/editor/submitter)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Forwarded to R05 }, '403': { description: SOD_VIOLATION } }
+  /fixations/{id}/approve:
+    post:
+      summary: Stage-2 Principal (R05 or active R05 delegate) idempotent approval
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Approved }, '403': { description: SOD_VIOLATION } }
+  /fixations/{id}/board-approve:
+    post:
+      summary: Top-of-chain Board approval for R05 own fixation recorded by non-drafter R17
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Board approval recorded } }
+  /fixations/{id}/reject:
+    post:
+      summary: Reject pending fixation with mandatory rejectionReason
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Rejected } }
+  /fixations/{id}/withdraw:
+    post:
+      summary: Withdraw DRAFT/PENDING fixation
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Withdrawn } }
+  /fixations/{id}/reverse:
+    post:
+      summary: Reverse unsealed APPROVED fixation (R05 only; blocked if sealed)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Reversed }, '409': { description: Already sealed } }
+  /delegations:
+    post:
+      summary: Configure time-bound approval delegation (R05 ONLY)
+      responses: { '201': { description: Created }, '403': { description: Non-R05 denied } }
+  /employees/{employeeId}/fixations:
+    get:
+      summary: Effective-dated active fixation asOfDate + full timeline (audited)
+      parameters: [{ name: employeeId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Employee timeline } }
+  /employees/{employeeId}/statutory-profiles:
+    post:
+      summary: Create effective-dated statutory profile (UAN/ESIC encrypted; zero PAN/bank)
+      parameters: [{ name: employeeId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '201': { description: Created }, '422': { description: PAN/bank rejected } }
+  /employees/{employeeId}/statutory-profiles/unmask:
+    post:
+      summary: Audited reveal of F4 UAN/ESIC (hrm05.f4.unmask)
+      parameters: [{ name: employeeId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Unmasked & audited } }
+  /batches:
+    get:
+      summary: List REGULAR and SUPPLEMENTARY fixation batches
+      responses: { '200': { description: Batch list } }
+    post:
+      summary: Create REGULAR or SUPPLEMENTARY batch
+      responses: { '201': { description: Batch created } }
+  /batches/{batchId}/seal:
+    post:
+      summary: Seal batch into append-only fixation_snapshots with canonical JCS SHA-256 (R17)
+      parameters: [{ name: batchId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Sealed }, '422': { description: Preconditions failed } }
+  /batches/{batchId}/reopen:
+    post:
+      summary: Reopen sealed batch before FIN-06 ACCEPTED acknowledgement (R17)
+      parameters: [{ name: batchId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Reopened }, '409': { description: Already accepted by FIN-06 } }
+  /integrations/fin06/batches/{payPeriod}:
+    get:
+      summary: Paginated FIN-06 handoff of sealed snapshots + statutory slab versions (R27)
+      parameters: [{ name: payPeriod, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Paginated snapshots } }
+  /integrations/fin06/batches/{batchId}/ack:
+    post:
+      summary: Idempotent FIN-06 ACCEPTED or DISCREPANCY_REJECTED acknowledgement (R27)
+      parameters: [{ name: batchId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Acknowledged } }
+  /integrations/analytics/compensation-summary:
+    get:
+      summary: k-Anonymized (k >= 3) grade CTC summary for HRM-08 (R27 / R17)
+      responses: { '200': { description: k-Anonymized aggregates } }
+  /my/fixations:
+    get:
+      summary: Employee self-service approved salary structure & statutory profile (incl. R04/R08 own record ONLY)
+      responses: { '200': { description: Own compensation } }
+  /my/tax-declarations:
+    post:
+      summary: Submit own versioned annual tax declaration within active window
+      responses: { '201': { description: Submitted }, '422': { description: WINDOW_CLOSED } }
+  /audit-trail:
+    get:
+      summary: Read-only audit trail with amounts masked by default (R28 / R17 per HRM05-OD-10)
+      responses: { '200': { description: Masked audit events } }

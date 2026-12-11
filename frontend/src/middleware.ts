@@ -705,6 +705,38 @@ export async function middleware(request: NextRequest) {
       if (isHrm04CollegePath && !hrm04CollegeOk) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
       }
+      // HRM-05 /college/payroll-fixation/* — allowlisted roles from CAMPX_HRM05_ALLOWLIST only (empty = deny all).
+      // R04 (COLLEGE_ADMIN) & R08 (HOD) are explicitly denied per D-RBAC-M12 & HRM05-OD-09 (own-record /my/compensation ONLY).
+      const isHrm05CollegePath =
+        pathname === '/college/payroll-fixation' || pathname.startsWith('/college/payroll-fixation/');
+      const hrm05AllowlistRaw = (process.env.CAMPX_HRM05_ALLOWLIST || '').trim();
+      const hrm05AllowedCodes = new Set(
+        hrm05AllowlistRaw
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+      );
+      const callerHrm05Code =
+        rawRole === 'HR_MANAGER' || rawRole === 'R17'
+          ? 'R17'
+          : rawRole === 'HR_OFFICER' || rawRole === 'R18'
+            ? 'R18'
+            : isPrincipalUser
+              ? 'R05'
+              : isAuditorUser
+                ? 'R28'
+                : rawRole === 'FINANCE_MANAGER' || rawRole === 'R15'
+                  ? 'R15'
+                  : rawRole === 'ACCOUNTANT' || rawRole === 'R16'
+                    ? 'R16'
+                    : '';
+      const hrm05CollegeOk =
+        isHrm05CollegePath &&
+        callerHrm05Code !== '' &&
+        (hrm05AllowedCodes.has(callerHrm05Code) || hrm05AllowedCodes.has(rawRole));
+      if (isHrm05CollegePath && !hrm05CollegeOk) {
+        return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+      }
       // STM-07-US-003 / B3-D5 — R01 platform admin may open staff account-link desk
       const platformAccountDeskOk =
         isPlatformUser &&
@@ -728,6 +760,7 @@ export async function middleware(request: NextRequest) {
         !hrm02CollegeOk &&
         !hrm03CollegeOk &&
         !hrm04CollegeOk &&
+        !hrm05CollegeOk &&
         !platformAccountDeskOk
       ) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
@@ -804,6 +837,37 @@ export async function middleware(request: NextRequest) {
       if (!isFacultyUser && !isCollegeAdminUser) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
       }
+    }
+
+    if (pathname.startsWith('/my')) {
+      // HRM-05 /my/compensation — self-service for all employee-linked roles (incl. R04/R08 own record ONLY per HRM05-OD-09).
+      // Protected by empty-default CAMPX_HRM05_ALLOWLIST (deny-all when unset).
+      if (pathname === '/my/compensation' || pathname.startsWith('/my/compensation/')) {
+        const hrm05Allow = new Set(
+          (process.env.CAMPX_HRM05_ALLOWLIST || '').trim().split(',').map((s) => s.trim().toUpperCase()).filter(Boolean)
+        );
+        const roleMap05: Record<string, string> = {
+          FACULTY: 'R10',
+          HR_MANAGER: 'R17',
+          HR_OFFICER: 'R18',
+          PRINCIPAL: 'R05',
+          HOD: 'R08',
+          COLLEGE_ADMIN: 'R04',
+          DEAN: 'R07',
+          PROGRAM_COORDINATOR: 'R09',
+          COORDINATOR: 'R09',
+          REGISTRAR: 'R31',
+          FINANCE_MANAGER: 'R15',
+          ACCOUNTANT: 'R16',
+          AUDITOR: 'R28',
+        };
+        const cCode = roleMap05[rawRole.toUpperCase()] || (isFacultyUser ? 'R10' : isCollegeAdminUser ? 'R04' : isHodUser ? 'R08' : '');
+        if (!cCode || (!hrm05Allow.has(cCode) && !hrm05Allow.has(rawRole))) {
+          return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+        }
+        return NextResponse.next({ request: { headers: requestHeaders } });
+      }
+      return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
     }
 
     if (pathname.startsWith('/student')) {

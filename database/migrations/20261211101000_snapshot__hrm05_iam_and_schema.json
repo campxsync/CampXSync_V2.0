@@ -1,0 +1,43 @@
+{
+  "capturedAt": "2026-12-11T10:15:08.869Z",
+  "projectRef": "azulbaxszsqxymqmlwfe",
+  "tables16ForceRls": [
+    "approval_delegations",
+    "batch_acknowledgements",
+    "fixation_snapshots",
+    "increment_policies",
+    "pay_adjustments",
+    "pay_components",
+    "pay_grade_templates",
+    "pay_grades",
+    "payroll_fixation_batches",
+    "salary_fixation_items",
+    "salary_fixations",
+    "statutory_profiles",
+    "statutory_slabs",
+    "tax_declaration_windows",
+    "tax_declarations",
+    "upstream_input_snapshots"
+  ],
+  "appendOnlyTriggers": [
+    "trg_fixation_snapshots_append_only",
+    "trg_batch_acknowledgements_append_only"
+  ],
+  "v11PermissionsCount": 14,
+  "r27RoleTemplate": "SERVICE_CLIENT",
+  "r04AdminGrants": 0,
+  "r08AdminGrants": 0,
+  "r04SelfGrants": [
+    "hrm05.self.read",
+    "hrm05.self.tax.write"
+  ],
+  "r08SelfGrants": [
+    "hrm05.self.read",
+    "hrm05.self.tax.write"
+  ],
+  "sha256": {
+    "schemaMigration": "692513c57ad0a345166aecd09e0727f33a04ccc8242807f70bd38afabb6082ab",
+    "iamMigration": "163b726ade3ae3642d9116ec5e02a947cdd7a1c93139638e79dbe4f077492b1e"
+  },
+  "snapshotSha256": "b47339b808874aff00ba516a61f545957903aa03d85d3fe1873ffec421807afd"
+}

@@ -1,0 +1,15 @@
+{
+  "storyId": "US-003",
+  "target": "azulbaxszsqxymqmlwfe",
+  "servicePort": 8119,
+  "healthBefore": "UP",
+  "healthAfter": "UP",
+  "createdGradeId": "52f0beb7-f1df-45d4-b108-52d2e5a6b3e9",
+  "createdFixationId": "bd77a6c2-304a-4d82-9818-92f0eb918adf",
+  "gradeCode": "RST_963089",
+  "createGradeStatus": 201,
+  "createFixationStatus": 201,
+  "readBackAfterRestartStatus": 200,
+  "persistedAfterRestart": true,
+  "timestamp": "2026-12-11T10:46:09.779Z"
+}

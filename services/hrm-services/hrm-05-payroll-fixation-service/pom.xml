@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.campx</groupId>
+        <artifactId>campx-sync-parent</artifactId>
+        <version>2.0.0-SNAPSHOT</version>
+        <relativePath>../../../pom.xml</relativePath>
+    </parent>
+    <artifactId>hrm-05-payroll-fixation-service</artifactId>
+    <packaging>jar</packaging>
+    <name>CampXSync HRM-05 Payroll Fixation Service</name>
+    <description>Authoritative employee compensation structure, pay grades, statutory applicability, tax declarations, and sealed FIN-06 payroll fixation batch service behind API Gateway (:8119)</description>
+    <properties>
+        <postgresql.version>42.7.3</postgresql.version>
+        <hikaricp.version>4.0.3</hikaricp.version>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>com.campx.platform</groupId>
+            <artifactId>campx-logger</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>${postgresql.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>${hikaricp.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

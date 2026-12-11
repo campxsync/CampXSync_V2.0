@@ -51,9 +51,10 @@ public final class GatewayRateLimiter {
     public static final String GROUP_TIMETABLE_BULK = "timetable-bulk";
     public static final String GROUP_HRM02_BULK = "hrm02-bulk";
     public static final String GROUP_HRM03_BULK = "hrm03-bulk";
+    public static final String GROUP_HRM05 = "hrm05";
 
     private static final String[] DATA_MOVEMENT_GROUPS = {
-            GROUP_ACD01_BULK, GROUP_CADM08_IMPORT, GROUP_CADM08_EXPORT, GROUP_CADM08_CONNECTION_TEST, GROUP_TIMETABLE_BULK, GROUP_HRM02_BULK, GROUP_HRM03_BULK
+            GROUP_ACD01_BULK, GROUP_CADM08_IMPORT, GROUP_CADM08_EXPORT, GROUP_CADM08_CONNECTION_TEST, GROUP_TIMETABLE_BULK, GROUP_HRM02_BULK, GROUP_HRM03_BULK, GROUP_HRM05
     };
 
     private final boolean enabled;
@@ -126,6 +127,8 @@ public final class GatewayRateLimiter {
                 GROUP_TIMETABLE_BULK, 10, 3, windowMs));
         groups.put(GROUP_HRM02_BULK, readDataMovementGroup(
                 GROUP_HRM02_BULK, 10, 3, windowMs));
+        groups.put(GROUP_HRM05, readDataMovementGroup(
+                GROUP_HRM05, 60, 20, windowMs));
 
         return new Settings(enabled, windowMs, defaultLimit, idleTtlMs, maxKeys, groups);
     }
@@ -204,6 +207,9 @@ public final class GatewayRateLimiter {
         if (path.startsWith("/api/v1/hrm/03/")
                 && (path.contains(":bulk") || path.contains(":batch") || path.contains("/daily-records/generate") || path.contains("/reconciliation/run") || path.contains("/summaries/rebuild"))) {
             return GROUP_HRM03_BULK;
+        }
+        if (path.equals("/api/v1/hrm/05") || path.startsWith("/api/v1/hrm/05/")) {
+            return GROUP_HRM05;
         }
         if (path.startsWith("/api/v1/cadm/01")) {
             return "cadm01";

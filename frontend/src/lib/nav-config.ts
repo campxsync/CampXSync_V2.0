@@ -59,6 +59,7 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'My Leave', href: '/faculty/leave', icon: Calendar },
     { title: 'My Attendance (HRM-03)', href: '/faculty/attendance-hr', icon: Clock },
     { title: 'My Performance (HRM-04)', href: '/faculty/performance', icon: BarChart3 },
+    { title: 'My Compensation (HRM-05)', href: '/my/compensation', icon: FileText },
   ],
   /** Institution Admin (R03) — IADM-01 desk; colleges & handover live here (not Platform wizard). */
   institution_admin: [
@@ -86,9 +87,11 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'Leave Management (HRM-02)', href: '/college/leave', icon: Calendar },
     { title: 'Attendance (HRM-03)', href: '/college/attendance-hr', icon: Clock },
     { title: 'Performance (HRM-04)', href: '/college/performance', icon: BarChart3 },
+    { title: 'Payroll Fixation (HRM-05)', href: '/college/payroll-fixation/catalog', icon: FileText },
     { title: 'My Leave', href: '/faculty/leave', icon: Calendar },
     { title: 'My Attendance (HRM-03)', href: '/faculty/attendance-hr', icon: Clock },
     { title: 'My Performance (HRM-04)', href: '/faculty/performance', icon: BarChart3 },
+    { title: 'My Compensation (HRM-05)', href: '/my/compensation', icon: FileText },
     { title: 'Faculty Roster', href: '/college/faculty', icon: Users },
     { title: 'Student Roster', href: '/college/students', icon: GraduationCap },
     { title: 'Timetable', href: '/college/timetable', icon: Calendar },
@@ -177,6 +180,7 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'My Leave', href: '/faculty/leave', icon: Calendar },
     { title: 'My Attendance (HRM-03)', href: '/faculty/attendance-hr', icon: Clock },
     { title: 'My Performance (HRM-04)', href: '/faculty/performance', icon: BarChart3 },
+    { title: 'My Compensation (HRM-05)', href: '/my/compensation', icon: FileText },
     { title: 'Take Attendance', href: '/faculty/attendance', icon: ClipboardCheck },
     { title: 'My Sessions', href: '/faculty/sessions', icon: History },
     { title: 'My Timetable', href: '/faculty/timetable', icon: Calendar },
@@ -195,3 +199,16 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'Profile Corrections', href: '/student/corrections', icon: History },
   ],
 };
+
+/**
+ * Filters nav items by iamRoleCode so R04 (COLLEGE_ADMIN) & R08 (HOD) never see
+ * /college/payroll-fixation/* admin links while retaining /my/compensation self-service (HRM05-OD-09).
+ */
+export function getFilteredNavConfig(role: UserRole, iamRoleCode?: string | null): NavItem[] {
+  const items = navConfigs[role] || [];
+  const code = (iamRoleCode || '').toUpperCase();
+  if (code === 'COLLEGE_ADMIN' || code === 'R04' || code === 'HOD' || code === 'R08') {
+    return items.filter((item) => !item.href.startsWith('/college/payroll-fixation'));
+  }
+  return items;
+}

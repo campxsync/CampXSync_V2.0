@@ -24,5 +24,6 @@
         <module>hrm-02-leave-management-service</module>
         <module>hrm-03-attendance-service</module>
         <module>hrm-04-performance-service</module>
+        <module>hrm-05-payroll-fixation-service</module>
     </modules>
 </project>
