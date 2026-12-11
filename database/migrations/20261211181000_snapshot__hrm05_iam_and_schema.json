@@ -1,0 +1,37 @@
+{
+  "capturedAt": "2026-12-11T13:02:55.749Z",
+  "projectRef": "azulbaxszsqxymqmlwfe",
+  "activeTablesCount": 14,
+  "dormantRetiredTables": [
+    "statutory_slabs",
+    "tax_declaration_windows",
+    "tax_declarations"
+  ],
+  "newTables": [
+    "batch_seal_exclusions"
+  ],
+  "allForceRlsVerified": true,
+  "retiredKeysRemovedFromRoles": [
+    "hrm05.self.tax.write"
+  ],
+  "addedKeys": [
+    "hrm05.exception.approve",
+    "hrm05.amount.unmask",
+    "hrm05.adjustment.approve",
+    "hrm05.delegation.manage",
+    "hrm05.salary_hold.approve"
+  ],
+  "r04SelfOnly": [
+    "hrm05.self.read"
+  ],
+  "r08SelfOnly": [
+    "hrm05.self.read"
+  ],
+  "sha256": {
+    "baseSchema": "692513c57ad0a345166aecd09e0727f33a04ccc8242807f70bd38afabb6082ab",
+    "baseIam": "163b726ade3ae3642d9116ec5e02a947cdd7a1c93139638e79dbe4f077492b1e",
+    "correctionSchema": "5b1e0ad14d6674cf6c79a97b9b98d4518dd82e50eac87ef5afa2fa4cbd5f61b9",
+    "correctionIam": "ff45a2b801ae7c575248042342d45038af4a9279ac4697fe09cf9277825fbcc0"
+  },
+  "snapshotSha256": "14c5a219781ad53f562d80ed73329acb635eb76e36e0ecb40f3409782d9656e1"
+}

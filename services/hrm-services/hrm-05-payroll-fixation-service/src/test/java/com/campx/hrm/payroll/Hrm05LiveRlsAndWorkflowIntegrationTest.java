@@ -68,12 +68,7 @@ public class Hrm05LiveRlsAndWorkflowIntegrationTest {
                 if (rs.next()) tenantB = (UUID) rs.getObject(1);
             }
             if (tenantB == null) tenantB = UUID.randomUUID();
-            try (PreparedStatement ps = conn.prepareStatement("SELECT id FROM core.colleges WHERE tenant_id = ? AND deleted_at IS NULL LIMIT 1")) {
-                ps.setObject(1, tenantA);
-                try (ResultSet rs = ps.executeQuery()) {
-                    campusA = rs.next() ? (UUID) rs.getObject(1) : UUID.randomUUID();
-                }
-            }
+            campusA = UUID.randomUUID();
         }
     }
 
@@ -125,7 +120,7 @@ public class Hrm05LiveRlsAndWorkflowIntegrationTest {
 
         String tag = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
 
-        // 2. R17 creates Pay Grade & Statutory Slab (PT with stateCode)
+        // 2. R17 creates Pay Grade (statutory slabs moved to Finance -> 410 Gone)
         Map<String, Object> gradeReq = new LinkedHashMap<String, Object>();
         gradeReq.put("gradeCode", "G3-" + tag);
         gradeReq.put("name", "Associate Prof G3");
@@ -134,13 +129,7 @@ public class Hrm05LiveRlsAndWorkflowIntegrationTest {
         gradeReq.put("maxCtc", "1500000.00");
         Map<String, Object> grade = service.createPayGrade(r17, gradeReq);
         UUID gradeId = UUID.fromString((String) grade.get("id"));
-
-        Map<String, Object> slabReq = new LinkedHashMap<String, Object>();
-        slabReq.put("slabType", "PT");
-        slabReq.put("stateCode", "KA");
-        slabReq.put("slabVersion", "KA-PT-" + tag);
-        slabReq.put("effectiveFrom", "2026-04-01");
-        service.createStatutorySlab(r17, slabReq);
+        expectStatus(410, () -> service.createStatutorySlab(r17, mapOf("slabType", "PT", "stateCode", "KA")));
 
         // 3. R04 & R08 MUST receive 403 on all HR/admin endpoints (US-052, US-053)
         expectStatus(403, () -> service.listPayGrades(r04));

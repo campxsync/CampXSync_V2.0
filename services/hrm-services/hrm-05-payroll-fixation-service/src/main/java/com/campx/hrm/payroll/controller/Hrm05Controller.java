@@ -118,9 +118,25 @@ public class Hrm05Controller {
                 return;
             }
 
-            // 4. Fixations Lifecycle (US-015..029)
+            // 4. Fixations Lifecycle (US-015..029, Bulk, Exception Approval, Stage-1 Reject)
             if ("/fixations/preview".equals(subPath) && "POST".equals(method)) {
                 sendJson(exchange, 200, JsonUtil.toJson(service.previewFixation(ctx, body)), "application/json");
+                return;
+            }
+            if ("/fixations/bulk-draft".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 201, JsonUtil.toJson(service.bulkDraftFixations(ctx, body)), "application/json");
+                return;
+            }
+            if ("/fixations/opening-balance-import".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 201, JsonUtil.toJson(service.importOpeningBalances(ctx, body)), "application/json");
+                return;
+            }
+            if ("/fixations/bulk-review".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.bulkReviewFixations(ctx, body)), "application/json");
+                return;
+            }
+            if ("/fixations/bulk-approve".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.bulkApproveFixations(ctx, body)), "application/json");
                 return;
             }
             if ("/fixations".equals(subPath)) {
@@ -139,8 +155,11 @@ public class Hrm05Controller {
                 }
                 if (parts.length == 2 && "POST".equals(method)) {
                     String action = parts[1];
-                    if ("submit".equals(action)) { sendJson(exchange, 200, JsonUtil.toJson(service.submitFixation(ctx, fixId)), "application/json"); return; }
+                    if ("submit".equals(action)) { sendJson(exchange, 200, JsonUtil.toJson(service.submitFixation(ctx, fixId, Boolean.TRUE.equals(JsonUtil.bool(body, "subjectIsHrManager")))), "application/json"); return; }
+                    if ("exception-approve".equals(action)) { sendJson(exchange, 200, JsonUtil.toJson(service.approveException(ctx, fixId)), "application/json"); return; }
+                    if ("exception-reject".equals(action)) { sendJson(exchange, 200, JsonUtil.toJson(service.rejectException(ctx, fixId, body)), "application/json"); return; }
                     if ("hr-review".equals(action)) { sendJson(exchange, 200, JsonUtil.toJson(service.hrReviewFixation(ctx, fixId)), "application/json"); return; }
+                    if ("hr-review/reject".equals(action)) { sendJson(exchange, 200, JsonUtil.toJson(service.hrRejectFixation(ctx, fixId, body)), "application/json"); return; }
                     if ("approve".equals(action)) { sendJson(exchange, 200, JsonUtil.toJson(service.approveFixation(ctx, fixId, idemKey)), "application/json"); return; }
                     if ("board-approve".equals(action)) { sendJson(exchange, 200, JsonUtil.toJson(service.recordBoardApproval(ctx, fixId, body)), "application/json"); return; }
                     if ("reject".equals(action)) { sendJson(exchange, 200, JsonUtil.toJson(service.rejectFixation(ctx, fixId, body)), "application/json"); return; }
@@ -156,6 +175,11 @@ public class Hrm05Controller {
             }
             if ("/adjustments".equals(subPath) && "POST".equals(method)) {
                 sendJson(exchange, 201, JsonUtil.toJson(service.createAdjustment(ctx, body)), "application/json");
+                return;
+            }
+            if (subPath.startsWith("/adjustments/") && subPath.endsWith("/approve") && "POST".equals(method)) {
+                UUID adjId = UUID.fromString(subPath.substring("/adjustments/".length(), subPath.length() - "/approve".length()));
+                sendJson(exchange, 200, JsonUtil.toJson(service.approveAdjustment(ctx, adjId)), "application/json");
                 return;
             }
             if ("/salary-holds".equals(subPath) && "POST".equals(method)) {
@@ -196,7 +220,16 @@ public class Hrm05Controller {
                 }
             }
 
-            // 8. Monthly & Supplementary Batches (US-041..042)
+            // 8. Monthly & Supplementary Batches & Exclusions (US-041..042, Part B #9)
+            if ("/batches/exclusions".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 201, JsonUtil.toJson(service.createSealExclusion(ctx, body)), "application/json");
+                return;
+            }
+            if (subPath.startsWith("/batches/exclusions/") && subPath.endsWith("/approve") && "POST".equals(method)) {
+                UUID exId = UUID.fromString(subPath.substring("/batches/exclusions/".length(), subPath.length() - "/approve".length()));
+                sendJson(exchange, 200, JsonUtil.toJson(service.approveSealExclusion(ctx, exId)), "application/json");
+                return;
+            }
             if ("/batches".equals(subPath)) {
                 if ("GET".equals(method)) { sendJson(exchange, 200, JsonUtil.toJson(service.listBatches(ctx)), "application/json"); return; }
                 if ("POST".equals(method)) { sendJson(exchange, 201, JsonUtil.toJson(service.createBatch(ctx, body)), "application/json"); return; }
@@ -213,6 +246,12 @@ public class Hrm05Controller {
                     sendJson(exchange, 200, JsonUtil.toJson(service.reopenBatch(ctx, batchId, body)), "application/json");
                     return;
                 }
+            }
+
+            // 8b. Upstream Read-Only Sync (US-035..037)
+            if ("/integrations/upstream/sync".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.syncUpstreamInputs(ctx, body)), "application/json");
+                return;
             }
 
             // 9. FIN-06 & HRM-08 Integrations (US-043..045)
@@ -244,9 +283,14 @@ public class Hrm05Controller {
                 return;
             }
 
-            // 11. Auditor Read-Only Trail (US-054, HRM05-OD-10)
+            // 11. Auditor Read-Only Trail & Scoped Amount Unmask (US-054, HRM05-OD-10, Part B #10)
             if ("/audit-trail".equals(subPath) && "GET".equals(method)) {
                 sendJson(exchange, 200, JsonUtil.toJson(service.getAuditTrail(ctx)), "application/json");
+                return;
+            }
+            if ("/audit-trail/unmask-amounts".equals(subPath) && "POST".equals(method)) {
+                UUID fixId = UUID.fromString(JsonUtil.str(body, "fixationId"));
+                sendJson(exchange, 200, JsonUtil.toJson(service.unmaskAuditAmounts(ctx, fixId, body)), "application/json");
                 return;
             }
 

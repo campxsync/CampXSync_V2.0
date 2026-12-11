@@ -43,19 +43,19 @@ paths:
       responses: { '200': { description: Attached }, '422': { description: FORMULA_CYCLE_DETECTED } }
   /statutory-slabs:
     get:
-      summary: List effective-dated statutory slabs (EPF/ESI/PT/LWF/NPS)
-      responses: { '200': { description: Slabs list } }
+      summary: Retired — moved to Finance module (HRM05-OD-01)
+      responses: { '410': { description: Gone (HRM05_MOVED_TO_FINANCE) } }
     post:
-      summary: Create statutory slab (stateCode required for PT; R17 only)
-      responses: { '201': { description: Created } }
+      summary: Retired — moved to Finance module (HRM05-OD-01)
+      responses: { '410': { description: Gone (HRM05_MOVED_TO_FINANCE) } }
   /increment-policies:
     post:
       summary: Create rating-to-increment policy (R17 only)
       responses: { '201': { description: Created } }
   /tax-declaration-windows:
     post:
-      summary: Configure FY tax declaration submission window (R17 only)
-      responses: { '201': { description: Configured } }
+      summary: Retired — moved to FIN-04 Finance module (HRM05-OD-05)
+      responses: { '410': { description: Gone (HRM05_MOVED_TO_FIN04) } }
   /fixations/preview:
     post:
       summary: Server-side BigDecimal Gross & Total CTC preview (zero net-pay/payslip math)
@@ -72,16 +72,47 @@ paths:
       summary: Edit DRAFT/REJECTED fixation with optimistic concurrency (If-Match/version)
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       responses: { '200': { description: Updated }, '409': { description: Version conflict } }
+  /fixations/bulk-draft:
+    post:
+      summary: Bulk increment drafts (excludes actor own record)
+      responses: { '201': { description: Bulk drafts created } }
+  /fixations/opening-balance-import:
+    post:
+      summary: Go-live OPENING_BALANCE import (P0, Gate G4)
+      responses: { '201': { description: Opening balances imported } }
+  /fixations/bulk-review:
+    post:
+      summary: Bulk Stage-1 HR review with per-record SoD & audit (R17)
+      responses: { '200': { description: Bulk reviewed } }
+  /fixations/bulk-approve:
+    post:
+      summary: Bulk Stage-2 approval with per-record SoD & audit (R05 / delegate)
+      responses: { '200': { description: Bulk approved } }
   /fixations/{id}/submit:
     post:
-      summary: Submit DRAFT fixation (R18 -> PENDING_HR_REVIEW; small-team R17 -> PENDING_APPROVAL)
+      summary: Submit DRAFT fixation (out-of-band -> PENDING_EXCEPTION_APPROVAL; R18 -> PENDING_HR_REVIEW; R17/R17-own -> PENDING_APPROVAL)
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       responses: { '200': { description: Submitted } }
+  /fixations/{id}/exception-approve:
+    post:
+      summary: Out-of-band CTC exception approval by Registrar (R31, HRM05-OD-03)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Exception approved }, '403': { description: SOD_VIOLATION } }
+  /fixations/{id}/exception-reject:
+    post:
+      summary: Out-of-band CTC exception rejection by Registrar (R31)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Exception rejected } }
   /fixations/{id}/hr-review:
     post:
       summary: Stage-1 HR Manager review (R17 != drafter/editor/submitter)
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       responses: { '200': { description: Forwarded to R05 }, '403': { description: SOD_VIOLATION } }
+  /fixations/{id}/hr-review/reject:
+    post:
+      summary: Stage-1 HR Manager reject (R17, reason mandatory)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Rejected to drafter } }
   /fixations/{id}/approve:
     post:
       summary: Stage-2 Principal (R05 or active R05 delegate) idempotent approval
@@ -163,9 +194,13 @@ paths:
       responses: { '200': { description: Own compensation } }
   /my/tax-declarations:
     post:
-      summary: Submit own versioned annual tax declaration within active window
-      responses: { '201': { description: Submitted }, '422': { description: WINDOW_CLOSED } }
+      summary: Retired — moved to FIN-04 Finance module (HRM05-OD-05)
+      responses: { '410': { description: Gone (HRM05_MOVED_TO_FIN04) } }
   /audit-trail:
     get:
       summary: Read-only audit trail with amounts masked by default (R28 / R17 per HRM05-OD-10)
       responses: { '200': { description: Masked audit events } }
+  /audit-trail/unmask-amounts:
+    post:
+      summary: Scoped, audited amount unmask for Auditor (R28) / R17 (hrm05.amount.unmask)
+      responses: { '200': { description: Unmasked & audited } }

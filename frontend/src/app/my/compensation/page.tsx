@@ -30,11 +30,7 @@ export default function MyCompensationPage() {
   const [currentFixation, setCurrentFixation] = useState<SelfFixation | null>(null);
   const [history, setHistory] = useState<SelfFixation[]>([]);
   const [statProfile, setStatProfile] = useState<SelfStatProfile | null>(null);
-  const [fy, setFy] = useState('2026-27');
-  const [regime, setRegime] = useState('NEW');
-  const [declaredTotal, setDeclaredTotal] = useState('150000.00');
   const [error, setError] = useState<string | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
 
   const loadSelf = async () => {
     setError(null);
@@ -58,36 +54,18 @@ export default function MyCompensationPage() {
     loadSelf();
   }, []);
 
-  const handleSubmitTax = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setMsg(null);
-    const res = await fetch('/api/my/compensation/tax-declarations', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ financialYear: fy, taxRegime: regime, declaredTotal }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setError(data.detail || `Tax declaration rejected (HTTP ${res.status})`);
-      return;
-    }
-    setMsg(`Submitted ${data.financialYear} tax declaration (v${data.versionNo}, status: ${data.status}).`);
-  };
-
   if (!mounted) return null;
 
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6" data-testid="hrm05-my-compensation-page">
       <div className="border-b pb-4">
-        <h1 className="text-2xl font-semibold text-slate-900">My Compensation &amp; Tax Declarations</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">My Compensation</h1>
         <p className="text-sm text-slate-600">
-          Own-record self-service view of your approved salary structure, fixation letter, masked statutory profile, and annual tax declaration (HRM05-OD-09).
+          Own-record self-service view of your approved salary structure, fixation letter, and masked statutory applicability profile (HRM05-OD-09). Tax declarations are managed in the Finance (FIN-04) module (HRM05-OD-05).
         </p>
       </div>
 
       {error && <div role="alert" className="p-3 rounded border border-red-200 bg-red-50 text-red-800 text-sm" data-testid="hrm05-self-error">{error}</div>}
-      {msg && <div className="p-3 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm" data-testid="hrm05-self-status">{msg}</div>}
 
       <section className="rounded-lg border bg-white p-5 shadow-sm space-y-4">
         <h2 className="text-lg font-medium text-slate-900">Current Approved Salary Structure</h2>
@@ -135,20 +113,10 @@ export default function MyCompensationPage() {
         </section>
 
         <section className="rounded-lg border bg-white p-5 shadow-sm space-y-3">
-          <h2 className="text-lg font-medium text-slate-900">Annual Tax Declaration</h2>
-          <form onSubmit={handleSubmitTax} className="space-y-3">
-            <div className="grid grid-cols-2 gap-2">
-              <input value={fy} onChange={(e) => setFy(e.target.value)} placeholder="FY (e.g. 2026-27)" className="border rounded px-3 py-2 text-sm" required />
-              <select value={regime} onChange={(e) => setRegime(e.target.value)} className="border rounded px-3 py-2 text-sm">
-                <option value="NEW">NEW Regime</option>
-                <option value="OLD">OLD Regime</option>
-              </select>
-            </div>
-            <input value={declaredTotal} onChange={(e) => setDeclaredTotal(e.target.value)} placeholder="Declared Exemptions Total" className="w-full border rounded px-3 py-2 text-sm" required />
-            <button type="submit" className="bg-slate-900 text-white rounded px-4 py-2 text-sm font-medium hover:bg-slate-800" data-testid="hrm05-submit-tax-btn">
-              Submit Declaration
-            </button>
-          </form>
+          <h2 className="text-lg font-medium text-slate-900">Tax Declarations (FIN-04)</h2>
+          <p className="text-sm text-slate-600">
+            Annual tax regime and exemption declarations are managed natively in the Finance (FIN-04) module per HRM05-OD-05.
+          </p>
         </section>
       </div>
 

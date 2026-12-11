@@ -116,6 +116,7 @@ public final class Hrm05SecurityContext {
     public boolean isHrManager() { return "HR_MANAGER".equals(roleCode); }
     public boolean isHrOfficer() { return "HR_OFFICER".equals(roleCode); }
     public boolean isPrincipal() { return "PRINCIPAL".equals(roleCode); }
+    public boolean isRegistrar() { return "REGISTRAR".equals(roleCode); }
     public boolean isAuditor() { return "AUDITOR".equals(roleCode); }
     public boolean isServiceClient() { return "SERVICE_CLIENT".equals(roleCode); }
     public boolean isFinanceHuman() { return "FINANCE_MANAGER".equals(roleCode) || "ACCOUNTANT".equals(roleCode); }

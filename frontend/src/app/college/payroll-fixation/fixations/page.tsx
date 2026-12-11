@@ -23,6 +23,11 @@ export default function PayrollFixationsWorkspacePage() {
   const [basicVal, setBasicVal] = useState('50000.00');
   const [hraPct, setHraPct] = useState('40');
   const [epfPct, setEpfPct] = useState('12');
+  const [employeeId, setEmployeeId] = useState('');
+  const [payGradeId, setPayGradeId] = useState('');
+  const [designationRef, setDesignationRef] = useState('ASSOC_PROF');
+  const [effectiveFrom, setEffectiveFrom] = useState('2026-12-01');
+  const [msg, setMsg] = useState<string | null>(null);
   const [preview, setPreview] = useState<{ grossMonthly: string; totalCtcMonthly: string; totalCtcAnnual: string; note?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,6 +73,45 @@ export default function PayrollFixationsWorkspacePage() {
     setPreview(data);
   };
 
+  const handleDraftAndSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setMsg(null);
+    const dRes = await fetch('/api/college/payroll-fixation/fixations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        employeeId,
+        payGradeId,
+        designationRef,
+        fixationReason: 'NEW_HIRE',
+        effectiveFrom,
+        items: [
+          { componentCode: 'BASIC', componentName: 'Basic Pay', category: 'EARNING', formulaType: 'FIXED', value: basicVal },
+          { componentCode: 'HRA', componentName: 'HRA', category: 'ALLOWANCE', formulaType: 'PCT_OF_BASIC', value: hraPct },
+          { componentCode: 'EPF_ER', componentName: 'Employer PF', category: 'EMPLOYER_CONTRIBUTION', formulaType: 'PCT_OF_BASIC', value: epfPct },
+        ],
+      }),
+    });
+    const dData = await dRes.json().catch(() => ({}));
+    if (!dRes.ok) {
+      setError(dData.detail || `Draft failed (HTTP ${dRes.status})`);
+      return;
+    }
+    const sRes = await fetch(`/api/college/payroll-fixation/fixations/${dData.id}/submit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    const sData = await sRes.json().catch(() => ({}));
+    if (!sRes.ok) {
+      setError(sData.detail || `Submit failed (HTTP ${sRes.status})`);
+      return;
+    }
+    setMsg(`Drafted & submitted fixation ${dData.id.slice(0, 8)} (${sData.status}).`);
+    loadFixations();
+  };
+
   if (!mounted) return null;
 
   return (
@@ -92,9 +136,28 @@ export default function PayrollFixationsWorkspacePage() {
           {error}
         </div>
       )}
+      {msg && (
+        <div className="p-3 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm" data-testid="hrm05-fixation-status-banner">
+          {msg}
+        </div>
+      )}
+
+      <section className="rounded-lg border bg-white p-5 shadow-sm space-y-4">
+        <h2 className="text-lg font-medium text-slate-900">Draft &amp; Submit Fixation</h2>
+        <form onSubmit={handleDraftAndSubmit} className="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <input value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} placeholder="Employee UUID" required className="border rounded px-3 py-2 text-sm" data-testid="hrm05-emp-id-input" />
+          <input value={payGradeId} onChange={(e) => setPayGradeId(e.target.value)} placeholder="Pay Grade UUID" required className="border rounded px-3 py-2 text-sm" data-testid="hrm05-grade-id-input" />
+          <input value={designationRef} onChange={(e) => setDesignationRef(e.target.value)} placeholder="Designation Ref" required className="border rounded px-3 py-2 text-sm" />
+          <input value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} placeholder="YYYY-MM-DD" required className="border rounded px-3 py-2 text-sm" />
+          <button type="submit" className="bg-emerald-700 text-white rounded px-4 py-2 text-sm font-medium hover:bg-emerald-800" data-testid="hrm05-draft-submit-btn">
+            Draft &amp; Submit
+          </button>
+        </form>
+      </section>
 
       <section className="rounded-lg border bg-white p-5 shadow-sm space-y-4">
         <h2 className="text-lg font-medium text-slate-900">Server-Side Gross &amp; Total CTC Preview</h2>
+        <p className="text-xs text-slate-500">Employer-contribution lines are indicative; Finance statutory calculation is authoritative (HRM05-OD-01).</p>
         <form onSubmit={handlePreview} className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <input value={basicVal} onChange={(e) => setBasicVal(e.target.value)} placeholder="Basic Monthly" className="border rounded px-3 py-2 text-sm" />
           <input value={hraPct} onChange={(e) => setHraPct(e.target.value)} placeholder="HRA % of Basic" className="border rounded px-3 py-2 text-sm" />

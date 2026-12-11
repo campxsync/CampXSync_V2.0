@@ -59,7 +59,7 @@ public final class SecurityMasker {
             byte[] combined = new byte[iv.length + ct.length];
             System.arraycopy(iv, 0, combined, 0, iv.length);
             System.arraycopy(ct, 0, combined, iv.length, ct.length);
-            return "v1:" + Base64.getEncoder().encodeToString(combined);
+            return "kv1:v1:" + Base64.getEncoder().encodeToString(combined);
         } catch (Exception ex) {
             throw new IllegalStateException("F4 encryption failure");
         }
@@ -68,7 +68,9 @@ public final class SecurityMasker {
     public static String decryptF4(String ciphertext) {
         if (ciphertext == null || ciphertext.trim().isEmpty()) return null;
         try {
-            String payload = ciphertext.startsWith("v1:") ? ciphertext.substring(3) : ciphertext;
+            String payload = ciphertext;
+            if (payload.startsWith("kv1:v1:")) payload = payload.substring(7);
+            else if (payload.startsWith("v1:")) payload = payload.substring(3);
             byte[] combined = Base64.getDecoder().decode(payload);
             byte[] iv = new byte[GCM_IV_LEN];
             byte[] ct = new byte[combined.length - GCM_IV_LEN];
@@ -82,10 +84,27 @@ public final class SecurityMasker {
         }
     }
 
+    /**
+     * Outside local DEV, missing CAMPX_HRM05_F4_ENCRYPTION_KEY refuses startup (Part B #11).
+     */
+    public static void validateEncryptionKeyConfigured() {
+        String env = System.getProperty("CAMPX_ENV");
+        if (env == null || env.trim().isEmpty()) env = System.getenv("CAMPX_ENV");
+        boolean isNonDev = env != null && !env.trim().isEmpty()
+                && !"dev".equalsIgnoreCase(env.trim())
+                && !"local".equalsIgnoreCase(env.trim())
+                && !"test".equalsIgnoreCase(env.trim());
+        String key = System.getProperty("CAMPX_HRM05_F4_ENCRYPTION_KEY");
+        if (key == null || key.trim().isEmpty()) key = System.getenv("CAMPX_HRM05_F4_ENCRYPTION_KEY");
+        if (isNonDev && (key == null || key.trim().isEmpty())) {
+            throw new IllegalStateException("FATAL: CAMPX_HRM05_F4_ENCRYPTION_KEY is required outside local DEV.");
+        }
+    }
+
     private static SecretKeySpec deriveKey() throws Exception {
+        validateEncryptionKeyConfigured();
         String raw = System.getProperty("CAMPX_HRM05_F4_ENCRYPTION_KEY");
         if (raw == null || raw.trim().isEmpty()) raw = System.getenv("CAMPX_HRM05_F4_ENCRYPTION_KEY");
-        if (raw == null || raw.trim().isEmpty()) raw = System.getenv("CAMPX_INTERNAL_SECRET");
         if (raw == null || raw.trim().isEmpty()) raw = "campx-dev-hrm05-f4-local-key-material";
         MessageDigest sha = MessageDigest.getInstance("SHA-256");
         byte[] keyBytes = sha.digest(raw.getBytes(StandardCharsets.UTF_8));

@@ -1,0 +1,45 @@
+{
+  "project": "azulbaxszsqxymqmlwfe",
+  "mode": "REAL_DEV_LOGINS_NO_BYPASS",
+  "viewport": "1440x900",
+  "timestamp": "2026-12-11T14:15:07.570Z",
+  "passed": 7,
+  "total": 7,
+  "results": [
+    {
+      "step": "01_r17_create_grade",
+      "ok": true,
+      "detail": "gradeId=9b8df9b9-0455-4de7-9489-f3cb699d8f87"
+    },
+    {
+      "step": "02_r18_draft_submit_fixation",
+      "ok": true,
+      "detail": "Drafted & submitted fixation af730efd (PENDING_HR_REVIEW)."
+    },
+    {
+      "step": "03_r17_hr_review",
+      "ok": true,
+      "detail": "Stage-1 HR review clicked"
+    },
+    {
+      "step": "04_r05_approve",
+      "ok": true,
+      "detail": "Stage-2 Principal approval clicked"
+    },
+    {
+      "step": "05_r17_seal_batch",
+      "ok": true,
+      "detail": "batchId=f93bb9fd-28af-4ad6-8032-d9fbc0fc2cb4 period=2029-08"
+    },
+    {
+      "step": "06_fin06_ack",
+      "ok": true,
+      "detail": "{\"batchId\":\"f93bb9fd-28af-4ad6-8032-d9fbc0fc2cb4\",\"ackStatus\":\"ACCEPTED\",\"fin06RunRef\":\"FIN06-LIVE28543\",\"idempotentReplay\":false}"
+    },
+    {
+      "step": "07_r10_my_compensation_letter",
+      "ok": true,
+      "detail": "letterVisible=true"
+    }
+  ]
+}

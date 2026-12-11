@@ -357,6 +357,16 @@ public class JdbcIdentityResolver implements IdentityResolver {
                         if (ra.departmentId != null)
                             matchedDeptId = ra.departmentId;
                     }
+                } else if (isHrOrFinanceRole(code)) {
+                    // HR/Finance/Service-client roles (R15-R18, R27) — recognised identity only.
+                    if (resolvedRole == null || isStudentRole(resolvedRole)
+                            || (resolvedRole != null && isFacultyRole(resolvedRole.toUpperCase(Locale.ROOT)))) {
+                        resolvedRole = ra.roleCode != null ? ra.roleCode : code;
+                        if (ra.collegeId != null)
+                            matchedCollegeId = ra.collegeId;
+                        if (ra.departmentId != null)
+                            matchedDeptId = ra.departmentId;
+                    }
                 } else if (isFacultyRole(code)) {
                     if (resolvedRole == null || isStudentRole(resolvedRole)) {
                         resolvedRole = ra.roleCode != null ? ra.roleCode : "FACULTY";
@@ -472,15 +482,24 @@ public class JdbcIdentityResolver implements IdentityResolver {
         return upper.equals("STUDENT");
     }
 
-    /**
-     * Catalogue Registrar (R31) — recognised identity only; does not grant College
-     * Admin routes.
-     */
+    /** Catalogue Registrar (R31) — recognised identity only; does not grant College Admin routes. */
     private static boolean isRegistrarRole(String code) {
         if (code == null)
             return false;
         String upper = code.toUpperCase(Locale.ROOT);
         return upper.equals("REGISTRAR") || upper.equals("R31");
+    }
+
+    /** HR/Finance/Service-client roles (R15-R18, R27) — recognised identity only; never elevated to College Admin. */
+    private static boolean isHrOrFinanceRole(String code) {
+        if (code == null)
+            return false;
+        String upper = code.toUpperCase(Locale.ROOT);
+        return upper.equals("HR_MANAGER") || upper.equals("R17")
+                || upper.equals("HR_OFFICER") || upper.equals("R18")
+                || upper.equals("FINANCE_MANAGER") || upper.equals("R15")
+                || upper.equals("ACCOUNTANT") || upper.equals("R16")
+                || upper.equals("SERVICE_CLIENT") || upper.equals("R27");
     }
 
     private static class RoleAssignmentDto {

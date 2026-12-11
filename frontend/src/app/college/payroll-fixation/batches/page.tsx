@@ -18,6 +18,9 @@ interface BatchRow {
 export default function PayrollBatchesPage() {
   const [mounted, setMounted] = useState(false);
   const [batches, setBatches] = useState<BatchRow[]>([]);
+  const [campusId, setCampusId] = useState('');
+  const [payPeriod, setPayPeriod] = useState('2026-12');
+  const [batchType, setBatchType] = useState('SUPPLEMENTARY');
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -40,6 +43,24 @@ export default function PayrollBatchesPage() {
     setMounted(true);
     loadBatches();
   }, []);
+
+  const handleCreateBatch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setMsg(null);
+    const res = await fetch('/api/college/payroll-fixation/batches', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ campusId, payPeriod, batchType }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setError(data.detail || `Create batch failed (HTTP ${res.status})`);
+      return;
+    }
+    setMsg(`Created ${data.batchType} batch #${data.sequenceNo} for ${data.payPeriod}.`);
+    loadBatches();
+  };
 
   const handleSeal = async (batchId: string) => {
     setError(null);
@@ -78,7 +99,22 @@ export default function PayrollBatchesPage() {
       </div>
 
       {error && <div role="alert" className="p-3 rounded border border-red-200 bg-red-50 text-red-800 text-sm">{error}</div>}
-      {msg && <div className="p-3 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm">{msg}</div>}
+      {msg && <div className="p-3 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm" data-testid="hrm05-batch-status-banner">{msg}</div>}
+
+      <section className="rounded-lg border bg-white p-5 shadow-sm">
+        <h2 className="text-lg font-medium text-slate-900 mb-3">Create Payroll Fixation Batch</h2>
+        <form onSubmit={handleCreateBatch} className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <input value={campusId} onChange={(e) => setCampusId(e.target.value)} placeholder="Campus UUID" required className="border rounded px-3 py-2 text-sm" data-testid="hrm05-batch-campus-input" />
+          <input value={payPeriod} onChange={(e) => setPayPeriod(e.target.value)} placeholder="YYYY-MM" required className="border rounded px-3 py-2 text-sm" data-testid="hrm05-batch-period-input" />
+          <select value={batchType} onChange={(e) => setBatchType(e.target.value)} className="border rounded px-3 py-2 text-sm">
+            <option value="REGULAR">REGULAR</option>
+            <option value="SUPPLEMENTARY">SUPPLEMENTARY</option>
+          </select>
+          <button type="submit" className="bg-slate-900 text-white rounded px-4 py-2 text-sm font-medium hover:bg-slate-800" data-testid="hrm05-create-batch-btn">
+            Create Batch
+          </button>
+        </form>
+      </section>
 
       <section className="rounded-lg border bg-white p-5 shadow-sm">
         <h2 className="text-lg font-medium text-slate-900 mb-3">Fixation Batches ({batches.length})</h2>

@@ -50,14 +50,12 @@ export default function PayrollFixationCatalogPage() {
   const loadAll = async () => {
     setError(null);
     try {
-      const [cRes, gRes, sRes] = await Promise.all([
+      const [cRes, gRes] = await Promise.all([
         fetch('/api/college/payroll-fixation/pay-components', { cache: 'no-store' }),
         fetch('/api/college/payroll-fixation/pay-grades', { cache: 'no-store' }),
-        fetch('/api/college/payroll-fixation/statutory-slabs', { cache: 'no-store' }),
       ]);
       if (cRes.ok) setComponents((await cRes.json()).items || []);
       if (gRes.ok) setGrades((await gRes.json()).items || []);
-      if (sRes.ok) setSlabs((await sRes.json()).items || []);
       if (!gRes.ok) {
         const body = await gRes.json().catch(() => ({}));
         setError(body.detail || `Catalog unavailable (HTTP ${gRes.status})`);
@@ -197,16 +195,10 @@ export default function PayrollFixationCatalogPage() {
               </table>
             </div>
             <div className="border-t pt-3">
-              <h3 className="text-sm font-medium text-slate-700 mb-2">Statutory Slabs (EPF / ESI / Campus-State PT)</h3>
-              <ul className="text-sm space-y-1">
-                {slabs.map((s) => (
-                  <li key={s.id} className="flex justify-between py-1 border-b last:border-0">
-                    <span className="font-medium">{s.slabType}{s.stateCode ? ` (${s.stateCode})` : ''} — {s.slabVersion}</span>
-                    <span className="text-slate-500">{s.effectiveFrom}</span>
-                  </li>
-                ))}
-                {slabs.length === 0 && <li className="text-slate-500">No statutory slabs configured yet.</li>}
-              </ul>
+              <h3 className="text-sm font-medium text-slate-700 mb-1">Statutory Rates &amp; Slabs (Owned by Finance)</h3>
+              <p className="text-xs text-slate-500">
+                Statutory rate tables and slabs (EPF, ESI, PT, LWF, NPS) are owned by Finance (FIN-06) per HRM05-OD-01; HRM-05 maintains employee statutory applicability flags only.
+              </p>
             </div>
           </div>
         </section>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.campx.hrm.payroll.Hrm05LiveRlsAndWorkflowIntegrationTest" time="14.799" tests="1" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="sun.desktop" value="windows"/>
+    <property name="awt.toolkit" value="sun.awt.windows.WToolkit"/>
+    <property name="file.encoding.pkg" value="sun.io"/>
+    <property name="java.specification.version" value="1.8"/>
+    <property name="sun.cpu.isalist" value="amd64"/>
+    <property name="sun.jnu.encoding" value="Cp1252"/>
+    <property name="java.class.path" value="D:\CampXSync\CampXSync_V2.0\services\hrm-services\hrm-05-payroll-fixation-service\target\test-classes;D:\CampXSync\CampXSync_V2.0\services\hrm-services\hrm-05-payroll-fixation-service\target\classes;C:\Users\niran\.m2\repository\com\campx\platform\campx-logger\2.0.0-SNAPSHOT\campx-logger-2.0.0-SNAPSHOT.jar;C:\Users\niran\.m2\repository\org\postgresql\postgresql\42.7.3\postgresql-42.7.3.jar;C:\Users\niran\.m2\repository\org\checkerframework\checker-qual\3.42.0\checker-qual-3.42.0.jar;C:\Users\niran\.m2\repository\com\zaxxer\HikariCP\4.0.3\HikariCP-4.0.3.jar;C:\Users\niran\.m2\repository\org\slf4j\slf4j-api\1.7.30\slf4j-api-1.7.30.jar;C:\Users\niran\.m2\repository\junit\junit\4.13.2\junit-4.13.2.jar;C:\Users\niran\.m2\repository\org\hamcrest\hamcrest-core\1.3\hamcrest-core-1.3.jar;"/>
+    <property name="java.vm.vendor" value="Oracle Corporation"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="user.variant" value=""/>
+    <property name="java.vendor.url" value="http://java.oracle.com/"/>
+    <property name="user.timezone" value="Asia/Calcutta"/>
+    <property name="java.vm.specification.version" value="1.8"/>
+    <property name="os.name" value="Windows 10"/>
+    <property name="user.country" value="IN"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="sun.boot.library.path" value="C:\Java\jdk\jre\bin"/>
+    <property name="sun.java.command" value="C:\Users\niran\AppData\Local\Temp\surefire2477109375075436316\surefirebooter-20261211193509070_3.jar C:\Users\niran\AppData\Local\Temp\surefire2477109375075436316 2026-12-11T19-35-06_720-jvmRun1 surefire-20261211193509070_1tmp surefire_0-20261211193509070_2tmp"/>
+    <property name="surefire.test.class.path" value="D:\CampXSync\CampXSync_V2.0\services\hrm-services\hrm-05-payroll-fixation-service\target\test-classes;D:\CampXSync\CampXSync_V2.0\services\hrm-services\hrm-05-payroll-fixation-service\target\classes;C:\Users\niran\.m2\repository\com\campx\platform\campx-logger\2.0.0-SNAPSHOT\campx-logger-2.0.0-SNAPSHOT.jar;C:\Users\niran\.m2\repository\org\postgresql\postgresql\42.7.3\postgresql-42.7.3.jar;C:\Users\niran\.m2\repository\org\checkerframework\checker-qual\3.42.0\checker-qual-3.42.0.jar;C:\Users\niran\.m2\repository\com\zaxxer\HikariCP\4.0.3\HikariCP-4.0.3.jar;C:\Users\niran\.m2\repository\org\slf4j\slf4j-api\1.7.30\slf4j-api-1.7.30.jar;C:\Users\niran\.m2\repository\junit\junit\4.13.2\junit-4.13.2.jar;C:\Users\niran\.m2\repository\org\hamcrest\hamcrest-core\1.3\hamcrest-core-1.3.jar;"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="C:\Users\niran"/>
+    <property name="user.language" value="en"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.home" value="C:\Java\jdk\jre"/>
+    <property name="basedir" value="D:\CampXSync\CampXSync_V2.0\services\hrm-services\hrm-05-payroll-fixation-service"/>
+    <property name="file.separator" value="\"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="java.awt.graphicsenv" value="sun.awt.Win32GraphicsEnvironment"/>
+    <property name="surefire.real.class.path" value="C:\Users\niran\AppData\Local\Temp\surefire2477109375075436316\surefirebooter-20261211193509070_3.jar"/>
+    <property name="sun.boot.class.path" value="C:\Java\jdk\jre\lib\resources.jar;C:\Java\jdk\jre\lib\rt.jar;C:\Java\jdk\jre\lib\sunrsasign.jar;C:\Java\jdk\jre\lib\jsse.jar;C:\Java\jdk\jre\lib\jce.jar;C:\Java\jdk\jre\lib\charsets.jar;C:\Java\jdk\jre\lib\jfr.jar;C:\Java\jdk\jre\classes"/>
+    <property name="user.script" value=""/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="1.8.0_202-b08"/>
+    <property name="user.name" value="niran"/>
+    <property name="path.separator" value=";"/>
+    <property name="os.version" value="10.0"/>
+    <property name="java.endorsed.dirs" value="C:\Java\jdk\jre\lib\endorsed"/>
+    <property name="java.runtime.name" value="Java(TM) SE Runtime Environment"/>
+    <property name="file.encoding" value="Cp1252"/>
+    <property name="java.vm.name" value="Java HotSpot(TM) 64-Bit Server VM"/>
+    <property name="localRepository" value="C:\Users\niran\.m2\repository"/>
+    <property name="java.vendor.url.bug" value="http://bugreport.sun.com/bugreport/"/>
+    <property name="java.io.tmpdir" value="C:\Users\niran\AppData\Local\Temp\"/>
+    <property name="java.version" value="1.8.0_202"/>
+    <property name="user.dir" value="D:\CampXSync\CampXSync_V2.0\services\hrm-services\hrm-05-payroll-fixation-service"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="java.awt.printerjob" value="sun.awt.windows.WPrinterJob"/>
+    <property name="sun.os.patch.level" value=""/>
+    <property name="java.library.path" value="C:\Java\jdk\jre\bin;C:\WINDOWS\Sun\Java\bin;C:\WINDOWS\system32;C:\WINDOWS;C:/Users/niran/.gemini/antigravity/bin;C:\Program Files (x86)\VMware\VMware Workstation\bin\;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Users\niran\Downloads\apache-maven-3.9.9-bin\apache-maven-3.9.9\bin;C:\Program Files\nodejs;C:\Users\niran\AppData\Roaming\npm;C:\Program Files\nodejs\;C:\ProgramData\chocolatey\bin;C:\Java\jdk\bin;C:\hadoop\bin;C:\hadoop\sbin;C:\Program Files\Git\cmd;C:\msys64\ucrt64\bin;C:\Program Files\GitHub CLI\;C:\Users\niran\AppData\Local\agy\bin;C:\Users\niran\AppData\Local\Programs\Python\Python311\Scripts\;C:\Users\niran\AppData\Local\Programs\Python\Python311\;C:\Users\niran\AppData\Local\Microsoft\WindowsApps;C:\Program Files\JetBrains\PyCharm Community Edition 2022.3.2\bin;;C:\Users\niran\AppData\Roaming\npm;C:\Users\niran\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\niran\AppData\Local\Programs\Antigravity IDE\bin;C:\Users\niran\AppData\Local\GitHubDesktop\bin;C:\Users\niran\AppData\Local\Programs\coderabbit;C:\Users\niran\AppData\Local\Programs\cursor\resources\app\bin;C:\Users\niran\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;C:\Users\niran\AppData\Local\Programs\Ollama;."/>
+    <property name="java.vm.info" value="mixed mode"/>
+    <property name="java.vendor" value="Oracle Corporation"/>
+    <property name="java.vm.version" value="25.202-b08"/>
+    <property name="java.ext.dirs" value="C:\Java\jdk\jre\lib\ext;C:\WINDOWS\Sun\Java\lib\ext"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="java.class.version" value="52.0"/>
+  </properties>
+  <testcase name="test16TablesForceRlsAndFullWorkflowAndSecurityBoundaries" classname="com.campx.hrm.payroll.Hrm05LiveRlsAndWorkflowIntegrationTest" time="14.656">
+    <system-out><![CDATA[[LogManager] CampXSync Logger API Server listening on port 9898
+&amp#27;[37m[2026-12-11 19:35:14.817] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.persistence.Hrm05Database - HRM-05 HikariCP pool initialized
+&amp#27;[37m[2026-12-11 19:35:16.070] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.service.Hrm05DomainService - Audit insert deferred [action=HRM05_PAY_GRADE_CREATED, corr=corr-r17]: ERROR: insert or update on table "events_p202612" violates foreign key constraint "fk_events_college_id"
+  Detail: Key is not present in table "colleges".
+&amp#27;[37m[2026-12-11 19:35:16.574] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.service.Hrm05DomainService - Audit insert deferred [action=HRM05_FIXATION_DRAFTED, corr=corr-r18]: ERROR: insert or update on table "events_p202612" violates foreign key constraint "fk_events_college_id"
+  Detail: Key is not present in table "colleges".
+&amp#27;[37m[2026-12-11 19:35:16.948] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.service.Hrm05DomainService - Audit insert deferred [action=HRM05_FIXATION_SUBMITTED, corr=corr-r18]: ERROR: insert or update on table "events_p202612" violates foreign key constraint "fk_events_college_id"
+  Detail: Key is not present in table "colleges".
+&amp#27;[37m[2026-12-11 19:35:16.948] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-r18, template=HRM05_SUBMITTED, entityRef=a2970e8c-c329-4891-9481-3e2fe882d7fb, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:35:17.288] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.service.Hrm05DomainService - Audit insert deferred [action=HRM05_FIXATION_HR_REVIEWED, corr=corr-r17]: ERROR: insert or update on table "events_p202612" violates foreign key constraint "fk_events_college_id"
+  Detail: Key is not present in table "colleges".
+&amp#27;[37m[2026-12-11 19:35:18.306] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.service.Hrm05DomainService - Audit insert deferred [action=HRM05_SOD_REFUSED, corr=corr-r17]: ERROR: insert or update on table "events_p202612" violates foreign key constraint "fk_events_college_id"
+  Detail: Key is not present in table "colleges".
+&amp#27;[37m[2026-12-11 19:35:18.698] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.service.Hrm05DomainService - Audit insert deferred [action=HRM05_FIXATION_APPROVED, corr=corr-r05]: ERROR: insert or update on table "events_p202612" violates foreign key constraint "fk_events_college_id"
+  Detail: Key is not present in table "colleges".
+&amp#27;[37m[2026-12-11 19:35:18.839] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-r05, template=HRM05_APPROVED, entityRef=a2970e8c-c329-4891-9481-3e2fe882d7fb, status=APPROVED, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:35:19.221] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.service.Hrm05DomainService - Audit insert deferred [action=HRM05_STATUTORY_PROFILE_CREATED, corr=corr-r18]: ERROR: insert or update on table "events_p202612" violates foreign key constraint "fk_events_college_id"
+  Detail: Key is not present in table "colleges".
+&amp#27;[37m[2026-12-11 19:35:19.467] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.service.Hrm05DomainService - Audit insert deferred [action=HRM05_F4_UNMASK, corr=corr-r17]: ERROR: insert or update on table "events_p202612" violates foreign key constraint "fk_events_college_id"
+  Detail: Key is not present in table "colleges".
+&amp#27;[37m[2026-12-11 19:35:22.766] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.service.Hrm05DomainService - Audit insert deferred [action=HRM05_DELEGATION_CREATED, corr=corr-r05]: ERROR: insert or update on table "events_p202612" violates foreign key constraint "fk_events_college_id"
+  Detail: Key is not present in table "colleges".
+&amp#27;[37m[2026-12-11 19:35:23.056] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.service.Hrm05DomainService - Audit insert deferred [action=HRM05_BATCH_CREATED, corr=corr-r17]: ERROR: insert or update on table "events_p202612" violates foreign key constraint "fk_events_college_id"
+  Detail: Key is not present in table "colleges".
+&amp#27;[37m[2026-12-11 19:35:23.608] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.service.Hrm05DomainService - Audit insert deferred [action=HRM05_BATCH_SEALED, corr=corr-r17]: ERROR: insert or update on table "events_p202612" violates foreign key constraint "fk_events_college_id"
+  Detail: Key is not present in table "colleges".
+&amp#27;[37m[2026-12-11 19:35:23.710] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-r17, template=HRM05_BATCH_SEALED, entityRef=42e0fffe-518e-468f-881f-502677a73c6f, status=SEALED, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:35:24.679] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.service.Hrm05DomainService - Audit insert deferred [action=HRM05_FIN06_ACK_ACCEPTED, corr=corr-r27]: ERROR: insert or update on table "events_p202612" violates foreign key constraint "fk_events_college_id"
+  Detail: Key is not present in table "colleges".
+&amp#27;[37m[2026-12-11 19:35:25.076] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.service.Hrm05DomainService - Audit insert deferred [action=HRM05_FIXATIONS_LIST_READ, corr=corr-b]: ERROR: insert or update on table "events_p202612" violates foreign key constraint "fk_events_college_id"
+  Detail: Key is not present in table "colleges".
+]]></system-out>
+    <system-err><![CDATA[SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+]]></system-err>
+  </testcase>
+</testsuite>

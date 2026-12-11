@@ -18,6 +18,7 @@ public class Hrm05Application {
             try { port = Integer.parseInt(args[0]); } catch (NumberFormatException ignored) {}
         }
         try {
+            com.campx.hrm.payroll.security.SecurityMasker.validateEncryptionKeyConfigured();
             final Hrm05Database db = new Hrm05Database();
             UpstreamClients upstreamClients = new UpstreamClients();
             Hrm05DomainService service = new Hrm05DomainService(db, upstreamClients);

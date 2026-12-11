@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="51.887" tests="17" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="sun.desktop" value="windows"/>
+    <property name="awt.toolkit" value="sun.awt.windows.WToolkit"/>
+    <property name="file.encoding.pkg" value="sun.io"/>
+    <property name="java.specification.version" value="1.8"/>
+    <property name="sun.cpu.isalist" value="amd64"/>
+    <property name="sun.jnu.encoding" value="Cp1252"/>
+    <property name="java.class.path" value="D:\CampXSync\CampXSync_V2.0\services\hrm-services\hrm-05-payroll-fixation-service\target\test-classes;D:\CampXSync\CampXSync_V2.0\services\hrm-services\hrm-05-payroll-fixation-service\target\classes;C:\Users\niran\.m2\repository\com\campx\platform\campx-logger\2.0.0-SNAPSHOT\campx-logger-2.0.0-SNAPSHOT.jar;C:\Users\niran\.m2\repository\org\postgresql\postgresql\42.7.3\postgresql-42.7.3.jar;C:\Users\niran\.m2\repository\org\checkerframework\checker-qual\3.42.0\checker-qual-3.42.0.jar;C:\Users\niran\.m2\repository\com\zaxxer\HikariCP\4.0.3\HikariCP-4.0.3.jar;C:\Users\niran\.m2\repository\org\slf4j\slf4j-api\1.7.30\slf4j-api-1.7.30.jar;C:\Users\niran\.m2\repository\junit\junit\4.13.2\junit-4.13.2.jar;C:\Users\niran\.m2\repository\org\hamcrest\hamcrest-core\1.3\hamcrest-core-1.3.jar;"/>
+    <property name="java.vm.vendor" value="Oracle Corporation"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="user.variant" value=""/>
+    <property name="java.vendor.url" value="http://java.oracle.com/"/>
+    <property name="user.timezone" value="Asia/Calcutta"/>
+    <property name="java.vm.specification.version" value="1.8"/>
+    <property name="os.name" value="Windows 10"/>
+    <property name="user.country" value="IN"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="sun.boot.library.path" value="C:\Java\jdk\jre\bin"/>
+    <property name="sun.java.command" value="C:\Users\niran\AppData\Local\Temp\surefire2477109375075436316\surefirebooter-20261211193509070_3.jar C:\Users\niran\AppData\Local\Temp\surefire2477109375075436316 2026-12-11T19-35-06_720-jvmRun1 surefire-20261211193509070_1tmp surefire_0-20261211193509070_2tmp"/>
+    <property name="surefire.test.class.path" value="D:\CampXSync\CampXSync_V2.0\services\hrm-services\hrm-05-payroll-fixation-service\target\test-classes;D:\CampXSync\CampXSync_V2.0\services\hrm-services\hrm-05-payroll-fixation-service\target\classes;C:\Users\niran\.m2\repository\com\campx\platform\campx-logger\2.0.0-SNAPSHOT\campx-logger-2.0.0-SNAPSHOT.jar;C:\Users\niran\.m2\repository\org\postgresql\postgresql\42.7.3\postgresql-42.7.3.jar;C:\Users\niran\.m2\repository\org\checkerframework\checker-qual\3.42.0\checker-qual-3.42.0.jar;C:\Users\niran\.m2\repository\com\zaxxer\HikariCP\4.0.3\HikariCP-4.0.3.jar;C:\Users\niran\.m2\repository\org\slf4j\slf4j-api\1.7.30\slf4j-api-1.7.30.jar;C:\Users\niran\.m2\repository\junit\junit\4.13.2\junit-4.13.2.jar;C:\Users\niran\.m2\repository\org\hamcrest\hamcrest-core\1.3\hamcrest-core-1.3.jar;"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="C:\Users\niran"/>
+    <property name="user.language" value="en"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.home" value="C:\Java\jdk\jre"/>
+    <property name="basedir" value="D:\CampXSync\CampXSync_V2.0\services\hrm-services\hrm-05-payroll-fixation-service"/>
+    <property name="file.separator" value="\"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="java.awt.graphicsenv" value="sun.awt.Win32GraphicsEnvironment"/>
+    <property name="campx.internal.auth.enabled" value="false"/>
+    <property name="surefire.real.class.path" value="C:\Users\niran\AppData\Local\Temp\surefire2477109375075436316\surefirebooter-20261211193509070_3.jar"/>
+    <property name="sun.boot.class.path" value="C:\Java\jdk\jre\lib\resources.jar;C:\Java\jdk\jre\lib\rt.jar;C:\Java\jdk\jre\lib\sunrsasign.jar;C:\Java\jdk\jre\lib\jsse.jar;C:\Java\jdk\jre\lib\jce.jar;C:\Java\jdk\jre\lib\charsets.jar;C:\Java\jdk\jre\lib\jfr.jar;C:\Java\jdk\jre\classes"/>
+    <property name="user.script" value=""/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="1.8.0_202-b08"/>
+    <property name="user.name" value="niran"/>
+    <property name="path.separator" value=";"/>
+    <property name="os.version" value="10.0"/>
+    <property name="java.endorsed.dirs" value="C:\Java\jdk\jre\lib\endorsed"/>
+    <property name="java.runtime.name" value="Java(TM) SE Runtime Environment"/>
+    <property name="file.encoding" value="Cp1252"/>
+    <property name="java.vm.name" value="Java HotSpot(TM) 64-Bit Server VM"/>
+    <property name="localRepository" value="C:\Users\niran\.m2\repository"/>
+    <property name="java.vendor.url.bug" value="http://bugreport.sun.com/bugreport/"/>
+    <property name="java.io.tmpdir" value="C:\Users\niran\AppData\Local\Temp\"/>
+    <property name="java.version" value="1.8.0_202"/>
+    <property name="user.dir" value="D:\CampXSync\CampXSync_V2.0\services\hrm-services\hrm-05-payroll-fixation-service"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="java.awt.printerjob" value="sun.awt.windows.WPrinterJob"/>
+    <property name="sun.os.patch.level" value=""/>
+    <property name="java.library.path" value="C:\Java\jdk\jre\bin;C:\WINDOWS\Sun\Java\bin;C:\WINDOWS\system32;C:\WINDOWS;C:/Users/niran/.gemini/antigravity/bin;C:\Program Files (x86)\VMware\VMware Workstation\bin\;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Users\niran\Downloads\apache-maven-3.9.9-bin\apache-maven-3.9.9\bin;C:\Program Files\nodejs;C:\Users\niran\AppData\Roaming\npm;C:\Program Files\nodejs\;C:\ProgramData\chocolatey\bin;C:\Java\jdk\bin;C:\hadoop\bin;C:\hadoop\sbin;C:\Program Files\Git\cmd;C:\msys64\ucrt64\bin;C:\Program Files\GitHub CLI\;C:\Users\niran\AppData\Local\agy\bin;C:\Users\niran\AppData\Local\Programs\Python\Python311\Scripts\;C:\Users\niran\AppData\Local\Programs\Python\Python311\;C:\Users\niran\AppData\Local\Microsoft\WindowsApps;C:\Program Files\JetBrains\PyCharm Community Edition 2022.3.2\bin;;C:\Users\niran\AppData\Roaming\npm;C:\Users\niran\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\niran\AppData\Local\Programs\Antigravity IDE\bin;C:\Users\niran\AppData\Local\GitHubDesktop\bin;C:\Users\niran\AppData\Local\Programs\coderabbit;C:\Users\niran\AppData\Local\Programs\cursor\resources\app\bin;C:\Users\niran\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;C:\Users\niran\AppData\Local\Programs\Ollama;."/>
+    <property name="java.vm.info" value="mixed mode"/>
+    <property name="java.vendor" value="Oracle Corporation"/>
+    <property name="java.vm.version" value="25.202-b08"/>
+    <property name="java.ext.dirs" value="C:\Java\jdk\jre\lib\ext;C:\WINDOWS\Sun\Java\lib\ext"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="java.class.version" value="52.0"/>
+  </properties>
+  <testcase name="test17_PartB_Stage1Reject_R17Own_DelegateLimit_And_F4KeyProdGuard" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="4.385">
+    <system-out><![CDATA[&amp#27;[37m[2026-12-11 19:35:25.612] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.persistence.Hrm05Database - HRM-05 HikariCP pool initialized
+&amp#27;[37m[2026-12-11 19:35:27.094] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=457ffe70-da4d-4fff-b8ea-18fd7294972e, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:35:28.262] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=0e11a336-850f-4386-8470-b2efd6394a68, status=PENDING_APPROVAL, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:35:29.372] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=9ea689bf-2ae5-4c34-8866-ddaac17cc46a, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+]]></system-out>
+  </testcase>
+  <testcase name="test13_Us057_ZeroLogLeakAcrossNormalAndErrorFlows" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="0.001"/>
+  <testcase name="test04_Us019_EffectiveDateOverlapAndFutureRevision" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="3.212">
+    <system-out><![CDATA[&amp#27;[37m[2026-12-11 19:35:31.491] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=ca0c908e-3ed0-4581-add7-e67f2bc1e549, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:35:32.413] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-05, template=HRM05_APPROVED, entityRef=ca0c908e-3ed0-4581-add7-e67f2bc1e549, status=APPROVED, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:35:33.268] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=b28fdd33-0aad-40ec-979f-e5cfdf6ac6ba, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+]]></system-out>
+  </testcase>
+  <testcase name="test15_Us059_LiveBatchSealTimingAnd50ConcurrentRequests" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="2.525">
+    <system-out><![CDATA[&amp#27;[37m[2026-12-11 19:35:36.403] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-17, template=HRM05_BATCH_SEALED, entityRef=f45f89c3-1550-40e8-b721-b9cae64077e3, status=SEALED, tenant=a0000000-0000-0000-0000-000000000001]
+]]></system-out>
+  </testcase>
+  <testcase name="test11_Us035_Us037_UpstreamSyncSnapshots" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="8.484">
+    <system-out><![CDATA[&amp#27;[37m[2026-12-11 19:35:38.578] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - Upstream GET http://127.0.0.1:8115/api/v1/hrm/01/employees/6e845ab5-29a6-4eaf-b716-4568cb7cb05c/context unavailable [corr=corr-18]: Connection refused: connect
+&amp#27;[37m[2026-12-11 19:35:40.648] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - Upstream GET http://127.0.0.1:8116/api/v1/hrm/02/integrations/payroll/lwp-impact?year=2026 unavailable [corr=corr-18]: Connection refused: connect
+&amp#27;[37m[2026-12-11 19:35:42.693] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - Upstream GET http://127.0.0.1:8117/api/v1/hrm/03/integrations/payroll/facts?fromDate=2026-12-01&toDate=2026-12-31 unavailable [corr=corr-18]: Connection refused: connect
+&amp#27;[37m[2026-12-11 19:35:44.756] &amp#27;[0m&amp#27;[33mWARN &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - Upstream GET http://127.0.0.1:8118/api/v1/hrm/04/integrations/payroll/ratings unavailable [corr=corr-18]: Connection refused: connect
+]]></system-out>
+  </testcase>
+  <testcase name="test08_Us030_StatutoryProfileVersioningAnd410RetiredEndpoints" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="1.093"/>
+  <testcase name="test06_Us022_Us023_BulkIncrementExcludesSelfAndOpeningBalanceFourEyes" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="1.672">
+    <system-out><![CDATA[&amp#27;[37m[2026-12-11 19:35:47.194] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=9ef18ccb-94f7-4f8d-8d08-f842606a4811, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+]]></system-out>
+  </testcase>
+  <testcase name="test10_Us042_Us044_DiscrepancyReopenVoidedAndSupplementary" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="4.458">
+    <system-out><![CDATA[&amp#27;[37m[2026-12-11 19:35:48.436] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=1b0cc2e3-ab7e-4b7c-9c59-b9168a103e9e, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:35:49.362] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-05, template=HRM05_APPROVED, entityRef=1b0cc2e3-ab7e-4b7c-9c59-b9168a103e9e, status=APPROVED, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:35:50.315] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-17, template=HRM05_BATCH_SEALED, entityRef=2b0a42c1-8c01-405b-9c8e-2f29f8c71285, status=SEALED, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:35:52.039] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-17, template=HRM05_BATCH_SEALED, entityRef=5e950f0f-7f02-4e52-90bb-f6b77086111f, status=SEALED, tenant=a0000000-0000-0000-0000-000000000001]
+]]></system-out>
+  </testcase>
+  <testcase name="test14_Us046_Us058_RedactedOutboxPayloads" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="2.151">
+    <system-out><![CDATA[&amp#27;[37m[2026-12-11 19:35:52.921] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=71cab7a6-349f-44b0-9054-85ba2f4a89cf, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:35:53.812] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-05, template=HRM05_APPROVED, entityRef=71cab7a6-349f-44b0-9054-85ba2f4a89cf, status=APPROVED, tenant=a0000000-0000-0000-0000-000000000001]
+]]></system-out>
+  </testcase>
+  <testcase name="test01_Us026_RefusedSodApprovalAndSecurityAudit" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="1.924">
+    <system-out><![CDATA[&amp#27;[37m[2026-12-11 19:35:55.064] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=af285f69-f77f-4030-af15-bd87de3031ed, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+]]></system-out>
+  </testcase>
+  <testcase name="test02_SelfModificationBlockedForR17R18R05" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="2.453">
+    <system-out><![CDATA[&amp#27;[37m[2026-12-11 19:35:57.843] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=73ad2dd2-7cd8-43d9-bc35-cde33af1ea07, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+]]></system-out>
+  </testcase>
+  <testcase name="test09_Us041_SealBlockedOnPendingOrUnfinalizedAndExclusionOverride" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="3.85">
+    <system-out><![CDATA[&amp#27;[37m[2026-12-11 19:35:59.684] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=d7234738-2c40-48ee-9b8b-379a07888afe, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:36:01.642] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-17, template=HRM05_BATCH_SEALED, entityRef=72c9070f-e5a7-4fd3-a37d-f28cec07868e, status=SEALED, tenant=a0000000-0000-0000-0000-000000000001]
+]]></system-out>
+  </testcase>
+  <testcase name="test05_Us018_Od03_OutOfBandExceptionRoutesToRegistrar" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="2.25">
+    <system-out><![CDATA[&amp#27;[37m[2026-12-11 19:36:03.460] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=99cfb8e5-2c39-4e73-9dfc-6d4537d8e2a3, status=PENDING_EXCEPTION_APPROVAL, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:36:04.724] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-05, template=HRM05_APPROVED, entityRef=99cfb8e5-2c39-4e73-9dfc-6d4537d8e2a3, status=APPROVED, tenant=a0000000-0000-0000-0000-000000000001]
+]]></system-out>
+  </testcase>
+  <testcase name="test16_LegacyR06AndLegacyKeysDeniedWithoutActiveR05Delegation" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="1.572">
+    <system-out><![CDATA[&amp#27;[37m[2026-12-11 19:36:05.794] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=8e7ac6a9-cef1-478a-a6e3-e74d7630e544, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+]]></system-out>
+  </testcase>
+  <testcase name="test12_Us004_Us005_GatewayHmacAndRfc7807ProblemShape" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="0.004"/>
+  <testcase name="test03_Us020_WithdrawReverseRestoreHistoryAndImmutableAmounts" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="9.238">
+    <system-out><![CDATA[&amp#27;[37m[2026-12-11 19:36:08.212] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=8ea0a0a8-5cba-4cb5-bc6d-bfee75867d54, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:36:09.105] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-05, template=HRM05_APPROVED, entityRef=8ea0a0a8-5cba-4cb5-bc6d-bfee75867d54, status=APPROVED, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:36:10.559] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=5ee65fbe-bc18-4b3c-b4a4-8c64a8eefd0c, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:36:11.482] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-05, template=HRM05_APPROVED, entityRef=5ee65fbe-bc18-4b3c-b4a4-8c64a8eefd0c, status=APPROVED, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:36:13.498] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-18, template=HRM05_SUBMITTED, entityRef=0f276f40-172f-4e65-9639-1ebf337a1995, status=PENDING_HR_REVIEW, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:36:14.446] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-05, template=HRM05_APPROVED, entityRef=0f276f40-172f-4e65-9639-1ebf337a1995, status=APPROVED, tenant=a0000000-0000-0000-0000-000000000001]
+&amp#27;[37m[2026-12-11 19:36:15.472] &amp#27;[0m&amp#27;[32mINFO &amp#27;[0m [main] [] com.campx.hrm.payroll.integration.UpstreamClients - COMM-01 stub notification [corr=corr-17, template=HRM05_BATCH_SEALED, entityRef=4f55c09f-1684-4a52-9ddf-7c5f5568a54e, status=SEALED, tenant=a0000000-0000-0000-0000-000000000001]
+]]></system-out>
+  </testcase>
+  <testcase name="test07_Us038_AdjustmentsAndSalaryHoldRequireSod" classname="com.campx.hrm.payroll.Hrm05PartALiveEvidenceTest" time="1.46"/>
+</testsuite>

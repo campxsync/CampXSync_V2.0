@@ -78,7 +78,7 @@ public class Hrm05UnitAndSecurityTest {
         Assert.assertFalse(masked.contains("85000.00"));
 
         String enc = SecurityMasker.encryptF4("100987654321");
-        Assert.assertTrue(enc.startsWith("v1:"));
+        Assert.assertTrue(enc.startsWith("kv1:v1:"));
         Assert.assertFalse(enc.contains("100987654321"));
         Assert.assertEquals("100987654321", SecurityMasker.decryptF4(enc));
         Assert.assertEquals("********4321", SecurityMasker.maskIdentifier("100987654321"));

@@ -385,69 +385,13 @@ public class Hrm05DomainService {
     }
 
     public Map<String, Object> createStatutorySlab(Hrm05SecurityContext ctx, Map<String, Object> body) {
-        requireHrManager(ctx);
-        final String slabType = reqStr(body, "slabType").toUpperCase();
-        final String stateCode = JsonUtil.str(body, "stateCode");
-        if ("PT".equals(slabType) && (stateCode == null || stateCode.isEmpty())) {
-            throw new ProblemJson.ApiException(422, "HRM05_PT_STATE_REQUIRED", "Unprocessable Entity",
-                    "stateCode is mandatory for Professional Tax (PT) slabs (HRM05-OD-01).");
-        }
-        final String slabVersion = reqStr(body, "slabVersion");
-        final LocalDate effFrom = parseDateOr(JsonUtil.str(body, "effectiveFrom"), LocalDate.now());
-        final String rulesJson = JsonUtil.toJson(body.get("rules") != null ? body.get("rules") : new LinkedHashMap<String, Object>());
-
-        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
-            @Override
-            public Map<String, Object> apply(Connection conn) throws SQLException {
-                try (PreparedStatement ps = conn.prepareStatement(
-                        "INSERT INTO hrm.statutory_slabs (tenant_id, slab_type, state_code, slab_version, effective_from, rules_json, status, created_by) " +
-                        "VALUES (?, ?, ?, ?, ?, ?::jsonb, 'ACTIVE', ?) RETURNING id")) {
-                    ps.setObject(1, ctx.getTenantId());
-                    ps.setString(2, slabType);
-                    ps.setString(3, stateCode);
-                    ps.setString(4, slabVersion);
-                    ps.setDate(5, Date.valueOf(effFrom));
-                    ps.setString(6, rulesJson);
-                    ps.setObject(7, ctx.getUserId());
-                    try (ResultSet rs = ps.executeQuery()) {
-                        rs.next();
-                        UUID id = (UUID) rs.getObject("id");
-                        writeAudit(conn, ctx, "HRM05_STATUTORY_SLAB_CREATED", "statutory_slabs", id.toString(),
-                                mapOf("slabType", slabType, "stateCode", stateCode, "slabVersion", slabVersion));
-                        return mapOf("id", id.toString(), "slabType", slabType, "stateCode", stateCode, "slabVersion", slabVersion, "status", "ACTIVE");
-                    }
-                }
-            }
-        });
+        throw new ProblemJson.ApiException(410, "HRM05_MOVED_TO_FINANCE", "Gone",
+                "Statutory slabs and rates moved to Finance module (HRM05-OD-01).");
     }
 
     public Map<String, Object> listStatutorySlabs(Hrm05SecurityContext ctx) {
-        requireCatalogReader(ctx);
-        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
-            @Override
-            public Map<String, Object> apply(Connection conn) throws SQLException {
-                List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
-                try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT id, slab_type, state_code, slab_version, effective_from, rules_json, status " +
-                        "FROM hrm.statutory_slabs WHERE tenant_id = ? ORDER BY slab_type, state_code NULLS FIRST, effective_from DESC")) {
-                    ps.setObject(1, ctx.getTenantId());
-                    try (ResultSet rs = ps.executeQuery()) {
-                        while (rs.next()) {
-                            Map<String, Object> row = new LinkedHashMap<String, Object>();
-                            row.put("id", rs.getObject("id").toString());
-                            row.put("slabType", rs.getString("slab_type"));
-                            row.put("stateCode", rs.getString("state_code"));
-                            row.put("slabVersion", rs.getString("slab_version"));
-                            row.put("effectiveFrom", rs.getDate("effective_from").toString());
-                            row.put("rules", JsonUtil.parseAny(rs.getString("rules_json")));
-                            row.put("status", rs.getString("status"));
-                            items.add(row);
-                        }
-                    }
-                }
-                return mapOf("items", items, "total", Integer.valueOf(items.size()));
-            }
-        });
+        throw new ProblemJson.ApiException(410, "HRM05_MOVED_TO_FINANCE", "Gone",
+                "Statutory slabs and rates moved to Finance module (HRM05-OD-01).");
     }
 
     public Map<String, Object> createIncrementPolicy(Hrm05SecurityContext ctx, Map<String, Object> body) {
@@ -499,7 +443,11 @@ public class Hrm05DomainService {
         PayCalculationEngine.CalculationResult calc = PayCalculationEngine.calculate(inputs);
         List<Map<String, Object>> lineMaps = new ArrayList<Map<String, Object>>();
         for (PayCalculationEngine.CalculatedLine line : calc.lines) {
-            lineMaps.add(line.toMap());
+            Map<String, Object> lm = line.toMap();
+            if ("EMPLOYER_CONTRIBUTION".equals(line.category)) {
+                lm.put("statutoryBasisLabel", "indicative; Finance statutory calculation is authoritative");
+            }
+            lineMaps.add(lm);
         }
         Map<String, Object> res = new LinkedHashMap<String, Object>();
         res.put("previewOnly", Boolean.TRUE);
@@ -507,7 +455,7 @@ public class Hrm05DomainService {
         res.put("totalCtcMonthly", calc.totalCtcMonthly.toPlainString());
         res.put("totalCtcAnnual", calc.totalCtcAnnual.toPlainString());
         res.put("items", lineMaps);
-        res.put("note", "Gross & Total CTC structure preview only; proration, monthly statutory deductions, and net pay are executed by FIN-06 (HRM05-OD-13).");
+        res.put("note", "Employer-contribution lines are indicative; Finance statutory calculation is authoritative (HRM05-OD-01, HRM05-OD-13).");
         return res;
     }
 
@@ -652,30 +600,48 @@ public class Hrm05DomainService {
     }
 
     /**
-     * Stage-1 Submit (HRM05-OD-11): R18 DRAFT -> PENDING_HR_REVIEW; small-team R17 DRAFT -> PENDING_APPROVAL.
+     * Stage-1 Submit (HRM05-OD-03 & HRM05-OD-11):
+     * - Out-of-band exception without prior Registrar approval -> PENDING_EXCEPTION_APPROVAL (R31).
+     * - R17's own fixation (subjectRole=HR_MANAGER) -> skips Stage-1 HR review -> PENDING_APPROVAL (R05).
+     * - Standard R18 -> PENDING_HR_REVIEW; small-team R17 -> PENDING_APPROVAL.
      */
     public Map<String, Object> submitFixation(Hrm05SecurityContext ctx, final UUID fixationId) {
+        return submitFixation(ctx, fixationId, false);
+    }
+
+    public Map<String, Object> submitFixation(Hrm05SecurityContext ctx, final UUID fixationId, final boolean subjectIsHrManager) {
         requireHrWriter(ctx);
         return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
                 UUID empId;
                 String status;
+                boolean exceptionFlag;
+                UUID exceptionApprovedBy;
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT employee_id, status FROM hrm.salary_fixations WHERE tenant_id = ? AND id = ? FOR UPDATE")) {
+                        "SELECT employee_id, status, exception_flag, exception_approved_by FROM hrm.salary_fixations WHERE tenant_id = ? AND id = ? FOR UPDATE")) {
                     ps.setObject(1, ctx.getTenantId());
                     ps.setObject(2, fixationId);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) throw new ProblemJson.ApiException(404, "HRM05_NOT_FOUND", "Not Found", "Fixation not found.");
                         empId = (UUID) rs.getObject("employee_id");
                         status = rs.getString("status");
+                        exceptionFlag = rs.getBoolean("exception_flag");
+                        exceptionApprovedBy = (UUID) rs.getObject("exception_approved_by");
                     }
                 }
                 checkNoSelfModification(ctx, empId, "SUBMIT_FIXATION");
                 if (!"DRAFT".equals(status)) {
                     throw new ProblemJson.ApiException(409, "HRM05_INVALID_STATE", "Conflict", "Only DRAFT fixations can be submitted.");
                 }
-                String nextStatus = ctx.isHrManager() ? "PENDING_APPROVAL" : "PENDING_HR_REVIEW";
+                String nextStatus;
+                if (exceptionFlag && exceptionApprovedBy == null) {
+                    nextStatus = "PENDING_EXCEPTION_APPROVAL";
+                } else if (ctx.isHrManager() || subjectIsHrManager) {
+                    nextStatus = "PENDING_APPROVAL";
+                } else {
+                    nextStatus = "PENDING_HR_REVIEW";
+                }
                 try (PreparedStatement ps = conn.prepareStatement(
                         "UPDATE hrm.salary_fixations SET status = ?, submitted_by = ?, updated_at = now(), updated_by = ?, row_version = row_version + 1 " +
                         "WHERE tenant_id = ? AND id = ?")) {
@@ -690,6 +656,114 @@ public class Hrm05DomainService {
                         mapOf("employeeRef", empId.toString(), "status", nextStatus));
                 upstream.emitNotification(ctx, "HRM05_SUBMITTED", fixationId.toString(), nextStatus);
                 return loadFixation(conn, ctx, fixationId, false);
+            }
+        });
+    }
+
+    /**
+     * Out-of-band CTC Exception Approval by Registrar (R31) per HRM05-OD-03.
+     */
+    public Map<String, Object> approveException(Hrm05SecurityContext ctx, final UUID fixationId) {
+        denyAdminForR04R08(ctx);
+        if (!ctx.isRegistrar()) {
+            throw new ProblemJson.ApiException(403, "HRM05_EXCEPTION_APPROVE_FORBIDDEN", "Forbidden",
+                    "Only Registrar (R31) with hrm05.exception.approve may approve out-of-band CTC exceptions (HRM05-OD-03).");
+        }
+        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> apply(Connection conn) throws SQLException {
+                UUID empId, drafterId, editorId, submitterId;
+                String status;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT employee_id, status, drafter_id, last_edited_by, submitted_by FROM hrm.salary_fixations WHERE tenant_id = ? AND id = ? FOR UPDATE")) {
+                    ps.setObject(1, ctx.getTenantId());
+                    ps.setObject(2, fixationId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) throw new ProblemJson.ApiException(404, "HRM05_NOT_FOUND", "Not Found", "Fixation not found.");
+                        empId = (UUID) rs.getObject("employee_id");
+                        status = rs.getString("status");
+                        drafterId = (UUID) rs.getObject("drafter_id");
+                        editorId = (UUID) rs.getObject("last_edited_by");
+                        submitterId = (UUID) rs.getObject("submitted_by");
+                    }
+                }
+                checkNoSelfModification(ctx, empId, "EXCEPTION_APPROVAL");
+                if (ctx.getUserId().equals(drafterId) || ctx.getUserId().equals(editorId) || ctx.getUserId().equals(submitterId)) {
+                    recordRefusedSecurityAudit(ctx, "HRM05_SOD_REFUSED", fixationId, "EXCEPTION_APPROVE_BY_PRIOR_ACTOR");
+                    throw new ProblemJson.ApiException(403, "SOD_VIOLATION", "Forbidden",
+                            "Registrar cannot approve an exception they drafted, edited, or submitted.");
+                }
+                if (!"PENDING_EXCEPTION_APPROVAL".equals(status)) {
+                    throw new ProblemJson.ApiException(409, "HRM05_INVALID_STATE", "Conflict", "Fixation is not in PENDING_EXCEPTION_APPROVAL.");
+                }
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "UPDATE hrm.salary_fixations SET status = 'PENDING_HR_REVIEW', exception_approved_by = ?, exception_approved_at = now(), updated_at = now(), updated_by = ?, row_version = row_version + 1 " +
+                        "WHERE tenant_id = ? AND id = ?")) {
+                    ps.setObject(1, ctx.getUserId());
+                    ps.setObject(2, ctx.getUserId());
+                    ps.setObject(3, ctx.getTenantId());
+                    ps.setObject(4, fixationId);
+                    ps.executeUpdate();
+                }
+                writeAudit(conn, ctx, "HRM05_EXCEPTION_APPROVED", "salary_fixations", fixationId.toString(),
+                        mapOf("employeeRef", empId.toString(), "status", "PENDING_HR_REVIEW"));
+                return loadFixation(conn, ctx, fixationId, false);
+            }
+        });
+    }
+
+    public Map<String, Object> rejectException(Hrm05SecurityContext ctx, final UUID fixationId, Map<String, Object> body) {
+        denyAdminForR04R08(ctx);
+        if (!ctx.isRegistrar()) {
+            throw new ProblemJson.ApiException(403, "HRM05_EXCEPTION_REJECT_FORBIDDEN", "Forbidden",
+                    "Only Registrar (R31) may reject out-of-band CTC exceptions.");
+        }
+        final String reason = reqStr(body, "rejectionReason");
+        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> apply(Connection conn) throws SQLException {
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "UPDATE hrm.salary_fixations SET status = 'REJECTED', exception_rejection_reason = ?, rejection_reason = ?, updated_at = now(), updated_by = ?, row_version = row_version + 1 " +
+                        "WHERE tenant_id = ? AND id = ? AND status = 'PENDING_EXCEPTION_APPROVAL' RETURNING employee_id")) {
+                    ps.setString(1, reason);
+                    ps.setString(2, reason);
+                    ps.setObject(3, ctx.getUserId());
+                    ps.setObject(4, ctx.getTenantId());
+                    ps.setObject(5, fixationId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) throw new ProblemJson.ApiException(409, "HRM05_INVALID_STATE", "Conflict", "Fixation is not in PENDING_EXCEPTION_APPROVAL.");
+                        writeAudit(conn, ctx, "HRM05_EXCEPTION_REJECTED", "salary_fixations", fixationId.toString(),
+                                mapOf("employeeRef", rs.getObject("employee_id").toString(), "reason", SecurityMasker.mask(reason)));
+                        return loadFixation(conn, ctx, fixationId, false);
+                    }
+                }
+            }
+        });
+    }
+
+    /**
+     * Stage-1 HR Manager Reject (Part B #1): PENDING_HR_REVIEW -> REJECTED (returns to drafter).
+     */
+    public Map<String, Object> hrRejectFixation(Hrm05SecurityContext ctx, final UUID fixationId, Map<String, Object> body) {
+        requireHrManager(ctx);
+        final String reason = reqStr(body, "rejectionReason");
+        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> apply(Connection conn) throws SQLException {
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "UPDATE hrm.salary_fixations SET status = 'REJECTED', rejection_reason = ?, updated_at = now(), updated_by = ?, row_version = row_version + 1 " +
+                        "WHERE tenant_id = ? AND id = ? AND status = 'PENDING_HR_REVIEW' RETURNING employee_id")) {
+                    ps.setString(1, reason);
+                    ps.setObject(2, ctx.getUserId());
+                    ps.setObject(3, ctx.getTenantId());
+                    ps.setObject(4, fixationId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) throw new ProblemJson.ApiException(409, "HRM05_INVALID_STATE", "Conflict", "Fixation is not in PENDING_HR_REVIEW.");
+                        writeAudit(conn, ctx, "HRM05_FIXATION_HR_REJECTED", "salary_fixations", fixationId.toString(),
+                                mapOf("employeeRef", rs.getObject("employee_id").toString(), "reason", SecurityMasker.mask(reason)));
+                        return loadFixation(conn, ctx, fixationId, false);
+                    }
+                }
             }
         });
     }
@@ -750,13 +824,16 @@ public class Hrm05DomainService {
         return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
-                UUID delegationId = verifyApproverOrDelegate(conn, ctx);
+                UUID delegationId = null;
+                if (!ctx.isHrManager() && !ctx.isHrOfficer()) {
+                    delegationId = verifyApproverOrDelegate(conn, ctx);
+                }
                 UUID empId, drafterId, editorId, submitterId, reviewerId;
                 String status, reason, gradeCode = "";
                 LocalDate effFrom;
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT sf.employee_id, sf.status, sf.fixation_reason, sf.effective_from, sf.drafter_id, sf.last_edited_by, sf.submitted_by, sf.hr_reviewed_by, sf.idempotency_key, pg.grade_code " +
-                        "FROM hrm.salary_fixations sf JOIN hrm.pay_grades pg ON pg.id = sf.pay_grade_id " +
+                        "SELECT sf.employee_id, sf.status, sf.fixation_reason, sf.effective_from, sf.drafter_id, sf.last_edited_by, sf.submitted_by, sf.hr_reviewed_by, sf.idempotency_key, COALESCE(pg.grade_code, '') AS grade_code " +
+                        "FROM hrm.salary_fixations sf LEFT JOIN hrm.pay_grades pg ON pg.id = sf.pay_grade_id " +
                         "WHERE sf.tenant_id = ? AND sf.id = ? FOR UPDATE OF sf")) {
                     ps.setObject(1, ctx.getTenantId());
                     ps.setObject(2, fixationId);
@@ -777,6 +854,30 @@ public class Hrm05DomainService {
                     }
                 }
                 checkNoSelfModification(ctx, empId, "APPROVE_FIXATION");
+                if (ctx.getUserId().equals(drafterId) || ctx.getUserId().equals(editorId)
+                        || ctx.getUserId().equals(submitterId) || ctx.getUserId().equals(reviewerId)) {
+                    recordRefusedSecurityAudit(ctx, "HRM05_SOD_REFUSED", fixationId, "APPROVE_BY_PRIOR_ACTOR");
+                    throw new ProblemJson.ApiException(403, "SOD_VIOLATION", "Forbidden",
+                            "SoD violation (D-RBAC-M13): drafter, editor, submitter, or reviewer cannot approve this fixation.");
+                }
+                if (delegationId == null) {
+                    delegationId = verifyApproverOrDelegate(conn, ctx);
+                }
+                // Part B #4: Delegate can never approve a fixation whose subject is the delegating Principal
+                if (delegationId != null) {
+                    try (PreparedStatement dps = conn.prepareStatement(
+                            "SELECT delegator_user_id FROM hrm.approval_delegations WHERE tenant_id = ? AND id = ?")) {
+                        dps.setObject(1, ctx.getTenantId());
+                        dps.setObject(2, delegationId);
+                        try (ResultSet drs = dps.executeQuery()) {
+                            if (drs.next() && empId.equals(drs.getObject("delegator_user_id"))) {
+                                recordRefusedSecurityAudit(ctx, "HRM05_DELEGATE_SUBJECT_REFUSED", fixationId, "DELEGATE_CANNOT_APPROVE_DELEGATOR_PRINCIPAL");
+                                throw new ProblemJson.ApiException(403, "SOD_VIOLATION", "Forbidden",
+                                        "Delegate cannot approve a fixation whose subject is the delegating Principal (external Board approval required).");
+                            }
+                        }
+                    }
+                }
                 if (ctx.getUserId().equals(drafterId) || ctx.getUserId().equals(editorId)
                         || ctx.getUserId().equals(submitterId) || ctx.getUserId().equals(reviewerId)) {
                     recordRefusedSecurityAudit(ctx, "HRM05_SOD_REFUSED", fixationId, "APPROVE_BY_PRIOR_ACTOR");
@@ -942,20 +1043,55 @@ public class Hrm05DomainService {
                         }
                     }
                 }
+                UUID empId;
+                LocalDate effFrom;
+                try (PreparedStatement sel = conn.prepareStatement(
+                        "SELECT employee_id, effective_from FROM hrm.salary_fixations WHERE tenant_id = ? AND id = ? AND status = 'APPROVED' FOR UPDATE")) {
+                    sel.setObject(1, ctx.getTenantId());
+                    sel.setObject(2, fixationId);
+                    try (ResultSet rs = sel.executeQuery()) {
+                        if (!rs.next()) throw new ProblemJson.ApiException(409, "HRM05_INVALID_STATE", "Conflict", "Only unsealed APPROVED fixations can be reversed.");
+                        empId = (UUID) rs.getObject("employee_id");
+                        effFrom = rs.getDate("effective_from").toLocalDate();
+                    }
+                }
+                // Part B #3: Check if restoring prior record's open end date would overlap a later APPROVED fixation
+                try (PreparedStatement ov = conn.prepareStatement(
+                        "SELECT 1 FROM hrm.salary_fixations WHERE tenant_id = ? AND employee_id = ? AND id <> ? AND status = 'APPROVED' AND effective_from > ? LIMIT 1")) {
+                    ov.setObject(1, ctx.getTenantId());
+                    ov.setObject(2, empId);
+                    ov.setObject(3, fixationId);
+                    ov.setDate(4, Date.valueOf(effFrom));
+                    try (ResultSet rs = ov.executeQuery()) {
+                        if (rs.next()) {
+                            throw new ProblemJson.ApiException(409, "HRM05_REVERSAL_OVERLAP", "Conflict",
+                                    "Cannot reverse fixation because a later APPROVED fixation exists and restoring prior open end date would overlap.");
+                        }
+                    }
+                }
                 try (PreparedStatement ps = conn.prepareStatement(
                         "UPDATE hrm.salary_fixations SET status = 'REVERSED', reversal_reason = ?, updated_at = now(), updated_by = ?, row_version = row_version + 1 " +
-                        "WHERE tenant_id = ? AND id = ? AND status = 'APPROVED' RETURNING employee_id")) {
+                        "WHERE tenant_id = ? AND id = ?")) {
                     ps.setString(1, reason);
                     ps.setObject(2, ctx.getUserId());
                     ps.setObject(3, ctx.getTenantId());
                     ps.setObject(4, fixationId);
-                    try (ResultSet rs = ps.executeQuery()) {
-                        if (!rs.next()) throw new ProblemJson.ApiException(409, "HRM05_INVALID_STATE", "Conflict", "Only unsealed APPROVED fixations can be reversed.");
-                        writeAudit(conn, ctx, "HRM05_FIXATION_REVERSED", "salary_fixations", fixationId.toString(),
-                                mapOf("employeeRef", rs.getObject("employee_id").toString(), "reason", SecurityMasker.mask(reason)));
-                        return loadFixation(conn, ctx, fixationId, false);
-                    }
+                    ps.executeUpdate();
                 }
+                // Restore prior record's open end date in the same transaction (Part B #3)
+                try (PreparedStatement rest = conn.prepareStatement(
+                        "UPDATE hrm.salary_fixations SET effective_to = NULL, updated_at = now(), updated_by = ?, row_version = row_version + 1 " +
+                        "WHERE tenant_id = ? AND employee_id = ? AND id <> ? AND status = 'APPROVED' AND effective_to = ?")) {
+                    rest.setObject(1, ctx.getUserId());
+                    rest.setObject(2, ctx.getTenantId());
+                    rest.setObject(3, empId);
+                    rest.setObject(4, fixationId);
+                    rest.setDate(5, Date.valueOf(effFrom.minusDays(1)));
+                    rest.executeUpdate();
+                }
+                writeAudit(conn, ctx, "HRM05_FIXATION_REVERSED", "salary_fixations", fixationId.toString(),
+                        mapOf("employeeRef", empId.toString(), "reason", SecurityMasker.mask(reason)));
+                return loadFixation(conn, ctx, fixationId, false);
             }
         });
     }
@@ -1185,72 +1321,13 @@ public class Hrm05DomainService {
     }
 
     public Map<String, Object> createTaxWindow(Hrm05SecurityContext ctx, Map<String, Object> body) {
-        requireHrManager(ctx);
-        final String fy = reqStr(body, "financialYear");
-        final Instant openAt = Instant.parse(reqStr(body, "submissionOpenAt"));
-        final Instant closeAt = Instant.parse(reqStr(body, "submissionCloseAt"));
-        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
-            @Override
-            public Map<String, Object> apply(Connection conn) throws SQLException {
-                try (PreparedStatement ps = conn.prepareStatement(
-                        "INSERT INTO hrm.tax_declaration_windows (tenant_id, financial_year, submission_open_at, submission_close_at, status, created_by) " +
-                        "VALUES (?, ?, ?, ?, 'OPEN', ?) " +
-                        "ON CONFLICT (tenant_id, financial_year) DO UPDATE SET submission_open_at = EXCLUDED.submission_open_at, submission_close_at = EXCLUDED.submission_close_at, status = 'OPEN', updated_at = now() RETURNING id")) {
-                    ps.setObject(1, ctx.getTenantId());
-                    ps.setString(2, fy);
-                    ps.setTimestamp(3, Timestamp.from(openAt));
-                    ps.setTimestamp(4, Timestamp.from(closeAt));
-                    ps.setObject(5, ctx.getUserId());
-                    try (ResultSet rs = ps.executeQuery()) {
-                        rs.next();
-                        UUID id = (UUID) rs.getObject("id");
-                        writeAudit(conn, ctx, "HRM05_TAX_WINDOW_CONFIGURED", "tax_declaration_windows", id.toString(), mapOf("financialYear", fy));
-                        return mapOf("id", id.toString(), "financialYear", fy, "status", "OPEN");
-                    }
-                }
-            }
-        });
+        throw new ProblemJson.ApiException(410, "HRM05_MOVED_TO_FIN04", "Gone",
+                "Tax declaration windows moved to FIN-04 Finance module (HRM05-OD-05).");
     }
 
     public Map<String, Object> verifyTaxDeclaration(Hrm05SecurityContext ctx, final UUID declId, final boolean approve, Map<String, Object> body) {
-        requireHrWriter(ctx);
-        final BigDecimal verifiedAmt = JsonUtil.decimal(body, "verifiedAmount");
-        final String remarks = JsonUtil.strOr(body, "remarks", "");
-        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
-            @Override
-            public Map<String, Object> apply(Connection conn) throws SQLException {
-                UUID empId;
-                try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT employee_id FROM hrm.tax_declarations WHERE tenant_id = ? AND id = ? FOR UPDATE")) {
-                    ps.setObject(1, ctx.getTenantId());
-                    ps.setObject(2, declId);
-                    try (ResultSet rs = ps.executeQuery()) {
-                        if (!rs.next()) throw new ProblemJson.ApiException(404, "HRM05_NOT_FOUND", "Not Found", "Tax declaration not found.");
-                        empId = (UUID) rs.getObject("employee_id");
-                    }
-                }
-                checkNoSelfModification(ctx, empId, "VERIFY_TAX_DECLARATION");
-                String nextStatus = approve ? "VERIFIED" : "REJECTED";
-                try (PreparedStatement ps = conn.prepareStatement(
-                        "UPDATE hrm.tax_declarations SET status = ?, verified_total = COALESCE(?, declared_total), verified_by = ?, verified_at = now(), verification_remarks = ?, updated_at = now(), row_version = row_version + 1 " +
-                        "WHERE tenant_id = ? AND id = ?")) {
-                    ps.setString(1, nextStatus);
-                    ps.setBigDecimal(2, verifiedAmt);
-                    ps.setObject(3, ctx.getUserId());
-                    ps.setString(4, remarks);
-                    ps.setObject(5, ctx.getTenantId());
-                    ps.setObject(6, declId);
-                    ps.executeUpdate();
-                }
-                writeAudit(conn, ctx, "HRM05_TAX_DECLARATION_" + nextStatus, "tax_declarations", declId.toString(),
-                        mapOf("employeeRef", empId.toString(), "status", nextStatus));
-                if (approve) {
-                    writeOutbox(conn, ctx, "TaxDeclarationVerified", "tax_declarations", declId,
-                            mapOf("employeeRef", empId.toString(), "declarationId", declId.toString(), "status", "VERIFIED"));
-                }
-                return mapOf("id", declId.toString(), "status", nextStatus);
-            }
-        });
+        throw new ProblemJson.ApiException(410, "HRM05_MOVED_TO_FIN04", "Gone",
+                "Tax declaration verification moved to FIN-04 Finance module (HRM05-OD-05).");
     }
 
     // =========================================================================
@@ -1289,6 +1366,115 @@ public class Hrm05DomainService {
                         return mapOf("id", id.toString(), "status", "DRAFT", "adjustmentType", adjType, "payPeriod", payPeriod);
                     }
                 }
+            }
+        });
+    }
+
+    public Map<String, Object> approveAdjustment(Hrm05SecurityContext ctx, final UUID adjId) {
+        denyAdminForR04R08(ctx);
+        if (!ctx.isPrincipal() && !ctx.isHrManager()) {
+            throw new ProblemJson.ApiException(403, "HRM05_ADJUSTMENT_APPROVE_FORBIDDEN", "Forbidden",
+                    "Requires hrm05.adjustment.approve (R05 or non-drafter R17).");
+        }
+        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> apply(Connection conn) throws SQLException {
+                UUID empId, drafterId;
+                String status;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT employee_id, drafter_id, status FROM hrm.pay_adjustments WHERE tenant_id = ? AND id = ? FOR UPDATE")) {
+                    ps.setObject(1, ctx.getTenantId());
+                    ps.setObject(2, adjId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) throw new ProblemJson.ApiException(404, "HRM05_NOT_FOUND", "Not Found", "Adjustment not found.");
+                        empId = (UUID) rs.getObject("employee_id");
+                        drafterId = (UUID) rs.getObject("drafter_id");
+                        status = rs.getString("status");
+                    }
+                }
+                checkNoSelfModification(ctx, empId, "APPROVE_ADJUSTMENT");
+                if (ctx.getUserId().equals(drafterId)) {
+                    recordRefusedSecurityAudit(ctx, "HRM05_SOD_REFUSED", adjId, "ADJUSTMENT_APPROVE_BY_DRAFTER");
+                    throw new ProblemJson.ApiException(403, "SOD_VIOLATION", "Forbidden",
+                            "Adjustment drafter cannot approve their own adjustment.");
+                }
+                if (!"DRAFT".equals(status) && !"PENDING_APPROVAL".equals(status)) {
+                    throw new ProblemJson.ApiException(409, "HRM05_INVALID_STATE", "Conflict", "Adjustment is not pending approval.");
+                }
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "UPDATE hrm.pay_adjustments SET status = 'APPROVED', approved_by = ?, approved_at = now(), updated_at = now(), row_version = row_version + 1 " +
+                        "WHERE tenant_id = ? AND id = ?")) {
+                    ps.setObject(1, ctx.getUserId());
+                    ps.setObject(2, ctx.getTenantId());
+                    ps.setObject(3, adjId);
+                    ps.executeUpdate();
+                }
+                writeAudit(conn, ctx, "HRM05_ADJUSTMENT_APPROVED", "pay_adjustments", adjId.toString(),
+                        mapOf("employeeRef", empId.toString(), "status", "APPROVED"));
+                return mapOf("id", adjId.toString(), "status", "APPROVED");
+            }
+        });
+    }
+
+    public Map<String, Object> createSealExclusion(Hrm05SecurityContext ctx, Map<String, Object> body) {
+        requireHrManager(ctx);
+        final UUID campusId = UUID.fromString(reqStr(body, "campusId"));
+        final String payPeriod = reqStr(body, "payPeriod");
+        final UUID empId = UUID.fromString(reqStr(body, "employeeId"));
+        final String reason = reqStr(body, "reason");
+        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> apply(Connection conn) throws SQLException {
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "INSERT INTO hrm.batch_seal_exclusions (tenant_id, campus_id, pay_period, employee_id, reason, status, requested_by, created_by) " +
+                        "VALUES (?, ?, ?, ?, ?, 'PENDING_APPROVAL', ?, ?) RETURNING id")) {
+                    ps.setObject(1, ctx.getTenantId());
+                    ps.setObject(2, campusId);
+                    ps.setString(3, payPeriod);
+                    ps.setObject(4, empId);
+                    ps.setString(5, reason);
+                    ps.setObject(6, ctx.getUserId());
+                    ps.setObject(7, ctx.getUserId());
+                    try (ResultSet rs = ps.executeQuery()) {
+                        rs.next();
+                        UUID id = (UUID) rs.getObject("id");
+                        writeAudit(conn, ctx, "HRM05_SEAL_EXCLUSION_REQUESTED", "batch_seal_exclusions", id.toString(),
+                                mapOf("employeeRef", empId.toString(), "payPeriod", payPeriod));
+                        return mapOf("id", id.toString(), "status", "PENDING_APPROVAL", "employeeId", empId.toString(), "payPeriod", payPeriod);
+                    }
+                }
+            }
+        });
+    }
+
+    public Map<String, Object> approveSealExclusion(Hrm05SecurityContext ctx, final UUID exclusionId) {
+        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> apply(Connection conn) throws SQLException {
+                verifyApproverOrDelegate(conn, ctx);
+                UUID requestedBy;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT requested_by FROM hrm.batch_seal_exclusions WHERE tenant_id = ? AND id = ? AND status = 'PENDING_APPROVAL' FOR UPDATE")) {
+                    ps.setObject(1, ctx.getTenantId());
+                    ps.setObject(2, exclusionId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) throw new ProblemJson.ApiException(404, "HRM05_NOT_FOUND", "Not Found", "Pending seal exclusion not found.");
+                        requestedBy = (UUID) rs.getObject("requested_by");
+                    }
+                }
+                if (ctx.getUserId().equals(requestedBy)) {
+                    throw new ProblemJson.ApiException(403, "SOD_VIOLATION", "Forbidden", "Requester cannot approve their own seal exclusion.");
+                }
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "UPDATE hrm.batch_seal_exclusions SET status = 'APPROVED', approved_by = ?, approved_at = now(), updated_at = now(), row_version = row_version + 1 " +
+                        "WHERE tenant_id = ? AND id = ?")) {
+                    ps.setObject(1, ctx.getUserId());
+                    ps.setObject(2, ctx.getTenantId());
+                    ps.setObject(3, exclusionId);
+                    ps.executeUpdate();
+                }
+                writeAudit(conn, ctx, "HRM05_SEAL_EXCLUSION_APPROVED", "batch_seal_exclusions", exclusionId.toString(), mapOf("status", "APPROVED"));
+                return mapOf("id", exclusionId.toString(), "status", "APPROVED");
             }
         });
     }
@@ -1422,102 +1608,186 @@ public class Hrm05DomainService {
                 if ("SEALED".equals(status)) {
                     throw new ProblemJson.ApiException(409, "HRM05_BATCH_ALREADY_SEALED", "Conflict", "Batch is already SEALED.");
                 }
-                // Seal precondition: block if any PENDING unapproved fixation exists in campus scope (US-041)
+                // Seal precondition 1: block if any PENDING unapproved fixation exists in campus scope (unless SALARY_HOLD or Principal-approved exclusion)
                 try (PreparedStatement chk = conn.prepareStatement(
-                        "SELECT COUNT(*) FROM hrm.salary_fixations " +
-                        "WHERE tenant_id = ? AND campus_id = ? AND status IN ('PENDING_HR_REVIEW','PENDING_APPROVAL') AND salary_hold_flag = false")) {
+                        "SELECT COUNT(*) FROM hrm.salary_fixations sf " +
+                        "WHERE sf.tenant_id = ? AND sf.campus_id = ? " +
+                        "AND sf.status IN ('PENDING_EXCEPTION_APPROVAL','PENDING_HR_REVIEW','PENDING_APPROVAL') " +
+                        "AND sf.salary_hold_flag = false " +
+                        "AND NOT EXISTS (SELECT 1 FROM hrm.batch_seal_exclusions ex WHERE ex.tenant_id = sf.tenant_id AND ex.campus_id = sf.campus_id AND ex.pay_period = ? AND ex.employee_id = sf.employee_id AND ex.status = 'APPROVED')")) {
                     chk.setObject(1, ctx.getTenantId());
                     chk.setObject(2, campusId);
+                    chk.setString(3, payPeriod);
                     try (ResultSet rs = chk.executeQuery()) {
                         if (rs.next() && rs.getInt(1) > 0) {
                             throw new ProblemJson.ApiException(422, "HRM05_PENDING_FIXATIONS_BLOCK_SEAL", "Unprocessable Entity",
-                                    "Cannot seal batch while pending unapproved fixations exist in campus scope (unless on approved SALARY_HOLD).");
+                                    "Cannot seal batch while pending unapproved fixations exist in campus scope (unless on approved SALARY_HOLD or Principal-approved exclusion).");
                         }
                     }
                 }
-                // Snapshot active statutory slabs
-                List<Map<String, Object>> activeSlabs = new ArrayList<Map<String, Object>>();
-                try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT slab_type, state_code, slab_version, rules_json FROM hrm.statutory_slabs WHERE tenant_id = ? AND status = 'ACTIVE'")) {
-                    ps.setObject(1, ctx.getTenantId());
-                    try (ResultSet rs = ps.executeQuery()) {
-                        while (rs.next()) {
-                            Map<String, Object> sm = new LinkedHashMap<String, Object>();
-                            sm.put("slabType", rs.getString("slab_type"));
-                            sm.put("stateCode", rs.getString("state_code"));
-                            sm.put("slabVersion", rs.getString("slab_version"));
-                            sm.put("rules", JsonUtil.parseAny(rs.getString("rules_json")));
-                            activeSlabs.add(sm);
+                // Seal precondition 2 (Part B #5): unfinalized upstream inputs unconditionally block seal (no R17 override)
+                try (PreparedStatement chkUp = conn.prepareStatement(
+                        "SELECT COUNT(*) FROM hrm.upstream_input_snapshots u " +
+                        "WHERE u.tenant_id = ? AND u.pay_period = ? AND u.is_period_finalized = false " +
+                        "AND NOT EXISTS (SELECT 1 FROM hrm.batch_seal_exclusions ex WHERE ex.tenant_id = u.tenant_id AND ex.campus_id = ? AND ex.pay_period = u.pay_period AND ex.employee_id = u.employee_id AND ex.status = 'APPROVED')")) {
+                    chkUp.setObject(1, ctx.getTenantId());
+                    chkUp.setString(2, payPeriod);
+                    chkUp.setObject(3, campusId);
+                    try (ResultSet rs = chkUp.executeQuery()) {
+                        if (rs.next() && rs.getInt(1) > 0) {
+                            throw new ProblemJson.ApiException(422, "HRM05_UPSTREAM_UNFINALIZED", "Unprocessable Entity",
+                                    "Cannot seal batch: upstream HRM-02/03 period is not finalized (Part B #5: only SALARY_HOLD or Principal-approved exclusion allowed).");
                         }
                     }
                 }
-                String slabsJson = JsonUtil.toCanonicalJson(activeSlabs);
 
-                // Collect active APPROVED fixations for campus as of payPeriod end
-                LocalDate periodDate = LocalDate.parse(payPeriod + "-01").withDayOfMonth(1);
-                List<Map<String, Object>> snapshotLines = new ArrayList<Map<String, Object>>();
+                // Collect active APPROVED fixations for campus overlapping payPeriod (Part B #7 mid-month segments + OD-01 no slab rates in snapshot/hash)
+                LocalDate periodStart = LocalDate.parse(payPeriod + "-01").withDayOfMonth(1);
+                LocalDate periodEnd = periodStart.withDayOfMonth(periodStart.lengthOfMonth());
+                Map<UUID, List<Map<String, Object>>> segmentsByEmp = new LinkedHashMap<UUID, List<Map<String, Object>>>();
+                Map<UUID, Map<String, Object>> latestMetaByEmp = new LinkedHashMap<UUID, Map<String, Object>>();
+
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT id, employee_id, designation_ref, fixation_reason, effective_from, gross_monthly, total_ctc_monthly, total_ctc_annual, salary_hold_flag, prior_fixation_id " +
+                        "SELECT id, employee_id, designation_ref, fixation_reason, effective_from, effective_to, gross_monthly, total_ctc_monthly, total_ctc_annual, salary_hold_flag, prior_fixation_id " +
                         "FROM hrm.salary_fixations WHERE tenant_id = ? AND campus_id = ? AND status = 'APPROVED' " +
-                        "AND effective_from <= ? AND (effective_to IS NULL OR effective_to >= ?) ORDER BY employee_id")) {
+                        "AND effective_from <= ? AND (effective_to IS NULL OR effective_to >= ?) " +
+                        "AND NOT EXISTS (SELECT 1 FROM hrm.batch_seal_exclusions ex WHERE ex.tenant_id = hrm.salary_fixations.tenant_id AND ex.campus_id = hrm.salary_fixations.campus_id AND ex.pay_period = ? AND ex.employee_id = hrm.salary_fixations.employee_id AND ex.status = 'APPROVED') " +
+                        "ORDER BY employee_id, effective_from ASC")) {
                     ps.setObject(1, ctx.getTenantId());
                     ps.setObject(2, campusId);
-                    ps.setDate(3, Date.valueOf(periodDate.withDayOfMonth(periodDate.lengthOfMonth())));
-                    ps.setDate(4, Date.valueOf(periodDate));
+                    ps.setDate(3, Date.valueOf(periodEnd));
+                    ps.setDate(4, Date.valueOf(periodStart));
+                    ps.setString(5, payPeriod);
                     try (ResultSet rs = ps.executeQuery()) {
                         while (rs.next()) {
                             UUID fixId = (UUID) rs.getObject("id");
                             UUID empId = (UUID) rs.getObject("employee_id");
-                            boolean hold = rs.getBoolean("salary_hold_flag");
-                            LocalDate effFrom = rs.getDate("effective_from").toLocalDate();
+                            LocalDate ef = rs.getDate("effective_from").toLocalDate();
+                            LocalDate et = rs.getDate("effective_to") != null ? rs.getDate("effective_to").toLocalDate() : null;
+                            LocalDate segFrom = ef.isBefore(periodStart) ? periodStart : ef;
+                            LocalDate segTo = (et == null || et.isAfter(periodEnd)) ? periodEnd : et;
 
-                            Map<String, Object> struct = new LinkedHashMap<String, Object>();
-                            struct.put("fixationId", fixId.toString());
-                            struct.put("designationRef", rs.getString("designation_ref"));
-                            struct.put("grossMonthly", rs.getBigDecimal("gross_monthly").toPlainString());
-                            struct.put("totalCtcMonthly", rs.getBigDecimal("total_ctc_monthly").toPlainString());
-                            struct.put("totalCtcAnnual", rs.getBigDecimal("total_ctc_annual").toPlainString());
+                            Map<String, Object> seg = new LinkedHashMap<String, Object>();
+                            seg.put("fixationId", fixId.toString());
+                            seg.put("segmentFrom", segFrom.toString());
+                            seg.put("segmentTo", segTo.toString());
+                            seg.put("grossMonthly", rs.getBigDecimal("gross_monthly").toPlainString());
+                            seg.put("totalCtcMonthly", rs.getBigDecimal("total_ctc_monthly").toPlainString());
+                            seg.put("totalCtcAnnual", rs.getBigDecimal("total_ctc_annual").toPlainString());
 
-                            Map<String, Object> arrearMeta = null;
-                            if (effFrom.isBefore(periodDate) && rs.getObject("prior_fixation_id") != null) {
-                                arrearMeta = mapOf("effectiveFrom", effFrom.toString(),
-                                        "priorFixationId", rs.getObject("prior_fixation_id").toString(),
-                                        "revisedFixationId", fixId.toString(),
-                                        "arrearEligible", Boolean.TRUE);
-                            }
+                            List<Map<String, Object>> empSegs = segmentsByEmp.get(empId);
+                            if (empSegs == null) { empSegs = new ArrayList<Map<String, Object>>(); segmentsByEmp.put(empId, empSegs); }
+                            empSegs.add(seg);
 
-                            Map<String, Object> lineObj = new LinkedHashMap<String, Object>();
-                            lineObj.put("employeeId", empId.toString());
-                            lineObj.put("fixationId", fixId.toString());
-                            lineObj.put("payPeriod", payPeriod);
-                            lineObj.put("salaryHoldFlag", Boolean.valueOf(hold));
-                            lineObj.put("structure", struct);
-                            String lineSha = PayCalculationEngine.canonicalSha256(lineObj);
-                            lineObj.put("lineSha256", lineSha);
-                            snapshotLines.add(lineObj);
-
-                            try (PreparedStatement ins = conn.prepareStatement(
-                                    "INSERT INTO hrm.fixation_snapshots " +
-                                    "(tenant_id, batch_id, employee_id, fixation_id, pay_period, batch_type, sequence_no, salary_hold_flag, " +
-                                    "effective_structure_json, statutory_slab_version_json, arrear_metadata_json, line_sha256, sealed_by, created_by) " +
-                                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, ?::jsonb, ?, ?, ?)")) {
-                                ins.setObject(1, ctx.getTenantId());
-                                ins.setObject(2, batchId);
-                                ins.setObject(3, empId);
-                                ins.setObject(4, fixId);
-                                ins.setString(5, payPeriod);
-                                ins.setString(6, batchType);
-                                ins.setInt(7, seqNo);
-                                ins.setBoolean(8, hold);
-                                ins.setString(9, JsonUtil.toCanonicalJson(struct));
-                                ins.setString(10, slabsJson);
-                                ins.setString(11, arrearMeta != null ? JsonUtil.toCanonicalJson(arrearMeta) : null);
-                                ins.setString(12, lineSha);
-                                ins.setObject(13, ctx.getUserId());
-                                ins.setObject(14, ctx.getUserId());
-                                ins.executeUpdate();
-                            }
+                            Map<String, Object> meta = new LinkedHashMap<String, Object>();
+                            meta.put("fixationId", fixId);
+                            meta.put("designationRef", rs.getString("designation_ref"));
+                            meta.put("grossMonthly", rs.getBigDecimal("gross_monthly").toPlainString());
+                            meta.put("totalCtcMonthly", rs.getBigDecimal("total_ctc_monthly").toPlainString());
+                            meta.put("totalCtcAnnual", rs.getBigDecimal("total_ctc_annual").toPlainString());
+                            meta.put("salaryHoldFlag", Boolean.valueOf(rs.getBoolean("salary_hold_flag")));
+                            meta.put("effectiveFrom", ef);
+                            meta.put("priorFixationId", rs.getObject("prior_fixation_id"));
+                            latestMetaByEmp.put(empId, meta);
                         }
+                    }
+                }
+
+                // Pre-load statutory applicability profiles in a single query for batch performance (US-059 <= 10s)
+                Map<UUID, Map<String, Object>> statProfilesByEmp = new LinkedHashMap<UUID, Map<String, Object>>();
+                try (PreparedStatement sp = conn.prepareStatement(
+                        "SELECT DISTINCT ON (employee_id) employee_id, epf_applicable, esi_applicable, pt_applicable, pt_state_code, lwf_applicable, nps_applicable, uan_masked, esic_masked " +
+                        "FROM hrm.statutory_profiles WHERE tenant_id = ? ORDER BY employee_id, version_no DESC")) {
+                    sp.setObject(1, ctx.getTenantId());
+                    try (ResultSet srs = sp.executeQuery()) {
+                        while (srs.next()) {
+                            Map<String, Object> prof = new LinkedHashMap<String, Object>();
+                            prof.put("epfApplicable", Boolean.valueOf(srs.getBoolean("epf_applicable")));
+                            prof.put("esiApplicable", Boolean.valueOf(srs.getBoolean("esi_applicable")));
+                            prof.put("ptApplicable", Boolean.valueOf(srs.getBoolean("pt_applicable")));
+                            prof.put("ptStateCode", srs.getString("pt_state_code"));
+                            prof.put("lwfApplicable", Boolean.valueOf(srs.getBoolean("lwf_applicable")));
+                            prof.put("npsApplicable", Boolean.valueOf(srs.getBoolean("nps_applicable")));
+                            prof.put("uanMasked", srs.getString("uan_masked"));
+                            prof.put("esicMasked", srs.getString("esic_masked"));
+                            statProfilesByEmp.put((UUID) srs.getObject("employee_id"), prof);
+                        }
+                    }
+                }
+
+                List<Map<String, Object>> snapshotLines = new ArrayList<Map<String, Object>>(segmentsByEmp.size());
+                try (PreparedStatement ins = conn.prepareStatement(
+                        "INSERT INTO hrm.fixation_snapshots " +
+                        "(tenant_id, batch_id, employee_id, fixation_id, pay_period, batch_type, sequence_no, salary_hold_flag, " +
+                        "effective_structure_json, statutory_profile_json, statutory_slab_version_json, structure_segments_json, statutory_rate_version_ref, arrear_metadata_json, line_sha256, sealed_by, created_by) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, '{}'::jsonb, ?::jsonb, NULL, ?::jsonb, ?, ?, ?)")) {
+                    for (Map.Entry<UUID, List<Map<String, Object>>> entry : segmentsByEmp.entrySet()) {
+                        UUID empId = entry.getKey();
+                        List<Map<String, Object>> segs = entry.getValue();
+                        Map<String, Object> meta = latestMetaByEmp.get(empId);
+                        UUID fixId = (UUID) meta.get("fixationId");
+                        boolean hold = Boolean.TRUE.equals(meta.get("salaryHoldFlag"));
+                        LocalDate effFrom = (LocalDate) meta.get("effectiveFrom");
+
+                        Map<String, Object> struct = new LinkedHashMap<String, Object>();
+                        struct.put("fixationId", fixId.toString());
+                        struct.put("designationRef", meta.get("designationRef"));
+                        struct.put("grossMonthly", meta.get("grossMonthly"));
+                        struct.put("totalCtcMonthly", meta.get("totalCtcMonthly"));
+                        struct.put("totalCtcAnnual", meta.get("totalCtcAnnual"));
+
+                        Map<String, Object> statProfile = statProfilesByEmp.containsKey(empId)
+                                ? statProfilesByEmp.get(empId)
+                                : new LinkedHashMap<String, Object>();
+
+                        Map<String, Object> arrearMeta = null;
+                        if (effFrom.isBefore(periodStart) && meta.get("priorFixationId") != null) {
+                            arrearMeta = mapOf("effectiveFrom", effFrom.toString(),
+                                    "priorFixationId", meta.get("priorFixationId").toString(),
+                                    "revisedFixationId", fixId.toString(),
+                                    "arrearEligible", Boolean.TRUE);
+                        }
+
+                        Map<String, Object> lineObj = new LinkedHashMap<String, Object>();
+                        lineObj.put("employeeId", empId.toString());
+                        lineObj.put("fixationId", fixId.toString());
+                        lineObj.put("payPeriod", payPeriod);
+                        lineObj.put("salaryHoldFlag", Boolean.valueOf(hold));
+                        lineObj.put("structure", struct);
+                        lineObj.put("structureSegments", segs);
+                        lineObj.put("statutoryApplicability", statProfile);
+                        String lineSha = PayCalculationEngine.canonicalSha256(lineObj);
+                        lineObj.put("lineSha256", lineSha);
+                        snapshotLines.add(lineObj);
+
+                        ins.setObject(1, ctx.getTenantId());
+                        ins.setObject(2, batchId);
+                        ins.setObject(3, empId);
+                        ins.setObject(4, fixId);
+                        ins.setString(5, payPeriod);
+                        ins.setString(6, batchType);
+                        ins.setInt(7, seqNo);
+                        ins.setBoolean(8, hold);
+                        ins.setString(9, JsonUtil.toCanonicalJson(struct));
+                        ins.setString(10, JsonUtil.toCanonicalJson(statProfile));
+                        ins.setString(11, JsonUtil.toCanonicalJson(segs));
+                        ins.setString(12, arrearMeta != null ? JsonUtil.toCanonicalJson(arrearMeta) : null);
+                        ins.setString(13, lineSha);
+                        ins.setObject(14, ctx.getUserId());
+                        ins.setObject(15, ctx.getUserId());
+                        ins.addBatch();
+                    }
+                    ins.executeBatch();
+                }
+                if ("SUPPLEMENTARY".equals(batchType)) {
+                    try (PreparedStatement roll = conn.prepareStatement(
+                            "UPDATE hrm.batch_seal_exclusions SET status = 'ROLLED_OVER', rolled_to_batch_id = ?, updated_at = now() " +
+                            "WHERE tenant_id = ? AND campus_id = ? AND pay_period = ? AND status = 'APPROVED'")) {
+                        roll.setObject(1, batchId);
+                        roll.setObject(2, ctx.getTenantId());
+                        roll.setObject(3, campusId);
+                        roll.setString(4, payPeriod);
+                        roll.executeUpdate();
                     }
                 }
                 String batchSha = PayCalculationEngine.canonicalSha256(snapshotLines);
@@ -1561,16 +1831,20 @@ public class Hrm05DomainService {
                     }
                 }
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "UPDATE hrm.payroll_fixation_batches SET status = 'REOPENED', reopened_by = ?, reopened_at = now(), reopen_reason = ?, updated_at = now(), row_version = row_version + 1 " +
+                        "UPDATE hrm.payroll_fixation_batches SET status = 'REOPENED', is_voided = true, voided_at = now(), voided_by = ?, " +
+                        "reopened_by = ?, reopened_at = now(), reopen_reason = ?, updated_at = now(), row_version = row_version + 1 " +
                         "WHERE tenant_id = ? AND id = ? AND status = 'SEALED' RETURNING id")) {
                     ps.setObject(1, ctx.getUserId());
-                    ps.setString(2, reason);
-                    ps.setObject(3, ctx.getTenantId());
-                    ps.setObject(4, batchId);
+                    ps.setObject(2, ctx.getUserId());
+                    ps.setString(3, reason);
+                    ps.setObject(4, ctx.getTenantId());
+                    ps.setObject(5, batchId);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) throw new ProblemJson.ApiException(409, "HRM05_INVALID_STATE", "Conflict", "Only SEALED batches can be reopened.");
-                        writeAudit(conn, ctx, "HRM05_BATCH_REOPENED", "payroll_fixation_batches", batchId.toString(), mapOf("reason", SecurityMasker.mask(reason)));
-                        return mapOf("batchId", batchId.toString(), "status", "REOPENED");
+                        Map<String, Object> evt = mapOf("batchId", batchId.toString(), "isVoided", Boolean.TRUE, "reason", SecurityMasker.mask(reason));
+                        writeAudit(conn, ctx, "HRM05_BATCH_REOPENED", "payroll_fixation_batches", batchId.toString(), evt);
+                        writeOutbox(conn, ctx, "PayrollFixationBatchReopened", "payroll_fixation_batches", batchId, evt);
+                        return mapOf("batchId", batchId.toString(), "status", "REOPENED", "isVoided", Boolean.TRUE);
                     }
                 }
             }
@@ -1587,9 +1861,9 @@ public class Hrm05DomainService {
             public Map<String, Object> apply(Connection conn) throws SQLException {
                 List<Map<String, Object>> snapshots = new ArrayList<Map<String, Object>>();
                 String sql = "SELECT fs.id, fs.batch_id, fs.employee_id, fs.fixation_id, fs.salary_hold_flag, " +
-                             "fs.effective_structure_json, fs.statutory_slab_version_json, fs.arrear_metadata_json, fs.line_sha256, b.canonical_sha256 " +
+                             "fs.effective_structure_json, fs.statutory_profile_json, fs.structure_segments_json, fs.join_date, fs.exit_date, fs.statutory_rate_version_ref, fs.arrear_metadata_json, fs.line_sha256, b.canonical_sha256 " +
                              "FROM hrm.fixation_snapshots fs JOIN hrm.payroll_fixation_batches b ON b.id = fs.batch_id " +
-                             "WHERE fs.tenant_id = ? AND fs.pay_period = ? AND b.status = 'SEALED' " +
+                             "WHERE fs.tenant_id = ? AND fs.pay_period = ? AND b.status = 'SEALED' AND b.is_voided = false " +
                              (campusId != null ? "AND b.campus_id = ? " : "") +
                              (batchType != null && !batchType.isEmpty() ? "AND fs.batch_type = ? " : "") +
                              "ORDER BY fs.employee_id LIMIT ? OFFSET ?";
@@ -1610,7 +1884,11 @@ public class Hrm05DomainService {
                             row.put("fixationId", rs.getObject("fixation_id").toString());
                             row.put("salaryHoldFlag", Boolean.valueOf(rs.getBoolean("salary_hold_flag")));
                             row.put("effectiveStructure", JsonUtil.parseAny(rs.getString("effective_structure_json")));
-                            row.put("statutorySlabs", JsonUtil.parseAny(rs.getString("statutory_slab_version_json")));
+                            row.put("statutoryApplicability", JsonUtil.parseAny(rs.getString("statutory_profile_json")));
+                            row.put("structureSegments", JsonUtil.parseAny(rs.getString("structure_segments_json")));
+                            row.put("joinDate", rs.getDate("join_date") != null ? rs.getDate("join_date").toString() : null);
+                            row.put("exitDate", rs.getDate("exit_date") != null ? rs.getDate("exit_date").toString() : null);
+                            row.put("statutoryRateVersionRef", rs.getString("statutory_rate_version_ref"));
                             row.put("arrearMetadata", JsonUtil.parseAny(rs.getString("arrear_metadata_json")));
                             row.put("lineSha256", rs.getString("line_sha256"));
                             row.put("batchCanonicalSha256", rs.getString("canonical_sha256"));
@@ -1699,10 +1977,18 @@ public class Hrm05DomainService {
     // =========================================================================
 
     public Map<String, Object> getMyFixations(Hrm05SecurityContext ctx) {
-        final UUID selfEmpId = ctx.getEmployeeId();
+        final UUID fallbackEmpId = ctx.getEmployeeId();
         return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
+                UUID selfEmpId = fallbackEmpId;
+                try (PreparedStatement eps = conn.prepareStatement("SELECT core.current_employee_id()")) {
+                    try (ResultSet ers = eps.executeQuery()) {
+                        if (ers.next() && ers.getObject(1) != null) {
+                            selfEmpId = (UUID) ers.getObject(1);
+                        }
+                    }
+                }
                 List<Map<String, Object>> approved = new ArrayList<Map<String, Object>>();
                 try (PreparedStatement ps = conn.prepareStatement(
                         "SELECT id FROM hrm.salary_fixations WHERE tenant_id = ? AND employee_id = ? AND status = 'APPROVED' ORDER BY effective_from DESC")) {
@@ -1744,62 +2030,126 @@ public class Hrm05DomainService {
     }
 
     public Map<String, Object> submitMyTaxDeclaration(Hrm05SecurityContext ctx, Map<String, Object> body) {
-        final UUID selfEmpId = ctx.getEmployeeId();
-        final String targetOverride = JsonUtil.str(body, "employeeId");
-        if (targetOverride != null && !targetOverride.isEmpty() && !selfEmpId.toString().equals(targetOverride)) {
-            throw new ProblemJson.ApiException(403, "HRM05_SELF_ONLY", "Forbidden", "Cannot submit tax declaration for another employee.");
+        throw new ProblemJson.ApiException(410, "HRM05_MOVED_TO_FIN04", "Gone",
+                "Tax declarations moved to FIN-04 Finance module (HRM05-OD-05).");
+    }
+
+    /**
+     * Scoped, audited amount unmask for Auditor (R28) & R17 (hrm05.amount.unmask, Part B #10).
+     */
+    public Map<String, Object> unmaskAuditAmounts(Hrm05SecurityContext ctx, final UUID fixationId, Map<String, Object> body) {
+        denyAdminForR04R08(ctx);
+        if (!ctx.isAuditor() && !ctx.isHrManager()) {
+            throw new ProblemJson.ApiException(403, "HRM05_AMOUNT_UNMASK_FORBIDDEN", "Forbidden",
+                    "Requires hrm05.amount.unmask (R28 / R17).");
         }
-        final String fy = reqStr(body, "financialYear");
-        final String regime = JsonUtil.strOr(body, "taxRegime", "NEW").toUpperCase();
-        final BigDecimal declaredTotal = reqDecimal(body, "declaredTotal");
-        final String exemptionsJson = JsonUtil.toJson(body.get("declaredExemptions") != null ? body.get("declaredExemptions") : new LinkedHashMap<String, Object>());
-        final String proofsJson = JsonUtil.toJson(body.get("proofDocumentRefs") != null ? body.get("proofDocumentRefs") : new ArrayList<String>());
+        final String reason = reqStr(body, "reason");
+        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> apply(Connection conn) throws SQLException {
+                Map<String, Object> fix = loadFixation(conn, ctx, fixationId, false);
+                writeAudit(conn, ctx, "HRM05_AMOUNT_UNMASK", "salary_fixations", fixationId.toString(),
+                        mapOf("reason", SecurityMasker.mask(reason)));
+                fix.put("auditedUnmask", Boolean.TRUE);
+                return fix;
+            }
+        });
+    }
+
+    /**
+     * Bulk increment draft (US-022): excludes actor's own record automatically.
+     */
+    public Map<String, Object> bulkDraftFixations(Hrm05SecurityContext ctx, Map<String, Object> body) {
+        requireHrWriter(ctx);
+        List<Map<String, Object>> proposals = JsonUtil.mapList(body, "proposals");
+        List<Map<String, Object>> created = new ArrayList<Map<String, Object>>();
+        int skippedSelf = 0;
+        for (Map<String, Object> p : proposals) {
+            UUID empId = UUID.fromString(reqStr(p, "employeeId"));
+            if (empId.equals(ctx.getUserId()) || empId.equals(ctx.getEmployeeId())) {
+                skippedSelf++;
+                continue;
+            }
+            created.add(draftFixation(ctx, p));
+        }
+        return mapOf("createdCount", Integer.valueOf(created.size()), "skippedSelfCount", Integer.valueOf(skippedSelf), "items", created);
+    }
+
+    /**
+     * Opening-balance import (US-023): creates OPENING_BALANCE drafts requiring separate approver (four-eyes SoD).
+     */
+    public Map<String, Object> importOpeningBalances(Hrm05SecurityContext ctx, Map<String, Object> body) {
+        requireHrWriter(ctx);
+        List<Map<String, Object>> rows = JsonUtil.mapList(body, "rows");
+        List<Map<String, Object>> created = new ArrayList<Map<String, Object>>();
+        for (Map<String, Object> r : rows) {
+            r.put("fixationReason", "OPENING_BALANCE");
+            created.add(draftFixation(ctx, r));
+        }
+        return mapOf("importedCount", Integer.valueOf(created.size()), "items", created);
+    }
+
+    /**
+     * Bulk HR Review (Part B #12): enforces full SoD per record and audits each one.
+     */
+    public Map<String, Object> bulkReviewFixations(Hrm05SecurityContext ctx, Map<String, Object> body) {
+        requireHrManager(ctx);
+        List<String> ids = JsonUtil.stringList(body, "fixationIds");
+        List<Map<String, Object>> reviewed = new ArrayList<Map<String, Object>>();
+        for (String idStr : ids) {
+            reviewed.add(hrReviewFixation(ctx, UUID.fromString(idStr)));
+        }
+        return mapOf("reviewedCount", Integer.valueOf(reviewed.size()), "items", reviewed);
+    }
+
+    /**
+     * Bulk Principal Approve (Part B #12): enforces full SoD per record and audits each one.
+     */
+    public Map<String, Object> bulkApproveFixations(Hrm05SecurityContext ctx, Map<String, Object> body) {
+        List<String> ids = JsonUtil.stringList(body, "fixationIds");
+        List<Map<String, Object>> approved = new ArrayList<Map<String, Object>>();
+        for (String idStr : ids) {
+            approved.add(approveFixation(ctx, UUID.fromString(idStr), "bulk-" + idStr));
+        }
+        return mapOf("approvedCount", Integer.valueOf(approved.size()), "items", approved);
+    }
+
+    /**
+     * Upstream read-only snapshot sync from HRM-01..04 (US-035..037).
+     */
+    public Map<String, Object> syncUpstreamInputs(Hrm05SecurityContext ctx, Map<String, Object> body) {
+        requireHrWriter(ctx);
+        final UUID empId = UUID.fromString(reqStr(body, "employeeId"));
+        final String payPeriod = reqStr(body, "payPeriod");
+        final int year = Integer.parseInt(payPeriod.substring(0, 4));
+        LocalDate pStart = LocalDate.parse(payPeriod + "-01");
+        LocalDate pEnd = pStart.withDayOfMonth(pStart.lengthOfMonth());
+
+        final Map<String, Object> h1 = upstream.fetchHrm01EmployeeContext(ctx, empId.toString());
+        final Map<String, Object> h2 = upstream.fetchHrm02LwpImpact(ctx, year);
+        final Map<String, Object> h3 = upstream.fetchHrm03PayrollFacts(ctx, pStart.toString(), pEnd.toString());
+        final Map<String, Object> h4 = upstream.fetchHrm04PayrollRatings(ctx, JsonUtil.str(body, "cycleId"));
 
         return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
-                // Verify active open window (US-032)
-                try (PreparedStatement w = conn.prepareStatement(
-                        "SELECT 1 FROM hrm.tax_declaration_windows " +
-                        "WHERE tenant_id = ? AND financial_year = ? AND status = 'OPEN' " +
-                        "AND now() BETWEEN submission_open_at AND submission_close_at LIMIT 1")) {
-                    w.setObject(1, ctx.getTenantId());
-                    w.setString(2, fy);
-                    try (ResultSet rs = w.executeQuery()) {
-                        if (!rs.next()) {
-                            throw new ProblemJson.ApiException(422, "WINDOW_CLOSED", "Unprocessable Entity",
-                                    "Tax declaration window for " + fy + " is not currently open.");
-                        }
-                    }
-                }
-                int nextVer = 1;
+                Map<String, Object> summary = new LinkedHashMap<String, Object>();
+                summary.put("hrm01Available", Boolean.valueOf(h1 != null));
+                summary.put("hrm02Available", Boolean.valueOf(h2 != null));
+                summary.put("hrm03Available", Boolean.valueOf(h3 != null));
+                summary.put("hrm04Available", Boolean.valueOf(h4 != null));
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT COALESCE(MAX(version_no), 0) + 1 FROM hrm.tax_declarations WHERE tenant_id = ? AND employee_id = ? AND financial_year = ?")) {
+                        "INSERT INTO hrm.upstream_input_snapshots (tenant_id, employee_id, pay_period, source_service, hrm01_status, payload_json, is_period_finalized, created_by) " +
+                        "VALUES (?, ?, ?, 'HRM-01', ?, ?::jsonb, true, ?)")) {
                     ps.setObject(1, ctx.getTenantId());
-                    ps.setObject(2, selfEmpId);
-                    ps.setString(3, fy);
-                    try (ResultSet rs = ps.executeQuery()) { if (rs.next()) nextVer = rs.getInt(1); }
+                    ps.setObject(2, empId);
+                    ps.setString(3, payPeriod);
+                    ps.setString(4, h1 != null ? JsonUtil.strOr(h1, "status", "ACTIVE") : "UNAVAILABLE");
+                    ps.setString(5, JsonUtil.toJson(summary));
+                    ps.setObject(6, ctx.getUserId());
+                    ps.executeUpdate();
                 }
-                try (PreparedStatement ps = conn.prepareStatement(
-                        "INSERT INTO hrm.tax_declarations (tenant_id, employee_id, financial_year, version_no, tax_regime, declared_exemptions_json, declared_total, proof_document_refs, status, created_by) " +
-                        "VALUES (?, ?, ?, ?, ?, ?::jsonb, ?, ?::jsonb, 'PENDING', ?) RETURNING id")) {
-                    ps.setObject(1, ctx.getTenantId());
-                    ps.setObject(2, selfEmpId);
-                    ps.setString(3, fy);
-                    ps.setInt(4, nextVer);
-                    ps.setString(5, regime);
-                    ps.setString(6, exemptionsJson);
-                    ps.setBigDecimal(7, declaredTotal.setScale(2, RoundingMode.HALF_UP));
-                    ps.setString(8, proofsJson);
-                    ps.setObject(9, ctx.getUserId());
-                    try (ResultSet rs = ps.executeQuery()) {
-                        rs.next();
-                        UUID id = (UUID) rs.getObject("id");
-                        writeAudit(conn, ctx, "HRM05_TAX_DECLARATION_SUBMITTED", "tax_declarations", id.toString(),
-                                mapOf("financialYear", fy, "versionNo", Integer.valueOf(nextVer), "taxRegime", regime));
-                        return mapOf("id", id.toString(), "financialYear", fy, "versionNo", Integer.valueOf(nextVer), "taxRegime", regime, "status", "PENDING");
-                    }
-                }
+                return summary;
             }
         });
     }
