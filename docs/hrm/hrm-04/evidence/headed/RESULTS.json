@@ -43,5 +43,38 @@
       "ok": true,
       "detail": "url=http://localhost:3000/college/performance deniedCard=false len=921"
     }
+  ],
+  "clickThroughTimestamp": "2026-12-11T08:04:15.466Z",
+  "clickThroughs": [
+    {
+      "step": "click_01_r17_creates_cycle_and_tabs",
+      "ok": false,
+      "detail": "code=CLK-031542 url=http://localhost:3000/college/performance len=911"
+    },
+    {
+      "step": "click_02_r10_faculty_proposes_goals",
+      "ok": true,
+      "detail": "url=http://localhost:3000/faculty/performance len=865"
+    },
+    {
+      "step": "click_03_r08_hod_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/performance"
+    },
+    {
+      "step": "click_04_r05_principal_desk",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/performance"
+    },
+    {
+      "step": "click_05_r04_college_admin_denied",
+      "ok": false,
+      "detail": "url=http://localhost:3000/college/performance"
+    },
+    {
+      "step": "click_06_r28_auditor_readonly_audit_tab",
+      "ok": true,
+      "detail": "url=http://localhost:3000/college/performance"
+    }
   ]
 }
