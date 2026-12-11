@@ -1,7 +1,20 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-07 (CADM-07 final blocker closure — await owner)
+**Updated:** 2026-12-11 (HRM-05 Payroll Fixation Service `:8119` Built & DEV Verified)
+
+## HRM-05 - Payroll Fixation Service (`:8119`, `/api/v1/hrm/05/*`) (11-12-2026)
+
+**Authorized by:** owner Prompts 1 & 2 of 2 + Gate G1 sign-off + `commit and push`. DEV `azulbaxszsqxymqmlwfe` only.
+
+| Item | Result |
+|---|---|
+| Overall | **Built (DEV Verified)** - `64` stories (`10` Demo-verified, `49` API-ready, `1` Architecture-Constraint [`US-060`], `4` HELD [`US-061..064`]) |
+| Service & Gateway | `services/hrm-services/hrm-05-payroll-fixation-service` `:8119` (Java 1.8 JDK `HttpServer`, `BigDecimal`, dual-secret HMAC, `SecurityMasker`); Gateway `/api/v1/hrm/05` + `hrm05` rate-limit group |
+| Database & IAM | `16` `hrm.*` tables (`100% FORCE RLS`) + append-only triggers on `fixation_snapshots` & `batch_acknowledgements` (`17` legacy `pay.*` untouched); `14` V1.1 `hrm05.*` IAM keys + `R27` `SERVICE_CLIENT`; `R04`/`R08` = `0` admin grants + own-record `/my/compensation` self-service ONLY (`HRM05-OD-09`) |
+| UI & Stitch | Stitch `14335906385421342602`; Next.js `/college/payroll-fixation/{catalog,fixations,approvals,batches}` & `/my/compensation` (zero `@/lib/db`, empty-default `CAMPX_HRM05_ALLOWLIST`) |
+| Suites & Proofs | Maven **8/8 PASS** (unit/security 7/7 + live DEV RLS 1/1); Gateway **15/15 PASS**; `tsc --noEmit` **0**; `RESTART_PROOF.json` **PASS**; Headed Playwright `1440x900` **10/10 PASS** |
+| Reports & Commits | `docs/reports/HRM05_STEP0_REPORT.md`, `HRM05_SCHEMA_RLS_PROPOSAL.md`, `HRM05_BUILD_REPORT.md`, `HRM05_BUILD_DEFAULTS.md`; pre-build `1683bee0`, build `ec577c2a` |
 
 ## CADM-07 — Final Blocker Closure (STM-06 evidence path) (07-12-2026)
 

@@ -1,4 +1,4 @@
-﻿# scripts/dev/start_stack.ps1
+# scripts/dev/start_stack.ps1
 $ErrorActionPreference = "Stop"
 
 $baseDir = "D:\CampXSync\CampXSync_V2.0"

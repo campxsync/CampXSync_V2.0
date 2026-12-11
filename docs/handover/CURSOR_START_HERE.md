@@ -2,15 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-07 (CADM-07 final blocker closure — STM-06 evidence path live; await owner)
+**Last current-state refresh:** 2026-12-11 (HRM-05 Payroll Fixation Service `:8119` Built & DEV Verified across 64 stories)
 
 ---
 
 ## What to do next
 
-1. Review headed pack `docs/cadm/cadm-07/evidence/headed-live/` (RESULTS **19/0**) and runbook `docs/cadm/cadm-07/BROWSER_DEMO_RUNBOOK.md`.
-2. Owner phrases: `APPROVED CADM-07` / `APPROVED CADM-07 COMMIT` / `CHANGES CADM-07: …`.
-3. F2-CORRECTIVE remains uncommitted separately — see `docs/prompts/NEXT_TASK.md`.
+1. HRM-01 (`:8115`) through HRM-05 (`:8119`) are built and DEV-verified on `azulbaxszsqxymqmlwfe`.
+2. Next HRM / Finance wave per owner prompt (e.g., `HRM-06` Recruitment & Onboarding, `HRM-07` Separation/Exit, `HRM-08` HR Analytics, or `FIN-06` Payroll Execution).
+3. Review carry-over register in `docs/reports/HRM05_BUILD_REPORT.md` §4 (`FIN-06` & `HRM-08` consumer builds, `HRM-02` period filter, real DEV `R17`/`R18` JWT click-throughs).
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 
@@ -18,8 +18,8 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 
 ## 1. Current State in 10 Bullets (context)
 
-1. **Branch:** `feature/java-backend-integration` — CADM-07 held-wave + STM-06 binding **uncommitted**.
-2. **CADM-07:** Service `:8113`, gateway `/api/v1/cadm/07`, desk `/college/audit-compliance`.
+1. **Branch:** `feature/java-backend-integration` — HRM-01..HRM-05 (`:8115`–`:8119`) built & DEV-verified; HRM-05 committed (`1683bee0`, `ec577c2a`).
+2. **HRM-05 Payroll Fixation:** Service `:8119`, Gateway `/api/v1/hrm/05` + `hrm05` limiter, 16 `hrm.*` `FORCE RLS` tables + append-only snapshot/ack triggers, 14 V1.1 `hrm05.*` IAM keys + `R27` `SERVICE_CLIENT`, UI `/college/payroll-fixation/*` & `/my/compensation` (64 stories: 10 Demo-verified / 49 API-ready / 1 Architecture-Constraint / 4 HELD).
 3. **STM-06 evidence path live:** upload/download/ZIP via HMAC → `:8098` → Supabase `student-documents`; size from decoded Base64; ZIP entry ACL (college + HOD dept).
 4. **Headed live:** `node scripts/demo/cadm07_live_headed.mjs` → **19 pass / 0 fail** (US-028/031–037 + SoD + HOD gate).
 5. **Live RLS:** `Cadm07LiveRlsIntegrationTest` **9/9** on DEV; retention duration still owner-unconfigured.
