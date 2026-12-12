@@ -1,0 +1,193 @@
+{
+  "startedAt": "2026-12-12T07:21:03.317Z",
+  "allowTestSession": false,
+  "gatewayProofs": [
+    {
+      "label": "R04 own-record allowed via Gateway",
+      "method": "GET",
+      "path": "/api/v1/hrm/05/my/fixations",
+      "status": 200,
+      "expectStatus": 200,
+      "pass": true
+    },
+    {
+      "label": "R04 admin fixations denied via Gateway",
+      "method": "GET",
+      "path": "/api/v1/hrm/05/fixations",
+      "status": 403,
+      "expectStatus": 403,
+      "pass": true
+    },
+    {
+      "label": "R08 own-record allowed via Gateway",
+      "method": "GET",
+      "path": "/api/v1/hrm/05/my/fixations",
+      "status": 200,
+      "expectStatus": 200,
+      "pass": true
+    },
+    {
+      "label": "R08 admin fixations denied via Gateway",
+      "method": "GET",
+      "path": "/api/v1/hrm/05/fixations",
+      "status": 403,
+      "expectStatus": 403,
+      "pass": true
+    },
+    {
+      "label": "R28 masked audit trail via Gateway",
+      "method": "GET",
+      "path": "/api/v1/hrm/05/audit-trail",
+      "status": 200,
+      "expectStatus": 200,
+      "pass": true
+    },
+    {
+      "label": "R28 masked fixations list via Gateway",
+      "method": "GET",
+      "path": "/api/v1/hrm/05/fixations",
+      "status": 200,
+      "expectStatus": 200,
+      "pass": true
+    },
+    {
+      "label": "Forged/invalid Bearer rejected by Gateway",
+      "method": "GET",
+      "path": "/api/v1/hrm/05/fixations",
+      "status": 401,
+      "expectStatus": 401,
+      "pass": true
+    },
+    {
+      "label": "Forged X-Gateway-Signature rejected by HRM-05",
+      "method": "GET",
+      "path": "/api/v1/hrm/05/fixations",
+      "status": 401,
+      "expectStatus": 401,
+      "pass": true
+    }
+  ],
+  "uiSteps": [
+    {
+      "step": 1,
+      "persona": "r17_hr_manager",
+      "screen": "catalog",
+      "screenshot": "01_desktop_r17_catalog_create_grade.png",
+      "status": 201,
+      "pass": true
+    },
+    {
+      "step": 2,
+      "persona": "r18_hr_officer",
+      "screen": "fixations",
+      "screenshot": "02_desktop_r18_fixations_preview_draft_submit.png",
+      "status": 201,
+      "pass": true
+    },
+    {
+      "step": "3a",
+      "persona": "r17_hr_manager",
+      "screen": "batches_blocked",
+      "screenshot": "05a_desktop_r17_regular_batch_blocked.png",
+      "status": 422,
+      "pass": true
+    },
+    {
+      "step": "3b",
+      "persona": "r17_hr_manager",
+      "screen": "approvals_stage1",
+      "screenshot": "03_desktop_r17_approvals_stage1_review.png",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "step": "3c",
+      "persona": "r17_hr_manager",
+      "screen": "approvals_stage1_reject",
+      "screenshot": "03b_desktop_r17_stage1_reject_with_reason.png",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "step": 4,
+      "persona": "r05_principal",
+      "screen": "approvals_stage2",
+      "screenshot": "04_desktop_r05_approvals_stage2_approve.png",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "step": "5a",
+      "persona": "r17_hr_manager",
+      "screen": "batches_regular_sealed",
+      "screenshot": "05b_desktop_r17_regular_batch_sealed.png",
+      "status": 200,
+      "payPeriod": "2042-01",
+      "employeeCount": 49,
+      "pass": true
+    },
+    {
+      "step": "5b",
+      "persona": "r27_service_client_then_r17_ui",
+      "screen": "batches_fin06_ack",
+      "screenshot": "06_desktop_r17_batch_fin06_ack.png",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "step": 6,
+      "persona": "r10_faculty",
+      "screen": "my_compensation",
+      "screenshot": "07_desktop_r10_my_compensation_letter.png",
+      "pass": true
+    },
+    {
+      "step": "7a",
+      "persona": "r04_college_admin",
+      "screen": "catalog_denied",
+      "screenshot": "08_desktop_r04_permission_denied.png",
+      "pass": true
+    },
+    {
+      "step": "7b",
+      "persona": "r04_college_admin",
+      "screen": "my_compensation_allowed",
+      "screenshot": "09_desktop_r04_my_compensation_allowed.png",
+      "pass": true
+    },
+    {
+      "step": 8,
+      "persona": "r28_auditor",
+      "screen": "fixations_masked",
+      "screenshot": "10_desktop_r28_auditor_masked.png",
+      "maskedPills": 400,
+      "pass": true
+    }
+  ],
+  "mobileScreenshots": [
+    "11_mobile_catalog.png",
+    "12_mobile_fixations.png",
+    "13_mobile_approvals.png",
+    "14_mobile_batches.png",
+    "15_mobile_my_compensation.png"
+  ],
+  "consoleErrors": [
+    "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console.error: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console.error: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "console.error: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "completedAt": "2026-12-12T07:23:25.496Z",
+  "allPassed": true
+}

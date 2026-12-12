@@ -221,9 +221,9 @@ public class Hrm05Controller {
             }
 
             // 8. Monthly & Supplementary Batches & Exclusions (US-041..042, Part B #9)
-            if ("/batches/exclusions".equals(subPath) && "POST".equals(method)) {
-                sendJson(exchange, 201, JsonUtil.toJson(service.createSealExclusion(ctx, body)), "application/json");
-                return;
+            if ("/batches/exclusions".equals(subPath)) {
+                if ("GET".equals(method)) { sendJson(exchange, 200, JsonUtil.toJson(service.listSealExclusions(ctx, qp.get("payPeriod"))), "application/json"); return; }
+                if ("POST".equals(method)) { sendJson(exchange, 201, JsonUtil.toJson(service.createSealExclusion(ctx, body)), "application/json"); return; }
             }
             if (subPath.startsWith("/batches/exclusions/") && subPath.endsWith("/approve") && "POST".equals(method)) {
                 UUID exId = UUID.fromString(subPath.substring("/batches/exclusions/".length(), subPath.length() - "/approve".length()));
@@ -233,6 +233,11 @@ public class Hrm05Controller {
             if ("/batches".equals(subPath)) {
                 if ("GET".equals(method)) { sendJson(exchange, 200, JsonUtil.toJson(service.listBatches(ctx)), "application/json"); return; }
                 if ("POST".equals(method)) { sendJson(exchange, 201, JsonUtil.toJson(service.createBatch(ctx, body)), "application/json"); return; }
+            }
+            if (subPath.startsWith("/batches/") && subPath.endsWith("/readiness") && "GET".equals(method)) {
+                UUID batchId = UUID.fromString(subPath.substring("/batches/".length(), subPath.length() - "/readiness".length()));
+                sendJson(exchange, 200, JsonUtil.toJson(service.getBatchReadiness(ctx, batchId)), "application/json");
+                return;
             }
             if (subPath.startsWith("/batches/") && "POST".equals(method)) {
                 String rest = subPath.substring("/batches/".length());

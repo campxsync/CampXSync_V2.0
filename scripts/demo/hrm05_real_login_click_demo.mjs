@@ -19,7 +19,7 @@ const HRM05_PORT = 8119;
 const BASE_URL = `http://localhost:${NEXT_PORT}`;
 const TENANT_ID = 'a0000000-0000-0000-0000-000000000001';
 const COLLEGE_ID = 'a0000000-0000-0000-0000-000000000002';
-const FACULTY_USER_ID = 'a0000000-0000-0000-0000-000000000091'; // hrm.employees.id for faculty.campx@gmail.com (core.current_employee_id())
+const FACULTY_USER_ID = 'a0000000-0000-0000-0000-000000000091'; // hrm.employees.id for DEV faculty persona (core.current_employee_id())
 
 function loadEnvFile(rel) {
   const p = path.join(REPO_ROOT, rel);
@@ -122,7 +122,9 @@ async function gotoStable(page, url) {
 async function main() {
   loadEnvFile('.env.audit');
   loadEnvFile('frontend/.env.local');
-  if (!process.env.CAMPX_INTERNAL_SECRET) process.env.CAMPX_INTERNAL_SECRET = 'hrm05-dev-live-hmac-secret';
+  if (!process.env.CAMPX_INTERNAL_SECRET) {
+    throw new Error('CAMPX_INTERNAL_SECRET must be set in .env.audit (no hardcoded fallback)');
+  }
   fs.mkdirSync(OUT_DIR, { recursive: true });
 
   const hrm05Proc = startJava(HRM05_DIR, 'com.campx.hrm.payroll.Hrm05Application', [String(HRM05_PORT)], ['-Dcampx.internal.auth.enabled=true']);
@@ -245,7 +247,7 @@ async function main() {
       const pathStr = `/api/v1/hrm/05/integrations/fin06/batches/${sealedBatchId}/ack`;
       const bodyStr = JSON.stringify({ ackStatus: 'ACCEPTED', fin06RunRef: `FIN06-${tag}` });
       const bodyHash = crypto.createHash('sha256').update(bodyStr).digest('hex');
-      const secret = process.env.CAMPX_INTERNAL_SECRET || 'hrm05-dev-live-hmac-secret';
+      const secret = process.env.CAMPX_INTERNAL_SECRET;
       const canonical = `${ts}:POST:${pathStr}:${fin06UserId}:${TENANT_ID}:${bodyHash}`;
       const sig = crypto.createHmac('sha256', secret).update(canonical).digest('hex');
       const ackRes = await fetch(`http://127.0.0.1:${HRM05_PORT}${pathStr}`, {

@@ -200,7 +200,7 @@ public class Hrm05LiveRlsAndWorkflowIntegrationTest {
         Assert.assertEquals(Boolean.TRUE, delCreated.get("isActive"));
 
         // 9. Batch seal, append-only trigger proof, FIN-06 paginated handoff + ack, post-ack reopen blocked
-        String payPeriod = "2027-" + String.format("%02d", Integer.valueOf(1 + (Math.abs(tag.hashCode()) % 12)));
+        String payPeriod = "2031-" + String.format("%02d", Integer.valueOf(1 + (Math.abs(tag.hashCode()) % 12)));
         Map<String, Object> batch = service.createBatch(r17, mapOf("campusId", campusA.toString(), "payPeriod", payPeriod, "batchType", "SUPPLEMENTARY"));
         UUID batchId = UUID.fromString((String) batch.get("id"));
         Map<String, Object> sealed = service.sealBatch(r17, batchId, "seal-" + tag);

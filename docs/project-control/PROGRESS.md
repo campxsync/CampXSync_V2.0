@@ -1,7 +1,19 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-11 (HRM-05 Payroll Fixation Service `:8119` Built & DEV Verified)
+**Updated:** 2026-12-12 (HRM-05 Payroll Fixation Service `:8119` — Stitch UI Rebuild & Evidence Close-Out)
+
+## HRM-05 — Stitch UI Rebuild, Content Integrity & Evidence Close-Out (12-12-2026)
+
+**Authorized by:** owner single-pass HRM-05 UI & evidence fix prompt. DEV `azulbaxszsqxymqmlwfe` only; local commits only; no push; HRM-06 not started.
+
+| Item | Result |
+|---|---|
+| Overall | **Built (DEV Verified - Stitch UI & Evidence Closed) with carry-over** — `64` stories (`17` Demo-verified, `34` API-ready, `4` Partial [`US-035..037`, `US-040`], `4` Moved to Finance [`US-013`, `US-032..034`], `1` Architecture-Constraint [`US-060`], `4` HELD [`US-061..064`]) |
+| Stitch UI & Build | Moved all 5 HRM-05 pages into `(dashboard)/` shell matching Stitch `14335906385421342602` (`CampXSync Enterprise`), INR `tabular-nums`, Auditor R28 masked pills, readiness/exclusions/ack status, no tax tab; `npm run build` EXIT 0, `tsc --noEmit` 0 |
+| Suites & Load | HRM-05 Maven **32/32 PASS** (incl. 2,000-emp live seal in `1.96s`, 50 concurrent in `22ms`, 3 write-concurrency races, mid-month segments + `join_date`, exclusion auto-roll); Gateway `GatewayIdentityResolutionTest` **33/33** + `GatewayRateLimiterTest` **15/15** |
+| Headed UI + Gateway | `docs/hrm/hrm-05/evidence/ui/RESULTS.json`: **`allPassed=true`** (`8/8` Gateway `:8080` real-login proofs, `12/12` desktop `1440×900` UI clicks incl. blocked→sealed `REGULAR` batch, `5/5` mobile `390×844`, `.webm` video; `CAMPX_ALLOW_TEST_SESSION=false`) |
+| Report & Registry | `docs/hrm/hrm-05/HRM05_CORRECTION_REPORT.md`; Step 0 commit `b39a231c`; final local commit recorded in git log |
 
 ## HRM-05 - Payroll Fixation Service (`:8119`, `/api/v1/hrm/05/*`) (11-12-2026)
 

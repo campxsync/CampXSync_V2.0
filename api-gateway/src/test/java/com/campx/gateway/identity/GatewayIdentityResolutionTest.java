@@ -947,6 +947,34 @@ public class GatewayIdentityResolutionTest {
         assertTrue("Must contain GATEWAY_NO_ROLE_ASSIGNED: " + resp, resp.contains("GATEWAY_NO_ROLE_ASSIGNED"));
     }
 
+    // 33. Regression proof: HRM-05 role additions (HR_MANAGER, HR_OFFICER, FINANCE_MANAGER, ACCOUNTANT, SERVICE_CLIENT)
+    //     do not alter resolution of existing roles (COLLEGE_ADMIN, HOD, PRINCIPAL, DEAN, REGISTRAR, AUDITOR, FACULTY).
+    @Test
+    public void test33_hrm05NewRolesAndExistingRolesRegression() throws Exception {
+        UUID tenantId = UUID.randomUUID();
+        UUID collegeId = UUID.randomUUID();
+        identityResolver.registerTenant(tenantId, "Regression College", "REGC", "ACTIVE");
+
+        String[] roles = new String[] {
+                "COLLEGE_ADMIN", "HOD", "PRINCIPAL", "DEAN", "REGISTRAR", "AUDITOR", "FACULTY",
+                "HR_MANAGER", "HR_OFFICER", "FINANCE_MANAGER", "ACCOUNTANT", "SERVICE_CLIENT"
+        };
+        for (String assignedRole : roles) {
+            UUID uid = UUID.randomUUID();
+            identityResolver.registerUserProfile(uid, tenantId, assignedRole.toLowerCase() + "@regc.edu", assignedRole + " User", "ACTIVE", null, collegeId);
+            identityResolver.registerRoleAssignment(uid, tenantId, assignedRole, collegeId, null, null, null);
+
+            String token = createJwt(uid.toString(), tenantId.toString(), "authenticated");
+            String body = authMeBody(token);
+            assertTrue("Expected role " + assignedRole + " in /auth/me body: " + body,
+                    body.contains("\"role\":\"" + assignedRole + "\"") || body.contains("\"" + assignedRole + "\""));
+            if (!"COLLEGE_ADMIN".equals(assignedRole)) {
+                assertFalse("Non-admin role " + assignedRole + " must NEVER be elevated to COLLEGE_ADMIN: " + body,
+                        body.contains("\"role\":\"COLLEGE_ADMIN\""));
+            }
+        }
+    }
+
     private String authMeBody(String token) throws Exception {
         URL url = new URL("http://127.0.0.1:" + gatewayPort + "/api/v1/auth/me");
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();

@@ -2,7 +2,7 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-11 (HRM-05 Payroll Fixation Service `:8119` Built & DEV Verified across 64 stories)
+**Last current-state refresh:** 2026-12-12 (HRM-05 Payroll Fixation Service `:8119` — Stitch UI Rebuild & Evidence Close-Out Complete)
 
 ---
 
