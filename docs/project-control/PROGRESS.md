@@ -1,7 +1,20 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-12 (HRM-05 Payroll Fixation Service `:8119` — Stitch UI Rebuild & Evidence Close-Out)
+**Updated:** 2026-12-12 (HRM-06 Recruitment & Onboarding Service `:8120` — Full Build & DEV Verification)
+
+## HRM-06 — Recruitment & Onboarding Service (`:8120`, `/api/v1/hrm/06/*`) (12-12-2026)
+
+**Authorized by:** owner Prompts 1 & 2 of 2 + Gate G1 sign-off (`G1-1`..`G1-6`). DEV `azulbaxszsqxymqmlwfe` only; local commits only; no push.
+
+| Item | Result |
+|---|---|
+| Overall | **Built (DEV Verified)** — `45` stories (`10` Demo-verified, `30` API-ready, `1` Architecture-Constraint [`US-041`], `4` HELD [`US-042..045`]) |
+| Service & Gateway | `services/hrm-services/hrm-06-recruitment-onboarding-service` `:8120` (Java 1.8 JDK `HttpServer`, DB-leased JDK `ScheduledExecutorService`, dual-secret HMAC, `SecurityMasker`, AES-256-GCM R4); Gateway `/api/v1/hrm/06` + `hrm06-public` & `hrm06-internal` limiters; thin additive hooks on `STM-06` (`/hrm06/upload`, `/download-token`) & `HRM-05` (`/integrations/onboarding-intake`) |
+| Database & IAM | `13` `hrm.rec_*` tables (`100% FORCE RLS` + `PUBLIC_CAREERS` posting-only policy + append-only trigger on `rec_stage_history` + `SECURITY DEFINER` recursion helpers; `12` empty legacy recruitment tables untouched); `17` V1.1 `hrm06.*` IAM keys across `127` DEV tenants + additive `CANDIDATE` (`R40`, legacy `R30` `GUEST` untouched) |
+| UI & Stitch | Stitch `12293768215980233295`; Next.js `/college/recruitment/{requisitions,pipeline,interviews,offers,onboarding}`, `/careers/[tenantSlug]`, `/careers/my-applications`, `/my/careers` (zero `@/lib/db`, empty-default `CAMPX_HRM06_ALLOWLIST`) |
+| Suites & Proofs | HRM-06 Maven **8/8 PASS** (`6` unit/security + `2` live DEV RLS); STM-06 **21/21 PASS**; HRM-05 **7/7 PASS**; Gateway `GatewayRateLimiterTest` **15/15 PASS**; `tsc --noEmit` **0**; `RESTART_PROOF.json` **PASS**; Headed Playwright `1440x900` (`docs/hrm/hrm-06/evidence/headed/RESULTS.json`) |
+| Reports | `docs/reports/HRM06_STEP0_REPORT.md`, `HRM06_SCHEMA_RLS_PROPOSAL.md`, `HRM06_BUILD_REPORT.md`, `HRM06_BUILD_DEFAULTS.md`; pre-build commit `14feca6b` |
 
 ## HRM-05 — Stitch UI Rebuild, Content Integrity & Evidence Close-Out (12-12-2026)
 

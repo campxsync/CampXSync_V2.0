@@ -22,6 +22,8 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/access-denied') ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api/auth') ||
+    (pathname.startsWith('/careers/') && !pathname.startsWith('/careers/my-applications')) ||
+    pathname.startsWith('/api/hrm/06/public/') ||
     pathname.includes('.')
   ) {
     return response;
@@ -737,6 +739,55 @@ export async function middleware(request: NextRequest) {
       if (isHrm05CollegePath && !hrm05CollegeOk) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
       }
+      // HRM-06 /college/recruitment/* — allowlisted roles from CAMPX_HRM06_ALLOWLIST only (empty = deny all, US-006).
+      // R04 (COLLEGE_ADMIN) is restricted to /college/recruitment/onboarding (read-only R2 campus readiness per OD-07).
+      const isHrm06CollegePath =
+        pathname === '/college/recruitment' || pathname.startsWith('/college/recruitment/');
+      const hrm06AllowlistRaw = (process.env.CAMPX_HRM06_ALLOWLIST || '').trim();
+      const hrm06AllowedCodes = new Set(
+        hrm06AllowlistRaw
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+      );
+      const callerHrm06Code =
+        rawRole === 'HR_MANAGER' || rawRole === 'R17'
+          ? 'R17'
+          : rawRole === 'HR_OFFICER' || rawRole === 'R18'
+            ? 'R18'
+            : rawRole === 'VICE_PRINCIPAL' || rawRole === 'R06'
+              ? 'R06'
+              : isPrincipalUser
+                ? 'R05'
+                : isHodUser
+                  ? 'R08'
+                  : isFacultyUser
+                    ? 'R10'
+                    : isAuditorUser
+                      ? 'R28'
+                      : rawRole === 'REGISTRAR' || rawRole === 'R31'
+                        ? 'R31'
+                        : rawRole === 'LIBRARIAN' || rawRole === 'R21'
+                          ? 'R21'
+                          : rawRole === 'FACILITY_MANAGER' || rawRole === 'R24'
+                            ? 'R24'
+                            : rawRole === 'IAM_OPERATOR' || rawRole === 'R38'
+                              ? 'R38'
+                              : isCollegeAdminUser
+                                ? 'R04'
+                                : '';
+      const r04AllowedPath =
+        callerHrm06Code !== 'R04' ||
+        pathname === '/college/recruitment/onboarding' ||
+        pathname.startsWith('/college/recruitment/onboarding/');
+      const hrm06CollegeOk =
+        isHrm06CollegePath &&
+        r04AllowedPath &&
+        callerHrm06Code !== '' &&
+        (hrm06AllowedCodes.has(callerHrm06Code) || hrm06AllowedCodes.has(rawRole));
+      if (isHrm06CollegePath && !hrm06CollegeOk) {
+        return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+      }
       // STM-07-US-003 / B3-D5 — R01 platform admin may open staff account-link desk
       const platformAccountDeskOk =
         isPlatformUser &&
@@ -761,6 +812,7 @@ export async function middleware(request: NextRequest) {
         !hrm03CollegeOk &&
         !hrm04CollegeOk &&
         !hrm05CollegeOk &&
+        !hrm06CollegeOk &&
         !platformAccountDeskOk
       ) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
@@ -840,6 +892,16 @@ export async function middleware(request: NextRequest) {
     }
 
     if (pathname.startsWith('/my')) {
+      // HRM-06 /my/careers — internal employee job board (OD-13)
+      if (pathname === '/my/careers' || pathname.startsWith('/my/careers/')) {
+        const hrm06Allow = new Set(
+          (process.env.CAMPX_HRM06_ALLOWLIST || '').trim().split(',').map((s) => s.trim().toUpperCase()).filter(Boolean)
+        );
+        if (hrm06Allow.size === 0 || rawRole === 'CANDIDATE' || rawRole === 'STUDENT') {
+          return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+        }
+        return NextResponse.next({ request: { headers: requestHeaders } });
+      }
       // HRM-05 /my/compensation — self-service for all employee-linked roles (incl. R04/R08 own record ONLY per HRM05-OD-09).
       // Protected by empty-default CAMPX_HRM05_ALLOWLIST (deny-all when unset).
       if (pathname === '/my/compensation' || pathname.startsWith('/my/compensation/')) {

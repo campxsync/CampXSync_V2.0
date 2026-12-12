@@ -52,9 +52,11 @@ public final class GatewayRateLimiter {
     public static final String GROUP_HRM02_BULK = "hrm02-bulk";
     public static final String GROUP_HRM03_BULK = "hrm03-bulk";
     public static final String GROUP_HRM05 = "hrm05";
+    public static final String GROUP_HRM06_PUBLIC = "hrm06-public";
+    public static final String GROUP_HRM06_INTERNAL = "hrm06-internal";
 
     private static final String[] DATA_MOVEMENT_GROUPS = {
-            GROUP_ACD01_BULK, GROUP_CADM08_IMPORT, GROUP_CADM08_EXPORT, GROUP_CADM08_CONNECTION_TEST, GROUP_TIMETABLE_BULK, GROUP_HRM02_BULK, GROUP_HRM03_BULK, GROUP_HRM05
+            GROUP_ACD01_BULK, GROUP_CADM08_IMPORT, GROUP_CADM08_EXPORT, GROUP_CADM08_CONNECTION_TEST, GROUP_TIMETABLE_BULK, GROUP_HRM02_BULK, GROUP_HRM03_BULK, GROUP_HRM05, GROUP_HRM06_PUBLIC, GROUP_HRM06_INTERNAL
     };
 
     private final boolean enabled;
@@ -129,6 +131,10 @@ public final class GatewayRateLimiter {
                 GROUP_HRM02_BULK, 10, 3, windowMs));
         groups.put(GROUP_HRM05, readDataMovementGroup(
                 GROUP_HRM05, 60, 20, windowMs));
+        groups.put(GROUP_HRM06_PUBLIC, readDataMovementGroup(
+                GROUP_HRM06_PUBLIC, 30, 10, windowMs));
+        groups.put(GROUP_HRM06_INTERNAL, readDataMovementGroup(
+                GROUP_HRM06_INTERNAL, 60, 20, windowMs));
 
         return new Settings(enabled, windowMs, defaultLimit, idleTtlMs, maxKeys, groups);
     }
@@ -210,6 +216,12 @@ public final class GatewayRateLimiter {
         }
         if (path.equals("/api/v1/hrm/05") || path.startsWith("/api/v1/hrm/05/")) {
             return GROUP_HRM05;
+        }
+        if (path.startsWith("/api/v1/hrm/06/public/") || path.startsWith("/api/v1/hrm/06/candidate/")) {
+            return GROUP_HRM06_PUBLIC;
+        }
+        if (path.equals("/api/v1/hrm/06") || path.startsWith("/api/v1/hrm/06/")) {
+            return GROUP_HRM06_INTERNAL;
         }
         if (path.startsWith("/api/v1/cadm/01")) {
             return "cadm01";

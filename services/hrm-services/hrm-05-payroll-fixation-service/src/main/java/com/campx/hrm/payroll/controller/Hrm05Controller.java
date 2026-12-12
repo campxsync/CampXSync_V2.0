@@ -258,6 +258,11 @@ public class Hrm05Controller {
                 sendJson(exchange, 200, JsonUtil.toJson(service.syncUpstreamInputs(ctx, body)), "application/json");
                 return;
             }
+            // 8c. HRM-06 Day-1 Onboarding Offer Intake (G1-5: CTC-band & consolidated_pay contract offers)
+            if ("/integrations/onboarding-intake".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 201, JsonUtil.toJson(service.intakeOnboardingOffer(ctx, body, idemKey)), "application/json");
+                return;
+            }
 
             // 9. FIN-06 & HRM-08 Integrations (US-043..045)
             if (subPath.startsWith("/integrations/fin06/batches/") && "GET".equals(method)) {

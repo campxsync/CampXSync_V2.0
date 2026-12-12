@@ -71,6 +71,10 @@ if (-not $env:CAMPX_HRM04_ALLOWLIST) {
 if (-not $env:CAMPX_HRM05_ALLOWLIST) {
     $env:CAMPX_HRM05_ALLOWLIST = "R17,R18,R05,R04,R08,R10,R07,R09,R31,R15,R16,R28,HR_MANAGER,HR_OFFICER,PRINCIPAL,COLLEGE_ADMIN,HOD,FACULTY,DEAN,PROGRAM_COORDINATOR,REGISTRAR,FINANCE_MANAGER,ACCOUNTANT,AUDITOR"
 }
+# HRM-06 non-prod allowlist (code default in middleware.ts stays empty = deny all; R04 read-only R2 readiness ONLY per OD-07).
+if (-not $env:CAMPX_HRM06_ALLOWLIST) {
+    $env:CAMPX_HRM06_ALLOWLIST = "R17,R18,R05,R06,R31,R08,R10,R04,R28,R21,R24,R38,HR_MANAGER,HR_OFFICER,PRINCIPAL,VICE_PRINCIPAL,REGISTRAR,HOD,FACULTY,COLLEGE_ADMIN,AUDITOR,LIBRARIAN,FACILITY_MANAGER,IAM_OPERATOR"
+}
 if (-not $env:CAMPX_CADM08_TEST_FIXTURE) {
     $env:CAMPX_CADM08_TEST_FIXTURE = "true"
 }
@@ -111,7 +115,7 @@ catch {
 
 # 2. Stop old listeners on core + academic ports
 # Wave D G-RAM-01: include Curriculum 8084, Calendar 8089, Learning Resources 8090, Assessment 8091
-$targetPorts = @(8080, 8081, 8093, 8098, 8096, 8083, 8084, 8085, 8086, 8087, 8088, 8089, 8090, 8091, 8092, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 8107, 8108, 8109, 8110, 8111, 8112, 8113, 8114, 8115, 8116, 8117, 8118, 8119, 3000)
+$targetPorts = @(8080, 8081, 8093, 8098, 8096, 8083, 8084, 8085, 8086, 8087, 8088, 8089, 8090, 8091, 8092, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8106, 8107, 8108, 8109, 8110, 8111, 8112, 8113, 8114, 8115, 8116, 8117, 8118, 8119, 8120, 3000)
 foreach ($p in $targetPorts) {
     $conns = Get-NetTCPConnection -LocalPort $p -ErrorAction SilentlyContinue
     if ($conns) {
@@ -880,6 +884,27 @@ if (Test-Path "$hrm05Dir\classpath.txt") {
 }
 else {
     Write-Host "HRM-05 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
+}
+
+# 3k. Launch HRM-06 Recruitment & Onboarding Service on port 8120
+Write-Host "Starting HRM-06 Recruitment & Onboarding Service on port 8120 (-Xms32m -Xmx96m)..." -ForegroundColor Cyan
+$hrm06Dir = "$baseDir\services\hrm-services\hrm-06-recruitment-onboarding-service"
+if (Test-Path "$hrm06Dir\classpath.txt") {
+    $hrm06Cp = (Get-Content "$hrm06Dir\classpath.txt" -Raw).Trim()
+    $hrm06Proc = Start-Process -FilePath "java" -ArgumentList @(
+        "-Xms32m",
+        "-Xmx96m",
+        "-Dcampx.persistence.mode=postgres",
+        "-Dcampx.internal.auth.enabled=true",
+        "-cp",
+        "target\classes;$hrm06Cp",
+        "com.campx.hrm.recruitment.Hrm06Application",
+        "8120"
+    ) -WorkingDirectory $hrm06Dir -RedirectStandardOutput "$logDir\hrm-06.log" -RedirectStandardError "$logDir\hrm-06.err" -WindowStyle Minimized -PassThru
+    Write-Host "HRM-06 launched with PID $($hrm06Proc.Id)" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "HRM-06 classpath.txt missing - skip launch (build module first)" -ForegroundColor Yellow
 }
 
 # 4. Launch API Gateway on port 8080

@@ -1,0 +1,69 @@
+{
+  "viewport": "1440x900",
+  "headed": true,
+  "executedAt": "2026-12-12T08:50:20.999Z",
+  "totalChecks": 10,
+  "passedCount": 7,
+  "allPassed": false,
+  "checks": [
+    {
+      "check": "public_careers_board_no_auth",
+      "path": "/careers/demo-campus",
+      "passed": true
+    },
+    {
+      "check": "r04_blocked_from_requisitions",
+      "path": "/college/recruitment/requisitions",
+      "url": "http://localhost:3006/access-denied?reason=forbidden",
+      "passed": true
+    },
+    {
+      "check": "r04_onboarding_readiness_check",
+      "path": "/college/recruitment/onboarding",
+      "url": "http://localhost:3006/college/recruitment/onboarding",
+      "passed": true
+    },
+    {
+      "check": "hr_manager_hrm06-requisitions-page",
+      "path": "/college/recruitment/requisitions",
+      "url": "http://localhost:3006/college/recruitment/requisitions",
+      "passed": false
+    },
+    {
+      "check": "hr_manager_hrm06-pipeline-page",
+      "path": "/college/recruitment/pipeline",
+      "url": "http://localhost:3006/college/recruitment/pipeline",
+      "passed": true
+    },
+    {
+      "check": "hr_manager_hrm06-interviews-page",
+      "path": "/college/recruitment/interviews",
+      "url": "http://localhost:3006/college/recruitment/interviews",
+      "passed": true
+    },
+    {
+      "check": "hr_manager_hrm06-offers-page",
+      "path": "/college/recruitment/offers",
+      "url": "http://localhost:3006/college/recruitment/offers",
+      "passed": false
+    },
+    {
+      "check": "hr_manager_hrm06-onboarding-page",
+      "path": "/college/recruitment/onboarding",
+      "url": "http://localhost:3006/college/recruitment/onboarding",
+      "passed": true
+    },
+    {
+      "check": "hr_manager_hrm06-internal-careers-page",
+      "path": "/my/careers",
+      "url": "http://localhost:3006/my/careers",
+      "passed": false
+    },
+    {
+      "check": "candidate_my_applications",
+      "path": "/careers/my-applications",
+      "url": "http://localhost:3006/careers/my-applications",
+      "passed": true
+    }
+  ]
+}

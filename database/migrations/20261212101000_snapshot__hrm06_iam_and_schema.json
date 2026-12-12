@@ -1,0 +1,37 @@
+{
+  "module": "HRM-06",
+  "targetDatabase": "azulbaxszsqxymqmlwfe",
+  "capturedAt": "2026-12-12T08:19:00Z",
+  "migrations": [
+    {
+      "file": "20261212100000_hrm06_foundation_schema_and_force_rls.sql",
+      "sha256": "90EEA08B20026F7C4D16BA85774E37059EC174DC79474BD7A328C3E6A6910E35",
+      "tablesCreated": 13,
+      "forceRlsCount": 13,
+      "appendOnlyTriggers": ["hrm.rec_stage_history"]
+    },
+    {
+      "file": "20261212101000_hrm06_iam_permissions_v1_1.sql",
+      "sha256": "4BC8F96B95FF7165C1C81EDC12570A2624C9C4298E43EE01C4913AC4A200167B",
+      "v1_1KeysSeeded": 17,
+      "tenantsSeeded": 127,
+      "additiveRoleTemplate": "CANDIDATE (R40)"
+    }
+  ],
+  "tables": [
+    "hrm.rec_templates",
+    "hrm.rec_requisitions",
+    "hrm.rec_postings",
+    "hrm.rec_candidates",
+    "hrm.rec_applications",
+    "hrm.rec_stage_history",
+    "hrm.rec_interviews",
+    "hrm.rec_conflict_declarations",
+    "hrm.rec_interview_scorecards",
+    "hrm.rec_offers",
+    "hrm.rec_onboarding_cases",
+    "hrm.rec_joining_forms",
+    "hrm.rec_onboarding_tasks"
+  ],
+  "legacyTablesUntouched": 12
+}

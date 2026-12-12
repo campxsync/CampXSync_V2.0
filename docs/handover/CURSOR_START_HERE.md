@@ -2,15 +2,15 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-12 (HRM-05 Payroll Fixation Service `:8119` — Stitch UI Rebuild & Evidence Close-Out Complete)
+**Last current-state refresh:** 2026-12-12 (HRM-06 Recruitment & Onboarding Service `:8120` — Full Build, 13-Table FORCE RLS, Stitch UI & 45-Story Verification Complete)
 
 ---
 
 ## What to do next
 
-1. HRM-01 (`:8115`) through HRM-05 (`:8119`) are built and DEV-verified on `azulbaxszsqxymqmlwfe`.
-2. Next HRM / Finance wave per owner prompt (e.g., `HRM-06` Recruitment & Onboarding, `HRM-07` Separation/Exit, `HRM-08` HR Analytics, or `FIN-06` Payroll Execution).
-3. Review carry-over register in `docs/reports/HRM05_BUILD_REPORT.md` §4 (`FIN-06` & `HRM-08` consumer builds, `HRM-02` period filter, real DEV `R17`/`R18` JWT click-throughs).
+1. HRM-01 (`:8115`) through HRM-06 (`:8120`) are built and DEV-verified on `azulbaxszsqxymqmlwfe`.
+2. Next HRM / Finance wave per owner prompt (e.g., `HRM-07` Separation/Exit, `HRM-08` HR Analytics, or `FIN-06` Payroll Execution).
+3. Review carry-over register in `docs/reports/HRM06_BUILD_REPORT.md` & `docs/reports/HRM05_BUILD_REPORT.md`.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
 

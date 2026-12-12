@@ -3079,6 +3079,64 @@ public class DocumentDomainService {
         return issueSignedDownloadUrl(actor, documentId);
     }
 
+    /**
+     * HRM-06 Recruitment & Onboarding thin additive upload hook (G1-5):
+     * Reuses STM-06 storage + doc.documents + scanStatus for resumes (PDF/DOCX <= 5MB),
+     * offer letters, signed offers, and pre-joining verification proofs.
+     */
+    public Cadm07EvidenceResult uploadHrm06Document(Actor actor, String documentCategory, String fileName,
+                                                    String mimeType, Long sizeBytes, String contentBase64) {
+        requireCaller(actor);
+        String roleUpper = actor.getRole() != null ? actor.getRole().toUpperCase() : "";
+        boolean allowed = "HR_MANAGER".equals(roleUpper) || "R17".equals(roleUpper)
+                || "HR_OFFICER".equals(roleUpper) || "R18".equals(roleUpper)
+                || "CANDIDATE".equals(roleUpper) || "R40".equals(roleUpper) || "R30".equals(roleUpper)
+                || "FACULTY".equals(roleUpper) || "R10".equals(roleUpper)
+                || "HOD".equals(roleUpper) || "R08".equals(roleUpper)
+                || "PRINCIPAL".equals(roleUpper) || "R05".equals(roleUpper)
+                || actor.isCollegeAdmin() || actor.isRegistrar();
+        if (!allowed) {
+            throw new DocumentException(403, "FORBIDDEN", "Caller role is not permitted to upload HRM-06 documents");
+        }
+        String cat = documentCategory == null || documentCategory.trim().isEmpty() ? "RESUME" : documentCategory.trim().toUpperCase();
+        if ("RESUME".equals(cat)) {
+            boolean validMime = "application/pdf".equalsIgnoreCase(mimeType)
+                    || "application/vnd.openxmlformats-officedocument.wordprocessingml.document".equalsIgnoreCase(mimeType);
+            if (!validMime) {
+                throw new DocumentException(422, "HRM06_INVALID_RESUME_MIME", "Resume must be PDF or DOCX");
+            }
+            if (sizeBytes != null && sizeBytes.longValue() > 5L * 1024L * 1024L) {
+                throw new DocumentException(422, "HRM06_RESUME_TOO_LARGE", "Resume exceeds 5MB limit");
+            }
+        }
+        DocumentType dt = ensureCadm07DocumentType(actor);
+        UploadStudentDocumentRequest req = new UploadStudentDocumentRequest();
+        req.documentTypeId = dt.id;
+        req.studentId = actor.getUserId();
+        req.collegeId = actor.getCollegeId();
+        req.title = "HRM-06 " + cat;
+        req.mimeType = mimeType;
+        req.sizeBytes = sizeBytes;
+        req.fileName = fileName;
+        req.contentBase64 = contentBase64;
+        StudentDocument doc = uploadStudentDocument(actor, req);
+        String scanStatus = latestScanStatus(actor, doc.id);
+        Cadm07EvidenceResult result = new Cadm07EvidenceResult(doc.id, doc.mimeType, doc.sizeBytes, scanStatus);
+        result.module = "HRM-06";
+        result.classification = "RESUME".equals(cat) ? "R3" : "R4";
+        return result;
+    }
+
+    public SignedDownloadUrl issueHrm06DownloadToken(Actor actor, UUID documentId) {
+        requireCaller(actor);
+        String roleUpper = actor.getRole() != null ? actor.getRole().toUpperCase() : "";
+        if ("COLLEGE_ADMIN".equals(roleUpper) || "R04".equals(roleUpper)) {
+            throw new DocumentException(403, "FORBIDDEN", "R04 College Admin is restricted to R2 readiness (no HRM-06 document downloads)");
+        }
+        requireDocumentReadable(actor, documentId);
+        return issueSignedDownloadUrl(actor, documentId);
+    }
+
     public Cadm07ZipExportResult exportCadm07Zip(Actor actor, List<UUID> documentIds, UUID trustedDepartmentId) {
         requireCaller(actor);
         if (!(actor.isCollegeAdmin() || actor.isRegistrar()

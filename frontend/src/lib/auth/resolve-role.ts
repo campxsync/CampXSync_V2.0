@@ -16,7 +16,8 @@ export type UserRole =
   | 'coordinator'
   | 'registrar'
   | 'faculty'
-  | 'student';
+  | 'student'
+  | 'candidate';
 
 export interface ResolvedUserSession {
   userId: string;
@@ -328,6 +329,15 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         } else if (rawRole === 'FINANCE_MANAGER' || rawRole === 'R15' || rawRole === 'ACCOUNTANT' || rawRole === 'R16') {
           effectiveRole = 'college_admin';
           iamRoleCode = rawRole === 'R15' ? 'FINANCE_MANAGER' : rawRole === 'R16' ? 'ACCOUNTANT' : rawRole;
+        } else if (rawRole === 'VICE_PRINCIPAL' || rawRole === 'R06') {
+          effectiveRole = 'principal';
+          iamRoleCode = 'VICE_PRINCIPAL';
+        } else if (rawRole === 'LIBRARIAN' || rawRole === 'R21' || rawRole === 'FACILITY_MANAGER' || rawRole === 'R24' || rawRole === 'IAM_OPERATOR' || rawRole === 'R38') {
+          effectiveRole = 'college_admin';
+          iamRoleCode = rawRole === 'R21' ? 'LIBRARIAN' : rawRole === 'R24' ? 'FACILITY_MANAGER' : rawRole === 'R38' ? 'IAM_OPERATOR' : rawRole;
+        } else if (rawRole === 'CANDIDATE' || rawRole === 'R40' || rawRole === 'R30') {
+          effectiveRole = 'candidate';
+          iamRoleCode = 'CANDIDATE';
         } else if (rawRole.includes('ADMIN') && rawRole !== 'SUPER_ADMIN') {
           effectiveRole = 'college_admin';
         } else if (rawRole.includes('FACULTY') || rawRole === 'TEACHER') {
@@ -469,10 +479,10 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         resolvedRole = 'institution_admin';
         matchedIamRoleCode = 'INSTITUTION_ADMIN';
         break;
-      } else if (code === 'PRINCIPAL' || code === 'R05') {
-        // CADM-02 R05 — view posture only; do not inherit College Admin manage UI.
+      } else if (code === 'PRINCIPAL' || code === 'R05' || code === 'VICE_PRINCIPAL' || code === 'R06') {
+        // CADM-02 R05 / HRM-06 R06 fallback — distinct principal posture.
         resolvedRole = 'principal';
-        matchedIamRoleCode = 'PRINCIPAL';
+        matchedIamRoleCode = (code === 'VICE_PRINCIPAL' || code === 'R06') ? 'VICE_PRINCIPAL' : 'PRINCIPAL';
         break;
       } else if (code === 'DEAN' || code === 'R07') {
         // G-R04-01 R07 — distinct academic-administration desk (not faculty fold).
@@ -489,10 +499,16 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         code === 'FINANCE_MANAGER' ||
         code === 'R15' ||
         code === 'ACCOUNTANT' ||
-        code === 'R16'
+        code === 'R16' ||
+        code === 'LIBRARIAN' ||
+        code === 'R21' ||
+        code === 'FACILITY_MANAGER' ||
+        code === 'R24' ||
+        code === 'IAM_OPERATOR' ||
+        code === 'R38'
       ) {
         resolvedRole = 'college_admin';
-        matchedIamRoleCode = code === 'R15' ? 'FINANCE_MANAGER' : code === 'R16' ? 'ACCOUNTANT' : code;
+        matchedIamRoleCode = code === 'R15' ? 'FINANCE_MANAGER' : code === 'R16' ? 'ACCOUNTANT' : code === 'R21' ? 'LIBRARIAN' : code === 'R24' ? 'FACILITY_MANAGER' : code === 'R38' ? 'IAM_OPERATOR' : code;
         break;
       } else if (code === 'HOD' || code === 'R08') {
         // CADM-02 R08 — limited department view; do not inherit faculty attendance/roster desks.
@@ -551,6 +567,11 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         if (!resolvedRole) {
           resolvedRole = 'student';
           matchedIamRoleCode = code;
+        }
+      } else if (code === 'CANDIDATE' || code === 'R40' || code === 'R30') {
+        if (!resolvedRole) {
+          resolvedRole = 'candidate';
+          matchedIamRoleCode = 'CANDIDATE';
         }
       }
     }

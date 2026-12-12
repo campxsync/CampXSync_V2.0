@@ -60,6 +60,7 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'My Attendance (HRM-03)', href: '/faculty/attendance-hr', icon: Clock },
     { title: 'My Performance (HRM-04)', href: '/faculty/performance', icon: BarChart3 },
     { title: 'My Compensation (HRM-05)', href: '/my/compensation', icon: FileText },
+    { title: 'Internal Careers', href: '/my/careers', icon: FileText },
   ],
   /** Institution Admin (R03) — IADM-01 desk; colleges & handover live here (not Platform wizard). */
   institution_admin: [
@@ -88,10 +89,13 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'Attendance (HRM-03)', href: '/college/attendance-hr', icon: Clock },
     { title: 'Performance (HRM-04)', href: '/college/performance', icon: BarChart3 },
     { title: 'Payroll Fixation (HRM-05)', href: '/college/payroll-fixation/catalog', icon: FileText },
+    { title: 'Recruitment & Onboarding (HRM-06)', href: '/college/recruitment/requisitions', icon: Users },
+    { title: 'Internal Careers', href: '/my/careers', icon: FileText },
     { title: 'My Leave', href: '/faculty/leave', icon: Calendar },
     { title: 'My Attendance (HRM-03)', href: '/faculty/attendance-hr', icon: Clock },
     { title: 'My Performance (HRM-04)', href: '/faculty/performance', icon: BarChart3 },
     { title: 'My Compensation (HRM-05)', href: '/my/compensation', icon: FileText },
+    { title: 'Internal Careers', href: '/my/careers', icon: FileText },
     { title: 'Faculty Roster', href: '/college/faculty', icon: Users },
     { title: 'Student Roster', href: '/college/students', icon: GraduationCap },
     { title: 'Timetable', href: '/college/timetable', icon: Calendar },
@@ -181,6 +185,7 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'My Attendance (HRM-03)', href: '/faculty/attendance-hr', icon: Clock },
     { title: 'My Performance (HRM-04)', href: '/faculty/performance', icon: BarChart3 },
     { title: 'My Compensation (HRM-05)', href: '/my/compensation', icon: FileText },
+    { title: 'Internal Careers', href: '/my/careers', icon: FileText },
     { title: 'Take Attendance', href: '/faculty/attendance', icon: ClipboardCheck },
     { title: 'My Sessions', href: '/faculty/sessions', icon: History },
     { title: 'My Timetable', href: '/faculty/timetable', icon: Calendar },
@@ -198,6 +203,9 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'Contact & Address', href: '/student/address', icon: Building2 },
     { title: 'Profile Corrections', href: '/student/corrections', icon: History },
   ],
+  candidate: [
+    { title: 'My Job Applications', href: '/careers/my-applications', icon: FileText },
+  ],
 };
 
 /**
@@ -207,7 +215,16 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
 export function getFilteredNavConfig(role: UserRole, iamRoleCode?: string | null): NavItem[] {
   const items = navConfigs[role] || [];
   const code = (iamRoleCode || '').toUpperCase();
-  if (code === 'COLLEGE_ADMIN' || code === 'R04' || code === 'HOD' || code === 'R08') {
+  if (code === 'COLLEGE_ADMIN' || code === 'R04') {
+    return items
+      .filter((item) => !item.href.startsWith('/college/payroll-fixation'))
+      .map((item) =>
+        item.href === '/college/recruitment/requisitions'
+          ? { ...item, title: 'Campus Readiness (HRM-06)', href: '/college/recruitment/onboarding' }
+          : item
+      );
+  }
+  if (code === 'HOD' || code === 'R08') {
     return items.filter((item) => !item.href.startsWith('/college/payroll-fixation'));
   }
   return items;

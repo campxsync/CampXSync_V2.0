@@ -553,6 +553,32 @@ public class DocumentController {
                 return json(200, signedDownloadNode(signed), correlationId);
             }
 
+            // POST /api/v1/documents/hrm06/upload — HRM-06 thin additive upload hook (G1-5)
+            if ("POST".equals(method) && "/api/v1/documents/hrm06/upload".equals(normalized)) {
+                DocumentDomainService.Cadm07EvidenceResult result = domain.uploadHrm06Document(
+                        actor,
+                        text(json, "category"),
+                        text(json, "fileName"),
+                        text(json, "mimeType"),
+                        json.has("sizeBytes") && !json.get("sizeBytes").isNull() ? json.get("sizeBytes").asLong() : null,
+                        text(json, "contentBase64"));
+                ObjectNode node = mapper.createObjectNode();
+                node.put("documentId", result.documentId.toString());
+                node.put("mimeType", result.mimeType);
+                node.put("sizeBytes", result.sizeBytes);
+                node.put("scanStatus", result.scanStatus);
+                node.put("classification", result.classification);
+                node.put("module", result.module);
+                return json(201, node, correlationId);
+            }
+
+            // POST /api/v1/documents/hrm06/download-token — HRM-06 thin additive signed download (G1-5)
+            if ("POST".equals(method) && "/api/v1/documents/hrm06/download-token".equals(normalized)) {
+                UUID documentId = UUID.fromString(text(json, "documentId"));
+                DocumentDomainService.SignedDownloadUrl signed = domain.issueHrm06DownloadToken(actor, documentId);
+                return json(200, signedDownloadNode(signed), correlationId);
+            }
+
             // POST /api/v1/documents/cadm07/export-zip — CADM-07 bulk ZIP (trusted dept from CADM-07 only)
             if ("POST".equals(method) && "/api/v1/documents/cadm07/export-zip".equals(normalized)) {
                 List<UUID> documentIds = new java.util.ArrayList<UUID>();

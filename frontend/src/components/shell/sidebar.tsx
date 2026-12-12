@@ -50,6 +50,8 @@ function roleLabel(role: UserRole): string {
       return 'Faculty Advisor';
     case 'student':
       return 'Student';
+    case 'candidate':
+      return 'Candidate';
     default: {
       const _exhaustive: never = role;
       return String(_exhaustive);

@@ -1,0 +1,16 @@
+{
+  "story": "US-003",
+  "service": "hrm-06-recruitment-onboarding-service",
+  "port": 8120,
+  "targetDatabase": "azulbaxszsqxymqmlwfe",
+  "executedAt": "2026-12-12T08:44:33.578Z",
+  "requisitionId": "f42453ae-9cde-414d-ac67-cc8f2c353820",
+  "postingId": "9f3e9b34-be2e-4a4f-a8d2-0c17277ead40",
+  "applicationId": "f883a4a9-fc2b-4f5d-a799-e388d2b2eb4f",
+  "persistedAfterRestart": {
+    "requisitionFound": true,
+    "applicationFound": true,
+    "auditStageHistoryFound": true
+  },
+  "passed": true
+}

@@ -543,6 +543,87 @@ public class Hrm05DomainService {
         });
     }
 
+    /**
+     * HRM-06 Day-1 Onboarding Offer Intake (G1-5, HRM06-OD-15):
+     * Seeds a NEW_HIRE fixation for CTC-band or CONSOLIDATED_PAY contract offers idempotently.
+     */
+    public Map<String, Object> intakeOnboardingOffer(Hrm05SecurityContext ctx, Map<String, Object> body, final String idempotencyKey) {
+        requireHrWriter(ctx);
+        final UUID employeeId = UUID.fromString(reqStr(body, "employeeId"));
+        final UUID campusId = JsonUtil.str(body, "campusId") != null && !JsonUtil.str(body, "campusId").isEmpty()
+                ? UUID.fromString(JsonUtil.str(body, "campusId")) : ctx.getCollegeId();
+        final String payModel = JsonUtil.str(body, "payModel") != null ? JsonUtil.str(body, "payModel").toUpperCase() : "CTC_BAND";
+        final String designationRef = JsonUtil.str(body, "designationRef") != null ? JsonUtil.str(body, "designationRef") : "NEW_HIRE";
+        final LocalDate effFrom = parseDateOr(JsonUtil.str(body, "effectiveFrom"), LocalDate.now());
+        final BigDecimal annualAmount = "CONSOLIDATED_PAY".equals(payModel)
+                ? reqDecimal(body, "consolidatedPay")
+                : reqDecimal(body, "proposedCtc");
+        final BigDecimal monthlyAmount = annualAmount.divide(BigDecimal.valueOf(12), 2, RoundingMode.HALF_UP);
+        final String payGradeIdStr = JsonUtil.str(body, "payGradeId");
+        final UUID payGradeId = payGradeIdStr != null && !payGradeIdStr.isEmpty() ? UUID.fromString(payGradeIdStr) : null;
+
+        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> apply(Connection conn) throws SQLException {
+                if (idempotencyKey != null && !idempotencyKey.trim().isEmpty()) {
+                    try (PreparedStatement chk = conn.prepareStatement(
+                            "SELECT id, status, total_ctc_annual FROM hrm.salary_fixations WHERE tenant_id = ? AND idempotency_key = ? LIMIT 1")) {
+                        chk.setObject(1, ctx.getTenantId());
+                        chk.setString(2, idempotencyKey.trim());
+                        try (ResultSet rs = chk.executeQuery()) {
+                            if (rs.next()) {
+                                return mapOf("fixationId", rs.getObject("id").toString(),
+                                        "status", rs.getString("status"),
+                                        "payModel", payModel,
+                                        "totalCtcAnnual", rs.getBigDecimal("total_ctc_annual").toPlainString(),
+                                        "idempotentReplay", Boolean.TRUE);
+                            }
+                        }
+                    }
+                }
+                UUID resolvedGradeId = payGradeId;
+                if (resolvedGradeId == null) {
+                    try (PreparedStatement gp = conn.prepareStatement(
+                            "SELECT id FROM hrm.pay_grades WHERE tenant_id = ? AND status = 'ACTIVE' ORDER BY created_at ASC LIMIT 1")) {
+                        gp.setObject(1, ctx.getTenantId());
+                        try (ResultSet rs = gp.executeQuery()) {
+                            if (rs.next()) resolvedGradeId = (UUID) rs.getObject("id");
+                        }
+                    }
+                }
+                UUID fixationId;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "INSERT INTO hrm.salary_fixations " +
+                        "(tenant_id, employee_id, campus_id, pay_grade_id, designation_ref, fixation_reason, effective_from, " +
+                        "gross_monthly, total_ctc_monthly, total_ctc_annual, exception_flag, exception_justification, status, drafter_id, idempotency_key, created_by) " +
+                        "VALUES (?, ?, ?, ?, ?, 'NEW_HIRE', ?, ?, ?, ?, ?, ?, 'DRAFT', ?, ?, ?) RETURNING id")) {
+                    ps.setObject(1, ctx.getTenantId());
+                    ps.setObject(2, employeeId);
+                    ps.setObject(3, campusId);
+                    ps.setObject(4, resolvedGradeId);
+                    ps.setString(5, designationRef);
+                    ps.setDate(6, Date.valueOf(effFrom));
+                    ps.setBigDecimal(7, monthlyAmount);
+                    ps.setBigDecimal(8, monthlyAmount);
+                    ps.setBigDecimal(9, annualAmount.setScale(2, RoundingMode.HALF_UP));
+                    ps.setBoolean(10, Boolean.TRUE.equals(JsonUtil.bool(body, "outOfBandFlag")));
+                    ps.setString(11, "CONSOLIDATED_PAY".equals(payModel) ? "HRM-06 Consolidated Pay Contract" : JsonUtil.str(body, "exceptionJustification"));
+                    ps.setObject(12, ctx.getUserId());
+                    ps.setString(13, idempotencyKey != null && !idempotencyKey.trim().isEmpty() ? idempotencyKey.trim() : null);
+                    ps.setObject(14, ctx.getUserId());
+                    try (ResultSet rs = ps.executeQuery()) {
+                        rs.next();
+                        fixationId = (UUID) rs.getObject("id");
+                    }
+                }
+                writeAudit(conn, ctx, "HRM05_ONBOARDING_INTAKE_SEEDED", "salary_fixations", fixationId.toString(),
+                        mapOf("employeeRef", employeeId.toString(), "payModel", payModel, "effectiveFrom", effFrom.toString()));
+                return mapOf("fixationId", fixationId.toString(), "status", "DRAFT", "payModel", payModel,
+                        "totalCtcAnnual", annualAmount.setScale(2, RoundingMode.HALF_UP).toPlainString(), "idempotentReplay", Boolean.FALSE);
+            }
+        });
+    }
+
     public Map<String, Object> editFixation(Hrm05SecurityContext ctx, final UUID fixationId, final Integer expectedVersion, Map<String, Object> body) {
         requireHrWriter(ctx);
         final List<PayCalculationEngine.ComponentInput> inputs = parseComponentInputs(body);

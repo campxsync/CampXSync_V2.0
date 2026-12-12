@@ -25,5 +25,6 @@
         <module>hrm-03-attendance-service</module>
         <module>hrm-04-performance-service</module>
         <module>hrm-05-payroll-fixation-service</module>
+        <module>hrm-06-recruitment-onboarding-service</module>
     </modules>
 </project>

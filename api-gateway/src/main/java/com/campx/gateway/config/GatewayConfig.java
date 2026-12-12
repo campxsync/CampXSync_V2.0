@@ -93,6 +93,8 @@ public class GatewayConfig {
         routeTable.put("/api/v1/hrm/04", "http://localhost:8118/api/v1/hrm/04");
         // HRM-05 Payroll Fixation Service (port 8119) — authoritative pay grades, salary fixations, statutory profiles & sealed FIN-06 batches
         routeTable.put("/api/v1/hrm/05", "http://localhost:8119/api/v1/hrm/05");
+        // HRM-06 Recruitment & Onboarding Service (port 8120) — requisitions, postings, ATS, interviews, offers, onboarding & Day-1 handoffs
+        routeTable.put("/api/v1/hrm/06", "http://localhost:8120/api/v1/hrm/06");
         routeTable.put("/api/v1/admin/internal/delegations",
                 "http://localhost:8081/api/v1/admin/internal/delegations");
         routeTable.put("/api/v1/admin/internal/roles",

@@ -1,0 +1,156 @@
+openapi: 3.0.3
+info:
+  title: CampXSync HRM-06 Recruitment & Onboarding Service API
+  version: 1.1.0
+  description: >
+    Authoritative talent-acquisition, ATS pipeline, multi-round interviews, blind scorecards,
+    offers with SoD & atomic vacancy lock, pre-joining onboarding, and Day-1 HRM-01/HRM-05 handoff API (:8120).
+servers:
+  - url: http://localhost:8080/api/v1/hrm/06
+    description: API Gateway Ingress
+paths:
+  /health:
+    get:
+      summary: Service liveness check
+      responses: { '200': { description: UP } }
+  /ready:
+    get:
+      summary: Service readiness check
+      responses: { '200': { description: READY } }
+  /templates:
+    get:
+      summary: List recruitment templates (rubrics, offer letters, checklists, reason codes)
+      responses: { '200': { description: Template list } }
+    post:
+      summary: Create versioned recruitment template (R17 HR Manager)
+      responses: { '201': { description: Created } }
+  /requisitions:
+    get:
+      summary: List staffing requisitions (dept-scoped for R08 HOD; R2 counts for R04)
+      responses: { '200': { description: Requisition list } }
+    post:
+      summary: Create staffing requisition (R08/R18/R17)
+      responses: { '201': { description: Created } }
+  /requisitions/{id}/submit:
+    post:
+      summary: Submit DRAFT requisition for R05 Principal approval
+      responses: { '200': { description: Submitted } }
+  /requisitions/{id}/approve:
+    post:
+      summary: Approve PENDING_APPROVAL requisition (R05 Principal, SoD enforced)
+      responses: { '200': { description: Approved } }
+  /requisitions/{id}/reject:
+    post:
+      summary: Reject requisition with mandatory reason (R05 Principal)
+      responses: { '200': { description: Rejected } }
+  /requisitions/{id}/close:
+    post:
+      summary: Close requisition with mandatory liveApplicantDisposition
+      responses: { '200': { description: Closed } }
+  /postings:
+    post:
+      summary: Publish APPROVED requisition as INTERNAL/EXTERNAL/BOTH posting (R18/R17)
+      responses: { '201': { description: Published } }
+  /public/postings:
+    get:
+      summary: Public R1 job board (PUBLIC_CAREERS gateway-signed claim)
+      responses: { '200': { description: Public R1 postings } }
+  /internal/postings:
+    get:
+      summary: Internal employee job board (/my/careers)
+      responses: { '200': { description: Internal postings } }
+  /candidate/uploads/resume:
+    post:
+      summary: Pre-application resume upload proxy to STM-06 (PDF/DOCX <= 5MB, P0 throttled)
+      responses: { '201': { description: Uploaded } }
+  /candidate/applications:
+    get:
+      summary: List own applications (CANDIDATE R40/R30 self-isolated)
+      responses: { '200': { description: Own applications } }
+    post:
+      summary: Submit idempotent external application with versioned consent
+      responses: { '201': { description: Applied } }
+  /internal/applications:
+    post:
+      summary: Submit internal employee application linked to HRM-01 employee_id
+      responses: { '201': { description: Applied } }
+  /candidate/consent/withdraw:
+    post:
+      summary: Withdraw candidate privacy consent flag
+      responses: { '200': { description: Consent withdrawn } }
+  /applications:
+    get:
+      summary: List ATS pipeline applications (R17/R18/R08 dept-scoped)
+      responses: { '200': { description: Pipeline list } }
+  /applications/{id}/stage:
+    post:
+      summary: Advance or reject application enforcing state x role x guard matrix
+      responses: { '200': { description: Transitioned } }
+  /applications/{id}/recommend-selection:
+    post:
+      summary: Advance to SELECTED_PENDING_APPROVAL / WAITLISTED / ON_HOLD (quorum + merit gate)
+      responses: { '200': { description: Recommended } }
+  /interviews:
+    post:
+      summary: Schedule multi-round interview with internal + external panelists
+      responses: { '201': { description: Scheduled } }
+  /panelist/interviews/{roundId}:
+    get:
+      summary: View assigned round dossier (requires COI declaration; blind review enforced)
+      responses: { '200': { description: Dossier } }
+  /panelist/interviews/{roundId}/coi:
+    post:
+      summary: Submit mandatory conflict-of-interest declaration or recusal
+      responses: { '201': { description: Recorded } }
+  /panelist/interviews/{roundId}/scorecard:
+    post:
+      summary: Submit blind rubric scorecard
+      responses: { '201': { description: Submitted } }
+  /offers:
+    post:
+      summary: Draft CTC-band or consolidated-pay offer (R18/R17)
+      responses: { '201': { description: Drafted } }
+  /offers/{id}/approve:
+    post:
+      summary: Approve offer under SoD (R05 or OD-09 fallback R06/R31/Board)
+      responses: { '200': { description: Approved } }
+  /offers/{id}/release:
+    post:
+      summary: Release APPROVED offer with atomic SELECT ... FOR UPDATE vacancy lock
+      responses: { '200': { description: Released } }
+  /offers/{id}/withdraw:
+    post:
+      summary: Withdraw EXTENDED/ACCEPTED offer (R05) and release vacancy slot
+      responses: { '200': { description: Withdrawn } }
+  /candidate/offers/{id}/respond:
+    post:
+      summary: Accept (OTP digital or signed PDF) or decline released offer
+      responses: { '200': { description: Responded } }
+  /candidate/onboarding/{caseId}/joining-form:
+    post:
+      summary: Submit structured joining form (R4 bank encrypted, Gov ID masked)
+      responses: { '201': { description: Submitted } }
+  /onboarding/{caseId}/tasks/{taskId}:
+    patch:
+      summary: Update pre-joining doc verification or campus readiness task (HR/IT/LIBRARY/FACILITIES)
+      responses: { '200': { description: Updated } }
+  /onboarding/{caseId}/confirm-join-and-handoff:
+    post:
+      summary: Day-1 HR confirmation & synchronous HRM-01 + HRM-05 handoff (R17 only, retryable)
+      responses: { '200': { description: Handed off } }
+  /campus-readiness:
+    get:
+      summary: Scoped R2 campus onboarding readiness projection (R04 College Admin read-only)
+      responses: { '200': { description: R2 Readiness } }
+  /integrations/analytics/recruitment-funnel:
+    get:
+      summary: Anonymized recruitment funnel metrics (R27 HRM-08, R17)
+      responses: { '200': { description: Funnel metrics } }
+  /integrations/outbox/pending:
+    get:
+      summary: Governed outbox relay for OnboardingCompletedHandoff (CADM-02 / HRM-09, R27)
+      responses: { '200': { description: Pending outbox events } }
+  /audit-trail:
+    get:
+      summary: Read-only compliance trail with R4 masked (R28 Auditor, R17)
+      responses: { '200': { description: Audit trail } }
