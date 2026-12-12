@@ -136,6 +136,29 @@ public class Hrm06Controller {
                 sendJson(exchange, 200, JsonUtil.toJson(service.withdrawConsent(ctx)), "application/json");
                 return;
             }
+            if (subPath.startsWith("/candidate/applications/") && subPath.endsWith("/withdraw") && "POST".equals(method)) {
+                UUID appId = UUID.fromString(subPath.substring("/candidate/applications/".length(), subPath.length() - "/withdraw".length()));
+                Map<String, Object> wBody = new LinkedHashMap<String, Object>(body);
+                wBody.put("toStage", "WITHDRAWN");
+                sendJson(exchange, 200, JsonUtil.toJson(service.transitionStage(ctx, appId, wBody)), "application/json");
+                return;
+            }
+            if ("/candidates/merge".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.mergeCandidates(ctx, body)), "application/json");
+                return;
+            }
+            if ("/candidates/unmerge".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.unmergeCandidate(ctx, body)), "application/json");
+                return;
+            }
+            if ("/applications/bulk-stage".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.bulkTransitionStage(ctx, body)), "application/json");
+                return;
+            }
+            if ("/applications/walk-in-import".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 201, JsonUtil.toJson(service.walkInImport(ctx, body)), "application/json");
+                return;
+            }
             if ("/applications".equals(subPath) && "GET".equals(method)) {
                 sendJson(exchange, 200, JsonUtil.toJson(service.listApplications(ctx, qp.get("stage"), false)), "application/json");
                 return;
@@ -157,6 +180,11 @@ public class Hrm06Controller {
             // 5. Interviews, COI & Blind Scorecards (US-018..020)
             if ("/interviews".equals(subPath) && "POST".equals(method)) {
                 sendJson(exchange, 201, JsonUtil.toJson(service.scheduleInterview(ctx, body)), "application/json");
+                return;
+            }
+            if (subPath.startsWith("/interviews/") && ("PATCH".equals(method) || "PUT".equals(method))) {
+                UUID intId = UUID.fromString(subPath.substring("/interviews/".length()));
+                sendJson(exchange, 200, JsonUtil.toJson(service.updateInterviewStatus(ctx, intId, body)), "application/json");
                 return;
             }
             if (subPath.startsWith("/panelist/interviews/")) {
@@ -182,6 +210,11 @@ public class Hrm06Controller {
                 sendJson(exchange, 201, JsonUtil.toJson(service.draftOffer(ctx, body)), "application/json");
                 return;
             }
+            if (subPath.startsWith("/offers/") && "PUT".equals(method)) {
+                UUID offerId = UUID.fromString(subPath.substring("/offers/".length()));
+                sendJson(exchange, 200, JsonUtil.toJson(service.reviseOffer(ctx, offerId, body)), "application/json");
+                return;
+            }
             if (subPath.startsWith("/offers/") && "POST".equals(method)) {
                 String rest = subPath.substring("/offers/".length());
                 String[] parts = rest.split("/", 2);
@@ -189,6 +222,7 @@ public class Hrm06Controller {
                 if (parts.length == 2 && "approve".equals(parts[1])) { sendJson(exchange, 200, JsonUtil.toJson(service.approveOffer(ctx, offerId, body, idemKey)), "application/json"); return; }
                 if (parts.length == 2 && "release".equals(parts[1])) { sendJson(exchange, 200, JsonUtil.toJson(service.releaseOffer(ctx, offerId)), "application/json"); return; }
                 if (parts.length == 2 && "withdraw".equals(parts[1])) { sendJson(exchange, 200, JsonUtil.toJson(service.withdrawOffer(ctx, offerId, body)), "application/json"); return; }
+                if (parts.length == 2 && "extend".equals(parts[1])) { sendJson(exchange, 200, JsonUtil.toJson(service.extendOffer(ctx, offerId, body)), "application/json"); return; }
             }
             if (subPath.startsWith("/candidate/offers/") && subPath.endsWith("/respond") && "POST".equals(method)) {
                 UUID offerId = UUID.fromString(subPath.substring("/candidate/offers/".length(), subPath.length() - "/respond".length()));
@@ -210,6 +244,11 @@ public class Hrm06Controller {
                 sendJson(exchange, 200, JsonUtil.toJson(service.updateOnboardingTask(ctx, caseId, taskId, body)), "application/json");
                 return;
             }
+            if (subPath.startsWith("/onboarding/") && subPath.endsWith("/bgv") && "POST".equals(method)) {
+                UUID caseId = UUID.fromString(subPath.substring("/onboarding/".length(), subPath.length() - "/bgv".length()));
+                sendJson(exchange, 200, JsonUtil.toJson(service.updateBgvOrExit(ctx, caseId, body)), "application/json");
+                return;
+            }
             if (subPath.startsWith("/onboarding/") && subPath.endsWith("/confirm-join-and-handoff") && "POST".equals(method)) {
                 UUID caseId = UUID.fromString(subPath.substring("/onboarding/".length(), subPath.length() - "/confirm-join-and-handoff".length()));
                 sendJson(exchange, 200, JsonUtil.toJson(service.confirmJoinAndHandoff(ctx, caseId, idemKey)), "application/json");
@@ -227,6 +266,11 @@ public class Hrm06Controller {
             }
             if ("/integrations/outbox/pending".equals(subPath) && "GET".equals(method)) {
                 sendJson(exchange, 200, JsonUtil.toJson(service.pollPendingOutbox(ctx)), "application/json");
+                return;
+            }
+            if (subPath.startsWith("/integrations/outbox/") && subPath.endsWith("/ack") && "POST".equals(method)) {
+                UUID eventId = UUID.fromString(subPath.substring("/integrations/outbox/".length(), subPath.length() - "/ack".length()));
+                sendJson(exchange, 200, JsonUtil.toJson(service.ackOutboxEvent(ctx, eventId)), "application/json");
                 return;
             }
             if ("/audit-trail".equals(subPath) && "GET".equals(method)) {

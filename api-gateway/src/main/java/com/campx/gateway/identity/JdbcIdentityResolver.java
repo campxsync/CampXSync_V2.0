@@ -537,4 +537,24 @@ public class JdbcIdentityResolver implements IdentityResolver {
         dto.roleCode = rs.getString("role_code");
         return dto;
     }
+
+    @Override
+    public UUID resolveTenantIdBySlug(String tenantSlug) {
+        if (tenantSlug == null || tenantSlug.trim().isEmpty()) return null;
+        String sql = "SELECT id FROM core.tenants WHERE deleted_at IS NULL AND UPPER(status) = 'ACTIVE' "
+                + "AND (LOWER(code) = LOWER(?) OR LOWER(COALESCE(profile->>'careers_slug', '')) = LOWER(?)) LIMIT 1";
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, tenantSlug.trim());
+            ps.setString(2, tenantSlug.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return (UUID) rs.getObject("id");
+                }
+            }
+        } catch (SQLException e) {
+            logger.warn("PUBLIC_CAREERS tenantSlug lookup failed for slug={}: {}", tenantSlug, e.getMessage());
+        }
+        return null;
+    }
 }

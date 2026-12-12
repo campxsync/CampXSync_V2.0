@@ -1,0 +1,29 @@
+{
+  "mode": "next_start_production",
+  "viewport": "1440x900",
+  "headed": true,
+  "executedAt": "2026-12-12T09:48:44.111Z",
+  "totalChecks": 3,
+  "passedCount": 3,
+  "allPassed": true,
+  "checks": [
+    {
+      "check": "prod_public_careers_1440x900",
+      "passed": true,
+      "url": "http://127.0.0.1:3006/careers/demo-campus",
+      "authMode": "public_anonymous"
+    },
+    {
+      "check": "prod_unauth_requisitions_fail_closed",
+      "passed": true,
+      "url": "http://localhost:3006/login?returnTo=%2Fcollege%2Frecruitment%2Frequisitions",
+      "authMode": "unauthenticated"
+    },
+    {
+      "check": "prod_rejects_test_session_cookie",
+      "passed": true,
+      "url": "http://localhost:3006/login?returnTo=%2Fcollege%2Frecruitment%2Frequisitions",
+      "authMode": "production_security_gate"
+    }
+  ]
+}

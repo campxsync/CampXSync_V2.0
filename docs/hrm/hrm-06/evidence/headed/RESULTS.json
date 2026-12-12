@@ -1,69 +1,89 @@
 {
+  "mode": "next_dev_test_session",
+  "note": "Authenticated checks use dev campx_test_session (not real Supabase GoTrue JWTs); see PROD_RESULTS.json for production server verification.",
   "viewport": "1440x900",
   "headed": true,
-  "executedAt": "2026-12-12T08:50:20.999Z",
-  "totalChecks": 10,
-  "passedCount": 7,
-  "allPassed": false,
+  "executedAt": "2026-12-12T09:37:22.714Z",
+  "totalChecks": 11,
+  "passedCount": 11,
+  "allPassed": true,
   "checks": [
     {
       "check": "public_careers_board_no_auth",
       "path": "/careers/demo-campus",
-      "passed": true
+      "url": "http://127.0.0.1:3008/careers/demo-campus",
+      "passed": true,
+      "authMode": "public_anonymous"
     },
     {
       "check": "r04_blocked_from_requisitions",
       "path": "/college/recruitment/requisitions",
-      "url": "http://localhost:3006/access-denied?reason=forbidden",
-      "passed": true
+      "url": "http://localhost:3008/access-denied?reason=forbidden",
+      "passed": true,
+      "authMode": "test_session_dev"
     },
     {
-      "check": "r04_onboarding_readiness_check",
+      "check": "r04_blocked_from_offers",
+      "path": "/college/recruitment/offers",
+      "url": "http://localhost:3008/access-denied?reason=forbidden",
+      "passed": true,
+      "authMode": "test_session_dev"
+    },
+    {
+      "check": "r04_onboarding_r2_readiness",
       "path": "/college/recruitment/onboarding",
-      "url": "http://localhost:3006/college/recruitment/onboarding",
-      "passed": true
+      "url": "http://127.0.0.1:3008/college/recruitment/onboarding",
+      "passed": true,
+      "authMode": "test_session_dev"
     },
     {
       "check": "hr_manager_hrm06-requisitions-page",
       "path": "/college/recruitment/requisitions",
-      "url": "http://localhost:3006/college/recruitment/requisitions",
-      "passed": false
+      "url": "http://127.0.0.1:3008/college/recruitment/requisitions",
+      "passed": true,
+      "authMode": "test_session_dev"
     },
     {
       "check": "hr_manager_hrm06-pipeline-page",
       "path": "/college/recruitment/pipeline",
-      "url": "http://localhost:3006/college/recruitment/pipeline",
-      "passed": true
+      "url": "http://127.0.0.1:3008/college/recruitment/pipeline",
+      "passed": true,
+      "authMode": "test_session_dev"
     },
     {
       "check": "hr_manager_hrm06-interviews-page",
       "path": "/college/recruitment/interviews",
-      "url": "http://localhost:3006/college/recruitment/interviews",
-      "passed": true
+      "url": "http://127.0.0.1:3008/college/recruitment/interviews",
+      "passed": true,
+      "authMode": "test_session_dev"
     },
     {
       "check": "hr_manager_hrm06-offers-page",
       "path": "/college/recruitment/offers",
-      "url": "http://localhost:3006/college/recruitment/offers",
-      "passed": false
+      "url": "http://127.0.0.1:3008/college/recruitment/offers",
+      "passed": true,
+      "authMode": "test_session_dev"
     },
     {
       "check": "hr_manager_hrm06-onboarding-page",
       "path": "/college/recruitment/onboarding",
-      "url": "http://localhost:3006/college/recruitment/onboarding",
-      "passed": true
+      "url": "http://127.0.0.1:3008/college/recruitment/onboarding",
+      "passed": true,
+      "authMode": "test_session_dev"
     },
     {
       "check": "hr_manager_hrm06-internal-careers-page",
       "path": "/my/careers",
-      "url": "http://localhost:3006/my/careers",
-      "passed": false
+      "url": "http://127.0.0.1:3008/my/careers",
+      "passed": true,
+      "authMode": "test_session_dev"
     },
     {
       "check": "candidate_my_applications",
       "path": "/careers/my-applications",
-      "url": "http://localhost:3006/careers/my-applications",
-      "passed": true
+      "url": "http://127.0.0.1:3008/careers/my-applications",
+      "passed": true,
+      "authMode": "test_session_dev"
     }
   ]
 }

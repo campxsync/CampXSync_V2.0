@@ -256,11 +256,34 @@ public class ReverseProxyHandler implements HttpHandler {
                 return;
             }
 
-            // 6. Validate incoming Supabase JWT at Gateway boundary when security is
-            // enabled
+            // 6. Validate incoming Supabase JWT at Gateway boundary when security is enabled.
+            // Exception (HRM06-OD-08 / G1-4): Unauthenticated GET /api/v1/hrm/06/public/postings
+            // resolves tenantSlug -> core.tenants(id) and synthesizes gateway-signed PUBLIC_CAREERS claim.
             SupabaseJwtValidator.VerifiedClaims verifiedClaims = null;
+            boolean isPublicCareersRequest = false;
             String authHeader = exchange.getRequestHeaders().getFirst("Authorization");
-            if (config.isInternalAuthEnabled()) {
+            boolean hasBearer = authHeader != null && authHeader.trim().regionMatches(true, 0, "Bearer ", 0, 7);
+            if ("GET".equalsIgnoreCase(method) && "/api/v1/hrm/06/public/postings".equals(path) && !hasBearer) {
+                String slug = extractTenantSlug(query, exchange.getRequestHeaders());
+                if (slug == null || slug.isEmpty()) {
+                    sendError(exchange, 400, "Bad Request", "HRM06_TENANT_SLUG_REQUIRED",
+                            "tenantSlug query parameter or X-Tenant-Slug header is required for public careers board.", path);
+                    return;
+                }
+                UUID resolvedTenantId = config.getIdentityResolver() != null
+                        ? config.getIdentityResolver().resolveTenantIdBySlug(slug) : null;
+                if (resolvedTenantId == null) {
+                    sendError(exchange, 404, "Not Found", "HRM06_TENANT_NOT_FOUND",
+                            "Unknown or inactive careers portal tenant slug.", path);
+                    return;
+                }
+                verifiedClaims = new SupabaseJwtValidator.VerifiedClaims(
+                        "00000000-0000-0000-0000-000000000000",
+                        resolvedTenantId.toString(),
+                        "PUBLIC_CAREERS",
+                        null);
+                isPublicCareersRequest = true;
+            } else if (config.isInternalAuthEnabled()) {
                 try {
                     verifiedClaims = SupabaseJwtValidator.validate(
                             authHeader, config.getJwksClient(), config.getSupabaseJwtIssuer());
@@ -270,11 +293,7 @@ public class ReverseProxyHandler implements HttpHandler {
                     sendError(exchange, e.getStatusCode(), e.getError(), e.getErrorCode(), e.getMessage(), path);
                     return;
                 }
-            } else if (authHeader != null && authHeader.trim().regionMatches(true, 0, "Bearer ", 0, 7)) {
-                // If internal auth is not strictly required, but a Bearer JWT is provided by
-                // caller,
-                // validate and derive trusted claims so caller headers cannot spoof or override
-                // identity
+            } else if (hasBearer) {
                 try {
                     if (config.getSupabaseJwtIssuer() != null && !config.getSupabaseJwtIssuer().trim().isEmpty()) {
                         verifiedClaims = SupabaseJwtValidator.validate(
@@ -287,7 +306,7 @@ public class ReverseProxyHandler implements HttpHandler {
             }
 
             // 7. Authoritative Identity Resolution from trusted database records
-            if (verifiedClaims != null && config.isIdentityResolutionEnabled()) {
+            if (!isPublicCareersRequest && verifiedClaims != null && config.isIdentityResolutionEnabled()) {
                 UUID userUuid;
                 try {
                     userUuid = UUID.fromString(verifiedClaims.getUserId());
@@ -374,6 +393,20 @@ public class ReverseProxyHandler implements HttpHandler {
         } finally {
             LogContext.clear();
         }
+    }
+
+    private static String extractTenantSlug(String query, Headers headers) {
+        if (query != null && !query.isEmpty()) {
+            for (String pair : query.split("&")) {
+                int eq = pair.indexOf('=');
+                if (eq > 0 && "tenantSlug".equals(pair.substring(0, eq))) {
+                    String val = pair.substring(eq + 1).trim();
+                    if (!val.isEmpty()) return val;
+                }
+            }
+        }
+        String hdr = headers != null ? headers.getFirst("X-Tenant-Slug") : null;
+        return hdr != null && !hdr.trim().isEmpty() ? hdr.trim() : null;
     }
 
     /**

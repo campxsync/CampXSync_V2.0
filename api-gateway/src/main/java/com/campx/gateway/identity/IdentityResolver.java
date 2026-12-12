@@ -20,4 +20,13 @@ public interface IdentityResolver {
      * @return {@link IdentityResolutionResult} containing the resolved identity or failure diagnosis
      */
     IdentityResolutionResult resolveIdentity(UUID userId);
+
+    /**
+     * Resolves an active tenant UUID from a public career-portal slug (case-insensitive match on
+     * {@code core.tenants.code} or {@code core.tenants.profile->>'careers_slug'}) for HRM-06 PUBLIC_CAREERS.
+     * Returns {@code null} when unknown or inactive (fail-closed).
+     */
+    default UUID resolveTenantIdBySlug(String tenantSlug) {
+        return null;
+    }
 }

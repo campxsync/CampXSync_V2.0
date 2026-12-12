@@ -1234,7 +1234,12 @@ public class Hrm06DomainService {
                     upA.setObject(2, appId);
                     upA.executeUpdate();
                 }
-                releaseVacancySlot(conn, ctx.getTenantId(), reqId);
+                try (PreparedStatement rel = conn.prepareStatement(
+                        "SELECT hrm.hrm06_release_vacancy_on_offer_decline(?, ?)")) {
+                    rel.setObject(1, ctx.getTenantId());
+                    rel.setObject(2, offerId);
+                    rel.executeQuery().close();
+                }
                 appendStageHistory(conn, ctx, appId, "OFFER_EXTENDED", "OFFER_DECLINED", "CANDIDATE_DECLINED", "Offer declined; vacancy slot released");
                 writeAudit(conn, ctx, "HRM06_OFFER_DECLINED", "rec_offers", offerId.toString(), mapOf("vacancyReleased", Boolean.TRUE));
                 return mapOf("offerId", offerId.toString(), "status", "DECLINED", "vacancyReleased", Boolean.TRUE);
@@ -1623,20 +1628,241 @@ public class Hrm06DomainService {
         return execTx(ctx, conn -> {
             List<Map<String, Object>> events = new ArrayList<Map<String, Object>>();
             try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT id, event_type, aggregate_id, payload, created_at FROM sys.outbox_events " +
-                    "WHERE tenant_id = ? AND event_type = 'OnboardingCompletedHandoff' ORDER BY created_at DESC LIMIT 50")) {
+                    "SELECT id, event_type, aggregate_id, payload, status, created_at FROM sys.outbox_events " +
+                    "WHERE tenant_id = ? AND service = 'hrm-06-recruitment-onboarding-service' AND status = 'PENDING' ORDER BY created_at DESC LIMIT 50")) {
                 ps.setObject(1, ctx.getTenantId());
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         events.add(mapOf("id", rs.getObject("id").toString(), "eventType", rs.getString("event_type"),
-                                "aggregateId", rs.getString("aggregate_id"), "payload", JsonUtil.parseAny(rs.getString("payload")),
+                                "aggregateId", rs.getObject("aggregate_id") != null ? rs.getObject("aggregate_id").toString() : null,
+                                "status", rs.getString("status"),
+                                "payload", JsonUtil.parseAny(rs.getString("payload")),
                                 "createdAt", rs.getTimestamp("created_at").toInstant().toString()));
                     }
                 }
-            } catch (SQLException ignored) {
-                // Outbox columns vary safely
             }
             return mapOf("items", events, "total", Integer.valueOf(events.size()));
+        });
+    }
+
+    public Map<String, Object> ackOutboxEvent(Hrm06SecurityContext ctx, final UUID eventId) {
+        if (!(ctx.isServiceClient() || ctx.isHrManager())) {
+            throw new ProblemJson.ApiException(403, "HRM06_FORBIDDEN", "Forbidden", "Outbox ack requires R27 or R17.");
+        }
+        return execTx(ctx, conn -> {
+            int updated;
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE sys.outbox_events SET status = 'DISPATCHED', dispatched_at = now(), updated_at = now() " +
+                    "WHERE tenant_id = ? AND id = ? AND service = 'hrm-06-recruitment-onboarding-service'")) {
+                ps.setObject(1, ctx.getTenantId());
+                ps.setObject(2, eventId);
+                updated = ps.executeUpdate();
+            }
+            return mapOf("eventId", eventId.toString(), "acknowledged", Boolean.valueOf(updated > 0));
+        });
+    }
+
+    // =========================================================================
+    // 8b. Audit Gap Closures: Merge/Unmerge (US-015), Bulk Stage & Walk-In (US-017),
+    // Interview Update (US-018), Offer Revise/Extend (US-021, US-025), BGV/Exit (US-027)
+    // =========================================================================
+
+    public Map<String, Object> mergeCandidates(Hrm06SecurityContext ctx, Map<String, Object> body) {
+        requireHr(ctx);
+        final UUID sourceId = UUID.fromString(reqStr(body, "sourceCandidateId"));
+        final UUID targetId = UUID.fromString(reqStr(body, "targetCandidateId"));
+        if (sourceId.equals(targetId)) {
+            throw new ProblemJson.ApiException(422, "HRM06_SAME_CANDIDATE", "Unprocessable Entity", "Cannot merge candidate into self.");
+        }
+        return execTx(ctx, conn -> {
+            String provenance = JsonUtil.toJson(mapOf("mergedFrom", sourceId.toString(), "mergedAt", Instant.now().toString(), "actor", ctx.getUserId().toString()));
+            try (PreparedStatement upSrc = conn.prepareStatement(
+                    "UPDATE hrm.rec_candidates SET status = 'MERGED', merged_into_candidate_id = ?, merge_provenance_json = ?::jsonb, updated_at = now(), row_version = row_version + 1 " +
+                    "WHERE tenant_id = ? AND id = ?")) {
+                upSrc.setObject(1, targetId);
+                upSrc.setString(2, provenance);
+                upSrc.setObject(3, ctx.getTenantId());
+                upSrc.setObject(4, sourceId);
+                upSrc.executeUpdate();
+            }
+            writeAudit(conn, ctx, "HRM06_CANDIDATE_MERGED", "rec_candidates", targetId.toString(),
+                    mapOf("sourceCandidateId", sourceId.toString(), "targetCandidateId", targetId.toString()));
+            return mapOf("sourceCandidateId", sourceId.toString(), "targetCandidateId", targetId.toString(), "status", "MERGED");
+        });
+    }
+
+    public Map<String, Object> unmergeCandidate(Hrm06SecurityContext ctx, Map<String, Object> body) {
+        requireHr(ctx);
+        final UUID sourceId = UUID.fromString(reqStr(body, "candidateId"));
+        return execTx(ctx, conn -> {
+            try (PreparedStatement up = conn.prepareStatement(
+                    "UPDATE hrm.rec_candidates SET status = 'ACTIVE', merged_into_candidate_id = NULL, updated_at = now(), row_version = row_version + 1 " +
+                    "WHERE tenant_id = ? AND id = ? AND status = 'MERGED'")) {
+                up.setObject(1, ctx.getTenantId());
+                up.setObject(2, sourceId);
+                up.executeUpdate();
+            }
+            writeAudit(conn, ctx, "HRM06_CANDIDATE_UNMERGED", "rec_candidates", sourceId.toString(), mapOf("status", "ACTIVE"));
+            return mapOf("candidateId", sourceId.toString(), "status", "ACTIVE");
+        });
+    }
+
+    public Map<String, Object> bulkTransitionStage(Hrm06SecurityContext ctx, Map<String, Object> body) {
+        if (!(ctx.isHr() || ctx.isHod())) {
+            throw new ProblemJson.ApiException(403, "HRM06_FORBIDDEN", "Forbidden", "Bulk stage transition requires HR or HOD.");
+        }
+        List<String> ids = JsonUtil.stringList(body, "applicationIds");
+        String toStage = reqStr(body, "toStage");
+        String reasonCode = JsonUtil.str(body, "reasonCode");
+        List<Map<String, Object>> results = new ArrayList<Map<String, Object>>();
+        for (String id : ids) {
+            Map<String, Object> req = mapOf("toStage", toStage, "reasonCode", reasonCode);
+            results.add(transitionStage(ctx, UUID.fromString(id), req));
+        }
+        return mapOf("processed", Integer.valueOf(results.size()), "items", results);
+    }
+
+    public Map<String, Object> walkInImport(Hrm06SecurityContext ctx, Map<String, Object> body) {
+        requireHr(ctx);
+        final UUID postingId = UUID.fromString(reqStr(body, "postingId"));
+        List<Map<String, Object>> entries = JsonUtil.mapList(body, "candidates");
+        List<Map<String, Object>> created = new ArrayList<Map<String, Object>>();
+        for (Map<String, Object> entry : entries) {
+            Map<String, Object> appReq = new LinkedHashMap<String, Object>(entry);
+            appReq.put("postingId", postingId.toString());
+            if (!appReq.containsKey("consentTextVersion")) appReq.put("consentTextVersion", "walk-in-v1.1");
+            created.add(submitApplication(ctx, appReq, null, false));
+        }
+        return mapOf("imported", Integer.valueOf(created.size()), "items", created);
+    }
+
+    public Map<String, Object> updateInterviewStatus(Hrm06SecurityContext ctx, final UUID interviewId, Map<String, Object> body) {
+        requireHr(ctx);
+        final String newStatus = reqStr(body, "status").toUpperCase(Locale.ROOT);
+        final String startStr = JsonUtil.str(body, "scheduledStart");
+        final String endStr = JsonUtil.str(body, "scheduledEnd");
+        return execTx(ctx, conn -> {
+            try (PreparedStatement up = conn.prepareStatement(
+                    "UPDATE hrm.rec_interviews SET status = ?, scheduled_start = COALESCE(?, scheduled_start), scheduled_end = COALESCE(?, scheduled_end), " +
+                    "updated_at = now(), updated_by = ?, row_version = row_version + 1 WHERE tenant_id = ? AND id = ?")) {
+                up.setString(1, newStatus);
+                up.setTimestamp(2, startStr != null && !startStr.isEmpty() ? Timestamp.from(Instant.parse(startStr)) : null);
+                up.setTimestamp(3, endStr != null && !endStr.isEmpty() ? Timestamp.from(Instant.parse(endStr)) : null);
+                up.setObject(4, ctx.getUserId());
+                up.setObject(5, ctx.getTenantId());
+                up.setObject(6, interviewId);
+                if (up.executeUpdate() == 0) throw new ProblemJson.ApiException(404, "HRM06_NOT_FOUND", "Not Found", "Interview not found.");
+            }
+            writeAudit(conn, ctx, "HRM06_INTERVIEW_" + newStatus, "rec_interviews", interviewId.toString(), mapOf("status", newStatus));
+            return mapOf("interviewId", interviewId.toString(), "status", newStatus);
+        });
+    }
+
+    public Map<String, Object> reviseOffer(Hrm06SecurityContext ctx, final UUID offerId, Map<String, Object> body) {
+        requireHr(ctx);
+        final BigDecimal newCtc = JsonUtil.decimal(body, "proposedCtc");
+        final BigDecimal newConsolidated = JsonUtil.decimal(body, "consolidatedPay");
+        final LocalDate newJoin = parseOptionalDate(JsonUtil.str(body, "expectedJoiningDate"));
+        return execTx(ctx, conn -> {
+            try (PreparedStatement up = conn.prepareStatement(
+                    "UPDATE hrm.rec_offers SET proposed_ctc = COALESCE(?, proposed_ctc), consolidated_pay = COALESCE(?, consolidated_pay), " +
+                    "expected_joining_date = COALESCE(?, expected_joining_date), status = 'PENDING_APPROVAL', approved_by = NULL, approved_at = NULL, " +
+                    "drafter_id = ?, updated_at = now(), updated_by = ?, row_version = row_version + 1 " +
+                    "WHERE tenant_id = ? AND id = ? AND status IN ('DRAFT','PENDING_APPROVAL','APPROVED')")) {
+                up.setBigDecimal(1, newCtc != null ? newCtc.setScale(2, RoundingMode.HALF_UP) : null);
+                up.setBigDecimal(2, newConsolidated != null ? newConsolidated.setScale(2, RoundingMode.HALF_UP) : null);
+                up.setDate(3, newJoin != null ? Date.valueOf(newJoin) : null);
+                up.setObject(4, ctx.getUserId());
+                up.setObject(5, ctx.getUserId());
+                up.setObject(6, ctx.getTenantId());
+                up.setObject(7, offerId);
+                if (up.executeUpdate() == 0) throw new ProblemJson.ApiException(409, "HRM06_INVALID_STATE", "Conflict", "Offer cannot be revised in current state.");
+            }
+            writeAudit(conn, ctx, "HRM06_OFFER_REVISED", "rec_offers", offerId.toString(), mapOf("status", "PENDING_APPROVAL"));
+            return mapOf("offerId", offerId.toString(), "status", "PENDING_APPROVAL");
+        });
+    }
+
+    public Map<String, Object> extendOffer(Hrm06SecurityContext ctx, final UUID offerId, Map<String, Object> body) {
+        if (!ctx.isPrincipal()) {
+            throw new ProblemJson.ApiException(403, "HRM06_APPROVER_REQUIRED", "Forbidden", "Offer extension requires fresh Principal (R05) approval (OD-02).");
+        }
+        final int extraDays = JsonUtil.integer(body, "extraDays") != null ? JsonUtil.integer(body, "extraDays").intValue() : 7;
+        final Instant newExpiry = Instant.now().plus(extraDays, ChronoUnit.DAYS);
+        return execTx(ctx, conn -> {
+            try (PreparedStatement up = conn.prepareStatement(
+                    "UPDATE hrm.rec_offers SET expires_at = ?, updated_at = now(), updated_by = ?, row_version = row_version + 1 " +
+                    "WHERE tenant_id = ? AND id = ? AND status = 'EXTENDED'")) {
+                up.setTimestamp(1, Timestamp.from(newExpiry));
+                up.setObject(2, ctx.getUserId());
+                up.setObject(3, ctx.getTenantId());
+                up.setObject(4, offerId);
+                if (up.executeUpdate() == 0) throw new ProblemJson.ApiException(409, "HRM06_INVALID_STATE", "Conflict", "Only EXTENDED offers can be extended.");
+            }
+            writeAudit(conn, ctx, "HRM06_OFFER_EXTENDED", "rec_offers", offerId.toString(), mapOf("newExpiresAt", newExpiry.toString()));
+            return mapOf("offerId", offerId.toString(), "expiresAt", newExpiry.toString());
+        });
+    }
+
+    public Map<String, Object> updateBgvOrExit(Hrm06SecurityContext ctx, final UUID caseId, Map<String, Object> body) {
+        final String bgvStatus = reqStr(body, "bgvStatus").toUpperCase(Locale.ROOT); // CLEARED, CONDITIONAL_OVERRIDE, FAILED, NO_SHOW
+        final String reason = JsonUtil.str(body, "reason");
+        if ("CONDITIONAL_OVERRIDE".equals(bgvStatus) && !ctx.isPrincipal()) {
+            throw new ProblemJson.ApiException(403, "HRM06_APPROVER_REQUIRED", "Forbidden", "Conditional BGV override requires Principal (R05) approval (OD-03).");
+        }
+        if (!"CONDITIONAL_OVERRIDE".equals(bgvStatus) && !ctx.isHr()) {
+            throw new ProblemJson.ApiException(403, "HRM06_HR_REQUIRED", "Forbidden", "BGV/exit recording requires HR (R17/R18).");
+        }
+        return execTx(ctx, conn -> {
+            UUID appId, offerId, reqId;
+            try (PreparedStatement sel = conn.prepareStatement(
+                    "SELECT oc.application_id, oc.offer_id, o.requisition_id FROM hrm.rec_onboarding_cases oc " +
+                    "JOIN hrm.rec_offers o ON o.tenant_id = oc.tenant_id AND o.id = oc.offer_id " +
+                    "WHERE oc.tenant_id = ? AND oc.id = ? FOR UPDATE")) {
+                sel.setObject(1, ctx.getTenantId());
+                sel.setObject(2, caseId);
+                try (ResultSet rs = sel.executeQuery()) {
+                    if (!rs.next()) throw new ProblemJson.ApiException(404, "HRM06_CASE_NOT_FOUND", "Not Found", "Onboarding case not found.");
+                    appId = (UUID) rs.getObject("application_id");
+                    offerId = (UUID) rs.getObject("offer_id");
+                    reqId = (UUID) rs.getObject("requisition_id");
+                }
+            }
+            boolean isTerminalExit = "FAILED".equals(bgvStatus) || "BGV_FAILED".equals(bgvStatus) || "NO_SHOW".equals(bgvStatus);
+            String dbBgv = "NO_SHOW".equals(bgvStatus) ? "FAILED" : ("BGV_FAILED".equals(bgvStatus) ? "FAILED" : bgvStatus);
+            try (PreparedStatement up = conn.prepareStatement(
+                    "UPDATE hrm.rec_onboarding_cases SET bgv_status = ?, bgv_override_approved_by = COALESCE(?, bgv_override_approved_by), " +
+                    "bgv_override_reason = COALESCE(?, bgv_override_reason), handoff_status = CASE WHEN ? THEN 'CANCELLED' ELSE handoff_status END, " +
+                    "updated_at = now(), row_version = row_version + 1 WHERE tenant_id = ? AND id = ?")) {
+                up.setString(1, dbBgv);
+                up.setObject(2, "CONDITIONAL_OVERRIDE".equals(bgvStatus) ? ctx.getUserId() : null);
+                up.setString(3, reason);
+                up.setBoolean(4, isTerminalExit);
+                up.setObject(5, ctx.getTenantId());
+                up.setObject(6, caseId);
+                up.executeUpdate();
+            }
+            if (isTerminalExit) {
+                String exitStage = "NO_SHOW".equals(bgvStatus) ? "NO_SHOW" : "BGV_FAILED";
+                try (PreparedStatement upA = conn.prepareStatement("UPDATE hrm.rec_applications SET stage = ?, updated_at = now(), row_version = row_version + 1 WHERE tenant_id = ? AND id = ?")) {
+                    upA.setString(1, exitStage);
+                    upA.setObject(2, ctx.getTenantId());
+                    upA.setObject(3, appId);
+                    upA.executeUpdate();
+                }
+                try (PreparedStatement upO = conn.prepareStatement("UPDATE hrm.rec_offers SET status = 'WITHDRAWN', withdrawal_reason = ?, updated_at = now(), row_version = row_version + 1 WHERE tenant_id = ? AND id = ?")) {
+                    upO.setString(1, exitStage);
+                    upO.setObject(2, ctx.getTenantId());
+                    upO.setObject(3, offerId);
+                    upO.executeUpdate();
+                }
+                releaseVacancySlot(conn, ctx.getTenantId(), reqId);
+                appendStageHistory(conn, ctx, appId, "ONBOARDING_IN_PROGRESS", exitStage, exitStage, "Terminal exit; vacancy slot released");
+                writeAudit(conn, ctx, "HRM06_ONBOARDING_" + exitStage, "rec_onboarding_cases", caseId.toString(), mapOf("vacancyReleased", Boolean.TRUE));
+                return mapOf("onboardingCaseId", caseId.toString(), "bgvStatus", dbBgv, "stage", exitStage, "vacancyReleased", Boolean.TRUE);
+            }
+            writeAudit(conn, ctx, "HRM06_BGV_" + dbBgv, "rec_onboarding_cases", caseId.toString(), mapOf("bgvStatus", dbBgv));
+            return mapOf("onboardingCaseId", caseId.toString(), "bgvStatus", dbBgv);
         });
     }
 
@@ -1704,12 +1930,11 @@ public class Hrm06DomainService {
         try {
             sp = conn.setSavepoint();
             try (PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO sys.outbox_events (tenant_id, aggregate_type, aggregate_id, event_type, payload) VALUES (?,?,?,?,?::jsonb)")) {
+                    "INSERT INTO sys.outbox_events (tenant_id, service, aggregate_type, aggregate_id, event_type, payload, status, attempts) " +
+                    "VALUES (?, 'hrm-06-recruitment-onboarding-service', 'HRM06_ONBOARDING_CASE', ?, 'OnboardingCompletedHandoff', ?::jsonb, 'PENDING', 0)")) {
                 ps.setObject(1, ctx.getTenantId());
-                ps.setString(2, "HRM06_ONBOARDING_CASE");
-                ps.setString(3, caseId.toString());
-                ps.setString(4, "OnboardingCompletedHandoff");
-                ps.setString(5, JsonUtil.toJson(payload));
+                ps.setObject(2, caseId);
+                ps.setString(3, JsonUtil.toJson(payload));
                 ps.executeUpdate();
             }
             conn.releaseSavepoint(sp);
@@ -1721,26 +1946,30 @@ public class Hrm06DomainService {
 
     private void writeAudit(Connection conn, Hrm06SecurityContext ctx, String action, String entityType, String entityId, Map<String, Object> meta) {
         String safeMeta = SecurityMasker.mask(JsonUtil.toJson(meta));
+        UUID resUuid = parseOptionalUuid(entityId);
         java.sql.Savepoint sp = null;
         try {
             sp = conn.setSavepoint();
             try (PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO audit.events (tenant_id, action, entity_type, entity_id, actor_id, actor_role, correlation_id, metadata) " +
-                    "VALUES (?,?,?,?,?,?,?,?::jsonb)")) {
+                    "INSERT INTO audit.events (tenant_id, college_id, action, principal_id, principal_type, resource_type, resource_id, status, severity, correlation_id, detail, created_by) " +
+                    "VALUES (?,?,?,?,?,?,?,'SUCCESS','INFO',?,?::jsonb,?)")) {
                 ps.setObject(1, ctx.getTenantId());
-                ps.setString(2, action);
-                ps.setString(3, entityType);
-                ps.setString(4, entityId);
-                ps.setObject(5, ctx.getUserId());
-                ps.setString(6, ctx.getRoleCode());
-                ps.setString(7, ctx.getCorrelationId());
-                ps.setString(8, safeMeta);
+                ps.setObject(2, ctx.getCollegeId());
+                ps.setString(3, action);
+                ps.setObject(4, ctx.getUserId());
+                ps.setString(5, ctx.getRoleCode());
+                ps.setString(6, entityType);
+                ps.setObject(7, resUuid);
+                ps.setString(8, ctx.getCorrelationId());
+                ps.setString(9, safeMeta);
+                ps.setObject(10, ctx.getUserId());
                 ps.executeUpdate();
             }
             conn.releaseSavepoint(sp);
-        } catch (SQLException ignored) {
+        } catch (SQLException ex) {
             if (sp != null) { try { conn.rollback(sp); } catch (SQLException ignored2) {} }
-            logger.info("AUDIT action={} entity={}:{} role={} corr={}", action, entityType, entityId, ctx.getRoleCode(), ctx.getCorrelationId());
+            logger.warn("AUDIT fallback action={} entity={}:{} role={} corr={} err={}",
+                    action, entityType, entityId, ctx.getRoleCode(), ctx.getCorrelationId(), SecurityMasker.mask(ex.getMessage()));
         }
     }
 

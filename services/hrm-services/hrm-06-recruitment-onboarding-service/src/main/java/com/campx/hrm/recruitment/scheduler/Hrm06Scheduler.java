@@ -83,13 +83,11 @@ public class Hrm06Scheduler implements AutoCloseable {
                             upReq.executeUpdate();
                         }
                         try (PreparedStatement aud = conn.prepareStatement(
-                                "INSERT INTO audit.events (tenant_id, action, entity_type, entity_id, actor_role, metadata) " +
-                                "VALUES (?, 'HRM06_OFFER_AUTO_EXPIRED', 'rec_offers', ?, 'SYSTEM_SCHEDULER', '{\"reason\":\"OFFER_VALIDITY_EXPIRED\"}'::jsonb)")) {
+                                "INSERT INTO audit.events (tenant_id, action, principal_type, resource_type, resource_id, status, severity, detail) " +
+                                "VALUES (?, 'HRM06_OFFER_AUTO_EXPIRED', 'SYSTEM_SCHEDULER', 'rec_offers', ?, 'SUCCESS', 'INFO', '{\"reason\":\"OFFER_VALIDITY_EXPIRED\"}'::jsonb)")) {
                             aud.setObject(1, tenantId);
-                            aud.setString(2, offerId.toString());
+                            aud.setObject(2, offerId);
                             aud.executeUpdate();
-                        } catch (SQLException ignored) {
-                            // Audit schema variant fallback
                         }
                         count++;
                     }

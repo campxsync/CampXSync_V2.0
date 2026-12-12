@@ -1,0 +1,23 @@
+{
+  "mode": "next_dev_empty_allowlist",
+  "viewport": "1440x900",
+  "headed": true,
+  "executedAt": "2026-12-12T09:34:59.743Z",
+  "totalChecks": 2,
+  "passedCount": 2,
+  "allPassed": true,
+  "checks": [
+    {
+      "check": "empty_allowlist_denies_hr_manager_requisitions",
+      "passed": true,
+      "url": "http://localhost:3007/access-denied?reason=forbidden",
+      "authMode": "test_session_dev"
+    },
+    {
+      "check": "empty_allowlist_denies_my_careers",
+      "passed": true,
+      "url": "http://localhost:3007/access-denied?reason=forbidden",
+      "authMode": "test_session_dev"
+    }
+  ]
+}

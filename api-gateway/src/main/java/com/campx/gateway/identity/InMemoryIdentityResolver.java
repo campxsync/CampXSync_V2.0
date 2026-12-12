@@ -317,6 +317,23 @@ public class InMemoryIdentityResolver implements IdentityResolver {
                 || upper.equals("HR_OFFICER") || upper.equals("R18")
                 || upper.equals("FINANCE_MANAGER") || upper.equals("R15")
                 || upper.equals("ACCOUNTANT") || upper.equals("R16")
-                || upper.equals("SERVICE_CLIENT") || upper.equals("R27");
+                || upper.equals("SERVICE_CLIENT") || upper.equals("R27")
+                || upper.equals("CANDIDATE") || upper.equals("R40") || upper.equals("R30")
+                || upper.equals("LIBRARIAN") || upper.equals("R21")
+                || upper.equals("FACILITY_MANAGER") || upper.equals("R24")
+                || upper.equals("IAM_OPERATOR") || upper.equals("R38");
+    }
+
+    @Override
+    public UUID resolveTenantIdBySlug(String tenantSlug) {
+        if (tenantSlug == null || tenantSlug.trim().isEmpty()) return null;
+        String needle = tenantSlug.trim().toLowerCase(Locale.ROOT);
+        for (TenantRecord tr : tenants.values()) {
+            if (tr != null && "ACTIVE".equalsIgnoreCase(tr.status)
+                    && tr.code != null && tr.code.trim().toLowerCase(Locale.ROOT).equals(needle)) {
+                return tr.tenantId;
+            }
+        }
+        return null;
     }
 }
