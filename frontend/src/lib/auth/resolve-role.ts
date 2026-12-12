@@ -335,7 +335,7 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         } else if (rawRole === 'LIBRARIAN' || rawRole === 'R21' || rawRole === 'FACILITY_MANAGER' || rawRole === 'R24' || rawRole === 'IAM_OPERATOR' || rawRole === 'R38') {
           effectiveRole = 'college_admin';
           iamRoleCode = rawRole === 'R21' ? 'LIBRARIAN' : rawRole === 'R24' ? 'FACILITY_MANAGER' : rawRole === 'R38' ? 'IAM_OPERATOR' : rawRole;
-        } else if (rawRole === 'CANDIDATE' || rawRole === 'R40' || rawRole === 'R30') {
+        } else if (rawRole === 'CANDIDATE' || rawRole === 'R40') {
           effectiveRole = 'candidate';
           iamRoleCode = 'CANDIDATE';
         } else if (rawRole.includes('ADMIN') && rawRole !== 'SUPER_ADMIN') {
@@ -568,7 +568,7 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
           resolvedRole = 'student';
           matchedIamRoleCode = code;
         }
-      } else if (code === 'CANDIDATE' || code === 'R40' || code === 'R30') {
+      } else if (code === 'CANDIDATE' || code === 'R40') {
         if (!resolvedRole) {
           resolvedRole = 'candidate';
           matchedIamRoleCode = 'CANDIDATE';

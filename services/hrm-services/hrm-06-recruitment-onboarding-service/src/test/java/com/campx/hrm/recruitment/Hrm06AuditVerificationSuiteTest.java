@@ -266,6 +266,48 @@ public class Hrm06AuditVerificationSuiteTest {
         }
     }
 
+    @Test
+    public void testGuestAndR30CannotAccessCandidateFunctionalityOrRls() throws Exception {
+        UUID guestUserId = UUID.randomUUID();
+        // 1. Verify R30 and GUEST normalize to GUEST and are hard-denied by Hrm06SecurityContext
+        assertEquals("GUEST", Hrm06SecurityContext.normalizeRole("R30"));
+        assertEquals("GUEST", Hrm06SecurityContext.normalizeRole("GUEST"));
+        assertTrue(Hrm06SecurityContext.HARD_DENIED_ROLES.contains("R30"));
+        assertTrue(Hrm06SecurityContext.HARD_DENIED_ROLES.contains("GUEST"));
+
+        // 2. Verify live DEV RLS denies R30 and GUEST from reading rec_postings & rec_candidates and inserting rec_candidates
+        for (final String deniedRole : new String[]{"R30", "GUEST"}) {
+            db.withTenantTransaction(ctx(guestUserId, deniedRole), conn -> {
+                try (PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM hrm.rec_postings");
+                     ResultSet rs = ps.executeQuery()) {
+                    assertTrue(rs.next());
+                    assertEquals(deniedRole + " must see 0 rows in hrm.rec_postings", 0, rs.getInt(1));
+                }
+                try (PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM hrm.rec_candidates");
+                     ResultSet rs = ps.executeQuery()) {
+                    assertTrue(rs.next());
+                    assertEquals(deniedRole + " must see 0 rows in hrm.rec_candidates", 0, rs.getInt(1));
+                }
+                boolean rlsDeniedInsert = false;
+                java.sql.Savepoint sp = conn.setSavepoint("guest_rls_check");
+                try (PreparedStatement ins = conn.prepareStatement(
+                        "INSERT INTO hrm.rec_candidates (tenant_id, candidate_user_id, full_name, email_normalized, consent_text_version, consent_purpose) " +
+                        "VALUES (?, ?, 'Guest Intruder', 'guest@test.edu', 'v1.1', 'RECRUITMENT')")) {
+                    ins.setObject(1, tenantA);
+                    ins.setObject(2, guestUserId);
+                    ins.executeUpdate();
+                } catch (java.sql.SQLException ex) {
+                    conn.rollback(sp);
+                    if ("42501".equals(ex.getSQLState())) {
+                        rlsDeniedInsert = true;
+                    }
+                }
+                assertTrue(deniedRole + " INSERT into hrm.rec_candidates must be denied with SQLSTATE 42501", rlsDeniedInsert);
+                return null;
+            });
+        }
+    }
+
     private UUID prepareApprovedOffer(Hrm06DomainService svc, UUID postId, UUID r17, UUID r18, UUID r05, UUID cand, UUID panel, String email) {
         Map<String, Object> app = svc.submitApplication(ctx(cand, "CANDIDATE"), mapOf(
                 "postingId", postId.toString(), "fullName", "Candidate " + email, "email", email, "consentTextVersion", "v1.1"), null, false);

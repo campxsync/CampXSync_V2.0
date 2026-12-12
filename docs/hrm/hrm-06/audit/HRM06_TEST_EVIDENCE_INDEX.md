@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | **HRM-06 Unit & Security** | `services/hrm-services/hrm-06-recruitment-onboarding-service` | `mvn test -pl services/hrm-services/hrm-06-recruitment-onboarding-service` | **6/6 PASS** | `services/hrm-services/hrm-06-recruitment-onboarding-service/src/test/java/com/campx/hrm/recruitment/Hrm06UnitAndSecurityTest.java` |
 | **HRM-06 Live DEV FORCE RLS & E2E** | `services/hrm-services/hrm-06-recruitment-onboarding-service` | `mvn test -pl services/hrm-services/hrm-06-recruitment-onboarding-service` | **2/2 PASS** | `services/hrm-services/hrm-06-recruitment-onboarding-service/src/test/java/com/campx/hrm/recruitment/Hrm06LiveRlsAndWorkflowIntegrationTest.java` |
-| **HRM-06 Independent Audit Verification Suite** (Concurrency Vacancy Race, 10-Step Day-1 Partial Failure + Restart + Retry, Real `audit.events` & `sys.outbox_events` Persistence, Gap-Closure Endpoints) | `services/hrm-services/hrm-06-recruitment-onboarding-service` | `mvn test -pl services/hrm-services/hrm-06-recruitment-onboarding-service` | **3/3 PASS** (**11/11 total**) | `services/hrm-services/hrm-06-recruitment-onboarding-service/src/test/java/com/campx/hrm/recruitment/Hrm06AuditVerificationSuiteTest.java` |
+| **HRM-06 Independent Audit Verification Suite** (Concurrency Vacancy Race, 10-Step Day-1 Partial Failure + Restart + Retry, Real `audit.events` & `sys.outbox_events` Persistence, Gap-Closure Endpoints, `GUEST`/`R30` Denial Negative Test) | `services/hrm-services/hrm-06-recruitment-onboarding-service` | `mvn test -pl services/hrm-services/hrm-06-recruitment-onboarding-service` | **4/4 PASS** (**12/12 total**) | `services/hrm-services/hrm-06-recruitment-onboarding-service/src/test/java/com/campx/hrm/recruitment/Hrm06AuditVerificationSuiteTest.java` |
 
 ---
 
@@ -42,6 +42,7 @@
 | **IAM 17-Key V1.1 Seed & `CANDIDATE (R40)`** | Additive 17 `hrm06.*` permissions across 127 DEV tenants + `CANDIDATE (R40)` (legacy `R30 GUEST` untouched), paired rollback | `database/migrations/20261212101000_hrm06_iam_permissions_v1_1.sql` |
 | **RLS Mutual Recursion Break** | Eliminates circular policy evaluation between `rec_candidates` and `rec_applications` | `database/migrations/20261212102000_hrm06_rls_break_mutual_recursion.sql` |
 | **Candidate Offer-Accept / Decline RLS Fix (Audit Closure `GAP-004`)** | Narrow `FOR INSERT` policies on `rec_onboarding_cases`/`rec_onboarding_tasks` + `SECURITY DEFINER` `hrm.hrm06_release_vacancy_on_offer_decline` | `database/migrations/20261212110000_hrm06_rls_candidate_offer_accept.sql` |
+| **Ratify `R40 = CANDIDATE` & Deny `R30`/`GUEST` (`GAP-001` Option A)** | Removes `R30` candidate alias from `rec_postings`, `rec_candidates`, `rec_stage_history` policies; explicitly denies `R30`/`GUEST` (+ paired rollback) | `database/migrations/20261212113000_hrm06_ratify_r40_remove_r30_candidate_alias.sql` |
 | **DEV Schema & IAM SHA-256 Snapshot** | Live DEV verification snapshot for `azulbaxszsqxymqmlwfe` | `database/migrations/20261212101000_snapshot__hrm06_iam_and_schema.json` |
 
 ---

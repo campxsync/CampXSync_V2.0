@@ -118,10 +118,14 @@ public class Hrm06UnitAndSecurityTest {
     }
 
     @Test
-    public void testRoleNormalizationSupportsR40AndR30AliasAndHrm01Mapping() {
+    public void testRoleNormalizationRatifiesR40DeniesR30GuestAndMapsHrm01() {
         assertEquals("CANDIDATE", Hrm06SecurityContext.normalizeRole("R40"));
-        assertEquals("CANDIDATE", Hrm06SecurityContext.normalizeRole("R30"));
         assertEquals("CANDIDATE", Hrm06SecurityContext.normalizeRole("CANDIDATE"));
+        assertEquals("GUEST", Hrm06SecurityContext.normalizeRole("R30"));
+        assertEquals("GUEST", Hrm06SecurityContext.normalizeRole("GUEST"));
+        assertTrue("R30 must be hard-denied in HRM-06", Hrm06SecurityContext.HARD_DENIED_ROLES.contains("R30"));
+        assertTrue("GUEST must be hard-denied in HRM-06", Hrm06SecurityContext.HARD_DENIED_ROLES.contains("GUEST"));
+        assertFalse("CANDIDATE (R40) must NOT be hard-denied", Hrm06SecurityContext.HARD_DENIED_ROLES.contains("CANDIDATE"));
         assertEquals("PUBLIC_CAREERS", Hrm06SecurityContext.normalizeRole("PUBLIC_CAREERS"));
         assertEquals("EXTERNAL_PANELIST", Hrm06SecurityContext.normalizeRole("EXTERNAL_PANELIST"));
         assertEquals("PERMANENT", Hrm06DownstreamClient.mapEmploymentTypeForHrm01("REGULAR"));

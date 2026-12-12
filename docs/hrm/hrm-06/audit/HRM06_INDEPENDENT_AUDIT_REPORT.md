@@ -18,7 +18,7 @@ An independent source-code, database, Gateway, frontend, and executable-test aud
 3. **Candidate offer acceptance (`POST /candidate/offers/{id}/respond`) failed under live `CANDIDATE` RLS (`SQLSTATE 42501`)**, and **8 secondary lifecycle endpoints** claimed as `API-ready` were missing.
 4. **Six frontend desks/portals** (`/pipeline`, `/interviews`, `/offers`, `/careers/[tenantSlug]`, `/careers/my-applications`, `/my/careers`) are **read-only listing shells**, not interactive workflow UIs.
 
-During this audit, **all P0/P1 backend, Gateway, and RLS defects (`GAP-002` through `GAP-006`) were closed and verified with executable tests against DEV `azulbaxszsqxymqmlwfe`**, while **`GAP-001` (`R30` vs `R40` canonical RBAC discrepancy)** remains formally **BLOCKED** pending owner decision (zero silent RBAC mutation performed), and **`GAP-007`–`GAP-010`** remain transparently tracked as open carry-overs.
+During this audit, **all P0/P1 backend, Gateway, RLS, and RBAC defects (`GAP-001` through `GAP-006`) were closed and verified with executable tests against DEV `azulbaxszsqxymqmlwfe`** (including Owner Decision `P0.1` Option A ratifying `R40 = CANDIDATE`, preserving `R30 = GUEST`, and removing the `R30` candidate alias), while **`GAP-007`–`GAP-010`** remain transparently tracked as **OPEN** carry-overs.
 
 ---
 
@@ -38,12 +38,9 @@ During this audit, **all P0/P1 backend, Gateway, and RLS defects (`GAP-002` thro
 
 ## 3. Critical Discrepancy & Findings Summary
 
-### 3.1 P0.1 — Candidate Identity (`R30` vs `R40`) — BLOCKED FOR OWNER DECISION
-- **Discrepancy:** Blueprint V1.1 and `HRM06_USER_STORIES_V1_1_FINAL.csv` designate **`R30 = CANDIDATE`**. Live DEV `iam.role_templates` already contains `R30 = GUEST` (`kind='staff'`, `127` tenant role rows, **`0` active user assignments**) and `R32 = APPLICANT` (`kind='student'`, `0` assignments). Migration `20261212101000` added `R40 = CANDIDATE` (`kind='candidate'`, `14` active tenant role rows, `0` assignments).
-- **Current Safe Handling:** Gateway, HRM-06, and RLS accept `CANDIDATE`, `R40`, and `R30` aliases without mutating legacy `R30 GUEST`.
-- **Owner Options:**
-  - **Option A (Recommended):** Formally ratify `R40 = CANDIDATE` in canonical RBAC (`RBAC_Combined.docx`) and Blueprint V1.1, keeping `R30 GUEST` undisturbed. Zero DB migration risk.
-  - **Option B:** Retire unused `R30 GUEST` (0 active user assignments) and migrate `CANDIDATE` to `R30` via a dedicated owner-approved IAM migration.
+### 3.1 P0.1 — Candidate Identity (`R40 = CANDIDATE` Ratified, `R30 = GUEST` Preserved & Denied) — CLOSED (Option A)
+- **Owner Decision (`2026-12-12`):** Approved **Option A** — ratified `R40 = CANDIDATE` in `RBAC_Combined.docx`, Blueprint V1.1, `HRM06_USER_STORIES_V1_1_FINAL.csv`, and `HRM06_BUILD_DEFAULTS.md`, while preserving `R30 = GUEST` untouched.
+- **Runtime & RLS Enforcement:** Removed `R30` as a `CANDIDATE` alias in `Hrm06SecurityContext` (added `R30`/`GUEST` to `HARD_DENIED_ROLES`), `InMemoryIdentityResolver`, `resolve-role.ts`, `openapi.yaml`, and DEV RLS (`20261212113000_hrm06_ratify_r40_remove_r30_candidate_alias.sql` + rollback). Verified via negative tests that `GUEST` and `R30` cannot access candidate functionality (`0` rows on `rec_postings`/`rec_candidates`, `42501` on insert).
 
 ### 3.2 P0.2 — Gateway `PUBLIC_CAREERS` Integration — CLOSED
 - Implemented `resolveTenantIdBySlug()` across `IdentityResolver`, `JdbcIdentityResolver` (querying `core.tenants` by `LOWER(code)` or `LOWER(profile->>'careers_slug')` where `status='ACTIVE'`), and `InMemoryIdentityResolver`.

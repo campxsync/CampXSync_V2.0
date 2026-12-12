@@ -17,7 +17,7 @@ export default function CandidateMyApplicationsPage() {
     fetch('/api/hrm/06/candidate/applications', { cache: 'no-store' })
       .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
       .then(({ ok, d }) => {
-        if (!ok) throw new Error(d.detail || 'Sign in as Candidate (R40/R30) to view your applications');
+        if (!ok) throw new Error(d.detail || 'Sign in as Candidate (R40) to view your applications');
         setItems(Array.isArray(d.items) ? d.items : []);
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Unable to load applications'));
@@ -27,7 +27,7 @@ export default function CandidateMyApplicationsPage() {
     <div className="min-h-screen bg-slate-50 p-6" data-testid="hrm06-candidate-my-apps-page">
       <div className="mx-auto max-w-4xl space-y-6">
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Candidate Self-Service (R40 / R30 · FORCE RLS Self-Isolated)</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Candidate Self-Service (R40 · FORCE RLS Self-Isolated)</p>
           <h1 className="mt-1 text-2xl font-bold text-slate-900">My Job Applications &amp; Offers</h1>
           <p className="mt-1 text-sm text-slate-600">
             Track your application stage, withdraw consent, accept offers via OTP/Signed PDF, and submit your pre-joining form. Separate from STM-02 student admissions.

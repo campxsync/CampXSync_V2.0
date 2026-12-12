@@ -16,14 +16,14 @@ import java.util.UUID;
 
 /**
  * Verified actor & tenant security context for HRM-06 (:8120).
- * Supports PUBLIC_CAREERS (posting-only), CANDIDATE (R40 + R30 alias per G1-3),
+ * Supports PUBLIC_CAREERS (posting-only), CANDIDATE (R40 ratified per P0.1 Option A; R30 GUEST denied),
  * EXTERNAL_PANELIST (round-scoped), Campus Task Owners (R21/R24/R38), R04 (R2 readiness only),
  * R08 (HOD dept-scoped), R10 (assigned rounds), R05/R06/R31 (approvers), R17/R18 (HR), R28 (Auditor), R27 (Service).
  */
 public final class Hrm06SecurityContext {
 
     public static final Set<String> HARD_DENIED_ROLES = Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(
-            "R02", "SYSTEM_ADMIN", "R25", "STUDENT", "R26", "PARENT", "R32", "APPLICANT", "R37", "EXTERNAL_VERIFIER"
+            "R02", "SYSTEM_ADMIN", "R25", "STUDENT", "R26", "PARENT", "R30", "GUEST", "R32", "APPLICANT", "R37", "EXTERNAL_VERIFIER"
     )));
 
     private final UUID tenantId;
@@ -103,7 +103,8 @@ public final class Hrm06SecurityContext {
         String r = raw.trim().toUpperCase(Locale.ROOT);
         if ("PUBLIC_CAREERS".equals(r)) return "PUBLIC_CAREERS";
         if ("EXTERNAL_PANELIST".equals(r)) return "EXTERNAL_PANELIST";
-        if ("R40".equals(r) || "R30".equals(r) || "CANDIDATE".equals(r)) return "CANDIDATE";
+        if ("R40".equals(r) || "CANDIDATE".equals(r)) return "CANDIDATE";
+        if ("R30".equals(r) || "GUEST".equals(r)) return "GUEST";
         if ("R17".equals(r) || "HR_MANAGER".equals(r)) return "HR_MANAGER";
         if ("R18".equals(r) || "HR_OFFICER".equals(r)) return "HR_OFFICER";
         if ("R05".equals(r) || "PRINCIPAL".equals(r)) return "PRINCIPAL";

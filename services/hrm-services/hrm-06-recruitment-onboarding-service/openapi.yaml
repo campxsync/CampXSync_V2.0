@@ -65,7 +65,7 @@ paths:
       responses: { '201': { description: Uploaded } }
   /candidate/applications:
     get:
-      summary: List own applications (CANDIDATE R40/R30 self-isolated)
+      summary: List own applications (CANDIDATE R40 self-isolated)
       responses: { '200': { description: Own applications } }
     post:
       summary: Submit idempotent external application with versioned consent

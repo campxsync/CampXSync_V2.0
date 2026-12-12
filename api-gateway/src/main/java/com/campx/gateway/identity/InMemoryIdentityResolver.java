@@ -318,7 +318,7 @@ public class InMemoryIdentityResolver implements IdentityResolver {
                 || upper.equals("FINANCE_MANAGER") || upper.equals("R15")
                 || upper.equals("ACCOUNTANT") || upper.equals("R16")
                 || upper.equals("SERVICE_CLIENT") || upper.equals("R27")
-                || upper.equals("CANDIDATE") || upper.equals("R40") || upper.equals("R30")
+                || upper.equals("CANDIDATE") || upper.equals("R40")
                 || upper.equals("LIBRARIAN") || upper.equals("R21")
                 || upper.equals("FACILITY_MANAGER") || upper.equals("R24")
                 || upper.equals("IAM_OPERATOR") || upper.equals("R38");
