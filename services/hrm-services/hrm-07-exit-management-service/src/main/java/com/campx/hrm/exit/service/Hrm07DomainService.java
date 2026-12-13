@@ -39,6 +39,10 @@ public class Hrm07DomainService {
         this.db = db;
     }
 
+    public Hrm07Database getDb() {
+        return db;
+    }
+
     // =========================================================================
     // US-007 — Exit Policies (hrm07.policy.manage: R17 write; R18/R05/R08 read)
     // =========================================================================

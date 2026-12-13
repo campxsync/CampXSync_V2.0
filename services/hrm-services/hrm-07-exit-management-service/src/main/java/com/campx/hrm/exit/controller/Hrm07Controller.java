@@ -3,6 +3,8 @@ package com.campx.hrm.exit.controller;
 import com.campx.hrm.exit.persistence.Hrm07Database;
 import com.campx.hrm.exit.security.Hrm07SecurityContext;
 import com.campx.hrm.exit.security.Hrm07SecurityMasker;
+import com.campx.hrm.exit.service.Hrm07ApprovalWorkflowService;
+import com.campx.hrm.exit.service.Hrm07ClearanceInterviewClosureService;
 import com.campx.hrm.exit.service.Hrm07DomainService;
 import com.campx.hrm.exit.util.JsonUtil;
 import com.campx.hrm.exit.util.ProblemJson;
@@ -29,10 +31,14 @@ public class Hrm07Controller {
     private static final String PREFIX = "/api/v1/hrm/07";
 
     private final Hrm07DomainService service;
+    private final Hrm07ApprovalWorkflowService approvalService;
+    private final Hrm07ClearanceInterviewClosureService workflowService;
     private final Hrm07Database db;
 
     public Hrm07Controller(Hrm07DomainService service, Hrm07Database db) {
         this.service = service;
+        this.approvalService = new Hrm07ApprovalWorkflowService(service);
+        this.workflowService = new Hrm07ClearanceInterviewClosureService(service);
         this.db = db;
     }
 
@@ -148,6 +154,70 @@ public class Hrm07Controller {
                 sendJson(exchange, 200, JsonUtil.toJson(service.cancelPreApprovalCase(ctx, caseId, jsonBody)), "application/json; charset=utf-8");
                 return;
             }
+            if ("POST".equalsIgnoreCase(method) && rel.startsWith("/my/resignation/") && rel.endsWith("/withdraw")) {
+                UUID caseId = parsePathUuid(rel.substring("/my/resignation/".length(), rel.length() - "/withdraw".length()));
+                sendJson(exchange, 200, JsonUtil.toJson(approvalService.requestWithdrawal(ctx, caseId, jsonBody)), "application/json; charset=utf-8");
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && rel.startsWith("/my/exit-interview/")) {
+                UUID caseId = parsePathUuid(rel.substring("/my/exit-interview/".length()));
+                sendJson(exchange, 200, JsonUtil.toJson(workflowService.submitSelfExitInterview(ctx, caseId, jsonBody)), "application/json; charset=utf-8");
+                return;
+            }
+
+            // US-018: R05-Only Delegations
+            if ("/delegations".equals(rel)) {
+                if ("GET".equalsIgnoreCase(method)) {
+                    sendJson(exchange, 200, JsonUtil.toJson(approvalService.listDelegations(ctx)), "application/json; charset=utf-8");
+                    return;
+                }
+                if ("POST".equalsIgnoreCase(method)) {
+                    sendJson(exchange, 201, JsonUtil.toJson(approvalService.createDelegation(ctx, jsonBody)), "application/json; charset=utf-8");
+                    return;
+                }
+            }
+            if ("POST".equalsIgnoreCase(method) && rel.startsWith("/delegations/") && rel.endsWith("/revoke")) {
+                UUID delId = parsePathUuid(rel.substring("/delegations/".length(), rel.length() - "/revoke".length()));
+                sendJson(exchange, 200, JsonUtil.toJson(approvalService.revokeDelegation(ctx, delId)), "application/json; charset=utf-8");
+                return;
+            }
+
+            // US-020..022: Scoped Clearances, Fallback & Dual Recovery
+            if ("GET".equalsIgnoreCase(method) && "/clearances".equals(rel)) {
+                UUID caseFilter = query.get("caseId") != null && !query.get("caseId").isEmpty() ? parsePathUuid(query.get("caseId")) : null;
+                sendJson(exchange, 200, JsonUtil.toJson(workflowService.listClearances(ctx, caseFilter)), "application/json; charset=utf-8");
+                return;
+            }
+            if (rel.startsWith("/clearances/")) {
+                String tail = rel.substring("/clearances/".length());
+                if (!tail.contains("/") && ("PATCH".equalsIgnoreCase(method) || "PUT".equalsIgnoreCase(method))) {
+                    sendJson(exchange, 200, JsonUtil.toJson(workflowService.signOrReopenClearance(ctx, parsePathUuid(tail), jsonBody)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/fallback-attest") && "POST".equalsIgnoreCase(method)) {
+                    UUID itemId = parsePathUuid(tail.substring(0, tail.length() - "/fallback-attest".length()));
+                    sendJson(exchange, 200, JsonUtil.toJson(workflowService.fallbackAttestClearance(ctx, itemId, jsonBody)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/approve-recovery") && "POST".equalsIgnoreCase(method)) {
+                    UUID itemId = parsePathUuid(tail.substring(0, tail.length() - "/approve-recovery".length()));
+                    sendJson(exchange, 200, JsonUtil.toJson(workflowService.approveDuesRecovery(ctx, itemId, jsonBody)), "application/json; charset=utf-8");
+                    return;
+                }
+            }
+
+            // US-023: Handover Attestation
+            if (rel.startsWith("/handovers/") && rel.endsWith("/attest") && ("PATCH".equalsIgnoreCase(method) || "POST".equalsIgnoreCase(method))) {
+                UUID hoId = parsePathUuid(rel.substring("/handovers/".length(), rel.length() - "/attest".length()));
+                sendJson(exchange, 200, JsonUtil.toJson(workflowService.attestHandover(ctx, hoId, jsonBody)), "application/json; charset=utf-8");
+                return;
+            }
+
+            // US-031: R04 Strictly E1 Campus Offboarding Readiness
+            if ("GET".equalsIgnoreCase(method) && "/campus-offboarding".equals(rel)) {
+                sendJson(exchange, 200, JsonUtil.toJson(workflowService.getCampusOffboardingReadiness(ctx)), "application/json; charset=utf-8");
+                return;
+            }
 
             // US-011 / US-013: Separation Cases
             if ("/cases".equals(rel)) {
@@ -181,6 +251,63 @@ public class Hrm07Controller {
                     sendJson(exchange, 200, JsonUtil.toJson(service.getCaseHistory(ctx, caseId)), "application/json; charset=utf-8");
                     return;
                 }
+                if (tail.endsWith("/hod-review") && "POST".equalsIgnoreCase(method)) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/hod-review".length()));
+                    sendJson(exchange, 200, JsonUtil.toJson(approvalService.hodReview(ctx, caseId, jsonBody)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/escalate-hod") && "POST".equalsIgnoreCase(method)) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/escalate-hod".length()));
+                    sendJson(exchange, 200, JsonUtil.toJson(approvalService.escalateAbsentHod(ctx, caseId, jsonBody)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/approve") && "POST".equalsIgnoreCase(method)) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/approve".length()));
+                    Integer ifMatch = parseIfMatchVersion(exchange.getRequestHeaders().getFirst("If-Match"), jsonBody);
+                    sendJson(exchange, 200, JsonUtil.toJson(approvalService.approveOrRejectCase(ctx, caseId, jsonBody, ifMatch)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/lwd") && ("PATCH".equalsIgnoreCase(method) || "PUT".equalsIgnoreCase(method))) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/lwd".length()));
+                    Integer ifMatch = parseIfMatchVersion(exchange.getRequestHeaders().getFirst("If-Match"), jsonBody);
+                    sendJson(exchange, 200, JsonUtil.toJson(approvalService.modifyApprovedLwd(ctx, caseId, jsonBody, ifMatch)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/withdrawal-decision") && "POST".equalsIgnoreCase(method)) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/withdrawal-decision".length()));
+                    sendJson(exchange, 200, JsonUtil.toJson(approvalService.decideWithdrawal(ctx, caseId, jsonBody)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/reverse") && "POST".equalsIgnoreCase(method)) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/reverse".length()));
+                    sendJson(exchange, 200, JsonUtil.toJson(approvalService.reverseTerminationOrAbsconding(ctx, caseId, jsonBody)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/handovers") && "POST".equalsIgnoreCase(method)) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/handovers".length()));
+                    sendJson(exchange, 201, JsonUtil.toJson(workflowService.submitHandover(ctx, caseId, jsonBody)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/exit-interview/schedule") && ("POST".equalsIgnoreCase(method) || "PATCH".equalsIgnoreCase(method))) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/exit-interview/schedule".length()));
+                    sendJson(exchange, 200, JsonUtil.toJson(workflowService.scheduleExitInterview(ctx, caseId, jsonBody)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/exit-interview") && "GET".equalsIgnoreCase(method)) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/exit-interview".length()));
+                    sendJson(exchange, 200, JsonUtil.toJson(workflowService.readExitInterviewE3(ctx, caseId)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/closer-eligibility") && "GET".equalsIgnoreCase(method)) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/closer-eligibility".length()));
+                    sendJson(exchange, 200, JsonUtil.toJson(workflowService.checkCloserEligibility(ctx, caseId)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/close") && "POST".equalsIgnoreCase(method)) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/close".length()));
+                    sendJson(exchange, 200, JsonUtil.toJson(workflowService.closeExitCase(ctx, caseId, jsonBody, idempotencyKey)), "application/json; charset=utf-8");
+                    return;
+                }
             }
 
             throw new ProblemJson.ApiException(404, "HRM07_ROUTE_NOT_FOUND", "Not Found",
@@ -197,6 +324,14 @@ public class Hrm07Controller {
                     "An unexpected error occurred.", fullPath, corrId);
             sendJson(exchange, 500, payload, "application/problem+json; charset=utf-8");
         }
+    }
+
+    private static Integer parseIfMatchVersion(String ifMatchHeader, Map<String, Object> body) {
+        if (ifMatchHeader != null && !ifMatchHeader.trim().isEmpty()) {
+            String cleaned = ifMatchHeader.trim().replace("\"", "").replace("W/", "");
+            try { return Integer.valueOf(Integer.parseInt(cleaned)); } catch (NumberFormatException ignored) {}
+        }
+        return JsonUtil.integer(body, "rowVersion");
     }
 
     private static UUID parsePathUuid(String raw) {
