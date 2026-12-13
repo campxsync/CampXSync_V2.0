@@ -15,6 +15,8 @@ public class CeilingReaderTest {
         Assert.assertTrue(CeilingReader.isProhibitedAssignmentTarget("R28"));
         Assert.assertTrue(CeilingReader.isProhibitedAssignmentTarget("R37"));
         Assert.assertTrue(CeilingReader.isProhibitedAssignmentTarget("R38"));
+        Assert.assertTrue(CeilingReader.isProhibitedAssignmentTarget("R41"));
+        Assert.assertTrue(CeilingReader.isProhibitedAssignmentTarget("IT_MANAGER"));
         Assert.assertFalse(CeilingReader.isProhibitedAssignmentTarget("R10"));
         Assert.assertFalse(CeilingReader.isProhibitedAssignmentTarget("R08"));
     }

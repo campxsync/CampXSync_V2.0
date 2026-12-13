@@ -2,14 +2,14 @@
 **Document:** `docs/handover/CURSOR_START_HERE.md`  
 **Target Environment:** Development Supabase PostgreSQL (`azulbaxszsqxymqmlwfe`), Local Windows Host  
 **Governing Branch:** `feature/java-backend-integration`  
-**Last current-state refresh:** 2026-12-12 (HRM-06 Recruitment & Onboarding Service `:8120` — Full Build, 13-Table FORCE RLS, Stitch UI & 45-Story Verification Complete)
+**Last current-state refresh:** 2026-12-13 (HRM-07 Pre-Build RBAC Matrix Amendment `CXS-RBAC-AMD-HRM07-01` — `IT Manager (R41)`, `Registrar (R31)` Escalated `E3` Cell & 19 Canonical `hrm07.*` Keys Seeded on DEV; 240/240 IAM/Gateway Tests PASS)
 
 ---
 
 ## What to do next
 
-1. HRM-01 (`:8115`) through HRM-06 (`:8120`) are built and DEV-verified on `azulbaxszsqxymqmlwfe`.
-2. Next HRM / Finance wave per owner prompt (e.g., `HRM-07` Separation/Exit, `HRM-08` HR Analytics, or `FIN-06` Payroll Execution).
+1. HRM-01 (`:8115`) through HRM-06 (`:8120`) are built and DEV-verified on `azulbaxszsqxymqmlwfe`; HRM-07 RBAC foundation (`CXS-RBAC-AMD-HRM07-01`: `IT Manager = R41`, `Registrar R31 -> hrm07.interview.read_escalated`, 19 canonical `hrm07.*` keys) is applied on DEV and committed locally.
+2. Next HRM / Finance wave per owner prompt (e.g., `HRM-07` Exit Management Service `:8121` build, `HRM-08` HR Analytics, or `FIN-06` Payroll Execution).
 3. Review carry-over register in `docs/reports/HRM06_BUILD_REPORT.md` & `docs/reports/HRM05_BUILD_REPORT.md`.
 
 Do **not** use `docs/archive/` for status, approvals or instructions.
@@ -18,7 +18,7 @@ Do **not** use `docs/archive/` for status, approvals or instructions.
 
 ## 1. Current State in 10 Bullets (context)
 
-1. **Branch:** `feature/java-backend-integration` — HRM-01..HRM-05 (`:8115`–`:8119`) built & DEV-verified; HRM-05 committed (`1683bee0`, `ec577c2a`).
+1. **Branch:** `feature/java-backend-integration` — HRM-01..HRM-06 (`:8115`–`:8120`) built & DEV-verified; HRM-07 RBAC amendment `CXS-RBAC-AMD-HRM07-01` (`IT Manager = R41`, 19 `hrm07.*` keys, `R04` anti-escalation block, 240/240 IAM/Gateway tests green) applied on DEV `azulbaxszsqxymqmlwfe`.
 2. **HRM-05 Payroll Fixation:** Service `:8119`, Gateway `/api/v1/hrm/05` + `hrm05` limiter, 16 `hrm.*` `FORCE RLS` tables + append-only snapshot/ack triggers, 14 V1.1 `hrm05.*` IAM keys + `R27` `SERVICE_CLIENT`, UI `/college/payroll-fixation/*` & `/my/compensation` (64 stories: 10 Demo-verified / 49 API-ready / 1 Architecture-Constraint / 4 HELD).
 3. **STM-06 evidence path live:** upload/download/ZIP via HMAC → `:8098` → Supabase `student-documents`; size from decoded Base64; ZIP entry ACL (college + HOD dept).
 4. **Headed live:** `node scripts/demo/cadm07_live_headed.mjs` → **19 pass / 0 fail** (US-028/031–037 + SoD + HOD gate).

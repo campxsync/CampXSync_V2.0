@@ -1,0 +1,51 @@
+{
+  "migration": "20261213113000_hrm07_rbac_amendment_r41_it_manager_and_permissions.sql",
+  "amendment_id": "CXS-RBAC-AMD-HRM07-01",
+  "environment": "azulbaxszsqxymqmlwfe",
+  "before": {
+    "captured_at": "2026-12-13T05:41:14.631698+00:00",
+    "active_tenants": 14,
+    "role_templates_count": 41,
+    "roles_count": 4981,
+    "permissions_total": 766,
+    "hrm07_permissions_before": [
+      "hrm07.approve",
+      "hrm07.manage",
+      "hrm07.review",
+      "hrm07.view",
+      "hrm07.view.all",
+      "hrm07.write",
+      "hrm07.write.own"
+    ],
+    "role_grant_rules_count": 59,
+    "role_template_permissions_count": 2492,
+    "role_permissions_count": 315802
+  },
+  "after_run1": {
+    "captured_at": "2026-12-13T05:43:31.344320+00:00",
+    "active_tenants": 14,
+    "role_templates_count": 42,
+    "roles_count": 4995,
+    "it_manager_roles_count": 14,
+    "permissions_total": 785,
+    "hrm07_canonical_count": 19,
+    "hrm07_legacy_count": 7,
+    "role_grant_rules_count": 60,
+    "role_template_permissions_count": 2573,
+    "role_permissions_count": 325637
+  },
+  "after_run2_idempotency_proof": {
+    "captured_at": "2026-12-13T05:44:16.311963+00:00",
+    "active_tenants": 14,
+    "role_templates_count": 42,
+    "roles_count": 4995,
+    "it_manager_roles_count": 14,
+    "permissions_total": 785,
+    "hrm07_canonical_count": 19,
+    "hrm07_legacy_count": 7,
+    "role_grant_rules_count": 60,
+    "role_template_permissions_count": 2573,
+    "role_permissions_count": 325637,
+    "duplicate_rows_delta": 0
+  }
+}

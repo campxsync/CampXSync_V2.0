@@ -20,7 +20,7 @@ public final class GrantorCeiling {
             "SUPER_ADMIN", "R01", "SYSTEM_ADMIN", "R02", "INSTITUTION_ADMIN", "R03",
             "COLLEGE_ADMIN", "R04", "PRINCIPAL", "R05", "VICE_PRINCIPAL", "R06", "DEAN", "R07",
             "API_CLIENT", "R27", "AUDITOR", "R28", "EXTERNAL_VERIFIER", "R37",
-            "IAM_OPERATOR", "R38");
+            "IAM_OPERATOR", "R38", "IT_MANAGER", "R41");
     private static final Set<String> R38_ONLY = setOf("STUDENT", "R25", "PARENT", "R26");
 
     private GrantorCeiling() {

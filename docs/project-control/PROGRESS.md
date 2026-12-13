@@ -1,7 +1,19 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-12 (HRM-06 Recruitment & Onboarding Service `:8120` — Full Build & DEV Verification)
+**Updated:** 2026-12-13 (HRM-07 RBAC Matrix Amendment `CXS-RBAC-AMD-HRM07-01` — `IT Manager (R41)`, `Registrar (R31)` Escalated `E3` Cell & 19-Key Canonical `hrm07.*` Catalogue DEV Verified)
+
+## HRM-07 — Pre-Build RBAC Matrix Amendment (`CXS-RBAC-AMD-HRM07-01`) (13-12-2026)
+
+**Authorized by:** owner HRM-07 RBAC Matrix Amendment prompt + commit sign-off. DEV `azulbaxszsqxymqmlwfe` only; local commit only; no push; HRM-07 microservice build not started yet.
+
+| Item | Result |
+|---|---|
+| Overall | **Completed (DEV Verified)** — RBAC/IAM foundation, guards, code sync & master RBAC Matrix v3.0.1 |
+| Canonical Roles & Guards | Allocated verified next free ID **`R41` = `IT Manager` (`IT_MANAGER`)** (`R40` already occupied by `CANDIDATE` per `4ea3a276`); seeded across `iam.role_templates` + `14` active DEV tenants in `iam.roles`; `iam.role_grant_rules` binds `INSTITUTION_ADMIN -> IT_MANAGER` (matching `R37`/`R38`; `R01` retains identical `R02`/`R03` + privileged-session posture); `College Admin (R04)` blocked in `iam.role_grant_rules` (`42501`), `cadm03.is_prohibited_cadm03_target`, `plat.cadm03_assign_role` / `plat.cadm03_revoke_role`, `IADM-03 GrantorCeiling`, and `CADM-03 CeilingReader` |
+| 19 Canonical `hrm07.*` Keys | Seeded all `19` Blueprint V1.1.1 §4.2 `hrm07.*` keys across `127` DEV tenant role sets (`0` superseded keys; `7` legacy `hrm07.*` keys preserved untouched); `IT_MANAGER (R41)` holds **only** `hrm07.clearance.sign` + own-record `hrm07.self.exit`; `Registrar (R31)` is sole holder of `hrm07.interview.read_escalated` + `R05` delegate bindings; `IAM_OPERATOR (R38)` has `0` `hrm07.clearance.sign`; `FACILITY_MANAGER (R24)` retains `hrm07.clearance.sign`; Run-2 idempotency delta = `0` |
+| Migrations & Matrix | `database/migrations/20261213113000_hrm07_rbac_amendment_r41_it_manager_and_permissions.sql` (+ `.rollback.sql` & `20261213113000_snapshot__hrm07_rbac_amendment.json`, applied via Supabase MCP as `hrm07_rbac_amendment_r41_it_manager_and_permissions`); `CampXSync_Enterprise_RBAC_Matrix_IADM_CADM_v3_0.md` updated to `v3.0.1` (`0` diff lines between external & repo mirror) |
+| Suites | **240 / 240 Maven tests PASS (`0` failures)** — `cadm-02` `75/75`, `cadm-03` `39/39`, `iadm-03` `47/47`, `api-gateway` `79/79` (`GatewayIdentityResolutionTest` `34/34`, `GatewayRateLimiterTest` `15/15`, `GatewaySecurityTest` `30/30`) |
 
 ## HRM-06 — Recruitment & Onboarding Service (`:8120`, `/api/v1/hrm/06/*`) (12-12-2026)
 

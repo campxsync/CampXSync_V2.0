@@ -66,7 +66,9 @@ public class CatalogueReadService {
             {"R36", "DOCUMENT_VERIFIER", "Document verification", "COLLEGE"},
             {"R37", "EXTERNAL_VERIFIER", "External verification", "NONE"},
             {"R38", "IAM_OPERATOR", "STM-07 R25/R26 only", "INSTITUTE"},
-            {"R39", "FACULTY_ADVISOR", "Advisee scope", "DEPARTMENT"}
+            {"R39", "FACULTY_ADVISOR", "Advisee scope", "DEPARTMENT"},
+            {"R40", "CANDIDATE", "External recruitment candidate (HRM-06 self-service)", "SELF"},
+            {"R41", "IT_MANAGER", "Campus IT assets clearance signatory (HRM-07 IT_ASSETS)", "COLLEGE"}
     };
 
     public static String deriveOwningService(String keyCode) {

@@ -499,7 +499,14 @@ public class JdbcIdentityResolver implements IdentityResolver {
                 || upper.equals("HR_OFFICER") || upper.equals("R18")
                 || upper.equals("FINANCE_MANAGER") || upper.equals("R15")
                 || upper.equals("ACCOUNTANT") || upper.equals("R16")
-                || upper.equals("SERVICE_CLIENT") || upper.equals("R27");
+                || upper.equals("SERVICE_CLIENT") || upper.equals("R27")
+                || upper.equals("CANDIDATE") || upper.equals("R40")
+                || upper.equals("LIBRARIAN") || upper.equals("R21")
+                || upper.equals("HOSTEL_WARDEN") || upper.equals("R22")
+                || upper.equals("FACILITY_MANAGER") || upper.equals("R24")
+                || upper.equals("IAM_OPERATOR") || upper.equals("R38")
+                || upper.equals("IT_MANAGER") || upper.equals("R41")
+                || upper.equals("VICE_PRINCIPAL") || upper.equals("R06");
     }
 
     private static class RoleAssignmentDto {

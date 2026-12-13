@@ -975,6 +975,31 @@ public class GatewayIdentityResolutionTest {
         }
     }
 
+    // 34. HRM-07 RBAC Amendment (CXS-RBAC-AMD-HRM07-01): IT_MANAGER (R41) and HRM-07 clearance
+    //     signatories / Vice Principal delegate resolve cleanly without elevation to COLLEGE_ADMIN.
+    @Test
+    public void test34_hrm07ItManagerR41AndClearanceSignatoriesResolvedWithoutElevation() throws Exception {
+        UUID tenantId = UUID.randomUUID();
+        UUID collegeId = UUID.randomUUID();
+        identityResolver.registerTenant(tenantId, "HRM07 College", "HRM07C", "ACTIVE");
+
+        String[] roles = new String[] {
+                "IT_MANAGER", "R41", "FACILITY_MANAGER", "LIBRARIAN", "HOSTEL_WARDEN", "VICE_PRINCIPAL"
+        };
+        for (String assignedRole : roles) {
+            UUID uid = UUID.randomUUID();
+            identityResolver.registerUserProfile(uid, tenantId, assignedRole.toLowerCase() + "@hrm07c.edu", assignedRole + " User", "ACTIVE", collegeId, null);
+            identityResolver.registerRoleAssignment(uid, tenantId, assignedRole, collegeId, null, null, null);
+
+            String token = createJwt(uid.toString(), tenantId.toString(), "authenticated");
+            String body = authMeBody(token);
+            assertTrue("Expected role " + assignedRole + " in /auth/me body: " + body,
+                    body.contains("\"role\":\"" + assignedRole + "\"") || body.contains("\"" + assignedRole + "\""));
+            assertFalse("Role " + assignedRole + " must NEVER be elevated to COLLEGE_ADMIN: " + body,
+                    body.contains("\"role\":\"COLLEGE_ADMIN\""));
+        }
+    }
+
     private String authMeBody(String token) throws Exception {
         URL url = new URL("http://127.0.0.1:" + gatewayPort + "/api/v1/auth/me");
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();

@@ -37,6 +37,17 @@ public class GrantorCeilingDenialTest {
         assertNull(GrantorCeiling.denyReason("R03", "FACULTY", false));
         assertNull(GrantorCeiling.denyReason("R03", "COLLEGE_ADMIN", false));
         assertNull(GrantorCeiling.denyReason("R03", "REGISTRAR", false));
+        assertNull(GrantorCeiling.denyReason("R03", "IT_MANAGER", false));
+        assertNull(GrantorCeiling.denyReason("R03", "R41", false));
+    }
+
+    @Test
+    public void r04CannotAssignItManagerR41() {
+        assertTrue(GrantorCeiling.isProhibitedForCollegeAdminTarget("IT_MANAGER"));
+        assertTrue(GrantorCeiling.isProhibitedForCollegeAdminTarget("R41"));
+        assertNotNull(GrantorCeiling.denyReason("R04", "IT_MANAGER", false));
+        assertNotNull(GrantorCeiling.denyReason("R04", "R41", false));
+        assertNotNull(GrantorCeiling.denyReason("IT_MANAGER", "FACULTY", false));
     }
 
     @Test
