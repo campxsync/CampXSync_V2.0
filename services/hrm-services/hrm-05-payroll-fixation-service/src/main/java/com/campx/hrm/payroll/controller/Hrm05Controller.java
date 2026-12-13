@@ -263,6 +263,19 @@ public class Hrm05Controller {
                 sendJson(exchange, 201, JsonUtil.toJson(service.intakeOnboardingOffer(ctx, body, idemKey)), "application/json");
                 return;
             }
+            // 8d. HRM-07 Exit Management thin additive intake hooks (provisional exit hold, final FnF intake, late-dues addendum)
+            if ("/integrations/hrm07/provisional-exit".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.intakeHrm07ProvisionalExit(ctx, body, idemKey)), "application/json");
+                return;
+            }
+            if ("/integrations/hrm07/final-fnf-intake".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.intakeHrm07FinalFnf(ctx, body, idemKey)), "application/json");
+                return;
+            }
+            if ("/integrations/hrm07/post-closure-addendum".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.intakeHrm07PostClosureAddendum(ctx, body, idemKey)), "application/json");
+                return;
+            }
 
             // 9. FIN-06 & HRM-08 Integrations (US-043..045)
             if (subPath.startsWith("/integrations/fin06/batches/") && "GET".equals(method)) {

@@ -153,6 +153,7 @@ public final class Hrm07SecurityContext {
     public boolean isAuditor() { return "AUDITOR".equals(roleCode); }
     public boolean isServiceClient() { return "SERVICE_CLIENT".equals(roleCode); }
     public boolean isItManager() { return "IT_MANAGER".equals(roleCode); }
+    public boolean isFinanceManager() { return "FINANCE_MANAGER".equals(roleCode); }
     public boolean isIamOperator() { return "IAM_OPERATOR".equals(roleCode); }
 
     public UUID getTenantId() { return tenantId; }

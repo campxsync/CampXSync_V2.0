@@ -90,6 +90,10 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'Performance (HRM-04)', href: '/college/performance', icon: BarChart3 },
     { title: 'Payroll Fixation (HRM-05)', href: '/college/payroll-fixation/catalog', icon: FileText },
     { title: 'Recruitment & Onboarding (HRM-06)', href: '/college/recruitment/requisitions', icon: Users },
+    { title: 'Exit Management Cases (HRM-07)', href: '/college/exit-management/cases', icon: FileText },
+    { title: 'Exit Clearances (HRM-07)', href: '/college/exit-management/clearances', icon: ClipboardCheck },
+    { title: 'Exit Closure (HRM-07)', href: '/college/exit-management/closure', icon: FileText },
+    { title: 'My Exit (HRM-07)', href: '/my/exit', icon: FileText },
     { title: 'Internal Careers', href: '/my/careers', icon: FileText },
     { title: 'My Leave', href: '/faculty/leave', icon: Calendar },
     { title: 'My Attendance (HRM-03)', href: '/faculty/attendance-hr', icon: Clock },
@@ -186,6 +190,7 @@ export const navConfigs: Record<UserRole, NavItem[]> = {
     { title: 'My Performance (HRM-04)', href: '/faculty/performance', icon: BarChart3 },
     { title: 'My Compensation (HRM-05)', href: '/my/compensation', icon: FileText },
     { title: 'Internal Careers', href: '/my/careers', icon: FileText },
+    { title: 'My Exit (HRM-07)', href: '/my/exit', icon: FileText },
     { title: 'Take Attendance', href: '/faculty/attendance', icon: ClipboardCheck },
     { title: 'My Sessions', href: '/faculty/sessions', icon: History },
     { title: 'My Timetable', href: '/faculty/timetable', icon: Calendar },
@@ -217,12 +222,26 @@ export function getFilteredNavConfig(role: UserRole, iamRoleCode?: string | null
   const code = (iamRoleCode || '').toUpperCase();
   if (code === 'COLLEGE_ADMIN' || code === 'R04') {
     return items
-      .filter((item) => !item.href.startsWith('/college/payroll-fixation'))
-      .map((item) =>
-        item.href === '/college/recruitment/requisitions'
-          ? { ...item, title: 'Campus Readiness (HRM-06)', href: '/college/recruitment/onboarding' }
-          : item
-      );
+      .filter(
+        (item) =>
+          !item.href.startsWith('/college/payroll-fixation') &&
+          item.href !== '/college/exit-management/cases' &&
+          item.href !== '/college/exit-management/closure'
+      )
+      .map((item) => {
+        if (item.href === '/college/recruitment/requisitions') {
+          return { ...item, title: 'Campus Readiness (HRM-06)', href: '/college/recruitment/onboarding' };
+        }
+        if (item.href === '/college/exit-management/clearances') {
+          return { ...item, title: 'Campus Offboarding Readiness (HRM-07)' };
+        }
+        return item;
+      });
+  }
+  if (code === 'IT_MANAGER' || code === 'R41') {
+    return items.filter(
+      (item) => item.href === '/college/exit-management/clearances' || item.href === '/my/exit'
+    );
   }
   if (code === 'HOD' || code === 'R08') {
     return items.filter((item) => !item.href.startsWith('/college/payroll-fixation'));

@@ -262,16 +262,42 @@ public class Hrm07ApprovalWorkflowService {
 
     public Map<String, Object> approveOrRejectCase(final Hrm07SecurityContext ctx, final UUID caseId,
                                                    final Map<String, Object> body, final Integer expectedRowVersion) {
+        return approveOrRejectCase(ctx, caseId, body, expectedRowVersion, null);
+    }
+
+    public Map<String, Object> approveOrRejectCase(final Hrm07SecurityContext ctx, final UUID caseId,
+                                                   final Map<String, Object> body, final Integer expectedRowVersion,
+                                                   final String idempotencyKey) {
         final String decision = JsonUtil.strOr(body, "decision", "APPROVED").toUpperCase(Locale.ROOT);
         if (!"APPROVED".equals(decision) && !"MODIFIED_LWD".equals(decision) && !"REJECTED".equals(decision)) {
             throw new ProblemJson.ApiException(400, "HRM07_VALIDATION_ERROR", "Bad Request",
                     "decision must be APPROVED, MODIFIED_LWD, or REJECTED.");
         }
 
-        return core.executeTenant(ctx, new Hrm07Database.SqlWork<Map<String, Object>>() {
+        final String[] approvedLwdHolder = new String[1];
+        final UUID[] empHolder = new UUID[1];
+        final boolean[] isReplay = new boolean[1];
+        Map<String, Object> result = core.executeTenant(ctx, new Hrm07Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
                 CaseHeader c = loadCaseHeader(conn, ctx.getTenantId(), caseId);
+                // US-016 Idempotency-Key replay guard
+                if (idempotencyKey != null && !idempotencyKey.trim().isEmpty()) {
+                    try (PreparedStatement chk = conn.prepareStatement(
+                            "SELECT 1 FROM hrm.exit_stage_history WHERE tenant_id = ? AND exit_case_id = ? AND reason_redacted LIKE ? LIMIT 1")) {
+                        chk.setObject(1, ctx.getTenantId());
+                        chk.setObject(2, caseId);
+                        chk.setString(3, "%[idem:" + idempotencyKey.trim() + "]%");
+                        try (ResultSet rs = chk.executeQuery()) {
+                            if (rs.next()) {
+                                isReplay[0] = true;
+                                Map<String, Object> replay = core.loadCaseById(conn, ctx, caseId);
+                                replay.put("idempotentReplay", Boolean.TRUE);
+                                return replay;
+                            }
+                        }
+                    }
+                }
                 if (expectedRowVersion != null && c.rowVersion != expectedRowVersion.intValue()) {
                     throw new ProblemJson.ApiException(409, "HRM07_VERSION_CONFLICT", "Conflict",
                             "Stale rowVersion; reload exit case and retry.");
@@ -483,12 +509,23 @@ public class Hrm07ApprovalWorkflowService {
                 }
 
                 core.writeStageHistory(conn, ctx, caseId, ExitStateMachine.APPROVED_ON_NOTICE, ExitStateMachine.CLEARANCE_IN_PROGRESS,
-                        "CLEARANCES_GENERATED", "Applicable No-Due clearances generated");
+                        "CLEARANCES_GENERATED", "Applicable No-Due clearances generated"
+                                + (idempotencyKey != null && !idempotencyKey.trim().isEmpty() ? " [idem:" + idempotencyKey.trim() + "]" : ""));
                 core.writeAudit(conn, ctx, "HRM07_CASE_APPROVED", "EXIT_CASE", caseId, "SUCCESS",
                         "{\"decision\":\"" + decision + "\",\"approvedLwd\":\"" + comp.effectiveLwd + "\"}");
+                approvedLwdHolder[0] = comp.effectiveLwd.toString();
+                empHolder[0] = c.employeeId;
                 return core.loadCaseById(conn, ctx, caseId);
             }
         });
+
+        if (!isReplay[0] && empHolder[0] != null && approvedLwdHolder[0] != null) {
+            core.getDownstreamClient().notifyHrm01StatusHandoff(ctx, empHolder[0], caseId, "NOTICE_PERIOD",
+                    null, approvedLwdHolder[0], "hrm07-approve-h1-" + caseId);
+            core.getDownstreamClient().notifyHrm05ProvisionalExit(ctx, empHolder[0], caseId, "SET_PROVISIONAL_HOLD",
+                    approvedLwdHolder[0], "Separation approved", "hrm07-approve-h5-" + caseId);
+        }
+        return result;
     }
 
     // =========================================================================
@@ -503,7 +540,9 @@ public class Hrm07ApprovalWorkflowService {
         }
         final String reason = requireNonBlank(JsonUtil.str(body, "reason"), "reason");
 
-        return core.executeTenant(ctx, new Hrm07Database.SqlWork<Map<String, Object>>() {
+        final UUID[] empHolder = new UUID[1];
+        final String[] lwdHolder = new String[1];
+        Map<String, Object> res = core.executeTenant(ctx, new Hrm07Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
                 CaseHeader c = loadCaseHeader(conn, ctx.getTenantId(), caseId);
@@ -578,9 +617,18 @@ public class Hrm07ApprovalWorkflowService {
 
                 core.writeAudit(conn, ctx, "HRM07_LWD_MODIFIED", "EXIT_CASE", caseId, "SUCCESS",
                         "{\"previousLwd\":\"" + c.approvedLwd + "\",\"newLwd\":\"" + comp.effectiveLwd + "\"}");
+                empHolder[0] = c.employeeId;
+                lwdHolder[0] = comp.effectiveLwd.toString();
                 return core.loadCaseById(conn, ctx, caseId);
             }
         });
+        if (empHolder[0] != null && lwdHolder[0] != null) {
+            core.getDownstreamClient().notifyHrm01StatusHandoff(ctx, empHolder[0], caseId, "NOTICE_PERIOD",
+                    null, lwdHolder[0], "hrm07-lwd-h1-" + caseId + "-" + lwdHolder[0]);
+            core.getDownstreamClient().notifyHrm05ProvisionalExit(ctx, empHolder[0], caseId, "UPDATE_PROVISIONAL_LWD",
+                    lwdHolder[0], reason, "hrm07-lwd-h5-" + caseId + "-" + lwdHolder[0]);
+        }
+        return res;
     }
 
     // =========================================================================
@@ -640,7 +688,9 @@ public class Hrm07ApprovalWorkflowService {
             throw new ProblemJson.ApiException(400, "HRM07_VALIDATION_ERROR", "Bad Request", "Mandatory reason is required to reject withdrawal.");
         }
 
-        return core.executeTenant(ctx, new Hrm07Database.SqlWork<Map<String, Object>>() {
+        final UUID[] empHolder = new UUID[1];
+        final String[] lwdHolder = new String[1];
+        Map<String, Object> res = core.executeTenant(ctx, new Hrm07Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
                 CaseHeader c = loadCaseHeader(conn, ctx.getTenantId(), caseId);
@@ -713,14 +763,24 @@ public class Hrm07ApprovalWorkflowService {
                     core.writeAudit(conn, ctx, "HRM07_WITHDRAWAL_REJECTED", "EXIT_CASE", caseId, "SUCCESS",
                             "{\"restoredState\":\"" + restoreState + "\"}");
                 }
+                if ("APPROVED".equals(decision)) {
+                    empHolder[0] = c.employeeId;
+                }
                 return core.loadCaseById(conn, ctx, caseId);
             }
         });
+        if (empHolder[0] != null) {
+            core.getDownstreamClient().notifyHrm01StatusHandoff(ctx, empHolder[0], caseId, "ACTIVE", null, null, "hrm07-wd-h1-" + caseId);
+            core.getDownstreamClient().notifyHrm05ProvisionalExit(ctx, empHolder[0], caseId, "CANCEL_HOLD", null, reason, "hrm07-wd-h5-" + caseId);
+        }
+        return res;
     }
 
     public Map<String, Object> reverseTerminationOrAbsconding(final Hrm07SecurityContext ctx, final UUID caseId, final Map<String, Object> body) {
         final String reason = requireNonBlank(JsonUtil.str(body, "reason"), "reason");
-        return core.executeTenant(ctx, new Hrm07Database.SqlWork<Map<String, Object>>() {
+        final UUID[] empHolder = new UUID[1];
+        final String[] lwdHolder = new String[1];
+        Map<String, Object> res = core.executeTenant(ctx, new Hrm07Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
                 CaseHeader c = loadCaseHeader(conn, ctx.getTenantId(), caseId);
@@ -791,9 +851,17 @@ public class Hrm07ApprovalWorkflowService {
                 core.writeStageHistory(conn, ctx, caseId, c.status, ExitStateMachine.REVERSED, "TERMINATION_REVERSED", reason);
                 core.writeAudit(conn, ctx, "HRM07_CASE_REVERSED", "EXIT_CASE", caseId, "SUCCESS",
                         "{\"separationType\":\"" + c.separationType + "\",\"restoreEventEmitted\":true}");
-                return core.loadCaseById(conn, ctx, caseId);
+                Map<String, Object> loaded = core.loadCaseById(conn, ctx, caseId);
+                loaded.put("_empIdForHandoff", c.employeeId.toString());
+                return loaded;
             }
         });
+        if (res != null && res.get("_empIdForHandoff") != null) {
+            UUID empId = UUID.fromString(String.valueOf(res.remove("_empIdForHandoff")));
+            core.getDownstreamClient().notifyHrm01StatusHandoff(ctx, empId, caseId, "ACTIVE", null, null, "hrm07-rev-h1-" + caseId);
+            core.getDownstreamClient().notifyHrm05ProvisionalExit(ctx, empId, caseId, "CANCEL_HOLD", null, reason, "hrm07-rev-h5-" + caseId);
+        }
+        return res;
     }
 
     // =========================================================================

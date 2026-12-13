@@ -18,6 +18,24 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+  parameters:
+    CaseIdParam:
+      name: caseId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    IdempotencyKeyHeader:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: Optional client-generated idempotency key for safe mutation replay.
+      schema: { type: string, maxLength: 128 }
+    IfMatchHeader:
+      name: If-Match
+      in: header
+      required: false
+      description: Optimistic concurrency row_version guard (e.g. "2" or W/"2").
+      schema: { type: string }
   schemas:
     ProblemDetails:
       type: object
@@ -40,6 +58,69 @@ components:
         joinDate: { type: string, format: date, nullable: true }
         approvedLwd: { type: string, format: date, nullable: true }
         closedAt: { type: string, format: date-time, nullable: true }
+    ExitCaseSummary:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        caseNumber: { type: string }
+        employeeId: { type: string, format: uuid }
+        separationType:
+          type: string
+          enum: [RESIGNATION, RETIREMENT, EARLY_RETIREMENT, CONTRACT_END, PROBATION_NON_CONFIRMATION, MUTUAL_SEPARATION, DEPUTATION_END, TERMINATION, ABSCONDING, DEATH_IN_SERVICE]
+        status:
+          type: string
+          enum: [DRAFT, SUBMITTED, HOD_REVIEWED, PENDING_PRINCIPAL_APPROVAL, APPROVED_ON_NOTICE, WITHDRAWAL_REQUESTED, CLEARANCE_IN_PROGRESS, READY_FOR_CLOSURE, CLOSURE_PARTIAL_FAILED, CLOSED_SEPARATED, WITHDRAWN, REJECTED, CANCELLED, REVERSED]
+        standardLwd: { type: string, format: date, nullable: true }
+        approvedLwd: { type: string, format: date, nullable: true }
+        rowVersion: { type: integer }
+    ApprovalDecisionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [APPROVE, REJECT] }
+        approvedLwd: { type: string, format: date }
+        shortfallTreatment: { type: string, enum: [WAIVER, BUYOUT] }
+        waivedDays: { type: integer, minimum: 0 }
+        buyoutDays: { type: integer, minimum: 0 }
+        remarks: { type: string }
+        externalApprovalRef: { type: string }
+        rowVersion: { type: integer }
+    ClearanceActionRequest:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [CLEARED, NOT_APPLICABLE, DUES_FLAGGED, PENDING] }
+        duesAmount: { type: number }
+        duesDescription: { type: string }
+        paymentReceiptRef: { type: string }
+        reason: { type: string }
+        remarks: { type: string }
+    ClosureRequest:
+      type: object
+      properties:
+        rehireEligible: { type: boolean }
+        rehireReason: { type: string }
+        revocationOverrideReason: { type: string }
+        unavailedElDays: { type: number }
+        lopDaysInFinalPeriod: { type: number }
+        noticePeriodAttendanceDays: { type: number }
+    PostClosureAddendumRequest:
+      type: object
+      required: [addendumType, description, amount, coSignRole]
+      properties:
+        addendumType: { type: string, enum: [LATE_DUES_DISCOVERY, RECOVERY_ADJUSTMENT, STATUTORY_CORRECTION] }
+        description: { type: string }
+        amount: { type: number }
+        coSignRole: { type: string, enum: [FINANCE_MANAGER, HR_MANAGER, PRINCIPAL] }
+        coSignerUserId: { type: string, format: uuid }
+        evidenceDocumentRef: { type: string }
+    IamAckRequest:
+      type: object
+      required: [ackStatus]
+      properties:
+        ackStatus: { type: string, enum: [ACKNOWLEDGED, FAILED] }
+        iamJobRef: { type: string }
+        details: { type: string }
 paths:
   /health:
     get:
@@ -106,6 +187,16 @@ paths:
       summary: Upsert exit template (hrm07.policy.manage; R17 only)
       responses:
         '200': { description: Upserted template }
+  /worklist/upcoming-separations:
+    get:
+      summary: Upcoming retirements and contract expiries from HRM-01 excluding active ExitCase (US-009)
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema: { type: integer, default: 90, minimum: 1, maximum: 365 }
+      responses:
+        '200': { description: Upcoming separation candidates }
   /notice/preview:
     post:
       summary: Preview IST notice period, standard LWD, and WAIVER vs BUYOUT split (US-012)
@@ -113,12 +204,14 @@ paths:
         '200': { description: Notice calculation result }
   /my/exit:
     get:
-      summary: List caller's own exit cases (hrm07.self.exit; US-010)
+      summary: List caller's own exit cases (hrm07.self.exit; US-010/034)
       responses:
         '200': { description: Caller's own exit cases }
   /my/resignation:
     post:
       summary: Draft or submit self-service voluntary resignation + personal email OTP (hrm07.self.exit; US-010)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
       responses:
         '201': { description: Resignation case created }
         '409':
@@ -130,68 +223,334 @@ paths:
     post:
       summary: Verify personal contact email OTP (hrm07.self.exit; US-010)
       parameters:
-        - name: caseId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CaseIdParam'
       responses:
         '200': { description: Email verified }
   /my/resignation/{caseId}/cancel:
     post:
       summary: Cancel own unapproved resignation (DRAFT/SUBMITTED -> CANCELLED; US-010/013)
       parameters:
-        - name: caseId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CaseIdParam'
       responses:
         '200': { description: Cancelled }
+  /my/resignation/{caseId}/withdraw:
+    post:
+      summary: Request post-approval withdrawal (NOTICE_PERIOD/CLEARANCE_IN_PROGRESS -> WITHDRAWAL_REQUESTED; US-014)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+      responses:
+        '200': { description: Withdrawal requested }
+  /my/exit-interview/{caseId}:
+    post:
+      summary: Submit or decline confidential E3 exit interview (US-024/025)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+      responses:
+        '200': { description: Interview recorded }
   /cases:
     get:
-      summary: List separation cases within role/scope/delegation (hrm07.case.read; US-011/013)
+      summary: List separation cases within role/scope/delegation (hrm07.case.read; US-011/013/035)
       responses:
         '200': { description: Separation cases }
     post:
       summary: Initiate HR or R18 on-behalf separation across all 10 separation types (hrm07.case.intake; US-011)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
       responses:
         '201': { description: Separation case created }
   /cases/{caseId}:
     get:
-      summary: Get separation case details (hrm07.case.read; US-011/013)
+      summary: Get separation case details with role-tier E1/E2 masking (hrm07.case.read; US-011/032)
       parameters:
-        - name: caseId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CaseIdParam'
       responses:
         '200': { description: Case details }
   /cases/{caseId}/submit:
     post:
       summary: Submit DRAFT case (US-013)
       parameters:
-        - name: caseId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CaseIdParam'
       responses:
         '200': { description: Case submitted }
   /cases/{caseId}/cancel:
     post:
       summary: Cancel pre-approval case (DRAFT/SUBMITTED -> CANCELLED; US-013)
       parameters:
-        - name: caseId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CaseIdParam'
       responses:
         '200': { description: Case cancelled }
   /cases/{caseId}/history:
     get:
       summary: Read append-only case stage history (US-013)
       parameters:
-        - name: caseId
+        - $ref: '#/components/parameters/CaseIdParam'
+      responses:
+        '200': { description: Append-only stage history }
+  /cases/{caseId}/hod-review:
+    post:
+      summary: Department HOD review & KT notes (US-015)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+      responses:
+        '200': { description: HOD review recorded }
+  /cases/{caseId}/escalate-hod:
+    post:
+      summary: Escalate absent/vacant HOD review after SLA to Principal/HR (US-015)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+      responses:
+        '200': { description: Escalated to PENDING_PRINCIPAL_APPROVAL }
+  /cases/{caseId}/approve:
+    post:
+      summary: Approve or reject separation (R05/valid delegate/R17; TERMINATION & ABSCONDING R05/delegate ONLY; US-016/018)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+        - $ref: '#/components/parameters/IfMatchHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApprovalDecisionRequest' }
+      responses:
+        '200': { description: Decision applied }
+        '403': { description: SoD or role/delegation violation }
+        '409': { description: Optimistic lock rowVersion mismatch }
+  /cases/{caseId}/lwd:
+    patch:
+      summary: Modify approved LWD with WAIVER/BUYOUT recalculation (US-017)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+        - $ref: '#/components/parameters/IfMatchHeader'
+      responses:
+        '200': { description: Approved LWD updated }
+  /cases/{caseId}/withdrawal-decision:
+    post:
+      summary: Approve or reject withdrawal request (US-014)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+      responses:
+        '200': { description: Withdrawal decision applied }
+  /cases/{caseId}/reverse:
+    post:
+      summary: Pre-closure reversal of TERMINATION/ABSCONDING (R05 or valid delegate ONLY; emits EmployeeAccessRestoreRequested; US-014/047)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+      responses:
+        '200': { description: Case reversed }
+        '403': { description: R17 or unauthorized caller denied }
+  /cases/{caseId}/handovers:
+    post:
+      summary: Submit KT handover & academic course-ref artifact (US-023)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+      responses:
+        '201': { description: Handover recorded }
+  /handovers/{handoverId}/attest:
+    patch:
+      summary: Attest KT handover (HOD/replacement/HR; US-023)
+      parameters:
+        - name: handoverId
           in: path
           required: true
           schema: { type: string, format: uuid }
       responses:
-        '200': { description: Append-only stage history }
+        '200': { description: Handover attested }
+  /cases/{caseId}/exit-interview/schedule:
+    post:
+      summary: Schedule or track exit interview status without E3 content (R18/R17; US-024)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+      responses:
+        '200': { description: Interview scheduled }
+  /cases/{caseId}/exit-interview:
+    get:
+      summary: Read confidential E3 exit interview (unconflicted R17/R05 or R31 strictly when escalated; writes E3_READ audit; US-025)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+      responses:
+        '200': { description: Confidential E3 interview }
+        '403': { description: Conflicted or non-escalated R31/R18 denied }
+  /cases/{caseId}/closer-eligibility:
+    get:
+      summary: Inspect unified closer SoD eligibility and emit CLOSER_UNAVAILABLE if exhausted (US-027)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+      responses:
+        '200': { description: Eligibility report }
+  /cases/{caseId}/close:
+    post:
+      summary: Execute atomic exit closure with closer SoD, LWD guard, IAM revocation guard, and raw FnF snapshot (US-027/028)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClosureRequest' }
+      responses:
+        '200': { description: Closed or CLOSURE_PARTIAL_FAILED }
+        '403': { description: Closer SoD violation }
+        '422': { description: Premature LWD or unacked IAM revocation without override }
+  /cases/{caseId}/retry-closure:
+    post:
+      summary: Idempotent retry from CLOSURE_PARTIAL_FAILED -> CLOSED_SEPARATED (US-028)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      responses:
+        '200': { description: Closure retry result }
+  /cases/{caseId}/post-closure-addenda:
+    get:
+      summary: List append-only post-closure addenda for a closed case (US-028)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+      responses:
+        '200': { description: Addenda list }
+    post:
+      summary: Record dual-signed (R17+R15) append-only post-closure addendum & notify HRM-05 (US-028)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PostClosureAddendumRequest' }
+      responses:
+        '201': { description: Addendum recorded }
+  /cases/{caseId}/letters/reissue:
+    post:
+      summary: Re-issue 30-day / max-5-download post-exit letter token (R17/R18; audited; US-029)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+      responses:
+        '200': { description: Re-issued download token metadata }
+  /cases/{caseId}/letters/download:
+    post:
+      summary: Redeem 30-day / max-5-download post-exit letter token via STM-06 (US-029)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+      responses:
+        '200': { description: Download granted with remaining count }
+        '410': { description: Token expired or download limit (5) reached }
+  /delegations:
+    get:
+      summary: List R05 approval/closer delegations (US-018)
+      responses:
+        '200': { description: Delegations list }
+    post:
+      summary: Create R05-only TIME_BOUND or ONE_CASE delegation to R06/R31/R07 (US-018)
+      responses:
+        '201': { description: Delegation created }
+  /delegations/{delegationId}/revoke:
+    post:
+      summary: Revoke an active delegation (R05 only; US-018)
+      parameters:
+        - name: delegationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Delegation revoked }
+  /clearances:
+    get:
+      summary: List scoped No-Due clearances (US-020/036)
+      parameters:
+        - name: caseId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Scoped clearances }
+  /clearances/{itemId}:
+    patch:
+      summary: Sign off, flag dues, or pre-closure reopen a clearance item (US-020)
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClearanceActionRequest' }
+      responses:
+        '200': { description: Clearance updated }
+  /clearances/{itemId}/fallback-attest:
+    post:
+      summary: No-available-signatory fallback attestation (R17/R05; fallbackAttestor != closer; US-021)
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Fallback attestation recorded }
+  /clearances/{itemId}/approve-recovery:
+    post:
+      summary: Dual DUES_FLAGGED recovery approval (R17 + R15 with R05 deadlock substitute; US-022)
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Recovery approval recorded }
+  /campus-offboarding:
+    get:
+      summary: College Admin (R04) strictly E1 campus offboarding readiness view (US-031)
+      responses:
+        '200': { description: E1 campus readiness summary }
+  /integrations/iam/revocations/{caseId}/ack:
+    post:
+      summary: R27/CADM-02 acknowledgement of EmployeeAccessRevocationRequested (US-026)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IamAckRequest' }
+      responses:
+        '200': { description: Revocation ack recorded }
+  /integrations/iam/restores/{caseId}/ack:
+    post:
+      summary: R27/CADM-02 acknowledgement of EmployeeAccessRestoreRequested (US-047)
+      parameters:
+        - $ref: '#/components/parameters/CaseIdParam'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IamAckRequest' }
+      responses:
+        '200': { description: Restore ack recorded }
+  /integrations/outbox/pending:
+    get:
+      summary: R27 outbox polling endpoint for HRM-07 events (US-030)
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, default: 50, maximum: 200 }
+      responses:
+        '200': { description: Pending outbox events }
+  /integrations/outbox/{eventId}/ack:
+    post:
+      summary: R27 outbox event acknowledgement (US-030)
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Event acknowledged }
+  /integrations/analytics/attrition-summary:
+    get:
+      summary: k-Anonymized (k >= 3) attrition analytics feed for HRM-08 (US-033)
+      responses:
+        '200': { description: Aggregated attrition metrics with groups < 3 suppressed }

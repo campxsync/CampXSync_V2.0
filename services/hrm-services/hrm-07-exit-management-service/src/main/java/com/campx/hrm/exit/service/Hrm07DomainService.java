@@ -34,13 +34,25 @@ import java.util.UUID;
 public class Hrm07DomainService {
 
     private final Hrm07Database db;
+    private volatile com.campx.hrm.exit.integration.Hrm07DownstreamClient downstreamClient;
 
     public Hrm07DomainService(Hrm07Database db) {
         this.db = db;
+        this.downstreamClient = new com.campx.hrm.exit.integration.Hrm07DownstreamClient();
     }
 
     public Hrm07Database getDb() {
         return db;
+    }
+
+    public com.campx.hrm.exit.integration.Hrm07DownstreamClient getDownstreamClient() {
+        return downstreamClient;
+    }
+
+    public void setDownstreamClient(com.campx.hrm.exit.integration.Hrm07DownstreamClient downstreamClient) {
+        this.downstreamClient = downstreamClient != null
+                ? downstreamClient
+                : new com.campx.hrm.exit.integration.Hrm07DownstreamClient();
     }
 
     // =========================================================================

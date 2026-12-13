@@ -1,0 +1,56 @@
+{
+  "viewport": "1440x900",
+  "headed": true,
+  "executedAt": "2026-12-13T13:36:30.381Z",
+  "totalChecks": 7,
+  "passedCount": 7,
+  "allPassed": true,
+  "checks": [
+    {
+      "check": "hr_manager_hrm07-my-exit-page",
+      "path": "/my/exit",
+      "url": "http://127.0.0.1:3018/my/exit",
+      "passed": true,
+      "screenshot": "01_my_exit.png"
+    },
+    {
+      "check": "hr_manager_hrm07-cases-console-page",
+      "path": "/college/exit-management/cases",
+      "url": "http://127.0.0.1:3018/college/exit-management/cases",
+      "passed": true,
+      "screenshot": "02_cases_console.png"
+    },
+    {
+      "check": "hr_manager_hrm07-clearances-desk-page",
+      "path": "/college/exit-management/clearances",
+      "url": "http://127.0.0.1:3018/college/exit-management/clearances",
+      "passed": true,
+      "screenshot": "03_clearances_desk.png"
+    },
+    {
+      "check": "hr_manager_hrm07-closure-console-page",
+      "path": "/college/exit-management/closure",
+      "url": "http://127.0.0.1:3018/college/exit-management/closure",
+      "passed": true,
+      "screenshot": "04_closure_console.png"
+    },
+    {
+      "check": "it_manager_r41_clearances_desk",
+      "path": "/college/exit-management/clearances",
+      "url": "http://127.0.0.1:3018/college/exit-management/clearances",
+      "passed": true
+    },
+    {
+      "check": "r04_blocked_from_cases",
+      "path": "/college/exit-management/cases",
+      "url": "http://localhost:3018/access-denied?reason=forbidden",
+      "passed": true
+    },
+    {
+      "check": "r04_e1_campus_offboarding_readiness",
+      "path": "/college/exit-management/clearances",
+      "url": "http://127.0.0.1:3018/college/exit-management/clearances",
+      "passed": true
+    }
+  ]
+}

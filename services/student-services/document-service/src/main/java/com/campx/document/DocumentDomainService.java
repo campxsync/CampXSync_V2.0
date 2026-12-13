@@ -3137,6 +3137,46 @@ public class DocumentDomainService {
         return issueSignedDownloadUrl(actor, documentId);
     }
 
+    /**
+     * HRM-07 thin additive upload hook for exit letters, due-process notices, and clearance receipts.
+     */
+    public Cadm07EvidenceResult uploadHrm07Document(Actor actor, String documentCategory, String fileName,
+                                                    String mimeType, Long sizeBytes, String contentBase64) {
+        requireCaller(actor);
+        String roleUpper = actor.getRole() != null ? actor.getRole().toUpperCase() : "";
+        if ("COLLEGE_ADMIN".equals(roleUpper) || "R04".equals(roleUpper)
+                || "AUDITOR".equals(roleUpper) || "R28".equals(roleUpper)) {
+            throw new DocumentException(403, "FORBIDDEN", "Caller role is not permitted to upload HRM-07 documents");
+        }
+        String cat = documentCategory == null || documentCategory.trim().isEmpty() ? "EXIT_LETTER" : documentCategory.trim().toUpperCase();
+        DocumentType dt = ensureCadm07DocumentType(actor);
+        UploadStudentDocumentRequest req = new UploadStudentDocumentRequest();
+        req.documentTypeId = dt.id;
+        req.studentId = actor.getUserId();
+        req.collegeId = actor.getCollegeId();
+        req.title = "HRM-07 " + cat;
+        req.mimeType = mimeType;
+        req.sizeBytes = sizeBytes;
+        req.fileName = fileName;
+        req.contentBase64 = contentBase64;
+        StudentDocument doc = uploadStudentDocument(actor, req);
+        String scanStatus = latestScanStatus(actor, doc.id);
+        Cadm07EvidenceResult result = new Cadm07EvidenceResult(doc.id, doc.mimeType, doc.sizeBytes, scanStatus);
+        result.module = "HRM-07";
+        result.classification = "E2";
+        return result;
+    }
+
+    public SignedDownloadUrl issueHrm07DownloadToken(Actor actor, UUID documentId) {
+        requireCaller(actor);
+        String roleUpper = actor.getRole() != null ? actor.getRole().toUpperCase() : "";
+        if ("COLLEGE_ADMIN".equals(roleUpper) || "R04".equals(roleUpper)) {
+            throw new DocumentException(403, "FORBIDDEN", "R04 College Admin is restricted to E1 readiness (no HRM-07 exit letter downloads)");
+        }
+        requireDocumentReadable(actor, documentId);
+        return issueSignedDownloadUrl(actor, documentId);
+    }
+
     public Cadm07ZipExportResult exportCadm07Zip(Actor actor, List<UUID> documentIds, UUID trustedDepartmentId) {
         requireCaller(actor);
         if (!(actor.isCollegeAdmin() || actor.isRegistrar()

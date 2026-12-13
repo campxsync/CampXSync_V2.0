@@ -624,6 +624,145 @@ public class Hrm05DomainService {
         });
     }
 
+    /**
+     * HRM-07 Exit Management thin additive intake: provisional exit / salary-hold / hold-cancellation.
+     * Persists idempotently into hrm.upstream_input_snapshots (source_service = 'HRM-07') and updates active fixation hold flag.
+     */
+    public Map<String, Object> intakeHrm07ProvisionalExit(final Hrm05SecurityContext ctx, final Map<String, Object> body, final String idempotencyKey) {
+        requireHrm07IntegrationCaller(ctx);
+        final UUID employeeId = UUID.fromString(reqStr(body, "employeeId"));
+        final String caseId = JsonUtil.strOr(body, "caseId", "");
+        final String action = JsonUtil.strOr(body, "action", "SET_PROVISIONAL_HOLD").toUpperCase();
+        final boolean hold = !"CANCEL_HOLD".equals(action);
+        final String approvedLwd = JsonUtil.str(body, "approvedLwd");
+        final String payPeriod = approvedLwd != null && approvedLwd.length() >= 7
+                ? approvedLwd.substring(0, 7)
+                : LocalDate.now().toString().substring(0, 7);
+        final String reason = JsonUtil.strOr(body, "reason", "HRM-07 exit provisional hold: " + caseId);
+
+        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> apply(Connection conn) throws SQLException {
+                Map<String, Object> payload = new LinkedHashMap<String, Object>(body);
+                payload.put("intakeType", "PROVISIONAL_EXIT");
+                payload.put("salaryHoldFlag", Boolean.valueOf(hold));
+                payload.put("idempotencyKey", idempotencyKey);
+                try (PreparedStatement ins = conn.prepareStatement(
+                        "INSERT INTO hrm.upstream_input_snapshots (tenant_id, employee_id, pay_period, source_service, hrm01_status, payload_json, is_period_finalized, created_by) " +
+                        "VALUES (?, ?, ?, 'HRM-07', ?, ?::jsonb, true, ?)")) {
+                    ins.setObject(1, ctx.getTenantId());
+                    ins.setObject(2, employeeId);
+                    ins.setString(3, payPeriod);
+                    ins.setString(4, hold ? "NOTICE_PERIOD" : "ACTIVE");
+                    ins.setString(5, JsonUtil.toJson(payload));
+                    ins.setObject(6, ctx.getUserId());
+                    ins.executeUpdate();
+                }
+                int updatedFixations = 0;
+                try (PreparedStatement upd = conn.prepareStatement(
+                        "UPDATE hrm.salary_fixations SET salary_hold_flag = ?, salary_hold_reason = ?, updated_at = now(), updated_by = ?, row_version = row_version + 1 " +
+                        "WHERE tenant_id = ? AND employee_id = ? AND status = 'APPROVED'")) {
+                    upd.setBoolean(1, hold);
+                    upd.setString(2, hold ? reason : null);
+                    upd.setObject(3, ctx.getUserId());
+                    upd.setObject(4, ctx.getTenantId());
+                    upd.setObject(5, employeeId);
+                    updatedFixations = upd.executeUpdate();
+                }
+                writeAudit(conn, ctx, "HRM05_HRM07_PROVISIONAL_EXIT", "upstream_input_snapshots", caseId.isEmpty() ? employeeId.toString() : caseId,
+                        mapOf("employeeId", employeeId.toString(), "action", action, "salaryHoldFlag", Boolean.valueOf(hold)));
+                return mapOf("status", "ACCEPTED", "employeeId", employeeId.toString(), "caseId", caseId,
+                        "salaryHoldFlag", Boolean.valueOf(hold), "updatedFixations", Integer.valueOf(updatedFixations));
+            }
+        });
+    }
+
+    /**
+     * HRM-07 Exit Management thin additive intake: final raw FnF inputs on exit closure (zero gratuity math in HRM-07).
+     */
+    public Map<String, Object> intakeHrm07FinalFnf(final Hrm05SecurityContext ctx, final Map<String, Object> body, final String idempotencyKey) {
+        requireHrm07IntegrationCaller(ctx);
+        final UUID employeeId = UUID.fromString(reqStr(body, "employeeId"));
+        final String caseId = reqStr(body, "caseId");
+        final String approvedLwd = JsonUtil.str(body, "approvedLwd");
+        final String payPeriod = approvedLwd != null && approvedLwd.length() >= 7
+                ? approvedLwd.substring(0, 7)
+                : LocalDate.now().toString().substring(0, 7);
+
+        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> apply(Connection conn) throws SQLException {
+                Map<String, Object> payload = new LinkedHashMap<String, Object>(body);
+                payload.put("intakeType", "FINAL_FNF_INPUTS");
+                payload.put("idempotencyKey", idempotencyKey);
+                try (PreparedStatement ins = conn.prepareStatement(
+                        "INSERT INTO hrm.upstream_input_snapshots (tenant_id, employee_id, pay_period, source_service, hrm01_status, payload_json, is_period_finalized, created_by) " +
+                        "VALUES (?, ?, ?, 'HRM-07', 'EXITED', ?::jsonb, true, ?)")) {
+                    ins.setObject(1, ctx.getTenantId());
+                    ins.setObject(2, employeeId);
+                    ins.setString(3, payPeriod);
+                    ins.setString(4, JsonUtil.toJson(payload));
+                    ins.setObject(5, ctx.getUserId());
+                    ins.executeUpdate();
+                }
+                writeAudit(conn, ctx, "HRM05_HRM07_FINAL_FNF_INTAKE", "upstream_input_snapshots", caseId,
+                        mapOf("employeeId", employeeId.toString(), "caseId", caseId, "payPeriod", payPeriod));
+                return mapOf("status", "ACCEPTED", "intakeType", "FINAL_FNF_INPUTS", "caseId", caseId,
+                        "employeeId", employeeId.toString(), "payPeriod", payPeriod);
+            }
+        });
+    }
+
+    /**
+     * HRM-07 Exit Management thin additive intake: post-closure supplementary late-dues addendum.
+     */
+    public Map<String, Object> intakeHrm07PostClosureAddendum(final Hrm05SecurityContext ctx, final Map<String, Object> body, final String idempotencyKey) {
+        requireHrm07IntegrationCaller(ctx);
+        final UUID employeeId = UUID.fromString(reqStr(body, "employeeId"));
+        final String caseId = reqStr(body, "caseId");
+        final String addendumId = JsonUtil.strOr(body, "addendumId", UUID.randomUUID().toString());
+        final String payPeriod = LocalDate.now().toString().substring(0, 7);
+
+        return execTx(ctx, new Hrm05Database.SqlWork<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> apply(Connection conn) throws SQLException {
+                Map<String, Object> payload = new LinkedHashMap<String, Object>(body);
+                payload.put("intakeType", "POST_CLOSURE_ADDENDUM");
+                payload.put("addendumId", addendumId);
+                payload.put("idempotencyKey", idempotencyKey);
+                try (PreparedStatement ins = conn.prepareStatement(
+                        "INSERT INTO hrm.upstream_input_snapshots (tenant_id, employee_id, pay_period, source_service, hrm01_status, payload_json, is_period_finalized, created_by) " +
+                        "VALUES (?, ?, ?, 'HRM-07', 'EXITED', ?::jsonb, true, ?)")) {
+                    ins.setObject(1, ctx.getTenantId());
+                    ins.setObject(2, employeeId);
+                    ins.setString(3, payPeriod);
+                    ins.setString(4, JsonUtil.toJson(payload));
+                    ins.setObject(5, ctx.getUserId());
+                    ins.executeUpdate();
+                }
+                writeAudit(conn, ctx, "HRM05_HRM07_POST_CLOSURE_ADDENDUM", "upstream_input_snapshots", addendumId,
+                        mapOf("employeeId", employeeId.toString(), "caseId", caseId, "addendumId", addendumId));
+                return mapOf("status", "ACCEPTED", "intakeType", "POST_CLOSURE_ADDENDUM", "addendumId", addendumId, "caseId", caseId);
+            }
+        });
+    }
+
+    private void requireHrm07IntegrationCaller(Hrm05SecurityContext ctx) {
+        String r = ctx.getRoleCode() == null ? "" : ctx.getRoleCode().toUpperCase();
+        boolean ok = "HR_MANAGER".equals(r) || "R17".equals(r)
+                || "HR_OFFICER".equals(r) || "R18".equals(r)
+                || "PRINCIPAL".equals(r) || "R05".equals(r)
+                || "VICE_PRINCIPAL".equals(r) || "R06".equals(r)
+                || "DEAN".equals(r) || "R07".equals(r)
+                || "REGISTRAR".equals(r) || "R31".equals(r)
+                || "FINANCE_MANAGER".equals(r) || "R15".equals(r)
+                || "SERVICE_CLIENT".equals(r) || "R27".equals(r);
+        if (!ok) {
+            throw new ProblemJson.ApiException(403, "HRM05_FORBIDDEN", "Forbidden",
+                    "Caller role is not authorized for HRM-07 payroll intake.");
+        }
+    }
+
     public Map<String, Object> editFixation(Hrm05SecurityContext ctx, final UUID fixationId, final Integer expectedVersion, Map<String, Object> body) {
         requireHrWriter(ctx);
         final List<PayCalculationEngine.ComponentInput> inputs = parseComponentInputs(body);

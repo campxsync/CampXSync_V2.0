@@ -6,6 +6,7 @@ import com.campx.hrm.exit.security.Hrm07SecurityMasker;
 import com.campx.hrm.exit.service.Hrm07ApprovalWorkflowService;
 import com.campx.hrm.exit.service.Hrm07ClearanceInterviewClosureService;
 import com.campx.hrm.exit.service.Hrm07DomainService;
+import com.campx.hrm.exit.service.Hrm07IntegrationService;
 import com.campx.hrm.exit.util.JsonUtil;
 import com.campx.hrm.exit.util.ProblemJson;
 import com.campx.logger.CampXLogger;
@@ -33,12 +34,14 @@ public class Hrm07Controller {
     private final Hrm07DomainService service;
     private final Hrm07ApprovalWorkflowService approvalService;
     private final Hrm07ClearanceInterviewClosureService workflowService;
+    private final Hrm07IntegrationService integrationService;
     private final Hrm07Database db;
 
     public Hrm07Controller(Hrm07DomainService service, Hrm07Database db) {
         this.service = service;
         this.approvalService = new Hrm07ApprovalWorkflowService(service);
         this.workflowService = new Hrm07ClearanceInterviewClosureService(service);
+        this.integrationService = new Hrm07IntegrationService(service);
         this.db = db;
     }
 
@@ -219,6 +222,49 @@ public class Hrm07Controller {
                 return;
             }
 
+            // US-009: Upcoming-Separation Worklist
+            if ("GET".equalsIgnoreCase(method) && "/worklist/upcoming-separations".equals(rel)) {
+                int days = 90;
+                if (query.get("days") != null && !query.get("days").isEmpty()) {
+                    try { days = Integer.parseInt(query.get("days")); } catch (NumberFormatException ignored) {}
+                }
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.getUpcomingSeparationsWorklist(ctx, days)), "application/json; charset=utf-8");
+                return;
+            }
+
+            // US-026 & US-047: R27/CADM-02 IAM Revocation & Restore Ack
+            if ("POST".equalsIgnoreCase(method) && rel.startsWith("/integrations/iam/revocations/") && rel.endsWith("/ack")) {
+                UUID caseId = parsePathUuid(rel.substring("/integrations/iam/revocations/".length(), rel.length() - "/ack".length()));
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.ackIamRevocation(ctx, caseId, jsonBody, idempotencyKey)), "application/json; charset=utf-8");
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && rel.startsWith("/integrations/iam/restores/") && rel.endsWith("/ack")) {
+                UUID caseId = parsePathUuid(rel.substring("/integrations/iam/restores/".length(), rel.length() - "/ack".length()));
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.ackIamRestore(ctx, caseId, jsonBody, idempotencyKey)), "application/json; charset=utf-8");
+                return;
+            }
+
+            // US-030: R27 Outbox Polling & Ack Relay
+            if ("GET".equalsIgnoreCase(method) && "/integrations/outbox/pending".equals(rel)) {
+                int limit = 50;
+                if (query.get("limit") != null && !query.get("limit").isEmpty()) {
+                    try { limit = Integer.parseInt(query.get("limit")); } catch (NumberFormatException ignored) {}
+                }
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.pollPendingOutbox(ctx, limit)), "application/json; charset=utf-8");
+                return;
+            }
+            if ("POST".equalsIgnoreCase(method) && rel.startsWith("/integrations/outbox/") && rel.endsWith("/ack")) {
+                UUID eventId = parsePathUuid(rel.substring("/integrations/outbox/".length(), rel.length() - "/ack".length()));
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.ackOutboxEvent(ctx, eventId)), "application/json; charset=utf-8");
+                return;
+            }
+
+            // US-033: HRM-08 k-Anonymized Attrition Analytics Feed
+            if ("GET".equalsIgnoreCase(method) && "/integrations/analytics/attrition-summary".equals(rel)) {
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.getAttritionAnalyticsSummary(ctx)), "application/json; charset=utf-8");
+                return;
+            }
+
             // US-011 / US-013: Separation Cases
             if ("/cases".equals(rel)) {
                 if ("GET".equalsIgnoreCase(method)) {
@@ -264,7 +310,7 @@ public class Hrm07Controller {
                 if (tail.endsWith("/approve") && "POST".equalsIgnoreCase(method)) {
                     UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/approve".length()));
                     Integer ifMatch = parseIfMatchVersion(exchange.getRequestHeaders().getFirst("If-Match"), jsonBody);
-                    sendJson(exchange, 200, JsonUtil.toJson(approvalService.approveOrRejectCase(ctx, caseId, jsonBody, ifMatch)), "application/json; charset=utf-8");
+                    sendJson(exchange, 200, JsonUtil.toJson(approvalService.approveOrRejectCase(ctx, caseId, jsonBody, ifMatch, idempotencyKey)), "application/json; charset=utf-8");
                     return;
                 }
                 if (tail.endsWith("/lwd") && ("PATCH".equalsIgnoreCase(method) || "PUT".equalsIgnoreCase(method))) {
@@ -306,6 +352,32 @@ public class Hrm07Controller {
                 if (tail.endsWith("/close") && "POST".equalsIgnoreCase(method)) {
                     UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/close".length()));
                     sendJson(exchange, 200, JsonUtil.toJson(workflowService.closeExitCase(ctx, caseId, jsonBody, idempotencyKey)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/retry-closure") && "POST".equalsIgnoreCase(method)) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/retry-closure".length()));
+                    sendJson(exchange, 200, JsonUtil.toJson(integrationService.retryClosure(ctx, caseId, idempotencyKey)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/post-closure-addenda")) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/post-closure-addenda".length()));
+                    if ("GET".equalsIgnoreCase(method)) {
+                        sendJson(exchange, 200, JsonUtil.toJson(integrationService.listPostClosureAddenda(ctx, caseId)), "application/json; charset=utf-8");
+                        return;
+                    }
+                    if ("POST".equalsIgnoreCase(method)) {
+                        sendJson(exchange, 201, JsonUtil.toJson(integrationService.createPostClosureAddendum(ctx, caseId, jsonBody, idempotencyKey)), "application/json; charset=utf-8");
+                        return;
+                    }
+                }
+                if (tail.endsWith("/letters/reissue") && "POST".equalsIgnoreCase(method)) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/letters/reissue".length()));
+                    sendJson(exchange, 200, JsonUtil.toJson(integrationService.reissueLetterToken(ctx, caseId)), "application/json; charset=utf-8");
+                    return;
+                }
+                if (tail.endsWith("/letters/download") && "POST".equalsIgnoreCase(method)) {
+                    UUID caseId = parsePathUuid(tail.substring(0, tail.length() - "/letters/download".length()));
+                    sendJson(exchange, 200, JsonUtil.toJson(integrationService.redeemLetterDownload(ctx, caseId, jsonBody)), "application/json; charset=utf-8");
                     return;
                 }
             }

@@ -558,7 +558,7 @@ public class Hrm07ClearanceInterviewClosureService {
 
     public Map<String, Object> closeExitCase(final Hrm07SecurityContext ctx, final UUID caseId,
                                              final Map<String, Object> body, final String idempotencyKey) {
-        return core.executeTenant(ctx, new Hrm07Database.SqlWork<Map<String, Object>>() {
+        Map<String, Object> res = core.executeTenant(ctx, new Hrm07Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
                 UUID delId = ctx.isDelegateEligibleRole()
@@ -567,6 +567,37 @@ public class Hrm07ClearanceInterviewClosureService {
                 if (!ctx.isHrManager() && !ctx.isPrincipal() && delId == null) {
                     throw new ProblemJson.ApiException(403, "HRM07_DELEGATION_REQUIRED", "Forbidden",
                             "Only eligible closers {R17, R05, valid R05 delegate} holding hrm07.closure.execute may close an exit case.");
+                }
+                // US-027 Idempotency-Key replay guard on /close (uses exit_cases.closure_idempotency_key)
+                if (idempotencyKey != null && !idempotencyKey.trim().isEmpty()) {
+                    try (PreparedStatement chk = conn.prepareStatement(
+                            "SELECT s.id, s.hrm01_final_status, s.letter_type, s.verification_code, c.status, c.employee_id, c.separation_type, c.approved_lwd, c.letter_token_expires_at " +
+                            "FROM hrm.exit_cases c JOIN hrm.exit_closure_snapshots s ON c.id = s.exit_case_id AND c.tenant_id = s.tenant_id " +
+                            "WHERE c.tenant_id = ? AND c.id = ? AND c.closure_idempotency_key = ? ORDER BY s.attempt_no DESC LIMIT 1")) {
+                        chk.setObject(1, ctx.getTenantId());
+                        chk.setObject(2, caseId);
+                        chk.setString(3, idempotencyKey.trim());
+                        try (ResultSet rs = chk.executeQuery()) {
+                            if (rs.next()) {
+                                Map<String, Object> replay = new LinkedHashMap<String, Object>();
+                                replay.put("snapshotId", rs.getObject("id").toString());
+                                replay.put("caseId", caseId.toString());
+                                replay.put("employeeId", rs.getObject("employee_id").toString());
+                                replay.put("status", rs.getString("status"));
+                                replay.put("hrm01FinalStatus", rs.getString("hrm01_final_status"));
+                                replay.put("separationType", rs.getString("separation_type"));
+                                Date lwd = rs.getDate("approved_lwd");
+                                replay.put("approvedLwd", lwd == null ? null : lwd.toString());
+                                replay.put("letterType", rs.getString("letter_type"));
+                                replay.put("verificationCode", rs.getString("verification_code"));
+                                Timestamp exp = rs.getTimestamp("letter_token_expires_at");
+                                replay.put("letterTokenExpiresAt", exp == null ? null : exp.toInstant().toString());
+                                replay.put("letterMaxDownloads", Integer.valueOf(5));
+                                replay.put("idempotentReplay", Boolean.TRUE);
+                                return replay;
+                            }
+                        }
+                    }
                 }
                 Hrm07ApprovalWorkflowService.CaseHeader c = Hrm07ApprovalWorkflowService.loadCaseHeader(conn, ctx.getTenantId(), caseId);
 
@@ -716,8 +747,11 @@ public class Hrm07ClearanceInterviewClosureService {
                 Map<String, Object> out = new LinkedHashMap<String, Object>();
                 out.put("snapshotId", snapshotId.toString());
                 out.put("caseId", caseId.toString());
+                out.put("employeeId", c.employeeId.toString());
                 out.put("status", ExitStateMachine.CLOSED_SEPARATED);
                 out.put("hrm01FinalStatus", hrm01FinalStatus);
+                out.put("separationType", c.separationType);
+                out.put("approvedLwd", (c.approvedLwd != null ? c.approvedLwd : todayIst).toString());
                 out.put("letterType", letterType);
                 out.put("verificationCode", verificationCode);
                 out.put("letterTokenExpiresAt", tokenExp.toString());
@@ -725,6 +759,72 @@ public class Hrm07ClearanceInterviewClosureService {
                 return out;
             }
         });
+
+        // Post-commit synchronous HRM-01 + HRM-05 final handoff (US-028)
+        if (!Boolean.TRUE.equals(res.get("idempotentReplay"))) {
+            boolean simulateFail = Boolean.TRUE.equals(JsonUtil.bool(body, "simulateHandoffFailure"));
+            boolean strictHandoff = Boolean.TRUE.equals(JsonUtil.bool(body, "strictDownstreamHandoff"));
+            UUID empId = UUID.fromString(String.valueOf(res.get("employeeId")));
+            String h1Status = String.valueOf(res.get("hrm01FinalStatus"));
+            String sepType = String.valueOf(res.get("separationType"));
+            String exitReason = ("TERMINATION".equals(sepType) || "ABSCONDING".equals(sepType))
+                    ? "TERMINATED" : sepType;
+
+            boolean h1Ok = true;
+            boolean h5Ok = true;
+            if (simulateFail) {
+                h1Ok = false;
+            } else {
+                com.campx.hrm.exit.integration.Hrm07DownstreamClient.CallResult r1 =
+                        core.getDownstreamClient().notifyHrm01StatusHandoff(ctx, empId, caseId, h1Status, exitReason,
+                                String.valueOf(res.get("approvedLwd")), "hrm07-close-h1-" + caseId);
+                if (r1.reachable && !r1.isSuccess()) h1Ok = false;
+                if (!r1.reachable && strictHandoff) h1Ok = false;
+
+                Map<String, Object> fnf = new LinkedHashMap<String, Object>();
+                fnf.put("caseId", caseId.toString());
+                fnf.put("employeeId", empId.toString());
+                fnf.put("separationType", sepType);
+                fnf.put("approvedLwd", String.valueOf(res.get("approvedLwd")));
+                fnf.put("snapshotId", String.valueOf(res.get("snapshotId")));
+                com.campx.hrm.exit.integration.Hrm07DownstreamClient.CallResult r5 =
+                        core.getDownstreamClient().notifyHrm05FinalFnf(ctx, fnf, "hrm07-close-h5-" + caseId);
+                if (r5.reachable && !r5.isSuccess()) h5Ok = false;
+                if (!r5.reachable && strictHandoff) h5Ok = false;
+            }
+
+            if (!h1Ok || !h5Ok) {
+                markClosurePartialFailed(ctx, caseId, h1Ok, h5Ok);
+                res.put("status", ExitStateMachine.CLOSURE_PARTIAL_FAILED);
+                res.put("hrm01HandoffOk", Boolean.valueOf(h1Ok));
+                res.put("hrm05HandoffOk", Boolean.valueOf(h5Ok));
+            }
+        }
+        return res;
+    }
+
+    private void markClosurePartialFailed(final Hrm07SecurityContext ctx, final UUID caseId,
+                                          final boolean h1Ok, final boolean h5Ok) {
+        try {
+            core.getDb().withSystemSchedulerTransaction(new Hrm07Database.SqlWork<Void>() {
+                @Override
+                public Void apply(Connection conn) throws SQLException {
+                    try (PreparedStatement upd = conn.prepareStatement(
+                            "UPDATE hrm.exit_cases SET status = 'CLOSURE_PARTIAL_FAILED', updated_at = now(), row_version = row_version + 1 " +
+                            "WHERE tenant_id = ? AND id = ? AND status = 'CLOSED_SEPARATED'")) {
+                        upd.setObject(1, ctx.getTenantId());
+                        upd.setObject(2, caseId);
+                        upd.executeUpdate();
+                    }
+                    core.writeStageHistory(conn, ctx, caseId, ExitStateMachine.CLOSED_SEPARATED,
+                            ExitStateMachine.CLOSURE_PARTIAL_FAILED, "CLOSURE_HANDOFF_PARTIAL_FAILED",
+                            "Downstream handoff incomplete (hrm01Ok=" + h1Ok + ", hrm05Ok=" + h5Ok + ")");
+                    core.writeAudit(conn, ctx, "HRM07_CLOSURE_PARTIAL_FAILED", "EXIT_CASE", caseId, "PARTIAL_FAILED",
+                            "{\"hrm01Ok\":" + h1Ok + ",\"hrm05Ok\":" + h5Ok + "}");
+                    return null;
+                }
+            });
+        } catch (Exception ignored) {}
     }
 
     // =========================================================================
