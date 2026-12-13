@@ -1,0 +1,197 @@
+openapi: 3.0.3
+info:
+  title: CampXSync HRM-07 Exit Management Service API
+  version: 1.1.1
+  description: >
+    Authoritative employee-separation, IST notice/waiver/buyout engine, multi-department No-Due
+    clearances (IT_ASSETS -> R41 IT Manager), confidential E3 exit interviews (escalated review by
+    R31 Registrar), decoupled LWD IAM revocation/restore, and raw FnF input handoff service (:8121).
+    Uses exclusively the 19 canonical hrm07.* permission keys.
+servers:
+  - url: http://localhost:8080/api/v1/hrm/07
+    description: Local API Gateway (:8080 -> :8121)
+security:
+  - BearerAuth: []
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ProblemDetails:
+      type: object
+      required: [type, title, status, code, detail, instance, correlationId]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        detail: { type: string }
+        instance: { type: string }
+        correlationId: { type: string }
+    PublicLetterVerification:
+      type: object
+      description: Strictly tier E1 employment-date validity only (zero separation_type or E2/E3 data).
+      required: [valid]
+      properties:
+        valid: { type: boolean }
+        employeeNo: { type: string, nullable: true }
+        joinDate: { type: string, format: date, nullable: true }
+        approvedLwd: { type: string, format: date, nullable: true }
+        closedAt: { type: string, format: date-time, nullable: true }
+paths:
+  /health:
+    get:
+      summary: Service liveness check (US-001)
+      security: []
+      responses:
+        '200': { description: Service UP }
+  /ready:
+    get:
+      summary: Database readiness check (US-001)
+      security: []
+      responses:
+        '200': { description: Service ready }
+        '503': { description: Database unavailable }
+  /public/verify-letter:
+    get:
+      summary: Unauthenticated public letter verification (US-029; sole unauthenticated gateway exception, hrm07-verify 15/min burst 5 per IP, tier E1 only)
+      security: []
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema: { type: string, minLength: 32 }
+      responses:
+        '200':
+          description: Tier E1 verification result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicLetterVerification' }
+        '429':
+          description: Rate limited under hrm07-verify
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+  /policies:
+    get:
+      summary: Read active tenant exit policy (US-007)
+      responses:
+        '200': { description: Active exit policy }
+    put:
+      summary: Create/update versioned tenant exit policy (hrm07.policy.manage; R17 only)
+      responses:
+        '200': { description: Updated active exit policy }
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+  /clearance-units:
+    get:
+      summary: List data-driven clearance units (US-008; IT_ASSETS -> R41 IT_MANAGER)
+      responses:
+        '200': { description: Clearance unit catalogue }
+    put:
+      summary: Upsert clearance unit (hrm07.policy.manage; R17 only; R38 prohibited)
+      responses:
+        '200': { description: Upserted clearance unit }
+  /templates:
+    get:
+      summary: List exit interview, letter & reason-code templates (US-008)
+      responses:
+        '200': { description: Template list }
+    put:
+      summary: Upsert exit template (hrm07.policy.manage; R17 only)
+      responses:
+        '200': { description: Upserted template }
+  /notice/preview:
+    post:
+      summary: Preview IST notice period, standard LWD, and WAIVER vs BUYOUT split (US-012)
+      responses:
+        '200': { description: Notice calculation result }
+  /my/exit:
+    get:
+      summary: List caller's own exit cases (hrm07.self.exit; US-010)
+      responses:
+        '200': { description: Caller's own exit cases }
+  /my/resignation:
+    post:
+      summary: Draft or submit self-service voluntary resignation + personal email OTP (hrm07.self.exit; US-010)
+      responses:
+        '201': { description: Resignation case created }
+        '409':
+          description: Active exit case already exists
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+  /my/resignation/{caseId}/verify-email-otp:
+    post:
+      summary: Verify personal contact email OTP (hrm07.self.exit; US-010)
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Email verified }
+  /my/resignation/{caseId}/cancel:
+    post:
+      summary: Cancel own unapproved resignation (DRAFT/SUBMITTED -> CANCELLED; US-010/013)
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Cancelled }
+  /cases:
+    get:
+      summary: List separation cases within role/scope/delegation (hrm07.case.read; US-011/013)
+      responses:
+        '200': { description: Separation cases }
+    post:
+      summary: Initiate HR or R18 on-behalf separation across all 10 separation types (hrm07.case.intake; US-011)
+      responses:
+        '201': { description: Separation case created }
+  /cases/{caseId}:
+    get:
+      summary: Get separation case details (hrm07.case.read; US-011/013)
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Case details }
+  /cases/{caseId}/submit:
+    post:
+      summary: Submit DRAFT case (US-013)
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Case submitted }
+  /cases/{caseId}/cancel:
+    post:
+      summary: Cancel pre-approval case (DRAFT/SUBMITTED -> CANCELLED; US-013)
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Case cancelled }
+  /cases/{caseId}/history:
+    get:
+      summary: Read append-only case stage history (US-013)
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Append-only stage history }

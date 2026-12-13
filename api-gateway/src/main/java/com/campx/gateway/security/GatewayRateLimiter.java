@@ -54,9 +54,11 @@ public final class GatewayRateLimiter {
     public static final String GROUP_HRM05 = "hrm05";
     public static final String GROUP_HRM06_PUBLIC = "hrm06-public";
     public static final String GROUP_HRM06_INTERNAL = "hrm06-internal";
+    public static final String GROUP_HRM07 = "hrm07";
+    public static final String GROUP_HRM07_VERIFY = "hrm07-verify";
 
     private static final String[] DATA_MOVEMENT_GROUPS = {
-            GROUP_ACD01_BULK, GROUP_CADM08_IMPORT, GROUP_CADM08_EXPORT, GROUP_CADM08_CONNECTION_TEST, GROUP_TIMETABLE_BULK, GROUP_HRM02_BULK, GROUP_HRM03_BULK, GROUP_HRM05, GROUP_HRM06_PUBLIC, GROUP_HRM06_INTERNAL
+            GROUP_ACD01_BULK, GROUP_CADM08_IMPORT, GROUP_CADM08_EXPORT, GROUP_CADM08_CONNECTION_TEST, GROUP_TIMETABLE_BULK, GROUP_HRM02_BULK, GROUP_HRM03_BULK, GROUP_HRM05, GROUP_HRM06_PUBLIC, GROUP_HRM06_INTERNAL, GROUP_HRM07, GROUP_HRM07_VERIFY
     };
 
     private final boolean enabled;
@@ -135,6 +137,11 @@ public final class GatewayRateLimiter {
                 GROUP_HRM06_PUBLIC, 30, 10, windowMs));
         groups.put(GROUP_HRM06_INTERNAL, readDataMovementGroup(
                 GROUP_HRM06_INTERNAL, 60, 20, windowMs));
+        groups.put(GROUP_HRM07, readDataMovementGroup(
+                GROUP_HRM07, 60, 20, windowMs));
+        // Owner-locked Step 0 Decision #3: 15 req/min, burst 5, keyed per client IP
+        groups.put(GROUP_HRM07_VERIFY, readDataMovementGroup(
+                GROUP_HRM07_VERIFY, 15, 5, windowMs));
 
         return new Settings(enabled, windowMs, defaultLimit, idleTtlMs, maxKeys, groups);
     }
@@ -222,6 +229,12 @@ public final class GatewayRateLimiter {
         }
         if (path.equals("/api/v1/hrm/06") || path.startsWith("/api/v1/hrm/06/")) {
             return GROUP_HRM06_INTERNAL;
+        }
+        if (path.equals("/api/v1/hrm/07/public/verify-letter") || path.startsWith("/api/v1/hrm/07/public/verify-letter/")) {
+            return GROUP_HRM07_VERIFY;
+        }
+        if (path.equals("/api/v1/hrm/07") || path.startsWith("/api/v1/hrm/07/")) {
+            return GROUP_HRM07;
         }
         if (path.startsWith("/api/v1/cadm/01")) {
             return "cadm01";

@@ -1,0 +1,1 @@
+{"service":"hrm-07-exit-management-service","port":8121,"targetDatabase":"azulbaxszsqxymqmlwfe","capturedAt":"2026-12-13T12:23:09.787Z","caseId":"4f2bdf99-6171-49ab-8f04-dab03ac92a81","caseNumber":"EXT-2026-4F2BDF99","statusBeforeRestart":"SUBMITTED","statusAfterRestart":"SUBMITTED","stageHistoryPersisted":true,"appendOnlyTriggerSqlState":"42501","result":"PASS"}

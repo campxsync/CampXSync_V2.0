@@ -332,9 +332,9 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         } else if (rawRole === 'VICE_PRINCIPAL' || rawRole === 'R06') {
           effectiveRole = 'principal';
           iamRoleCode = 'VICE_PRINCIPAL';
-        } else if (rawRole === 'LIBRARIAN' || rawRole === 'R21' || rawRole === 'FACILITY_MANAGER' || rawRole === 'R24' || rawRole === 'IAM_OPERATOR' || rawRole === 'R38') {
+        } else if (rawRole === 'LIBRARIAN' || rawRole === 'R21' || rawRole === 'HOSTEL_WARDEN' || rawRole === 'R22' || rawRole === 'FACILITY_MANAGER' || rawRole === 'R24' || rawRole === 'IAM_OPERATOR' || rawRole === 'R38' || rawRole === 'IT_MANAGER' || rawRole === 'R41') {
           effectiveRole = 'college_admin';
-          iamRoleCode = rawRole === 'R21' ? 'LIBRARIAN' : rawRole === 'R24' ? 'FACILITY_MANAGER' : rawRole === 'R38' ? 'IAM_OPERATOR' : rawRole;
+          iamRoleCode = rawRole === 'R21' ? 'LIBRARIAN' : rawRole === 'R22' ? 'HOSTEL_WARDEN' : rawRole === 'R24' ? 'FACILITY_MANAGER' : rawRole === 'R38' ? 'IAM_OPERATOR' : rawRole === 'R41' ? 'IT_MANAGER' : rawRole;
         } else if (rawRole === 'CANDIDATE' || rawRole === 'R40') {
           effectiveRole = 'candidate';
           iamRoleCode = 'CANDIDATE';
@@ -502,13 +502,17 @@ function returnAndCache(userId: string, result: RoleResolutionResult): RoleResol
         code === 'R16' ||
         code === 'LIBRARIAN' ||
         code === 'R21' ||
+        code === 'HOSTEL_WARDEN' ||
+        code === 'R22' ||
         code === 'FACILITY_MANAGER' ||
         code === 'R24' ||
         code === 'IAM_OPERATOR' ||
-        code === 'R38'
+        code === 'R38' ||
+        code === 'IT_MANAGER' ||
+        code === 'R41'
       ) {
         resolvedRole = 'college_admin';
-        matchedIamRoleCode = code === 'R15' ? 'FINANCE_MANAGER' : code === 'R16' ? 'ACCOUNTANT' : code === 'R21' ? 'LIBRARIAN' : code === 'R24' ? 'FACILITY_MANAGER' : code === 'R38' ? 'IAM_OPERATOR' : code;
+        matchedIamRoleCode = code === 'R15' ? 'FINANCE_MANAGER' : code === 'R16' ? 'ACCOUNTANT' : code === 'R21' ? 'LIBRARIAN' : code === 'R22' ? 'HOSTEL_WARDEN' : code === 'R24' ? 'FACILITY_MANAGER' : code === 'R38' ? 'IAM_OPERATOR' : code === 'R41' ? 'IT_MANAGER' : code;
         break;
       } else if (code === 'HOD' || code === 'R08') {
         // CADM-02 R08 — limited department view; do not inherit faculty attendance/roster desks.

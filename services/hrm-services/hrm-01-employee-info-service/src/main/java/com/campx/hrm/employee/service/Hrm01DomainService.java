@@ -1067,6 +1067,160 @@ public class Hrm01DomainService {
         return "CONFIRMED";
     }
 
+    /**
+     * Additive HRM-07 exit status & expected_exit_date handoff contract (Step 0 Option A).
+     * Maps ON_NOTICE -> NOTICE_PERIOD, SEPARATED/TERMINATED -> EXITED, RETIRED -> RETIRED, DECEASED -> DECEASED.
+     */
+    public Map<String, Object> handleHrm07StatusHandoff(final Hrm01SecurityContext ctx, final Map<String, Object> body) {
+        String role = ctx.getRoleCode();
+        if (!("HR_MANAGER".equals(role) || "PRINCIPAL".equals(role) || "VICE_PRINCIPAL".equals(role)
+                || "REGISTRAR".equals(role) || "DEAN".equals(role) || "SERVICE_CLIENT".equals(role))) {
+            throw new ProblemJson.ApiException(403, "HRM01_FORBIDDEN", "Forbidden",
+                    "Role " + role + " is not authorized for HRM-07 status handoff.");
+        }
+        final UUID empId = UUID.fromString(JsonUtil.str(body, "employeeId"));
+        String rawTarget = JsonUtil.str(body, "targetStatus");
+        if (rawTarget == null || rawTarget.trim().isEmpty()) {
+            throw new ProblemJson.ApiException(400, "HRM01_BAD_REQUEST", "Bad Request", "targetStatus is required.");
+        }
+        String upper = rawTarget.trim().toUpperCase();
+        final String mappedStatus;
+        if ("ON_NOTICE".equals(upper) || "NOTICE_PERIOD".equals(upper)) mappedStatus = "NOTICE_PERIOD";
+        else if ("SEPARATED".equals(upper) || "TERMINATED".equals(upper) || "EXITED".equals(upper)) mappedStatus = "EXITED";
+        else if ("RETIRED".equals(upper)) mappedStatus = "RETIRED";
+        else if ("DECEASED".equals(upper)) mappedStatus = "DECEASED";
+        else if ("ACTIVE".equals(upper)) mappedStatus = "ACTIVE";
+        else throw new ProblemJson.ApiException(400, "HRM01_INVALID_STATUS", "Bad Request", "Unsupported targetStatus: " + rawTarget);
+
+        final String exitReason = JsonUtil.str(body, "exitReason");
+        final LocalDate expectedExitDate = parseIsoDateOptional(JsonUtil.str(body, "expectedExitDate"));
+        final LocalDate dateOfExit = parseIsoDateOptional(JsonUtil.str(body, "dateOfExit"));
+        final LocalDate effDate = parseIsoDateOptional(JsonUtil.str(body, "effectiveDate"));
+        final LocalDate eventDate = effDate != null ? effDate : LocalDate.now();
+
+        try {
+            return db.withTenantTransaction(ctx, new Hrm01Database.SqlWork<Map<String, Object>>() {
+                @Override
+                public Map<String, Object> apply(Connection conn) throws SQLException {
+                    String currentStatus = null;
+                    UUID collegeId = null;
+                    try (PreparedStatement sel = conn.prepareStatement(
+                            "SELECT status, college_id FROM hrm.employees WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL")) {
+                        sel.setObject(1, empId);
+                        sel.setObject(2, ctx.getTenantId());
+                        try (ResultSet rs = sel.executeQuery()) {
+                            if (!rs.next()) {
+                                throw new ProblemJson.ApiException(404, "HRM01_NOT_FOUND", "Not Found", "Employee not found.");
+                            }
+                            currentStatus = rs.getString("status");
+                            collegeId = (UUID) rs.getObject("college_id");
+                        }
+                    }
+
+                    boolean clearExit = "ACTIVE".equals(mappedStatus);
+                    try (PreparedStatement upd = conn.prepareStatement(
+                            "UPDATE hrm.employees SET status = ?, " +
+                            "expected_exit_date = CASE WHEN ? THEN NULL ELSE COALESCE(?, expected_exit_date) END, " +
+                            "date_of_exit = CASE WHEN ? THEN NULL ELSE COALESCE(?, date_of_exit) END, " +
+                            "exit_reason = CASE WHEN ? THEN NULL ELSE COALESCE(?, exit_reason) END, " +
+                            "updated_at = now(), updated_by = ?, row_version = row_version + 1 " +
+                            "WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL")) {
+                        upd.setString(1, mappedStatus);
+                        upd.setBoolean(2, clearExit);
+                        upd.setDate(3, expectedExitDate == null ? null : Date.valueOf(expectedExitDate));
+                        upd.setBoolean(4, clearExit);
+                        upd.setDate(5, dateOfExit == null ? null : Date.valueOf(dateOfExit));
+                        upd.setBoolean(6, clearExit);
+                        upd.setString(7, exitReason);
+                        upd.setObject(8, ctx.getUserId());
+                        upd.setObject(9, empId);
+                        upd.setObject(10, ctx.getTenantId());
+                        upd.executeUpdate();
+                    }
+
+                    appendEmploymentEvent(conn, ctx, empId, mapEventType(mappedStatus), eventDate,
+                            "{\"status\":\"" + currentStatus + "\"}",
+                            "{\"status\":\"" + mappedStatus + "\"}",
+                            exitReason != null ? exitReason : "HRM-07 exit handoff");
+                    recordAudit(conn, ctx, collegeId, "HRM01_HRM07_STATUS_HANDOFF", empId,
+                            "{\"from\":\"" + currentStatus + "\",\"to\":\"" + mappedStatus + "\"}");
+
+                    Map<String, Object> out = new LinkedHashMap<String, Object>();
+                    out.put("employeeId", empId.toString());
+                    out.put("previousStatus", currentStatus);
+                    out.put("status", mappedStatus);
+                    out.put("expectedExitDate", expectedExitDate == null ? null : expectedExitDate.toString());
+                    out.put("dateOfExit", dateOfExit == null ? null : dateOfExit.toString());
+                    out.put("exitReason", clearExit ? null : exitReason);
+                    return out;
+                }
+            });
+        } catch (ProblemJson.ApiException ex) {
+            throw ex;
+        } catch (SQLException ex) {
+            throw new ProblemJson.ApiException(500, "HRM01_DB_ERROR", "Internal Server Error", "HRM-07 status handoff failed.");
+        }
+    }
+
+    /**
+     * Additive read-only upcoming separations worklist for HRM-07 (US-009).
+     */
+    public Map<String, Object> listUpcomingSeparationsForHrm07(final Hrm01SecurityContext ctx, final int days) {
+        final int lookahead = Math.max(1, Math.min(days, 365));
+        try {
+            return db.withTenantTransaction(ctx, new Hrm01Database.SqlWork<Map<String, Object>>() {
+                @Override
+                public Map<String, Object> apply(Connection conn) throws SQLException {
+                    List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
+                    String sql = "SELECT id, employee_no, college_id, department_id, employment_type, staff_category, status, " +
+                            "date_of_joining, probation_end_date, expected_exit_date " +
+                            "FROM hrm.employees " +
+                            "WHERE tenant_id = ? AND deleted_at IS NULL AND status IN ('ACTIVE','PROBATION') " +
+                            "  AND ((probation_end_date IS NOT NULL AND probation_end_date <= CURRENT_DATE + (? || ' days')::interval) " +
+                            "    OR (expected_exit_date IS NOT NULL AND expected_exit_date <= CURRENT_DATE + (? || ' days')::interval)) " +
+                            "ORDER BY COALESCE(expected_exit_date, probation_end_date) ASC LIMIT 100";
+                    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                        ps.setObject(1, ctx.getTenantId());
+                        ps.setInt(2, lookahead);
+                        ps.setInt(3, lookahead);
+                        try (ResultSet rs = ps.executeQuery()) {
+                            while (rs.next()) {
+                                Map<String, Object> row = new LinkedHashMap<String, Object>();
+                                row.put("employeeId", rs.getObject("id").toString());
+                                row.put("employeeNo", rs.getString("employee_no"));
+                                row.put("collegeId", rs.getObject("college_id").toString());
+                                Object dept = rs.getObject("department_id");
+                                row.put("departmentId", dept == null ? null : dept.toString());
+                                row.put("employmentType", rs.getString("employment_type"));
+                                row.put("staffCategory", rs.getString("staff_category"));
+                                row.put("status", rs.getString("status"));
+                                Date doj = rs.getDate("date_of_joining");
+                                Date prob = rs.getDate("probation_end_date");
+                                Date exp = rs.getDate("expected_exit_date");
+                                row.put("dateOfJoining", doj == null ? null : doj.toString());
+                                row.put("probationEndDate", prob == null ? null : prob.toString());
+                                row.put("expectedExitDate", exp == null ? null : exp.toString());
+                                items.add(row);
+                            }
+                        }
+                    }
+                    Map<String, Object> out = new LinkedHashMap<String, Object>();
+                    out.put("days", Integer.valueOf(lookahead));
+                    out.put("items", items);
+                    out.put("total", Integer.valueOf(items.size()));
+                    return out;
+                }
+            });
+        } catch (SQLException ex) {
+            throw new ProblemJson.ApiException(500, "HRM01_DB_ERROR", "Internal Server Error", "Upcoming separations lookup failed.");
+        }
+    }
+
+    private static LocalDate parseIsoDateOptional(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return null;
+        return LocalDate.parse(raw.trim());
+    }
+
     private void appendEmploymentEvent(Connection conn, Hrm01SecurityContext ctx, UUID employeeId, String eventType,
                                        LocalDate eventDate, String fromJson, String toJson, String reason) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement(

@@ -95,6 +95,8 @@ public class GatewayConfig {
         routeTable.put("/api/v1/hrm/05", "http://localhost:8119/api/v1/hrm/05");
         // HRM-06 Recruitment & Onboarding Service (port 8120) — requisitions, postings, ATS, interviews, offers, onboarding & Day-1 handoffs
         routeTable.put("/api/v1/hrm/06", "http://localhost:8120/api/v1/hrm/06");
+        // HRM-07 Exit Management Service (port 8121) — separations, IST notice/buyout, clearances, E3 interviews, IAM revocation & FnF raw inputs
+        routeTable.put("/api/v1/hrm/07", "http://localhost:8121/api/v1/hrm/07");
         routeTable.put("/api/v1/admin/internal/delegations",
                 "http://localhost:8081/api/v1/admin/internal/delegations");
         routeTable.put("/api/v1/admin/internal/roles",

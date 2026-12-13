@@ -261,6 +261,7 @@ public class ReverseProxyHandler implements HttpHandler {
             // resolves tenantSlug -> core.tenants(id) and synthesizes gateway-signed PUBLIC_CAREERS claim.
             SupabaseJwtValidator.VerifiedClaims verifiedClaims = null;
             boolean isPublicCareersRequest = false;
+            boolean isPublicVerifyLetterRequest = false;
             String authHeader = exchange.getRequestHeaders().getFirst("Authorization");
             boolean hasBearer = authHeader != null && authHeader.trim().regionMatches(true, 0, "Bearer ", 0, 7);
             if ("GET".equalsIgnoreCase(method) && "/api/v1/hrm/06/public/postings".equals(path) && !hasBearer) {
@@ -283,6 +284,16 @@ public class ReverseProxyHandler implements HttpHandler {
                         "PUBLIC_CAREERS",
                         null);
                 isPublicCareersRequest = true;
+            } else if ("GET".equalsIgnoreCase(method)
+                    && ("/api/v1/hrm/07/public/verify-letter".equals(path) || "/api/v1/hrm/07/public/verify-letter/".equals(path))
+                    && !hasBearer) {
+                // Explicit single-route unauthenticated exception for HRM-07 public verify-letter (US-005, US-029)
+                verifiedClaims = new SupabaseJwtValidator.VerifiedClaims(
+                        "00000000-0000-0000-0000-000000000000",
+                        "00000000-0000-0000-0000-000000000000",
+                        "PUBLIC_VERIFY_LETTER",
+                        null);
+                isPublicVerifyLetterRequest = true;
             } else if (config.isInternalAuthEnabled()) {
                 try {
                     verifiedClaims = SupabaseJwtValidator.validate(
@@ -306,7 +317,7 @@ public class ReverseProxyHandler implements HttpHandler {
             }
 
             // 7. Authoritative Identity Resolution from trusted database records
-            if (!isPublicCareersRequest && verifiedClaims != null && config.isIdentityResolutionEnabled()) {
+            if (!isPublicCareersRequest && !isPublicVerifyLetterRequest && verifiedClaims != null && config.isIdentityResolutionEnabled()) {
                 UUID userUuid;
                 try {
                     userUuid = UUID.fromString(verifiedClaims.getUserId());
@@ -345,6 +356,14 @@ public class ReverseProxyHandler implements HttpHandler {
                 GatewayRateLimiter limiter = config.getRateLimiter();
                 String rateUser = resolveRateLimitUserId(verifiedClaims, exchange);
                 String rateTenant = resolveRateLimitTenantId(verifiedClaims);
+                if (GatewayRateLimiter.GROUP_HRM07_VERIFY.equals(rateGroup)) {
+                    // Owner Step 0 Decision #3: key hrm07-verify strictly by peer socket IP (never trust spoofed X-Forwarded-For)
+                    String peerIp = (exchange.getRemoteAddress() != null && exchange.getRemoteAddress().getAddress() != null)
+                            ? exchange.getRemoteAddress().getAddress().getHostAddress()
+                            : "unknown";
+                    rateTenant = "public-verify";
+                    rateUser = "ip:" + peerIp;
+                }
                 String collegeRef = resolveRateLimitCollegeRef(verifiedClaims);
                 String correlation = LogContext.getTraceId();
                 if (correlation == null || correlation.isEmpty()) {

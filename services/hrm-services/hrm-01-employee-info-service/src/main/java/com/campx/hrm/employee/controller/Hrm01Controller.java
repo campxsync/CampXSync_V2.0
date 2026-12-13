@@ -114,6 +114,18 @@ public class Hrm01Controller {
                 sendJson(exchange, 200, JsonUtil.toJson(service.transitionStatus(ctx, empId, body)), "application/json");
                 return;
             }
+            if ("/integrations/hrm07/status-handoff".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.handleHrm07StatusHandoff(ctx, body)), "application/json");
+                return;
+            }
+            if ("/integrations/hrm07/upcoming-separations".equals(subPath) && "GET".equals(method)) {
+                int days = 90;
+                if (query.get("days") != null && !query.get("days").trim().isEmpty()) {
+                    days = Integer.parseInt(query.get("days").trim());
+                }
+                sendJson(exchange, 200, JsonUtil.toJson(service.listUpcomingSeparationsForHrm07(ctx, days)), "application/json");
+                return;
+            }
             if ("/analytics/workforce".equals(subPath) && "GET".equals(method)) {
                 sendJson(exchange, 200, JsonUtil.toJson(
                         service.getDirectoryProjection(ctx, optUuid(query.get("collegeId")), null, 100)),
