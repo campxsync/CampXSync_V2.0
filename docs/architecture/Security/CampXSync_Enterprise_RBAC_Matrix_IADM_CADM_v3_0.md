@@ -1,8 +1,8 @@
 # CampXSync — Enterprise RBAC Matrix (IADM / CADM Edition)
 
 **Document:** `docs/architecture/Security/CampXSync_Enterprise_RBAC_Matrix_IADM_CADM_v3_0.md`  
-**Version:** 3.0.1 FINAL baseline (owner-directed 2026-11-20; incorporates the coverage audit — see §22; amended 2026-12-13 per `CXS-RBAC-AMD-HRM07-01` — see §11.5.1, §21.1, §23)  
-**Date:** 2026-12-13 (v3.0 baseline: 2026-11-20)  
+**Version:** 3.0.2 FINAL baseline (owner-directed 2026-11-20; incorporates the coverage audit — see §22; amended 2026-12-13 per `CXS-RBAC-AMD-HRM07-01` and propagated across all sections 2026-12-14 — see §§6, 7, 11, 11.5.1, 12, 18, 20, 21.1, 21.4–21.6, 23)  
+**Date:** 2026-12-14 (v3.0 baseline: 2026-11-20)  
 **Status:** FINAL implementation baseline for **DEV only** (owner direction 2026-11-20; HRM-07 RBAC amendment `CXS-RBAC-AMD-HRM07-01` applied to DEV `azulbaxszsqxymqmlwfe` on 2026-12-13). Production changes need separate approval. Items not yet perfect are listed in §22.5 and are corrected as we proceed.  
 **Supersedes (Admin sections only):** `CampXSync_Enterprise_RBAC_Combined_Matrix_Student_Module.docx` (2026-11-15) §§11–12 and Admin rows of §4; hierarchy Tenant Admin node  
 **Preserves:** R01–R31 catalogue (extended with R32–R39 in v2.2, R40 in HRM-06, and R41 in `CXS-RBAC-AMD-HRM07-01`), STM-01…STM-10 action matrix, ACD/LMS/EXM/FIN/HRM/CAM domain matrices (with R03/R04 ceiling notes)  
@@ -175,7 +175,7 @@ End users (own-data access, not part of any hierarchy): R25 Student, R26 Parent/
 
 v2.1: the single chain in v2.0 implied R02 > R03 > R04 > Principal and Faculty > Student > Parent. R02 (technical) and R03 (tenant admin) are different axes, R04 is not the reporting superior of the Principal, and students/parents sit outside the staff hierarchy. Permissions are still not inherited along any track.
 
-Specialized roles operate **alongside** this hierarchy (not under College Admin as owners of those domains): R12–R24, R28–R31.
+Specialized roles operate **alongside** this hierarchy (not under College Admin as owners of those domains): R12–R24, R28–R31, **R41 (`IT Manager`)**. `R41` is appointed by `R03` (or `R01`), never by `R04`, and carries no subordinate roles or role-assignment authority.
 
 **Removed from prior diagram:** `TENANT ADMIN` node above Institution Admin.
 
@@ -194,7 +194,7 @@ Legend: primary administrative owner vs operational consumers.
 | LMS-01…10 | Learning management | R07 Dean + R05 Principal (domain admin); academic operators | HOD / Coordinator / Faculty / Student |
 | EXM-01…09 | Examination | R12 Controller of Examinations | Exam Cell / Valuator / HOD / Faculty / Student |
 | FIN-01…10 | Finance & accounts | R15 Finance Manager | Accountant / Principal / Student / Parent |
-| HRM-01…09 | Human resources | R17 HR Manager | HR Officer / Principal / HOD / Employee |
+| HRM-01…09 | Human resources | R17 HR Manager | HR Officer / Principal / HOD / Clearance Signatories (R15, R16, R21, R22, R24, **R41 IT Manager** for HRM-07 `IT_ASSETS`) / Employee |
 | CAM-01…08 | Communication | R19 Communication Manager | Principal / HOD / Faculty / Student / Parent |
 | Shared services | Identity, RBAC, Audit, Gateway, Reporting | R01 / R02 | Scoped business roles |
 | STM-01 | Student identity & profile | R31 Registrar / R33 Admissions Officer; R04 scoped (admin attributes only) | Student; authorized staff; Faculty (assigned); Guardian |
@@ -258,7 +258,8 @@ These are **targets for the coverage map**, not an applied grant list.
 ## 11. Domain matrices (preserved with Admin ceiling notes)
 
 Domain tables below are carried forward from the 2026-11-15 combined matrix.  
-**v2 rule:** where a column shows **College Admin = M** on ACD/LMS/FIN/HRM/CAM as if CADM owned the module, treat that as **legacy to be narrowed** — operational view (V) or delegated workflow only, after coverage map. Module **M** belongs to the domain admin roles named in §7.
+**v2 rule:** where a column shows **College Admin = M** on ACD/LMS/FIN/HRM/CAM as if CADM owned the module, treat that as **legacy to be narrowed** — operational view (V) or delegated workflow only, after coverage map. Module **M** belongs to the domain admin roles named in §7.  
+**v3.0.2 cross-module boundary (`R41 IT Manager`):** `IT Manager (R41)` holds **— (no access)** across all non-HRM domain services (`IADM-01…08`, `CADM-01…09`, `ACD-01…10`, `LMS-01…10`, `EXM-01…09`, `FIN-01…10`, `CAM-01…08`, and `STM-01…10`). Its sole operational grant across the entire platform is `hrm07.clearance.sign` in **HRM-07** (`IT_ASSETS`, own campus, `actor != subject`), plus standard own-record employee self-service (`HRM-01`..`05`, `HRM-07`, `HRM-09`) where all employee-linked roles hold self-access.
 
 ### 11.1 Academic — ACD-01…ACD-10
 
@@ -335,17 +336,17 @@ SoD: Valuator ≠ Marks Approver ≠ Result Publisher.
 
 ### 11.5 HRM — HRM-01…HRM-09
 
-| Microservice | HR Manager | HR Officer | Principal | HOD | Employee/Faculty | College Admin (v2) |
-|---|---|---|---|---|---|---|
-| HRM-01 Employee Information | M | W | V | V | V | V (directory attrs via CADM-04 only) |
-| HRM-02 Leave Management | M | W/X | A | A | W | V |
-| HRM-03 Attendance & Timesheet | M | W | V | RV | W | V |
-| HRM-04 Performance Management | M | W | A | RV | W | — |
-| HRM-05 Payroll Fixation | M | W | A | — | V | — |
-| HRM-06 Recruitment & Onboarding | M | W/X | A | RV | — | V |
-| HRM-07 Exit Management | M / A (non-term.) / Closer | W (zero E3) | A / Closer | RV / Dept Sign-Off | W (self) | V (`E1` readiness only) |
-| HRM-08 HR Analytics & Reports | M/E | E | E | E | V | E scoped |
-| HRM-09 Training & Development | M | W | A | RV | W/V | V |
+| Microservice | HR Manager | HR Officer | Principal | HOD | Employee/Faculty | College Admin (v2) | IT Manager (R41) |
+|---|---|---|---|---|---|---|---|
+| HRM-01 Employee Information | M | W | V | V | V | V (directory attrs via CADM-04 only) | V (own record only) |
+| HRM-02 Leave Management | M | W/X | A | A | W | V | W (own leave only) |
+| HRM-03 Attendance & Timesheet | M | W | V | RV | W | V | W (own attendance only) |
+| HRM-04 Performance Management | M | W | A | RV | W | — | W (own appraisal only) |
+| HRM-05 Payroll Fixation | M | W | A | — | V | — | V (own compensation only) |
+| HRM-06 Recruitment & Onboarding | M | W/X | A | RV | — | V | — |
+| HRM-07 Exit Management | M / A (non-term.) / Closer | W (zero E3) | A / Closer | RV / Dept Sign-Off | W (self) | V (`E1` readiness only) | **X/A (`IT_ASSETS` sign-off only) + W (self)** |
+| HRM-08 HR Analytics & Reports | M/E | E | E | E | V | E scoped | — |
+| HRM-09 Training & Development | M | W | A | RV | W/V | V | W/V (own training only) |
 
 **v2.2 (owner decision):** College Admin (R04) removed from Performance Management (HRM-04) and Payroll Fixation (HRM-05; treated as part of “Payroll”). Recruitment (HRM-06) and Exit (HRM-07) retain `V` for R04 strictly narrowed to operational readiness (`E1` only in HRM-07; zero `E2` separation metadata, zero `E3` exit-interview content, zero admin writes).  
 **SoD (adopted):** Payroll Fixation (HRM-05, HR Manager) ≠ Payroll run (FIN-06, Finance Manager); requester ≠ approver for leave and performance (a HOD's own leave goes to the Principal); recruitment reviewer ≠ approver; HRM-07 exit closure enforces `closer != subject`, `closer != approver`, and `closer != fallbackAttestor` (`HRM07-OD-12`).
@@ -376,6 +377,22 @@ Reconciled against `hrm_07_exit_management_service_blueprint_v1_1_1.md` §§4.1�
 | All Employee-Linked Roles | `R04`–`R24`, `R31`, `R33`–`R36`, `R38`–`R39`, `R41` | W (Own Exit Only) | `hrm07.self.exit` | Strict own-record self-service (`employee_id = core.current_employee_id()`); excluded from non-employee roles (`R02`, `R03`, `R25`–`R30`, `R32`, `R37`, `R40`) |
 
 Superseded draft keys (`hrm07.self.write`, `hrm07.case.coordinate`, `hrm07.case.manage`, `hrm07.case.close`) are permanently retired and absent from `iam.permissions`.
+
+#### 11.5.2 HRM-08 HR Analytics & Reports — Reconciled Role & 14-Key Canonical Matrix (`Blueprint V1.1.1 §5.5`)
+
+Reconciled against `hrm_08_hr_analytics_reports_service_blueprint_v1_1_1.md` §5.5 and Owner Gate `G0` Locked Decisions (`2026-12-14`). Pre-existing 6 legacy `hrm08.*` keys (`hrm08.export`, `hrm08.manage`, `hrm08.review`, `hrm08.view`, `hrm08.view.all`, `hrm08.write`) are preserved untouched in `iam.permissions` and **strictly ignored** by HRM-08 Java guards and `FORCE RLS`.
+
+| Role | ID | HRM-08 Posture | Canonical `hrm08.*` Permission Key(s) | Mandatory Scope, Tier & SoD Boundary |
+|---|---:|---|---|---|
+| College Admin | `R04` | V / E (`A1` College Only) + Self | `hrm08.dashboard.read`, `hrm08.report.export`, `hrm08.self.read` | Strictly own `college_id` + **`A1` ONLY** (incl. overall college attrition rate per `HRM08-OD-16`); **zero `A2`/`A3`/appraisal/salary drill-down (`D_RBAC_M12_VIOLATION`)** |
+| Principal | `R05` | V / E / Statutory / Governance Approver + Self | `hrm08.dashboard.read`, `hrm08.dashboard.read_sensitive`, `hrm08.report.statutory`, `hrm08.report.export`, `hrm08.governance.approve`, `hrm08.self.read` | Institution-level (`college_id IS NULL`) approves tenant-wide directional privacy/allowlist changes & `A4` exports (`approver != requester`); single-college `R05` (`college_id IS NOT NULL`) is restricted to own college (`403` on tenant-wide governance per `HRM08-OD-14`); zero `PF/ESI/PT` statutory trigger |
+| HOD | `R08` | V / E (`A1`/`A2` Own Dept Only) + Self | `hrm08.dashboard.read`, `hrm08.report.export`, `hrm08.self.read` | Strictly own `department_id` + **`A1`/`A2` ONLY** (exact own-dept headcount/leave counts + own-dept appraisal completion % & `k >= 5` rating distribution per `HRM08-OD-07`); zero `A3` |
+| HR Manager | `R17` | M / Governance / Statutory / Sync / Audit + Self | `hrm08.kpi.manage`, `hrm08.policy.manage`, `hrm08.report_def.manage`, `hrm08.governance.approve`, `hrm08.dashboard.read`, `hrm08.dashboard.read_sensitive`, `hrm08.report.statutory`, `hrm08.report.export`, `hrm08.schedule.manage`, `hrm08.sync.trigger`, `hrm08.audit.read`, `hrm08.self.read` | Sole holder of `kpi.manage`, `policy.manage`, `report_def.manage`, `schedule.manage`, and **`STATUTORY_PF_ESI_PT_SUMMARY`** (+ mandatory distinct second approver); break-glass cross-user export download audited |
+| HR Officer | `R18` | V / E / Statutory (`A1`–`A3`, AISHE/NIRF/NAAC) + Self | `hrm08.dashboard.read`, `hrm08.dashboard.read_sensitive`, `hrm08.report.statutory`, `hrm08.report.export`, `hrm08.self.read` | Tenant-wide `A1`–`A3` operational/sensitive dashboards and `AISHE`/`NIRF`/`NAAC` statutory packs (never `PF/ESI/PT`; zero policy/KPI/schedule/governance approval) |
+| Service / API Client | `R27` | Service Integration (Per-Client Isolated) | `hrm08.sync.trigger`, `hrm08.intelligence.consume`, `hrm08.institutional_reporting.consume` | Strict per-client isolation via `iam.api_client_grants`: `INTELLIGENCE` reads `analytics_intelligence_projections` ONLY (`A1`/`A2`); `CADM_06` reads `analytics_dept_aggregates` **`A1` ONLY**; `SYNC_SCHEDULER` writes service-only `analytics_workforce_snapshots` |
+| Auditor | `R28` | V / AU (Read-Only Compliance) | `hrm08.audit.read` | Read-only `/audit-trail` and filing-record metadata; **zero `hrm08.report.export`, zero dashboard aggregates (`0` RLS rows), zero writes, zero `hrm08.self.read`** |
+| Reporting / Analytics User | `R29` | V / E (`A1`/`A2` Operational, Zero Appraisals) | `hrm08.dashboard.read`, `hrm08.report.export` | Operational `A1`/`A2` dashboards & exports honoring JWT `college_id`/`department_id` scope; **explicitly excluded from `APPRAISAL*` metrics at any level (`TIER_VIOLATION` + `FORCE RLS`)** |
+| All Employee-Linked Roles | `R04`–`R24`, `R31`, `R33`–`R36`, `R38`–`R39`, `R41` | V (Own Summary Only) | `hrm08.self.read` | Strict own-record read from `hrm.analytics_self_summaries` (`employee_id = hrm.hrm08_current_employee_id()`); `0` bindings on `R02`, `R03`, `R27`, `R28`, `R37`, `R40` |
 
 ### 11.6 Communication — CAM-01…CAM-08
 
@@ -409,7 +426,7 @@ Superseded draft keys (`hrm07.self.write`, `hrm07.case.coordinate`, `hrm07.case.
 | Analytics / BI | M | M | M institute aggregate | M college | V | E/V |
 | Observability | M | M | V | V | V | — |
 
-\* Business-role audit access is scoped and purpose-limited.
+\* Business-role audit access is scoped and purpose-limited. `IT Manager (R41)` holds **— (no access)** on RBAC/Authorization, Audit, API Gateway, Platform Configuration, Reporting, Analytics/BI, and Observability; only standard authenticated own-session `V` on Identity/Auth and `X` on outbound clearance notifications.
 
 ---
 
@@ -563,6 +580,7 @@ Run order:
 | D-RBAC-M23 | First R03 appointed by R01 through a platform-admin action; two-person rule deferred to before production? | **Yes** | **Closed 2026-11-20** |
 | D-RBAC-M24 | Frontend direct-superuser database access handled on a separate security-findings lane, not blocking this migration? | **Yes** | **Closed 2026-11-20** |
 | D-RBAC-M25 | Java role-name checks replaced by permission checks first in the IADM/CADM services; other domain services follow later? | **Yes** | **Closed 2026-11-20** |
+| D-RBAC-M26 | Allocate `R41` (`IT Manager`, `IT_MANAGER`) for HRM-07 `IT_ASSETS` clearance sign-off only (`R04` assignment blocked), add `Registrar (R31)` escalated `E3` cell, and seed 19 canonical `hrm07.*` keys (`CXS-RBAC-AMD-HRM07-01`)? | **Yes** | **Closed 2026-12-13** (DEV verified) |
 
 ---
 
@@ -586,6 +604,8 @@ Run order:
 | IADM / CADM Architecture Design v2.0 | Service boundaries and owner decisions |
 | `docs/audit/rbac-foundation-2026-11-07/*` | Prior STM RBAC foundation audit |
 | `CampXSync_Security_Findings_Register_v1.md` | Separate security defects |
+| `RBAC_AMENDMENT_HRM07_IT_MANAGER_AND_REGISTRAR.md` (`CXS-RBAC-AMD-HRM07-01`) | HRM-07 RBAC amendment (`R41 IT Manager`, `R31` escalated `E3`, 19 canonical `hrm07.*` keys) |
+| `hrm_07_exit_management_service_blueprint_v1_1_1.md` | HRM-07 Exit Management architecture, SoD conflict matrix, and 13-table `FORCE RLS` specification |
 
 ---
 
@@ -632,7 +652,7 @@ Unchanged (R04 keeps V): FIN-08 Audit & Compliance, FIN-09 Budget Management, HR
 ### 21.4 Segregation of Duties beyond Examination (D-RBAC-M13) — ADOPTED
 
 - **Finance:** the creator of an expense, scholarship award or payroll run is not its approver; fee-structure author (FIN-01) ≠ approver; reconciliation / audit (FIN-08) ≠ payment execution.
-- **HR:** Payroll Fixation (HRM-05, HR Manager) ≠ Payroll run (FIN-06, Finance Manager); requester ≠ approver for leave and performance (a HOD's own leave goes to the Principal); recruitment reviewer ≠ approver.
+- **HR:** Payroll Fixation (HRM-05, HR Manager) ≠ Payroll run (FIN-06, Finance Manager); requester ≠ approver for leave and performance (a HOD's own leave goes to the Principal); recruitment reviewer ≠ approver; **HRM-07 Exit Management:** `IT Manager (R41)` and all clearance signatories cannot sign off their own clearance (`actor != subject`); `Provisioning / IAM Operator (R38)` is permanently excluded from `IT_ASSETS`; `TERMINATION` and `ABSCONDING` approvals and pre-closure reversals are restricted to `Principal (R05)` or an active `R05` delegate only (`403` for `R17`); exit closure enforces `closer != subject`, `closer != approver`, and `closer != fallbackAttestor` (`HRM07-OD-12`, `HRM07-OD-13`).
 - **Access:** requester ≠ approver for any role change (guard 1 in §21.1).
 
 ### 21.5 Student Module actors added to the catalogue (D-RBAC-M14) — DECIDED
@@ -647,6 +667,8 @@ Unchanged (R04 keeps V): FIN-08 Audit & Compliance, FIN-09 Budget Management, HR
 | R37 External Verification Agency | External Verification Agency | STM-06 | External human party; machine integrations stay R27 |
 | R38 Provisioning / IAM Operator | Provisioning / IAM operator | STM-07 | Assigns R25/R26 only (guard 7) |
 | R39 Faculty Advisor | Faculty / Advisor | STM-01, STM-03 | Held with R10 Faculty |
+| R40 Recruitment Candidate | External Candidate | HRM-06 | Own job application / offer only (`hrm06.candidate.self`); ratified 2026-12-12 (`4ea3a276`) |
+| R41 IT Manager | IT Asset Signatory | HRM-07 | `IT_ASSETS` No-Due clearance sign-off only (`hrm07.clearance.sign`, own campus, `actor != subject`) + own-record `hrm07.self.exit`; assigned by `R03`/`R01` only — never `R04` (`CXS-RBAC-AMD-HRM07-01`) |
 
 Not added as roles: Assigned approver / reviewer / delegated approver (recorded delegations on existing roles) and Department reviewer (that is Faculty, R10).
 
@@ -656,6 +678,7 @@ Not added as roles: Assigned approver / reviewer / delegated approver (recorded 
 - **CAM-07 Emergency Alerts:** Faculty **X** → own section only, flagged to the Communication Manager (R19).
 - **LMS-02 / LMS-04 / LMS-07:** Parent **V** → linked student's courses only (Parent keeps LMS-05 and LMS-08).
 - **ACD-06 vs STM-01 / STM-08:** STM owns identity and lifecycle; ACD-06 holds academic-profile fields only; Faculty **W** limited to assigned students.
+- **HRM-07 `IT_ASSETS` (`R41 IT Manager`):** `hrm07.clearance.sign` is strictly constrained by ABAC + `FORCE RLS` to `unit_code = 'IT_ASSETS'` and the separating employee's `college_id` (`actor != subject`); zero `E2` separation metadata, zero `E3` exit interviews, zero other clearance units, and zero non-HRM module access.
 
 ### 21.7 API client (R27) credential lifecycle (D-RBAC-M16) — ADOPTED
 
@@ -762,3 +785,4 @@ Two-person rule for appointing R03; break-glass path (superuser only today); fro
 | 2.3 Draft | 2026-11-20 | R27 credential lifecycle (§21.7) adopted in full with the clarification that R03 issues/rotates secrets for already-approved R27 clients while R27 creation/elevation stays R01 (or R01 + second approver); §21.1 grant table aligned; STM-08 row added for R35 Academic Records Officer (V/C/U/RV, A only when delegated, no direct result rewrite); D-RBAC-M16 closed; D-RBAC-M17 recorded as a parallel workstream, not a gate. |
 | 3.0 FINAL baseline | 2026-11-20 | Coverage audit reviewed; §22 added (implementation rules, audit-finding resolutions, shared-key defaults, phase plan, revisit list); D-RBAC-M01–M07 closed or deferred; D-RBAC-M18–M25 added; document control renumbered to §23. |
 | 3.0.1 Amendment (`CXS-RBAC-AMD-HRM07-01`) | 2026-12-13 | HRM-07 Exit Management RBAC amendment (`HRM07-OD-12`, `HRM07-OD-13`, `HRM07-OD-18`, `OWNER-CONFIRMED 2026-12-12`): (1) recorded `R40` (`Recruitment Candidate`, ratified in HRM-06 `4ea3a276`) and allocated next free canonical role ID **`R41` (`IT Manager`, `IT_MANAGER`)** scoped strictly to `hrm07.clearance.sign` (`IT_ASSETS`, own campus, `actor != subject`) + own-record `hrm07.self.exit`, with zero other HRM-07 or cross-module grants; (2) added `R41` to §21.1 role-assignment grant table (`R03` assigner, matching `R37`/`R38`) and anti-escalation Guard 8 explicitly prohibiting `College Admin (R04)` from assigning, modifying, or revoking `R41`; (3) updated `Registrar (R31)` with sole `hrm07.interview.read_escalated` (`escalateToBoardOmbuds = true` only, `E3_READ` audited) alongside `R05` delegation posture; (4) added §11.5.1 reconciling all 19 canonical `hrm07.*` permission keys across `R04`, `R05`, `R06`, `R07`, `R08`, `R15`, `R16`, `R17`, `R18`, `R21`, `R22`, `R24`, `R27`, `R28`, `R31`, `R38` (explicitly NOT an IT asset signatory), and `R41`; (5) applied idempotent DEV migration `database/migrations/20261213113000_hrm07_rbac_amendment_r41_it_manager_and_permissions.sql` (rollback: `database/migrations/20261213113000_hrm07_rbac_amendment_r41_it_manager_and_permissions.rollback.sql`, Supabase migration `hrm07_rbac_amendment_r41_it_manager_and_permissions`) on `azulbaxszsqxymqmlwfe`. |
+| 3.0.2 Alignment (`IT Manager R41` full-doc propagation) | 2026-12-14 | Propagated `IT Manager (R41)` across all remaining sections of the master matrix: §6 (specialized role hierarchy placement), §7 (HRM-01…09 operational clearance signatories), §11 (explicit `—` cross-module boundary across IADM/CADM/ACD/LMS/EXM/FIN/CAM/STM), §11.5 (dedicated `IT Manager (R41)` column across HRM-01…09), §12 (Shared Services `R41` boundary note), §18 (`D-RBAC-M26` closed decision row), §20 (Traceability entries for `CXS-RBAC-AMD-HRM07-01` and HRM-07 Blueprint V1.1.1), §21.4 (HRM-07 SoD rules), §21.5 (`R40` & `R41` added to new-roles catalogue summary), and §21.6 (`HRM-07 IT_ASSETS` ABAC/FORCE RLS scope limit). |

@@ -1,0 +1,110 @@
+openapi: 3.0.3
+info:
+  title: CampXSync HRM-08 HR Analytics & Reports Service API
+  version: 1.1.1-g3
+  description: >
+    Read-only HR analytics, k-anonymized workforce dashboards, statutory reporting packs,
+    and governed exports behind API Gateway (/api/v1/hrm/08/*, port 8122).
+    All errors conform to RFC 7807 (application/problem+json) with explicit distinction
+    between D_RBAC_M12_VIOLATION and TIER_VIOLATION.
+servers:
+  - url: http://localhost:8080/api/v1/hrm/08
+    description: API Gateway (:8080 -> :8122)
+paths:
+  /policies:
+    get:
+      summary: Read tenant analytics privacy, calendar, TTL, and NFR policy (US-008)
+      responses:
+        '200': { description: Tenant analytics policy }
+        '401': { $ref: '#/components/responses/ProblemError' }
+    put:
+      summary: Update tenant analytics policy (R17 only; directional relaxation queues dual-approval US-048)
+      responses:
+        '200': { description: Policy applied directly }
+        '202': { description: Directional privacy/TTL relaxation queued for second approver }
+        '403': { $ref: '#/components/responses/ProblemError' }
+        '422': { $ref: '#/components/responses/ProblemError' }
+  /policies/approve-pending:
+    post:
+      summary: Approve or reject pending directional policy change (institution-level R05 or distinct R17; approver != requester)
+      responses:
+        '200': { description: Pending governance change resolved }
+        '403': { $ref: '#/components/responses/ProblemError' }
+        '409': { $ref: '#/components/responses/ProblemError' }
+  /kpis:
+    get:
+      summary: List versioned KPI definitions (US-007, US-045)
+      parameters:
+        - name: tier
+          in: query
+          schema: { type: string, enum: [A1, A2, A3] }
+        - name: activeOnly
+          in: query
+          schema: { type: boolean, default: true }
+      responses:
+        '200': { description: Versioned KPI catalogue }
+    post:
+      summary: Create new versioned KPI definition (R17 only; auto-increments formula_version)
+      responses:
+        '201': { description: KPI version created }
+        '403': { $ref: '#/components/responses/ProblemError' }
+  /purpose-codes:
+    get:
+      summary: List managed A4 export purpose codes (US-048)
+      responses:
+        '200': { description: Active purpose codes }
+    post:
+      summary: Create or update managed purpose code (R17 only)
+      responses:
+        '201': { description: Purpose code saved }
+  /report-definitions:
+    get:
+      summary: List allowlisted statutory and custom report definitions (US-009)
+      responses:
+        '200': { description: Report definitions }
+    post:
+      summary: Create/update report definition (R17 only; changing allowedFields queues dual-approval US-048)
+      responses:
+        '200': { description: Report definition applied }
+        '202': { description: Field allowlist change queued for second approver }
+  /report-definitions/{reportCode}/approve-pending:
+    post:
+      summary: Approve or reject pending report definition field allowlist change (US-048)
+      parameters:
+        - name: reportCode
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Pending field change resolved }
+        '403': { $ref: '#/components/responses/ProblemError' }
+  /snapshots/ingest:
+    post:
+      summary: Ingest keyed-token workforce snapshot batch and recompute k-anonymized rollups & self summaries (US-010, US-015)
+      responses:
+        '201': { description: Snapshot run completed }
+        '403': { $ref: '#/components/responses/ProblemError' }
+        '422': { $ref: '#/components/responses/ProblemError' }
+  /queries/validate:
+    post:
+      summary: Validate bounded query dimensions, date span, pagination, and resolve AY/FY period key (US-016, US-045)
+      responses:
+        '200': { description: Query valid with resolved periodKey }
+        '400': { $ref: '#/components/responses/ProblemError' }
+        '422': { $ref: '#/components/responses/ProblemError' }
+components:
+  responses:
+    ProblemError:
+      description: RFC 7807 Problem Details
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            properties:
+              type: { type: string }
+              title: { type: string }
+              status: { type: integer }
+              code: { type: string }
+              detail: { type: string }
+              instance: { type: string }
+              correlationId: { type: string }

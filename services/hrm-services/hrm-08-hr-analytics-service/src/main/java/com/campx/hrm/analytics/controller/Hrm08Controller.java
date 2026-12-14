@@ -1,0 +1,219 @@
+package com.campx.hrm.analytics.controller;
+
+import com.campx.hrm.analytics.persistence.Hrm08Database;
+import com.campx.hrm.analytics.security.Hrm08SecurityContext;
+import com.campx.hrm.analytics.security.Hrm08SecurityMasker;
+import com.campx.hrm.analytics.service.Hrm08DomainService;
+import com.campx.hrm.analytics.util.JsonUtil;
+import com.campx.hrm.analytics.util.ProblemJson;
+import com.campx.logger.CampXLogger;
+import com.campx.logger.CampXLoggerFactory;
+import com.sun.net.httpserver.HttpExchange;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.sql.SQLException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
+
+/**
+ * Plain JDK HttpServer controller for HRM-08 (:8122, /api/v1/hrm/08/*).
+ * Emits RFC 7807 application/problem+json on all errors (US-004).
+ */
+public class Hrm08Controller {
+
+    private static final CampXLogger logger = CampXLoggerFactory.getLogger(Hrm08Controller.class);
+    private static final String PREFIX = "/api/v1/hrm/08";
+
+    private final Hrm08DomainService service;
+    private final Hrm08Database db;
+    private final AtomicLong requestCount = new AtomicLong(0);
+
+    public Hrm08Controller(Hrm08DomainService service, Hrm08Database db) {
+        this.service = service;
+        this.db = db;
+    }
+
+    public void handleHealth(HttpExchange exchange) throws IOException {
+        Map<String, Object> m = new LinkedHashMap<String, Object>();
+        m.put("service", "hrm-08-hr-analytics-service");
+        m.put("status", "UP");
+        m.put("port", Integer.valueOf(8122));
+        sendJson(exchange, 200, JsonUtil.toJson(m), "application/json");
+    }
+
+    public void handleReady(HttpExchange exchange) throws IOException {
+        boolean healthy = db != null && db.isHealthy();
+        Map<String, Object> m = new LinkedHashMap<String, Object>();
+        m.put("service", "hrm-08-hr-analytics-service");
+        m.put("status", healthy ? "READY" : "NOT_READY");
+        m.put("database", healthy ? "UP" : "DOWN");
+        sendJson(exchange, healthy ? 200 : 503, JsonUtil.toJson(m), "application/json");
+    }
+
+    public void handleMetrics(HttpExchange exchange) throws IOException {
+        String body = "# HELP hrm08_http_requests_total Total HRM-08 HTTP requests\n"
+                + "# TYPE hrm08_http_requests_total counter\n"
+                + "hrm08_http_requests_total " + requestCount.get() + "\n";
+        sendJson(exchange, 200, body, "text/plain; version=0.0.4");
+    }
+
+    public void handleApi(HttpExchange exchange) throws IOException {
+        requestCount.incrementAndGet();
+        String method = exchange.getRequestMethod();
+        String fullPath = exchange.getRequestURI().getPath();
+        String subPath = fullPath.startsWith(PREFIX) ? fullPath.substring(PREFIX.length()) : fullPath;
+        if (subPath.endsWith("/") && subPath.length() > 1) {
+            subPath = subPath.substring(0, subPath.length() - 1);
+        }
+        String corrId = exchange.getRequestHeaders().getFirst("X-Correlation-Id");
+
+        try {
+            byte[] rawBody = readAllBytes(exchange.getRequestBody());
+            Hrm08SecurityContext ctx = Hrm08SecurityContext.authenticate(exchange, rawBody);
+            corrId = ctx.getCorrelationId();
+
+            Map<String, String> query = parseQuery(exchange.getRequestURI().getRawQuery());
+            Map<String, Object> body = rawBody.length > 0
+                    ? JsonUtil.parseObject(new String(rawBody, StandardCharsets.UTF_8))
+                    : new LinkedHashMap<String, Object>();
+
+            // Policies & directional governance approval (US-008, US-048)
+            if ("/policies".equals(subPath) && "GET".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.getPolicy(ctx)), "application/json");
+                return;
+            }
+            if ("/policies".equals(subPath) && ("PUT".equals(method) || "PATCH".equals(method))) {
+                Map<String, Object> res = service.updatePolicy(ctx, body);
+                int code = "PENDING_DUAL_APPROVAL".equals(res.get("status")) ? 202 : 200;
+                sendJson(exchange, code, JsonUtil.toJson(res), "application/json");
+                return;
+            }
+            if ("/policies/approve-pending".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.approvePendingPolicyChange(ctx, body)), "application/json");
+                return;
+            }
+
+            // KPI definitions (US-007, US-045)
+            if ("/kpis".equals(subPath) && "GET".equals(method)) {
+                boolean activeOnly = !"false".equalsIgnoreCase(query.get("activeOnly"));
+                sendJson(exchange, 200, JsonUtil.toJson(service.listKpis(ctx, query.get("tier"), activeOnly)), "application/json");
+                return;
+            }
+            if ("/kpis".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 201, JsonUtil.toJson(service.createKpiVersion(ctx, body)), "application/json");
+                return;
+            }
+
+            // Managed Purpose Codes (US-048)
+            if ("/purpose-codes".equals(subPath) && "GET".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.listPurposeCodes(ctx)), "application/json");
+                return;
+            }
+            if ("/purpose-codes".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 201, JsonUtil.toJson(service.createPurposeCode(ctx, body)), "application/json");
+                return;
+            }
+
+            // Report Definitions & allowlist dual-approval (US-009, US-048)
+            if ("/report-definitions".equals(subPath) && "GET".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.listReportDefinitions(ctx)), "application/json");
+                return;
+            }
+            if ("/report-definitions".equals(subPath) && ("POST".equals(method) || "PUT".equals(method))) {
+                Map<String, Object> res = service.upsertReportDefinition(ctx, body);
+                int code = "PENDING_DUAL_APPROVAL".equals(res.get("status")) ? 202 : 200;
+                sendJson(exchange, code, JsonUtil.toJson(res), "application/json");
+                return;
+            }
+            if (subPath.startsWith("/report-definitions/") && subPath.endsWith("/approve-pending") && "POST".equals(method)) {
+                String reportCode = subPath.substring("/report-definitions/".length(),
+                        subPath.length() - "/approve-pending".length());
+                sendJson(exchange, 200, JsonUtil.toJson(service.approvePendingReportFieldChange(ctx, reportCode, body)), "application/json");
+                return;
+            }
+
+            // Keyed-token snapshot/rollup/self-summary ingestion (US-010, US-015)
+            if ("/snapshots/ingest".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 201, JsonUtil.toJson(service.ingestSnapshotBatch(ctx, body)), "application/json");
+                return;
+            }
+
+            // Bounded query & dimension validator (US-016)
+            if ("/queries/validate".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(service.validateBoundedQuery(ctx, body)), "application/json");
+                return;
+            }
+
+            sendProblem(exchange, 404, "HRM08_NOT_FOUND", "Not Found",
+                    "No HRM-08 endpoint matches " + method + " " + fullPath, fullPath, corrId);
+        } catch (ProblemJson.ApiException ex) {
+            sendProblem(exchange, ex.getStatus(), ex.getCode(), ex.getTitle(), ex.getMessage(), fullPath, corrId);
+        } catch (IllegalArgumentException ex) {
+            sendProblem(exchange, 400, "HRM08_BAD_REQUEST", "Bad Request",
+                    Hrm08SecurityMasker.maskForLog(ex.getMessage()), fullPath, corrId);
+        } catch (SQLException ex) {
+            String state = ex.getSQLState();
+            if ("42501".equals(state)) {
+                sendProblem(exchange, 403, "HRM08_DB_RLS_OR_IMMUTABLE_DENIED", "Forbidden",
+                        "Database policy or immutability trigger denied operation.", fullPath, corrId);
+            } else {
+                logger.error("HRM-08 SQL error [{}]: {}", state, Hrm08SecurityMasker.maskForLog(ex.getMessage()));
+                sendProblem(exchange, 500, "HRM08_DB_ERROR", "Internal Server Error",
+                        "Database operation failed.", fullPath, corrId);
+            }
+        } catch (Exception ex) {
+            logger.error("HRM-08 unexpected error: {}", Hrm08SecurityMasker.maskForLog(ex.getMessage()));
+            sendProblem(exchange, 500, "HRM08_INTERNAL_ERROR", "Internal Server Error",
+                    "Unexpected error processing HRM-08 request.", fullPath, corrId);
+        }
+    }
+
+    private void sendProblem(HttpExchange exchange, int status, String code, String title,
+                             String detail, String instance, String corrId) throws IOException {
+        String json = ProblemJson.serialize(status, code, title, detail, instance, corrId);
+        sendJson(exchange, status, json, "application/problem+json");
+    }
+
+    private void sendJson(HttpExchange exchange, int status, String payload, String contentType) throws IOException {
+        byte[] bytes = payload.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", contentType + "; charset=utf-8");
+        exchange.sendResponseHeaders(status, bytes.length);
+        try (OutputStream os = exchange.getResponseBody()) {
+            os.write(bytes);
+        }
+    }
+
+    private static byte[] readAllBytes(InputStream is) throws IOException {
+        if (is == null) return new byte[0];
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        byte[] buf = new byte[4096];
+        int n;
+        while ((n = is.read(buf)) >= 0) {
+            baos.write(buf, 0, n);
+        }
+        return baos.toByteArray();
+    }
+
+    private static Map<String, String> parseQuery(String rawQuery) {
+        Map<String, String> map = new LinkedHashMap<String, String>();
+        if (rawQuery == null || rawQuery.isEmpty()) return map;
+        for (String pair : rawQuery.split("&")) {
+            int idx = pair.indexOf('=');
+            try {
+                if (idx > 0) {
+                    map.put(URLDecoder.decode(pair.substring(0, idx), "UTF-8"),
+                            URLDecoder.decode(pair.substring(idx + 1), "UTF-8"));
+                } else {
+                    map.put(URLDecoder.decode(pair, "UTF-8"), "");
+                }
+            } catch (Exception ignored) {}
+        }
+        return map;
+    }
+}

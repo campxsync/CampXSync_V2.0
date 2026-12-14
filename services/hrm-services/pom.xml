@@ -27,5 +27,6 @@
         <module>hrm-05-payroll-fixation-service</module>
         <module>hrm-06-recruitment-onboarding-service</module>
         <module>hrm-07-exit-management-service</module>
+        <module>hrm-08-hr-analytics-service</module>
     </modules>
 </project>

@@ -56,9 +56,11 @@ public final class GatewayRateLimiter {
     public static final String GROUP_HRM06_INTERNAL = "hrm06-internal";
     public static final String GROUP_HRM07 = "hrm07";
     public static final String GROUP_HRM07_VERIFY = "hrm07-verify";
+    public static final String GROUP_HRM08 = "hrm08";
+    public static final String GROUP_HRM08_EXPORT = "hrm08-export";
 
     private static final String[] DATA_MOVEMENT_GROUPS = {
-            GROUP_ACD01_BULK, GROUP_CADM08_IMPORT, GROUP_CADM08_EXPORT, GROUP_CADM08_CONNECTION_TEST, GROUP_TIMETABLE_BULK, GROUP_HRM02_BULK, GROUP_HRM03_BULK, GROUP_HRM05, GROUP_HRM06_PUBLIC, GROUP_HRM06_INTERNAL, GROUP_HRM07, GROUP_HRM07_VERIFY
+            GROUP_ACD01_BULK, GROUP_CADM08_IMPORT, GROUP_CADM08_EXPORT, GROUP_CADM08_CONNECTION_TEST, GROUP_TIMETABLE_BULK, GROUP_HRM02_BULK, GROUP_HRM03_BULK, GROUP_HRM05, GROUP_HRM06_PUBLIC, GROUP_HRM06_INTERNAL, GROUP_HRM07, GROUP_HRM07_VERIFY, GROUP_HRM08, GROUP_HRM08_EXPORT
     };
 
     private final boolean enabled;
@@ -142,6 +144,11 @@ public final class GatewayRateLimiter {
         // Owner-locked Step 0 Decision #3: 15 req/min, burst 5, keyed per client IP
         groups.put(GROUP_HRM07_VERIFY, readDataMovementGroup(
                 GROUP_HRM07_VERIFY, 15, 5, windowMs));
+        // Owner-locked G0 Decision #5: hrm08 = 60 req/min (burst 20), hrm08-export = 10 req/min (burst 3)
+        groups.put(GROUP_HRM08, readDataMovementGroup(
+                GROUP_HRM08, 60, 20, windowMs));
+        groups.put(GROUP_HRM08_EXPORT, readDataMovementGroup(
+                GROUP_HRM08_EXPORT, 10, 3, windowMs));
 
         return new Settings(enabled, windowMs, defaultLimit, idleTtlMs, maxKeys, groups);
     }
@@ -235,6 +242,14 @@ public final class GatewayRateLimiter {
         }
         if (path.equals("/api/v1/hrm/07") || path.startsWith("/api/v1/hrm/07/")) {
             return GROUP_HRM07;
+        }
+        if (path.startsWith("/api/v1/hrm/08/exports")
+                || path.startsWith("/api/v1/hrm/08/statutory")
+                || (path.startsWith("/api/v1/hrm/08/reports/") && path.contains("/export"))) {
+            return GROUP_HRM08_EXPORT;
+        }
+        if (path.equals("/api/v1/hrm/08") || path.startsWith("/api/v1/hrm/08/")) {
+            return GROUP_HRM08;
         }
         if (path.startsWith("/api/v1/cadm/01")) {
             return "cadm01";

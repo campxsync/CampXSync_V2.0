@@ -97,6 +97,8 @@ public class GatewayConfig {
         routeTable.put("/api/v1/hrm/06", "http://localhost:8120/api/v1/hrm/06");
         // HRM-07 Exit Management Service (port 8121) — separations, IST notice/buyout, clearances, E3 interviews, IAM revocation & FnF raw inputs
         routeTable.put("/api/v1/hrm/07", "http://localhost:8121/api/v1/hrm/07");
+        // HRM-08 HR Analytics & Reports Service (port 8122) — read-only HR analytics, k-anonymized dashboards, statutory packs & governed exports
+        routeTable.put("/api/v1/hrm/08", "http://localhost:8122/api/v1/hrm/08");
         routeTable.put("/api/v1/admin/internal/delegations",
                 "http://localhost:8081/api/v1/admin/internal/delegations");
         routeTable.put("/api/v1/admin/internal/roles",

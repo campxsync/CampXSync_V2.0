@@ -842,6 +842,43 @@ export async function middleware(request: NextRequest) {
       if (isHrm07CollegePath && !hrm07CollegeOk) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
       }
+      // HRM-08 /college/hr-analytics/* — empty-default CAMPX_HRM08_ALLOWLIST (deny-all when unset; US-006)
+      const isHrm08CollegePath =
+        pathname === '/college/hr-analytics' || pathname.startsWith('/college/hr-analytics/');
+      const hrm08AllowlistRaw = (process.env.CAMPX_HRM08_ALLOWLIST || '').trim();
+      const hrm08AllowedCodes = new Set(
+        hrm08AllowlistRaw
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+      );
+      const callerHrm08Code =
+        rawRole === 'HR_MANAGER' || rawRole === 'R17'
+          ? 'R17'
+          : rawRole === 'HR_OFFICER' || rawRole === 'R18'
+            ? 'R18'
+            : rawRole === 'PRINCIPAL' || rawRole === 'R05'
+              ? 'R05'
+              : rawRole === 'HOD' || rawRole === 'R08'
+                ? 'R08'
+                : rawRole === 'COLLEGE_ADMIN' || rawRole === 'R04'
+                  ? 'R04'
+                  : rawRole === 'REPORT_USER' || rawRole === 'REPORTING_USER' || rawRole === 'R29'
+                    ? 'R29'
+                    : rawRole === 'AUDITOR' || rawRole === 'R28'
+                      ? 'R28'
+                      : '';
+      const hrm08AdminOnlyPath =
+        pathname === '/college/hr-analytics/admin' || pathname.startsWith('/college/hr-analytics/admin/');
+      const hrm08PathOk = !hrm08AdminOnlyPath || callerHrm08Code === 'R17' || callerHrm08Code === 'R05';
+      const hrm08CollegeOk =
+        isHrm08CollegePath &&
+        hrm08PathOk &&
+        callerHrm08Code !== '' &&
+        (hrm08AllowedCodes.has(callerHrm08Code) || hrm08AllowedCodes.has(rawRole));
+      if (isHrm08CollegePath && !hrm08CollegeOk) {
+        return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+      }
       // STM-07-US-003 / B3-D5 — R01 platform admin may open staff account-link desk
       const platformAccountDeskOk =
         isPlatformUser &&
@@ -868,6 +905,7 @@ export async function middleware(request: NextRequest) {
         !hrm05CollegeOk &&
         !hrm06CollegeOk &&
         !hrm07CollegeOk &&
+        !hrm08CollegeOk &&
         !platformAccountDeskOk
       ) {
         return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
@@ -947,6 +985,27 @@ export async function middleware(request: NextRequest) {
     }
 
     if (pathname.startsWith('/my')) {
+      // HRM-08 /my/analytics — employee self-service analytics summary protected by empty-default CAMPX_HRM08_ALLOWLIST (US-006)
+      if (pathname === '/my/analytics' || pathname.startsWith('/my/analytics/')) {
+        const hrm08Allow = new Set(
+          (process.env.CAMPX_HRM08_ALLOWLIST || '').trim().split(',').map((s) => s.trim().toUpperCase()).filter(Boolean)
+        );
+        if (
+          hrm08Allow.size === 0 ||
+          rawRole === 'CANDIDATE' ||
+          rawRole === 'STUDENT' ||
+          rawRole === 'PARENT' ||
+          rawRole === 'AUDITOR' ||
+          rawRole === 'R28' ||
+          rawRole === 'SYSTEM_ADMIN' ||
+          rawRole === 'R02' ||
+          rawRole === 'INSTITUTION_ADMIN' ||
+          rawRole === 'R03'
+        ) {
+          return NextResponse.redirect(new URL('/access-denied?reason=forbidden', request.url));
+        }
+        return NextResponse.next({ request: { headers: requestHeaders } });
+      }
       // HRM-07 /my/exit — employee self-service exit workspace protected by empty-default CAMPX_HRM07_ALLOWLIST (US-006)
       if (pathname === '/my/exit' || pathname.startsWith('/my/exit/')) {
         const hrm07Allow = new Set(
