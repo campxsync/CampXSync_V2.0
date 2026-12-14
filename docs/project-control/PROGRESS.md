@@ -1,7 +1,20 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-13 (HRM-07 RBAC Matrix Amendment `CXS-RBAC-AMD-HRM07-01` — `IT Manager (R41)`, `Registrar (R31)` Escalated `E3` Cell & 19-Key Canonical `hrm07.*` Catalogue DEV Verified)
+**Updated:** 2026-12-14 (HRM-07 Exit Management Service `:8121` — Gates `Step 0 -> G3 -> G4 -> G5 -> G6` Complete & DEV Verified; `47` stories: `37` Completed / `1` Architecture-Constraint / `5` Partially Completed / `4` HELD)
+
+## HRM-07 — Exit Management Service (`:8121`, `/api/v1/hrm/07/*`) — Gates G3–G6 Complete (14-12-2026)
+
+**Authorized by:** owner gate-by-gate approvals (`APPROVED STEP 0`, `APPROVED G3 & COMMIT G3`, `APPROVED G4 & COMMIT G4`, `APPROVED G5 & COMMIT G5`, Gate G6 close-out). DEV `azulbaxszsqxymqmlwfe` only; local commits only (`2eb2707b` G3, `f9f7d574` G4, `f3abdff8` G5, plus G6 close-out); no push.
+
+| Item | Result |
+|---|---|
+| Overall | **Built (DEV Verified — Gate G6 Complete) with carry-over** — `47` stories (`37` Completed, `1` Architecture-Constraint [`US-042`], `5` Partially Completed [`US-010`, `US-019`, `US-026`, `US-029`, `US-047`], `4` HELD [`US-043`..`US-046`]) |
+| Service & Gateway | `services/hrm-services/hrm-07-exit-management-service` `:8121` (Java 1.8 plain JDK `HttpServer`, DB-leased `ScheduledExecutorService`, dual-secret HMAC, `SecurityMasker`, `openapi.yaml`); Gateway `/api/v1/hrm/07/*` + `hrm07` & `hrm07-verify` (`15/min`, burst `5`, sole unauthenticated `GET /public/verify-letter` returning tier `E1` only); thin additive zero-DDL hooks on `HRM-01` (Option A status map), `HRM-05`, and `STM-06` |
+| Database & IAM | `13/13` `hrm.exit_*` tables with `ENABLE + FORCE ROW LEVEL SECURITY` + `3` append-only triggers (`SQLState 42501` on `exit_stage_history`, `exit_closure_snapshots`, `exit_post_closure_addenda`); `IT_ASSETS -> IT Manager (R41)` (`0` `R38`); `Registrar (R31)` escalated-only `E3`; undelegated `R06`/`R07`/`R31` denied (`403` + `0` RLS rows); `Auditor (R28)` read-only `/audit-trail` with `E3` masked |
+| UI & Stitch | Stitch `projects/13163487919165686888` (`4` desktop screens); Next.js `/my/exit`, `/college/exit-management/{cases,clearances,closure}` (zero `@/lib/db`, path-traversal & forged-header-stripping BFF proxy `hrm07-gateway.ts`, empty-default `CAMPX_HRM07_ALLOWLIST`) |
+| Suites & Proofs | HRM-07 Maven **16/16 PASS** (`6` unit/sec + `2` G3 live/restart + `3` G4 workflow/SoD + `2` G5 integrations/gaps + `3` G6 security/NFR/30-parallel-clearances/conformance); Gateway **62/62 PASS** (`GatewayHrm07PublicVerifyAndRateLimitTest` `3/3`); STM-06 **144/144 PASS**; HRM-01/02/05 **0 regressions**; Supabase MCP `13/13` FORCE RLS verified; `tsc --noEmit` **0**; `RESTART_PROOF.json` **PASS**; Headed Playwright `1440x900` **7/7 PASS** (`docs/hrm/hrm-07/evidence/headed/RESULTS.json`) |
+| Carry-Overs | External services unbuilt: `COMM-01` mailer (`US-010`, `US-019`, `US-026`, `US-029`) and `CADM-02` outbox listener/restore consumer (`US-026`, `US-047`); flagged `UNCONFIRMED_PLACEHOLDER` tenant policy defaults (`OD-01`, `OD-02`, `OD-10`, `OD-14`, `DEATH_IN_SERVICE`) configurable by `R17` via `PUT /policies`; `US-043`..`US-046` remain `HELD` |
 
 ## HRM-07 — Pre-Build RBAC Matrix Amendment (`CXS-RBAC-AMD-HRM07-01`) (13-12-2026)
 

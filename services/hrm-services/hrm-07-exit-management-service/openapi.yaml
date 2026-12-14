@@ -554,3 +554,18 @@ paths:
       summary: k-Anonymized (k >= 3) attrition analytics feed for HRM-08 (US-033)
       responses:
         '200': { description: Aggregated attrition metrics with groups < 3 suppressed }
+  /audit-trail:
+    get:
+      summary: Auditor (R28) & HR Manager (R17) read-only exit compliance audit trail with E3 narratives strictly masked (US-038)
+      parameters:
+        - name: caseId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, default: 100, maximum: 250 }
+      responses:
+        '200': { description: Read-only compliance trail (E3 masked) }
+        '403': { description: Forbidden for non-R28/R17 callers }

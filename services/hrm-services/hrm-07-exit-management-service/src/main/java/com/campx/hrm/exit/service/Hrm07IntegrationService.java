@@ -776,6 +776,162 @@ public class Hrm07IntegrationService {
         }
     }
 
+    // =========================================================================
+    // US-038 — Auditor (R28) & HR Manager (R17) Read-Only Compliance Audit Trail
+    // =========================================================================
+
+    public Map<String, Object> getComplianceAuditTrail(final Hrm07SecurityContext ctx, final UUID caseIdFilter, int limit) {
+        if (!ctx.isAuditor() && !ctx.isHrManager()) {
+            throw new ProblemJson.ApiException(403, "HRM07_AUDIT_READ_FORBIDDEN", "Forbidden",
+                    "Only Auditor (R28) or HR Manager (R17) holding hrm07.audit.read may query the exit compliance audit trail.");
+        }
+        final int safeLimit = Math.min(Math.max(limit, 1), 250);
+        return core.executeTenant(ctx, new Hrm07Database.SqlWork<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> apply(Connection conn) throws SQLException {
+                List<Map<String, Object>> stageEvents = new ArrayList<Map<String, Object>>();
+                String stageSql = caseIdFilter != null
+                        ? "SELECT id, exit_case_id, from_status, to_status, actor_id, actor_role, action_code, reason_redacted, changed_at " +
+                          "FROM hrm.exit_stage_history WHERE tenant_id = ? AND exit_case_id = ? ORDER BY changed_at DESC LIMIT ?"
+                        : "SELECT id, exit_case_id, from_status, to_status, actor_id, actor_role, action_code, reason_redacted, changed_at " +
+                          "FROM hrm.exit_stage_history WHERE tenant_id = ? ORDER BY changed_at DESC LIMIT ?";
+                try (PreparedStatement ps = conn.prepareStatement(stageSql)) {
+                    ps.setObject(1, ctx.getTenantId());
+                    if (caseIdFilter != null) {
+                        ps.setObject(2, caseIdFilter);
+                        ps.setInt(3, safeLimit);
+                    } else {
+                        ps.setInt(2, safeLimit);
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            Map<String, Object> row = new LinkedHashMap<String, Object>();
+                            row.put("id", rs.getObject("id").toString());
+                            row.put("exitCaseId", rs.getObject("exit_case_id").toString());
+                            row.put("fromStatus", rs.getString("from_status"));
+                            row.put("toStatus", rs.getString("to_status"));
+                            row.put("actorId", rs.getObject("actor_id") != null ? rs.getObject("actor_id").toString() : null);
+                            row.put("actorRole", rs.getString("actor_role"));
+                            row.put("actionCode", rs.getString("action_code"));
+                            row.put("reasonRedacted", com.campx.hrm.exit.security.Hrm07SecurityMasker.maskSensitive(rs.getString("reason_redacted")));
+                            row.put("changedAt", rs.getTimestamp("changed_at").toInstant().toString());
+                            stageEvents.add(row);
+                        }
+                    }
+                }
+
+                List<Map<String, Object>> approvals = new ArrayList<Map<String, Object>>();
+                String apprSql = caseIdFilter != null
+                        ? "SELECT id, exit_case_id, approval_stage, decision, actor_id, actor_role, delegation_id, new_lwd, waived_days, buyout_recovery_days, decided_at " +
+                          "FROM hrm.exit_approvals WHERE tenant_id = ? AND exit_case_id = ? ORDER BY decided_at DESC LIMIT ?"
+                        : "SELECT id, exit_case_id, approval_stage, decision, actor_id, actor_role, delegation_id, new_lwd, waived_days, buyout_recovery_days, decided_at " +
+                          "FROM hrm.exit_approvals WHERE tenant_id = ? ORDER BY decided_at DESC LIMIT ?";
+                try (PreparedStatement ps = conn.prepareStatement(apprSql)) {
+                    ps.setObject(1, ctx.getTenantId());
+                    if (caseIdFilter != null) {
+                        ps.setObject(2, caseIdFilter);
+                        ps.setInt(3, safeLimit);
+                    } else {
+                        ps.setInt(2, safeLimit);
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            Map<String, Object> row = new LinkedHashMap<String, Object>();
+                            row.put("id", rs.getObject("id").toString());
+                            row.put("exitCaseId", rs.getObject("exit_case_id").toString());
+                            row.put("approvalStage", rs.getString("approval_stage"));
+                            row.put("decision", rs.getString("decision"));
+                            row.put("actorId", rs.getObject("actor_id").toString());
+                            row.put("actorRole", rs.getString("actor_role"));
+                            row.put("delegationId", rs.getObject("delegation_id") != null ? rs.getObject("delegation_id").toString() : null);
+                            row.put("approvedLwd", rs.getDate("new_lwd") != null ? rs.getDate("new_lwd").toString() : null);
+                            row.put("waivedDays", rs.getObject("waived_days"));
+                            row.put("buyoutRecoveryDays", rs.getObject("buyout_recovery_days"));
+                            row.put("decidedAt", rs.getTimestamp("decided_at").toInstant().toString());
+                            approvals.add(row);
+                        }
+                    }
+                }
+
+                List<Map<String, Object>> snapshots = new ArrayList<Map<String, Object>>();
+                String snapSql = caseIdFilter != null
+                        ? "SELECT id, exit_case_id, attempt_no, separation_type, approved_lwd, hrm01_final_status, handoff_status, closer_actor_id, closer_role, approver_actor_id, cadm02_revocation_ack_at, closed_at " +
+                          "FROM hrm.exit_closure_snapshots WHERE tenant_id = ? AND exit_case_id = ? ORDER BY closed_at DESC LIMIT ?"
+                        : "SELECT id, exit_case_id, attempt_no, separation_type, approved_lwd, hrm01_final_status, handoff_status, closer_actor_id, closer_role, approver_actor_id, cadm02_revocation_ack_at, closed_at " +
+                          "FROM hrm.exit_closure_snapshots WHERE tenant_id = ? ORDER BY closed_at DESC LIMIT ?";
+                try (PreparedStatement ps = conn.prepareStatement(snapSql)) {
+                    ps.setObject(1, ctx.getTenantId());
+                    if (caseIdFilter != null) {
+                        ps.setObject(2, caseIdFilter);
+                        ps.setInt(3, safeLimit);
+                    } else {
+                        ps.setInt(2, safeLimit);
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            Map<String, Object> row = new LinkedHashMap<String, Object>();
+                            row.put("id", rs.getObject("id").toString());
+                            row.put("exitCaseId", rs.getObject("exit_case_id").toString());
+                            row.put("attemptNo", Integer.valueOf(rs.getInt("attempt_no")));
+                            row.put("separationType", rs.getString("separation_type"));
+                            row.put("approvedLwd", rs.getDate("approved_lwd").toString());
+                            row.put("hrm01FinalStatus", rs.getString("hrm01_final_status"));
+                            row.put("handoffStatus", rs.getString("handoff_status"));
+                            row.put("closerActorId", rs.getObject("closer_actor_id").toString());
+                            row.put("closerRole", rs.getString("closer_role"));
+                            row.put("approverActorId", rs.getObject("approver_actor_id") != null ? rs.getObject("approver_actor_id").toString() : null);
+                            row.put("cadm02RevocationAckAt", rs.getTimestamp("cadm02_revocation_ack_at") != null ? rs.getTimestamp("cadm02_revocation_ack_at").toInstant().toString() : null);
+                            row.put("closedAt", rs.getTimestamp("closed_at").toInstant().toString());
+                            snapshots.add(row);
+                        }
+                    }
+                }
+
+                List<Map<String, Object>> addenda = new ArrayList<Map<String, Object>>();
+                String addSql = caseIdFilter != null
+                        ? "SELECT id, exit_case_id, addendum_no, unit_code, recovery_amount, approver_1_id, approver_1_role, approver_2_id, approver_2_role, hrm05_addendum_ref, created_at " +
+                          "FROM hrm.exit_post_closure_addenda WHERE tenant_id = ? AND exit_case_id = ? ORDER BY created_at DESC LIMIT ?"
+                        : "SELECT id, exit_case_id, addendum_no, unit_code, recovery_amount, approver_1_id, approver_1_role, approver_2_id, approver_2_role, hrm05_addendum_ref, created_at " +
+                          "FROM hrm.exit_post_closure_addenda WHERE tenant_id = ? ORDER BY created_at DESC LIMIT ?";
+                try (PreparedStatement ps = conn.prepareStatement(addSql)) {
+                    ps.setObject(1, ctx.getTenantId());
+                    if (caseIdFilter != null) {
+                        ps.setObject(2, caseIdFilter);
+                        ps.setInt(3, safeLimit);
+                    } else {
+                        ps.setInt(2, safeLimit);
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            Map<String, Object> row = new LinkedHashMap<String, Object>();
+                            row.put("id", rs.getObject("id").toString());
+                            row.put("exitCaseId", rs.getObject("exit_case_id").toString());
+                            row.put("addendumNo", Integer.valueOf(rs.getInt("addendum_no")));
+                            row.put("unitCode", rs.getString("unit_code"));
+                            row.put("recoveryAmount", rs.getBigDecimal("recovery_amount").toPlainString());
+                            row.put("approver1Id", rs.getObject("approver_1_id").toString());
+                            row.put("approver1Role", rs.getString("approver_1_role"));
+                            row.put("approver2Id", rs.getObject("approver_2_id").toString());
+                            row.put("approver2Role", rs.getString("approver_2_role"));
+                            row.put("hrm05AddendumRef", rs.getString("hrm05_addendum_ref"));
+                            row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
+                            addenda.add(row);
+                        }
+                    }
+                }
+
+                Map<String, Object> out = new LinkedHashMap<String, Object>();
+                out.put("readOnly", Boolean.TRUE);
+                out.put("e3NarrativesMasked", Boolean.TRUE);
+                out.put("stageHistory", stageEvents);
+                out.put("approvals", approvals);
+                out.put("closureSnapshots", snapshots);
+                out.put("postClosureAddenda", addenda);
+                return out;
+            }
+        });
+    }
+
     private static String generateHighEntropyToken() {
         byte[] buf = new byte[32];
         RNG.nextBytes(buf);

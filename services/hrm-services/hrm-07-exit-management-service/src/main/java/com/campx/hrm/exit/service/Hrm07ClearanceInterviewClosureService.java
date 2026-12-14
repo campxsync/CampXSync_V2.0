@@ -85,7 +85,16 @@ public class Hrm07ClearanceInterviewClosureService {
                     "Invalid clearance status transition target: " + targetStatus);
         }
 
+        // Look up parent case status BEFORE opening the tenant transaction to avoid nested HikariCP connection starvation under high concurrency (US-041)
+        final String preCheckedCaseStatus = lookupCaseStatusByClearanceIdSystem(ctx.getTenantId(), itemId);
+        if ("CLOSED_SEPARATED".equals(preCheckedCaseStatus) || "WITHDRAWN".equals(preCheckedCaseStatus) || "REVERSED".equals(preCheckedCaseStatus)) {
+            throw new ProblemJson.ApiException(409, "HRM07_CASE_TERMINAL", "Conflict",
+                    "Clearances cannot be modified after case reaches " + preCheckedCaseStatus);
+        }
+
         final UUID[] promotedCaseId = new UUID[1];
+        final UUID[] regressedCaseId = new UUID[1];
+        final String[] regressReason = new String[1];
         Map<String, Object> result = core.executeTenant(ctx, new Hrm07Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
@@ -105,12 +114,6 @@ public class Hrm07ClearanceInterviewClosureService {
                 if (!ctx.isHrManager() && !isAuthorizedSignatoryForUnit(ctx, clr)) {
                     throw new ProblemJson.ApiException(403, "HRM07_CLEARANCE_SCOPE_DENIED", "Forbidden",
                             "Caller role/campus/department is not authorized for clearance unit " + clr.unitCode);
-                }
-
-                String caseStatus = lookupCaseStatusSystem(ctx.getTenantId(), clr.exitCaseId);
-                if ("CLOSED_SEPARATED".equals(caseStatus) || "WITHDRAWN".equals(caseStatus) || "REVERSED".equals(caseStatus)) {
-                    throw new ProblemJson.ApiException(409, "HRM07_CASE_TERMINAL", "Conflict",
-                            "Clearances cannot be modified after case reaches " + caseStatus);
                 }
 
                 boolean isReopen = ("CLEARED".equals(clr.status) || "NOT_APPLICABLE".equals(clr.status))
@@ -158,8 +161,9 @@ public class Hrm07ClearanceInterviewClosureService {
                     upd.executeUpdate();
                 }
 
-                if (isReopen && ExitStateMachine.READY_FOR_CLOSURE.equals(caseStatus)) {
-                    regressReadyToClearanceSystem(ctx, clr.exitCaseId, clr.unitCode + ": " + reason);
+                if (isReopen && ExitStateMachine.READY_FOR_CLOSURE.equals(preCheckedCaseStatus)) {
+                    regressedCaseId[0] = clr.exitCaseId;
+                    regressReason[0] = clr.unitCode + ": " + reason;
                 } else {
                     promotedCaseId[0] = clr.exitCaseId;
                 }
@@ -170,6 +174,9 @@ public class Hrm07ClearanceInterviewClosureService {
                 return loadClearanceMap(conn, ctx, itemId);
             }
         });
+        if (regressedCaseId[0] != null) {
+            try { regressReadyToClearanceSystem(ctx, regressedCaseId[0], regressReason[0]); } catch (SQLException ignored) {}
+        }
         if (promotedCaseId[0] != null) {
             try { promoteReadyForClosureIfComplete(ctx, promotedCaseId[0]); } catch (SQLException ignored) {}
         }
@@ -1111,6 +1118,28 @@ public class Hrm07ClearanceInterviewClosureService {
             m.put("recoveryApprover2Role", rs.getString("recovery_approver_2_role"));
         }
         return m;
+    }
+
+    private String lookupCaseStatusByClearanceIdSystem(final UUID tenantId, final UUID clearanceId) {
+        try {
+            return core.getDb().withSystemSchedulerTransaction(new Hrm07Database.SqlWork<String>() {
+                @Override
+                public String apply(Connection conn) throws SQLException {
+                    try (PreparedStatement ps = conn.prepareStatement(
+                            "SELECT c.status FROM hrm.exit_clearances cl JOIN hrm.exit_cases c " +
+                            "ON c.tenant_id = cl.tenant_id AND c.id = cl.exit_case_id " +
+                            "WHERE cl.tenant_id = ? AND cl.id = ? LIMIT 1")) {
+                        ps.setObject(1, tenantId);
+                        ps.setObject(2, clearanceId);
+                        try (ResultSet rs = ps.executeQuery()) {
+                            return rs.next() ? rs.getString("status") : null;
+                        }
+                    }
+                }
+            });
+        } catch (SQLException ex) {
+            return null;
+        }
     }
 
     private static String requireNonBlank(String val, String field) {

@@ -97,6 +97,11 @@ public class Hrm07Controller {
             if (ctx.isPublicVerifyLetter()) {
                 throw new ProblemJson.ApiException(401, "HRM07_UNAUTHORIZED", "Unauthorized", "Authentication required.");
             }
+            // US-038: Auditor (R28) is strictly read-only across all HRM-07 routes
+            if (ctx.isAuditor() && !"GET".equalsIgnoreCase(method) && !"HEAD".equalsIgnoreCase(method)) {
+                throw new ProblemJson.ApiException(403, "HRM07_AUDITOR_READ_ONLY", "Forbidden",
+                        "Auditor (R28) is strictly read-only; mutations are prohibited.");
+            }
 
             // US-007: Exit Policies
             if ("/policies".equals(rel)) {
@@ -262,6 +267,17 @@ public class Hrm07Controller {
             // US-033: HRM-08 k-Anonymized Attrition Analytics Feed
             if ("GET".equalsIgnoreCase(method) && "/integrations/analytics/attrition-summary".equals(rel)) {
                 sendJson(exchange, 200, JsonUtil.toJson(integrationService.getAttritionAnalyticsSummary(ctx)), "application/json; charset=utf-8");
+                return;
+            }
+
+            // US-038: Auditor (R28) & HR Manager (R17) Read-Only Compliance Audit Trail (E3 narratives masked)
+            if ("GET".equalsIgnoreCase(method) && "/audit-trail".equals(rel)) {
+                UUID caseFilter = query.get("caseId") != null && !query.get("caseId").isEmpty() ? parsePathUuid(query.get("caseId")) : null;
+                int limit = 100;
+                if (query.get("limit") != null && !query.get("limit").isEmpty()) {
+                    try { limit = Integer.parseInt(query.get("limit")); } catch (NumberFormatException ignored) {}
+                }
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.getComplianceAuditTrail(ctx, caseFilter, limit)), "application/json; charset=utf-8");
                 return;
             }
 
