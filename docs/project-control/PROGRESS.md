@@ -1,7 +1,21 @@
 # CampXSync — Current Progress (source of truth for status)
 
 **Branch:** `feature/java-backend-integration`  
-**Updated:** 2026-12-14 (HRM-07 Exit Management Service `:8121` — Gates `Step 0 -> G3 -> G4 -> G5 -> G6` Complete & DEV Verified; `47` stories: `37` Completed / `1` Architecture-Constraint / `5` Partially Completed / `4` HELD)
+**Updated:** 2026-12-19 (HRM-08 HR Analytics & Reports Service `:8122` — Gates `G0 -> G3 -> G4 -> G5 -> G6` Complete & DEV Verified; `53` stories: `44` Completed / `1` Completed with variance [`US-050`] / `2` Partially Completed / `1` Architecture-Constraint / `5` HELD)
+
+## HRM-08 — HR Analytics & Reports Service (`:8122`, `/api/v1/hrm/08/*`) — Gates G0–G6 Complete (19-12-2026)
+
+**Authorized by:** owner gate-by-gate approvals (`7471659b` G0+G3, `APPROVED G4 & COMMIT G4` -> `ce25f278`, Stitch UI Redesign + `APPROVED G5 & COMMIT G5` -> `26dcd8e6`, Gate G6 pending `APPROVED G6 & COMMIT G6`). DEV `azulbaxszsqxymqmlwfe` only; local commits only; no push.
+
+| Item | Result |
+|---|---|
+| Overall | **Built (DEV Verified — Gate G6 Complete) with carry-over** — `53` stories (`44` Completed, `1` Completed with variance [`US-050` p95 `2032 ms` vs `<= 800 ms`], `2` Partially Completed [`US-013` HRM-09 unbuilt, `US-027` COMM-01 unbuilt], `1` Architecture-Constraint [`US-040`], `5` HELD [`US-041`..`US-044`, `US-053`]) |
+| Service & Gateway | `services/hrm-services/hrm-08-hr-analytics-service` `:8122` (Java 1.8 plain JDK `HttpServer`, DB-leased `ScheduledExecutorService`, dual-secret HMAC, `Hrm08SecurityMasker`, `JsonUtil` 32-depth cap, `openapi.yaml` `1.1.1-g6`); Gateway `/api/v1/hrm/08/*` + `hrm08` (`60/min`) & `hrm08-export` (`10/min`) limiters |
+| Database & IAM | `11/11` `hrm.analytics_*` tables with `ENABLE + FORCE ROW LEVEL SECURITY` + append-only `SQLState 42501` trigger on `analytics_export_jobs` + service-only `analytics_workforce_snapshots`; `14` canonical `hrm08.*` IAM keys seeded (6 legacy draft keys preserved untouched); `0` rows on all 11 tables for empty JWT and cross-tenant JWT |
+| Privacy, Tiering & SoD | `k >= 5` + exit-reason `l`-diversity + deterministic complementary suppression (`PARENT_TOTAL_FALLBACK`) + differencing guard; `R04` college `A1`, `R08` own-dept `A2` incl. own-dept appraisal (`OD-07`), `R29` `A1`/`A2` operational excl. appraisal at any level, `R28` read-only `/audit-trail` (`403` on writes/exports), `PF/ESI/PT` `R17`-only, dual-approval SoD (`OD-14`, `NULL` threshold fails closed); per-client `R27` `INTELLIGENCE` vs `CADM_06` (`A1`-only) isolation + `sys.outbox_events` |
+| UI & Stitch | Stitch project `1146753012265723044` (design system `assets/de674de640a243c28ca63f3714c15dfa`) inside `(dashboard)` shell: `/my/analytics`, `/college/hr-analytics/{overview,reports,admin}` (`zero @/lib/db`, path-traversal & forged-header-stripping BFF `hrm08-gateway.ts`, empty-default `CAMPX_HRM08_ALLOWLIST`) |
+| Suites & Proofs | HRM-08 Maven **18/18 PASS** (`Hrm08ArchitectureConformanceUnitTest` 3/3, `Hrm08PrivacyAndCalendarUnitTest` 6/6, `Hrm08TierProjectionUnitTest` 5/5, `G3`/`G4`/`G5`/`G6` live DEV suites incl. 20-thread concurrency `0` failures); Gateway `GatewayHrm08RouteAndRateLimitTest` **1/1 PASS**; `tsc --noEmit` **0**; `RESTART_PROOF.json` **PASS**; Headed Playwright `1440x900` **4/4 PASS** (`PLAYWRIGHT_G5_RESULTS.json`); Evidence pack `docs/hrm/hrm-08/evidence/ACCEPTANCE_EVIDENCE_PACK.md` & `G6_SECURITY_AND_NFR_RESULTS.json` |
+| Carry-Overs | `US-050` latency variance (`p95 = 2032 ms` vs `<= 800 ms` target — re-measure in prod-like env & tune connection pool); `US-024` `asOfDate` stored on filing record only (effective date is run date until `HRM-01` adds historical roster endpoint); external services unbuilt: `HRM-09` Training (`US-013`, degrades cleanly with `sourceStatus: "UNAVAILABLE"`) and `COMM-01` Notification Service (`US-027`, link-only event queued in `sys.outbox_events`); `US-041`..`US-044` & `US-053` remain `HELD`; unconfirmed tenant policy placeholders configurable via `PUT /api/v1/hrm/08/policies` |
 
 ## HRM-07 — Exit Management Service (`:8121`, `/api/v1/hrm/07/*`) — Gates G3–G6 Complete (14-12-2026)
 

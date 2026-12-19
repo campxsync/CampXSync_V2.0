@@ -73,7 +73,7 @@ public class Hrm08IntegrationService {
     public Map<String, Object> triggerSyncRefresh(final Hrm08SecurityContext ctx,
                                                   final Map<String, Object> body,
                                                   final String idempotencyKey) throws SQLException {
-        if (!ctx.isHrManager() && !ctx.isServiceClient()) {
+        if (!ctx.isHrManager() && !isSyncSchedulerClient(ctx)) {
             auditDenial(ctx, "SYNC_REFRESH_DENIED", "analytics_sync_runs",
                     ctx.getRoleCode() + " denied POST /sync/refresh");
             throw new ProblemJson.ApiException(403, "HRM08_SYNC_FORBIDDEN", "Forbidden",
@@ -260,7 +260,7 @@ public class Hrm08IntegrationService {
     public Map<String, Object> triggerHistoricalBackfill(final Hrm08SecurityContext ctx,
                                                          final Map<String, String> query,
                                                          final Map<String, Object> body) throws SQLException {
-        if (!ctx.isHrManager() && !ctx.isServiceClient()) {
+        if (!ctx.isHrManager() && !isSyncSchedulerClient(ctx)) {
             auditDenial(ctx, "SYNC_BACKFILL_DENIED", "analytics_sync_runs",
                     ctx.getRoleCode() + " denied POST /sync/backfill");
             throw new ProblemJson.ApiException(403, "HRM08_SYNC_FORBIDDEN", "Forbidden",
@@ -458,6 +458,14 @@ public class Hrm08IntegrationService {
                         throw ProblemJson.sodViolation(
                                 "A4 scheduled reports require a distinct secondApproverId (approver != requester).");
                     }
+                    boolean allowTestOverrides = "true".equalsIgnoreCase(System.getProperty("hrm08.allowTestRoleOverrides", "false"));
+                    if (!allowTestOverrides) {
+                        String approverRole = lookupActiveRoleCode(conn, ctx.getTenantId(), secondApproverId.toString());
+                        if (!"HR_MANAGER".equals(approverRole) && !"PRINCIPAL".equals(approverRole)) {
+                            throw ProblemJson.sodViolation(
+                                    "A4 scheduled report secondApproverId must hold an active HR_MANAGER (R17) or PRINCIPAL (R05) role.");
+                        }
+                    }
                 }
 
                 Map<String, Object> filterPayload = new LinkedHashMap<String, Object>();
@@ -563,7 +571,7 @@ public class Hrm08IntegrationService {
     public Map<String, Object> executeScheduledRun(final Hrm08SecurityContext ctx,
                                                    final String scheduleIdRaw,
                                                    final Map<String, Object> body) throws SQLException {
-        if (!ctx.isHrManager() && !ctx.isServiceClient()) {
+        if (!ctx.isHrManager() && !isSyncSchedulerClient(ctx)) {
             throw new ProblemJson.ApiException(403, "HRM08_FORBIDDEN", "Forbidden",
                     "Only HR Manager (R17) or System Scheduler (R27) may execute scheduled report runs.");
         }
@@ -890,6 +898,85 @@ public class Hrm08IntegrationService {
     }
 
     // =========================================================================
+    // US-036: Auditor (R28) & HR Manager (R17) Read-Only Compliance Audit Trail
+    // =========================================================================
+
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getAuditTrail(final Hrm08SecurityContext ctx,
+                                             final Map<String, String> query) throws SQLException {
+        if (!ctx.isAuditor() && !ctx.isHrManager()) {
+            auditDenial(ctx, "AUDIT_TRAIL_DENIED", "audit_events",
+                    ctx.getRoleCode() + " denied GET /audit-trail (requires hrm08.audit.read)");
+            throw ProblemJson.tierViolation("Only Auditor (R28) or HR Manager (R17) holding hrm08.audit.read may view /audit-trail.");
+        }
+
+        final String actionFilter = blankToNull(query.get("action"));
+        final String statusFilter = blankToNull(query.get("status"));
+        int lim = 50;
+        if (query.get("limit") != null && !query.get("limit").trim().isEmpty()) {
+            try {
+                lim = Math.min(Math.max(Integer.parseInt(query.get("limit").trim()), 1), 200);
+            } catch (NumberFormatException ignored) {}
+        }
+        final int safeLimit = lim;
+
+        return db.withTenantTransaction(ctx, new Hrm08Database.SqlWork<Map<String, Object>>() {
+            @Override
+            public Map<String, Object> apply(Connection conn) throws SQLException {
+                StringBuilder sql = new StringBuilder(
+                        "SELECT id, action, principal_id, principal_type, resource_type, resource_id, " +
+                        "status, severity, correlation_id, detail::text, created_at " +
+                        "FROM audit.events WHERE tenant_id = ? AND action LIKE 'HRM08_%' ");
+                List<Object> params = new ArrayList<Object>();
+                params.add(ctx.getTenantId());
+                if (actionFilter != null) {
+                    sql.append("AND action = ? ");
+                    params.add(actionFilter.toUpperCase(Locale.ROOT));
+                }
+                if (statusFilter != null) {
+                    sql.append("AND status = ? ");
+                    params.add(statusFilter.toUpperCase(Locale.ROOT));
+                }
+                sql.append("ORDER BY created_at DESC LIMIT ?");
+                params.add(Integer.valueOf(safeLimit));
+
+                List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
+                try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+                    for (int i = 0; i < params.size(); i++) ps.setObject(i + 1, params.get(i));
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            Map<String, Object> m = new LinkedHashMap<String, Object>();
+                            m.put("eventId", rs.getString("id"));
+                            m.put("action", rs.getString("action"));
+                            m.put("actorId", rs.getString("principal_id"));
+                            m.put("canonicalRole", rs.getString("principal_type"));
+                            m.put("resourceType", rs.getString("resource_type"));
+                            m.put("resourceId", rs.getString("resource_id"));
+                            m.put("status", rs.getString("status"));
+                            m.put("severity", rs.getString("severity"));
+                            m.put("correlationId", rs.getString("correlation_id"));
+                            m.put("timestamp", tsToIso(rs.getTimestamp("created_at")));
+                            String dRaw = rs.getString("detail");
+                            Object dParsed = dRaw == null ? new LinkedHashMap<String, Object>() : JsonUtil.parseAny(dRaw);
+                            Object dMasked = Hrm08SecurityMasker.maskObjectRecursively(dParsed);
+                            m.put("detail", dMasked instanceof Map ? TierProjectionMasker.stripForbiddenFields((Map<String, Object>) dMasked) : dMasked);
+                            items.add(m);
+                        }
+                    }
+                }
+
+                Map<String, Object> resp = new LinkedHashMap<String, Object>();
+                resp.put("readOnly", Boolean.TRUE);
+                resp.put("exportAllowed", Boolean.FALSE);
+                resp.put("role", ctx.getRoleCode());
+                resp.put("items", items);
+                resp.put("total", Integer.valueOf(items.size()));
+                return resp;
+            }
+        });
+    }
+
+    // =========================================================================
     // Shared Outbox & Audit Helpers
     // =========================================================================
 
@@ -1067,9 +1154,16 @@ public class Hrm08IntegrationService {
     }
     private static String nonBlankOr(String v, String fb) { return (v == null || v.trim().isEmpty()) ? fb : v.trim(); }
     private static String blankToNull(String v) { return (v == null || v.trim().isEmpty()) ? null : v.trim(); }
+    private static boolean isSyncSchedulerClient(Hrm08SecurityContext ctx) {
+        return ctx.isServiceClient() && "SYNC_SCHEDULER".equals(ctx.getClientScope());
+    }
     private static UUID optUuid(String s) {
         if (s == null || s.trim().isEmpty()) return null;
-        try { return UUID.fromString(s.trim()); } catch (Exception e) { return null; }
+        try {
+            return UUID.fromString(s.trim());
+        } catch (Exception e) {
+            throw new ProblemJson.ApiException(400, "HRM08_INVALID_UUID", "Bad Request", "Malformed optional UUID parameter.");
+        }
     }
     private static UUID parseUuidOr400(String s, String field) {
         try { return UUID.fromString(requireNonBlank(s, field)); }

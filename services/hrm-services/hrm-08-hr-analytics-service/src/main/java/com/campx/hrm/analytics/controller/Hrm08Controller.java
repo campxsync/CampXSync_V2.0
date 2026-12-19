@@ -96,6 +96,11 @@ public class Hrm08Controller {
             Hrm08SecurityContext ctx = Hrm08SecurityContext.authenticate(exchange, rawBody);
             corrId = ctx.getCorrelationId();
 
+            // US-036: Auditor (R28) is strictly read-only across all HRM-08 endpoints (zero writes/exports)
+            if (ctx.isAuditor() && !"GET".equals(method)) {
+                throw ProblemJson.tierViolation("Auditor (R28) is strictly read-only and denied " + method + " " + subPath + ".");
+            }
+
             Map<String, String> query = parseQuery(exchange.getRequestURI().getRawQuery());
             Map<String, Object> body = rawBody.length > 0
                     ? JsonUtil.parseObject(new String(rawBody, StandardCharsets.UTF_8))
@@ -316,6 +321,12 @@ public class Hrm08Controller {
             if (subPath.startsWith("/integrations/outbox/") && subPath.endsWith("/ack") && "POST".equals(method)) {
                 String evtId = subPath.substring("/integrations/outbox/".length(), subPath.length() - "/ack".length());
                 sendJson(exchange, 200, JsonUtil.toJson(integrationService.ackOutboxEvent(ctx, evtId)), "application/json");
+                return;
+            }
+
+            // Gate G6: US-036 Auditor (R28) & HR Manager (R17) read-only compliance audit trail
+            if ("/audit-trail".equals(subPath) && "GET".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.getAuditTrail(ctx, query)), "application/json");
                 return;
             }
 

@@ -67,6 +67,7 @@ public class Hrm08DomainService {
     // =========================================================================
 
     public Map<String, Object> getPolicy(final Hrm08SecurityContext ctx) throws SQLException {
+        requireMetadataReader(ctx, "GET /policies");
         return db.withTenantTransaction(ctx, new Hrm08Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
@@ -101,9 +102,33 @@ public class Hrm08DomainService {
                     throw new ProblemJson.ApiException(422, "HRM08_TTL_VIOLATION", "Unprocessable Entity",
                             "a4ExportRetentionTtlDays must be >= 1 and <= exportRetentionTtlDays.");
                 }
+                int curLMin = ((Number) current.get("exitReasonLMin")).intValue();
+                int effLMin = intValOr(body, "exitReasonLMin", curLMin);
+                int curMaxShare = ((Number) current.get("exitReasonMaxSharePct")).intValue();
+                int effMaxShare = intValOr(body, "exitReasonMaxSharePct", curMaxShare);
+                int curRowCap = ((Number) current.get("exportRowCap")).intValue();
+                int effRowCap = intValOr(body, "exportRowCap", curRowCap);
+                Integer curA4Thresh = current.get("a4DualApprovalRowThreshold") == null
+                        ? null : Integer.valueOf(((Number) current.get("a4DualApprovalRowThreshold")).intValue());
+                Integer effA4Thresh = body.containsKey("a4DualApprovalRowThreshold")
+                        ? JsonUtil.intOrNull(body, "a4DualApprovalRowThreshold") : curA4Thresh;
 
-                // Directional dual-approval check (US-048): lowering k or shortening general/A4 TTL
-                boolean isDirectionalRelaxation = (effK < curK) || (effGenTtl < curGenTtl) || (effA4Ttl < curA4Ttl);
+                if (effLMin < 2 || effMaxShare < 50 || effMaxShare > 95 || effRowCap < 1) {
+                    throw new ProblemJson.ApiException(422, "HRM08_POLICY_BOUNDS_VIOLATION", "Unprocessable Entity",
+                            "exitReasonLMin must be >= 2, exitReasonMaxSharePct in [50, 95], and exportRowCap >= 1.");
+                }
+                if (effA4Thresh != null && effA4Thresh.intValue() < 0) {
+                    throw new ProblemJson.ApiException(422, "HRM08_POLICY_BOUNDS_VIOLATION", "Unprocessable Entity",
+                            "a4DualApprovalRowThreshold must be >= 0 or null.");
+                }
+
+                // Directional dual-approval check (US-048): lowering k, shortening general/A4 TTL,
+                // weakening l-diversity, raising exportRowCap, or relaxing a4DualApprovalRowThreshold
+                boolean a4ThresholdRelaxed = (curA4Thresh == null && effA4Thresh != null)
+                        || (curA4Thresh != null && effA4Thresh != null && effA4Thresh.intValue() > curA4Thresh.intValue());
+                boolean isDirectionalRelaxation = (effK < curK) || (effGenTtl < curGenTtl) || (effA4Ttl < curA4Ttl)
+                        || (effLMin < curLMin) || (effMaxShare > curMaxShare) || (effRowCap > curRowCap)
+                        || a4ThresholdRelaxed;
                 if (isDirectionalRelaxation) {
                     Map<String, Object> pending = new LinkedHashMap<String, Object>();
                     pending.put("requestedBy", ctx.getUserId().toString());
@@ -194,6 +219,7 @@ public class Hrm08DomainService {
     // =========================================================================
 
     public Map<String, Object> listKpis(final Hrm08SecurityContext ctx, final String tierFilter, final boolean activeOnly) throws SQLException {
+        requireMetadataReader(ctx, "GET /kpis");
         return db.withTenantTransaction(ctx, new Hrm08Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
@@ -312,6 +338,9 @@ public class Hrm08DomainService {
     // =========================================================================
 
     public Map<String, Object> listPurposeCodes(final Hrm08SecurityContext ctx) throws SQLException {
+        if (!ctx.isHrStaff() && !ctx.isPrincipal() && !ctx.isAuditor() && !ctx.isServiceClient()) {
+            throw ProblemJson.tierViolation(ctx.getRoleCode() + " is denied GET /purpose-codes.");
+        }
         return db.withTenantTransaction(ctx, new Hrm08Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
@@ -383,6 +412,7 @@ public class Hrm08DomainService {
     }
 
     public Map<String, Object> listReportDefinitions(final Hrm08SecurityContext ctx) throws SQLException {
+        requireMetadataReader(ctx, "GET /report-definitions");
         return db.withTenantTransaction(ctx, new Hrm08Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
@@ -424,22 +454,34 @@ public class Hrm08DomainService {
             public Map<String, Object> apply(Connection conn) throws SQLException {
                 String existingId = null;
                 String existingFieldsJson = null;
+                String existingRolesJson = null;
+                boolean existingReqPurpose = false;
+                boolean existingAlwaysDual = false;
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT id, allowed_fields::text FROM hrm.analytics_report_definitions " +
-                        "WHERE tenant_id = ? AND report_code = ?")) {
+                        "SELECT id, allowed_fields::text, allowed_roles::text, requires_purpose_code, always_dual_approval " +
+                        "FROM hrm.analytics_report_definitions " +
+                        "WHERE tenant_id = ? AND report_code = ? FOR UPDATE")) {
                     ps.setObject(1, ctx.getTenantId());
                     ps.setString(2, reportCode);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (rs.next()) {
                             existingId = rs.getString("id");
                             existingFieldsJson = rs.getString("allowed_fields");
+                            existingRolesJson = rs.getString("allowed_roles");
+                            existingReqPurpose = rs.getBoolean("requires_purpose_code");
+                            existingAlwaysDual = rs.getBoolean("always_dual_approval");
                         }
                     }
                 }
 
-                // Changing field allowlist on an existing report definition requires dual approval (US-048)
+                // Changing field allowlist or weakening governance flags on an existing report definition requires dual approval (US-048)
                 String proposedFieldsJson = JsonUtil.toJson(allowedFields);
-                if (existingId != null && !allowedFields.isEmpty() && !proposedFieldsJson.equals(existingFieldsJson)) {
+                String normalizedExistingFields = existingFieldsJson == null ? "[]" : JsonUtil.toJson(JsonUtil.parseAny(existingFieldsJson));
+                String normalizedExistingRoles = existingRolesJson == null ? "[]" : JsonUtil.toJson(JsonUtil.parseAny(existingRolesJson));
+                boolean fieldsChanged = !proposedFieldsJson.equals(normalizedExistingFields);
+                boolean governanceWeakened = (existingReqPurpose && !reqPurpose) || (existingAlwaysDual && !alwaysDual)
+                        || !JsonUtil.toJson(allowedRoles).equals(normalizedExistingRoles);
+                if (existingId != null && (fieldsChanged || governanceWeakened)) {
                     Map<String, Object> pending = new LinkedHashMap<String, Object>();
                     pending.put("requestedBy", ctx.getUserId().toString());
                     pending.put("requestedAt", Instant.now().toString());
@@ -513,7 +555,7 @@ public class Hrm08DomainService {
                 String pendingJson = null;
                 try (PreparedStatement ps = conn.prepareStatement(
                         "SELECT id, pending_field_change::text FROM hrm.analytics_report_definitions " +
-                        "WHERE tenant_id = ? AND report_code = ?")) {
+                        "WHERE tenant_id = ? AND report_code = ? FOR UPDATE")) {
                     ps.setObject(1, ctx.getTenantId());
                     ps.setString(2, reportCode.toUpperCase(Locale.ROOT));
                     try (ResultSet rs = ps.executeQuery()) {
@@ -760,6 +802,7 @@ public class Hrm08DomainService {
     }
 
     public Map<String, Object> validateBoundedQuery(final Hrm08SecurityContext ctx, final Map<String, Object> body) throws SQLException {
+        requireMetadataReader(ctx, "POST /queries/validate");
         return db.withTenantTransaction(ctx, new Hrm08Database.SqlWork<Map<String, Object>>() {
             @Override
             public Map<String, Object> apply(Connection conn) throws SQLException {
@@ -844,6 +887,18 @@ public class Hrm08DomainService {
         int staleHrs = intValOr(patch, "staleDataThresholdHours", ((Number) cur.get("staleDataThresholdHours")).intValue());
         int genTtl = intValOr(patch, "exportRetentionTtlDays", ((Number) cur.get("exportRetentionTtlDays")).intValue());
         int a4Ttl = intValOr(patch, "a4ExportRetentionTtlDays", ((Number) cur.get("a4ExportRetentionTtlDays")).intValue());
+        if (k < PrivacySuppressionEngine.HARD_K_FLOOR) {
+            throw new ProblemJson.ApiException(422, "HRM08_K_FLOOR_VIOLATION", "Unprocessable Entity",
+                    "kAnonymityMinCohort cannot be lowered below hard floor " + PrivacySuppressionEngine.HARD_K_FLOOR + ".");
+        }
+        if (a4Ttl < 1 || genTtl < 1 || a4Ttl > genTtl) {
+            throw new ProblemJson.ApiException(422, "HRM08_TTL_VIOLATION", "Unprocessable Entity",
+                    "a4ExportRetentionTtlDays must be >= 1 and <= exportRetentionTtlDays.");
+        }
+        if (lMin < 2 || maxShare < 50 || maxShare > 95) {
+            throw new ProblemJson.ApiException(422, "HRM08_POLICY_BOUNDS_VIOLATION", "Unprocessable Entity",
+                    "exitReasonLMin must be >= 2 and exitReasonMaxSharePct in [50, 95].");
+        }
         Integer a4Thresh = patch.containsKey("a4DualApprovalRowThreshold")
                 ? JsonUtil.intOrNull(patch, "a4DualApprovalRowThreshold")
                 : (cur.get("a4DualApprovalRowThreshold") == null ? null : Integer.valueOf(((Number) cur.get("a4DualApprovalRowThreshold")).intValue()));
@@ -986,6 +1041,13 @@ public class Hrm08DomainService {
                 try { conn.rollback(sp); } catch (SQLException ignored) {}
             }
             logger.warn("Audit insert skipped: {}", Hrm08SecurityMasker.maskForLog(e.getMessage()));
+        }
+    }
+
+    private static void requireMetadataReader(Hrm08SecurityContext ctx, String endpoint) {
+        if (!ctx.isHrStaff() && !ctx.isPrincipal() && !ctx.isCollegeAdmin() && !ctx.isHod()
+                && !ctx.isReportUser() && !ctx.isAuditor() && !ctx.isServiceClient()) {
+            throw ProblemJson.tierViolation(ctx.getRoleCode() + " is not authorized for " + endpoint + ".");
         }
     }
 

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: CampXSync HRM-08 HR Analytics & Reports Service API
-  version: 1.1.1-g5
+  version: 1.1.1-g6
   description: >
     Read-only HR analytics, k-anonymized workforce dashboards, statutory reporting packs,
     and governed exports behind API Gateway (/api/v1/hrm/08/*, port 8122).
@@ -230,7 +230,7 @@ paths:
     post:
       summary: Create governed A1-A4 export job (non-statutory A4 threshold fails closed if NULL; zero export for R28/Self) (US-023, US-028, US-049)
       responses:
-        '201': { description: Export job completed (fixture-backed in G4) }
+        '201': { description: Export job completed (live STM-06 upload with durable filing record) }
         '202': { description: A4 export queued in PENDING_APPROVAL awaiting distinct second approver }
         '403': { $ref: '#/components/responses/ProblemError' }
         '422': { $ref: '#/components/responses/ProblemError' }
@@ -377,6 +377,23 @@ paths:
         '200': { description: Outbox event acknowledged }
         '403': { $ref: '#/components/responses/ProblemError' }
         '404': { $ref: '#/components/responses/ProblemError' }
+  /audit-trail:
+    get:
+      summary: Read-only compliance audit trail for Auditor (R28) and HR Manager (R17) with zero PII/JWT/signed-URL leakage (US-036)
+      parameters:
+        - name: action
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50, maximum: 200 }
+      responses:
+        '200': { description: Redacted append-only compliance audit trail }
+        '401': { $ref: '#/components/responses/ProblemError' }
+        '403': { $ref: '#/components/responses/ProblemError' }
 components:
   responses:
     ProblemError:

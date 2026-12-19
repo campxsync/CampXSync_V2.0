@@ -134,8 +134,10 @@ public final class JsonUtil {
     }
 
     private static final class Parser {
+        private static final int MAX_NESTING_DEPTH = 32;
         private final String s;
         private int pos;
+        private int depth;
 
         Parser(String s) {
             this.s = s;
@@ -145,6 +147,9 @@ public final class JsonUtil {
             skipWs();
             Object v = readValue();
             skipWs();
+            if (pos != s.length()) {
+                throw new IllegalArgumentException("Unexpected trailing characters in JSON at pos " + pos);
+            }
             return v;
         }
 
@@ -159,55 +164,91 @@ public final class JsonUtil {
             if (c == '{') return readObject();
             if (c == '[') return readArray();
             if (c == '"') return readString();
-            if (c == 't') { pos += 4; return Boolean.TRUE; }
-            if (c == 'f') { pos += 5; return Boolean.FALSE; }
-            if (c == 'n') { pos += 4; return null; }
+            if (c == 't') {
+                if (pos + 4 > s.length() || !"true".equals(s.substring(pos, pos + 4))) {
+                    throw new IllegalArgumentException("Invalid JSON literal");
+                }
+                pos += 4;
+                return Boolean.TRUE;
+            }
+            if (c == 'f') {
+                if (pos + 5 > s.length() || !"false".equals(s.substring(pos, pos + 5))) {
+                    throw new IllegalArgumentException("Invalid JSON literal");
+                }
+                pos += 5;
+                return Boolean.FALSE;
+            }
+            if (c == 'n') {
+                if (pos + 4 > s.length() || !"null".equals(s.substring(pos, pos + 4))) {
+                    throw new IllegalArgumentException("Invalid JSON literal");
+                }
+                pos += 4;
+                return null;
+            }
             return readNumber();
         }
 
         private Map<String, Object> readObject() {
-            Map<String, Object> m = new LinkedHashMap<String, Object>();
-            pos++; // '{'
-            skipWs();
-            if (pos < s.length() && s.charAt(pos) == '}') { pos++; return m; }
-            while (pos < s.length()) {
-                skipWs();
-                String key = readString();
-                skipWs();
-                if (pos >= s.length() || s.charAt(pos) != ':') throw new IllegalArgumentException("Expected ':'");
-                pos++;
-                Object val = readValue();
-                m.put(key, val);
-                skipWs();
-                if (pos < s.length() && s.charAt(pos) == ',') { pos++; continue; }
-                if (pos < s.length() && s.charAt(pos) == '}') { pos++; break; }
-                throw new IllegalArgumentException("Expected ',' or '}' at pos " + pos);
+            if (++depth > MAX_NESTING_DEPTH) {
+                throw new IllegalArgumentException("JSON nesting depth exceeds maximum of " + MAX_NESTING_DEPTH);
             }
-            return m;
+            try {
+                Map<String, Object> m = new LinkedHashMap<String, Object>();
+                pos++; // '{'
+                skipWs();
+                if (pos < s.length() && s.charAt(pos) == '}') { pos++; return m; }
+                while (pos < s.length()) {
+                    skipWs();
+                    String key = readString();
+                    skipWs();
+                    if (pos >= s.length() || s.charAt(pos) != ':') throw new IllegalArgumentException("Expected ':'");
+                    pos++;
+                    Object val = readValue();
+                    m.put(key, val);
+                    skipWs();
+                    if (pos < s.length() && s.charAt(pos) == ',') { pos++; continue; }
+                    if (pos < s.length() && s.charAt(pos) == '}') { pos++; return m; }
+                    throw new IllegalArgumentException("Expected ',' or '}' at pos " + pos);
+                }
+                throw new IllegalArgumentException("Unterminated JSON object");
+            } finally {
+                depth--;
+            }
         }
 
         private List<Object> readArray() {
-            List<Object> list = new ArrayList<Object>();
-            pos++; // '['
-            skipWs();
-            if (pos < s.length() && s.charAt(pos) == ']') { pos++; return list; }
-            while (pos < s.length()) {
-                list.add(readValue());
-                skipWs();
-                if (pos < s.length() && s.charAt(pos) == ',') { pos++; continue; }
-                if (pos < s.length() && s.charAt(pos) == ']') { pos++; break; }
-                throw new IllegalArgumentException("Expected ',' or ']' at pos " + pos);
+            if (++depth > MAX_NESTING_DEPTH) {
+                throw new IllegalArgumentException("JSON nesting depth exceeds maximum of " + MAX_NESTING_DEPTH);
             }
-            return list;
+            try {
+                List<Object> list = new ArrayList<Object>();
+                pos++; // '['
+                skipWs();
+                if (pos < s.length() && s.charAt(pos) == ']') { pos++; return list; }
+                while (pos < s.length()) {
+                    list.add(readValue());
+                    skipWs();
+                    if (pos < s.length() && s.charAt(pos) == ',') { pos++; continue; }
+                    if (pos < s.length() && s.charAt(pos) == ']') { pos++; return list; }
+                    throw new IllegalArgumentException("Expected ',' or ']' at pos " + pos);
+                }
+                throw new IllegalArgumentException("Unterminated JSON array");
+            } finally {
+                depth--;
+            }
         }
 
         private String readString() {
+            if (pos >= s.length() || s.charAt(pos) != '"') {
+                throw new IllegalArgumentException("Expected '\"' at pos " + pos);
+            }
             pos++; // '"'
             StringBuilder sb = new StringBuilder();
             while (pos < s.length()) {
                 char c = s.charAt(pos++);
                 if (c == '"') return sb.toString();
                 if (c == '\\') {
+                    if (pos >= s.length()) throw new IllegalArgumentException("Truncated escape sequence");
                     char esc = s.charAt(pos++);
                     switch (esc) {
                         case '"': sb.append('"'); break;
@@ -219,7 +260,13 @@ public final class JsonUtil {
                         case 'r': sb.append('\r'); break;
                         case 't': sb.append('\t'); break;
                         case 'u':
+                            if (pos + 4 > s.length()) throw new IllegalArgumentException("Truncated unicode escape");
                             String hex = s.substring(pos, pos + 4);
+                            for (int i = 0; i < 4; i++) {
+                                if (Character.digit(hex.charAt(i), 16) < 0) {
+                                    throw new IllegalArgumentException("Invalid unicode escape: " + hex);
+                                }
+                            }
                             pos += 4;
                             sb.append((char) Integer.parseInt(hex, 16));
                             break;
