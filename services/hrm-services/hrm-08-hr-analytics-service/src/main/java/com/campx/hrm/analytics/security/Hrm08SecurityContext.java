@@ -84,9 +84,9 @@ public final class Hrm08SecurityContext {
 
         UUID tenantId = parseUuid(tenantRaw, "X-Tenant-Id");
         UUID userId = parseUuid(userRaw, "X-User-Id");
-        UUID employeeId = parseOptionalUuid(h.getFirst("X-Employee-Id"));
-        UUID collegeId = parseOptionalUuid(h.getFirst(GatewayHmacProtocol.HEADER_COLLEGE_ID));
-        UUID departmentId = parseOptionalUuid(h.getFirst("X-Department-Id"));
+        UUID employeeId = parseOptionalUuid(h.getFirst("X-Employee-Id"), "X-Employee-Id");
+        UUID collegeId = parseOptionalUuid(h.getFirst(GatewayHmacProtocol.HEADER_COLLEGE_ID), "X-College-Id");
+        UUID departmentId = parseOptionalUuid(h.getFirst("X-Department-Id"), "X-Department-Id");
         String clientScope = firstNonBlank(h.getFirst("X-Client-Scope"), "");
 
         return new Hrm08SecurityContext(tenantId, userId, employeeId, collegeId, departmentId,
@@ -149,9 +149,14 @@ public final class Hrm08SecurityContext {
         }
     }
 
-    private static UUID parseOptionalUuid(String raw) {
+    private static UUID parseOptionalUuid(String raw, String name) {
         if (raw == null || raw.trim().isEmpty()) return null;
-        try { return UUID.fromString(raw.trim()); } catch (Exception e) { return null; }
+        try {
+            return UUID.fromString(raw.trim());
+        } catch (Exception e) {
+            throw new ProblemJson.ApiException(400, "HRM08_INVALID_UUID", "Bad Request",
+                    "Invalid UUID for " + name + " (fail-closed).");
+        }
     }
 
     private static String firstNonBlank(String... vals) {

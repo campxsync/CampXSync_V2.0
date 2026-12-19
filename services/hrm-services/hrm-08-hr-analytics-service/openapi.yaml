@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: CampXSync HRM-08 HR Analytics & Reports Service API
-  version: 1.1.1-g3
+  version: 1.1.1-g4
   description: >
     Read-only HR analytics, k-anonymized workforce dashboards, statutory reporting packs,
     and governed exports behind API Gateway (/api/v1/hrm/08/*, port 8122).
@@ -92,6 +92,176 @@ paths:
         '200': { description: Query valid with resolved periodKey }
         '400': { $ref: '#/components/responses/ProblemError' }
         '422': { $ref: '#/components/responses/ProblemError' }
+  /dashboards/executive:
+    get:
+      summary: Executive HR KPI dashboard from pre-computed rollups with freshness, staleness, formulaVersionChanged, and sourceStatus (US-018, US-023)
+      parameters:
+        - name: periodKey
+          in: query
+          schema: { type: string }
+        - name: collegeId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Role-projected executive KPI dashboard (R17/R18/R05 A1-A3; R29 A1/A2 operational excl. appraisal) }
+        '403': { $ref: '#/components/responses/ProblemError' }
+  /breakdowns:
+    get:
+      summary: Parameterized metric breakdown with k>=5, l-diversity, complementary suppression, PARENT_TOTAL_FALLBACK & differencing guard (US-018, US-023)
+      parameters:
+        - name: metric
+          in: query
+          required: true
+          schema: { type: string }
+        - name: groupBy
+          in: query
+          schema: { type: string, default: departmentId }
+        - name: periodKey
+          in: query
+          schema: { type: string }
+        - name: scopeLevel
+          in: query
+          schema: { type: string, enum: [INSTITUTION, COLLEGE, CAMPUS, DEPARTMENT] }
+        - name: collegeId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: departmentId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer }
+      responses:
+        '200': { description: Suppressed breakdown cells and parent total }
+        '403': { $ref: '#/components/responses/ProblemError' }
+        '422': { $ref: '#/components/responses/ProblemError' }
+  /dashboards/department:
+    get:
+      summary: HOD (R08) departmental dashboard with exact own-dept headcount/leave (OD-10) & k-suppressed own-dept appraisal (OD-07 DECIDED) (US-019)
+      parameters:
+        - name: departmentId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: periodKey
+          in: query
+          schema: { type: string }
+        - name: metric
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: Own-department operational & appraisal summary (zero comment text) }
+        '403': { $ref: '#/components/responses/ProblemError' }
+  /dashboards/college-readiness:
+    get:
+      summary: College Admin (R04) strictly A1 college-scoped readiness incl. overall college attrition rate (OD-16) (US-020)
+      parameters:
+        - name: collegeId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: periodKey
+          in: query
+          schema: { type: string }
+        - name: metric
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: College-scoped A1 readiness KPIs }
+        '403': { $ref: '#/components/responses/ProblemError' }
+  /my/summary:
+    get:
+      summary: Employee self-scoped personal workforce summary strictly from hrm.analytics_self_summaries (US-021)
+      parameters:
+        - name: periodKey
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: Own attendance, leave, and training summary }
+        '403': { $ref: '#/components/responses/ProblemError' }
+  /dashboards/sensitive/{view}:
+    get:
+      summary: Restricted A3 sensitive dashboards (R17/R18/R05 ONLY) with k>=5, l-diversity, complementary suppression & PARENT_TOTAL_FALLBACK (US-022)
+      parameters:
+        - name: view
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [compensation-bands, institution-appraisal-distributions, attrition-reasons, department-attrition]
+        - name: periodKey
+          in: query
+          schema: { type: string }
+        - name: collegeId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Suppressed A3 sensitive aggregate distribution }
+        '403': { $ref: '#/components/responses/ProblemError' }
+  /reports/statutory/{templateCode}/run:
+    post:
+      summary: Trigger reproducible statutory A4 pack (AISHE/NIRF/NAAC/PF-ESI-PT) with mandatory asOfDate, managed purposeCode & dual-approval (US-024, US-049)
+      parameters:
+        - name: templateCode
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '202': { description: Statutory A4 pack queued in PENDING_APPROVAL awaiting distinct second approver }
+        '400': { $ref: '#/components/responses/ProblemError' }
+        '403': { $ref: '#/components/responses/ProblemError' }
+        '422': { $ref: '#/components/responses/ProblemError' }
+  /reports/custom/query:
+    post:
+      summary: Execute bounded custom report query against pre-computed rollups with k/l-diversity & anti-differencing guards (US-025)
+      responses:
+        '200': { description: Paginated suppressed custom query results }
+        '400': { $ref: '#/components/responses/ProblemError' }
+        '403': { $ref: '#/components/responses/ProblemError' }
+        '422': { $ref: '#/components/responses/ProblemError' }
+  /exports:
+    get:
+      summary: List export job history & durable statutory filing records (US-028)
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [PENDING_APPROVAL, QUEUED, PROCESSING, COMPLETED, EXPIRED, FAILED, REJECTED] }
+      responses:
+        '200': { description: Export jobs visible under caller FORCE RLS scope }
+        '403': { $ref: '#/components/responses/ProblemError' }
+    post:
+      summary: Create governed A1-A4 export job (non-statutory A4 threshold fails closed if NULL; zero export for R28/Self) (US-023, US-028, US-049)
+      responses:
+        '201': { description: Export job completed (fixture-backed in G4) }
+        '202': { description: A4 export queued in PENDING_APPROVAL awaiting distinct second approver }
+        '403': { $ref: '#/components/responses/ProblemError' }
+        '422': { $ref: '#/components/responses/ProblemError' }
+  /exports/{exportId}/approve:
+    post:
+      summary: Scope-matched second-approver sign-off for A4 export jobs (approver != requester; single-college R05 college-level only per OD-14) (US-049)
+      parameters:
+        - name: exportId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: A4 export approved (durable filing record finalized) or rejected }
+        '403': { $ref: '#/components/responses/ProblemError' }
+        '409': { $ref: '#/components/responses/ProblemError' }
+  /exports/{exportId}/download:
+    get:
+      summary: Request short-lived download link for own export job (410 GONE on EXPIRED; R17 cross-user requires breakGlassReason + EXPORT_CROSS_USER_DOWNLOAD audit) (US-028)
+      parameters:
+        - name: exportId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: breakGlassReason
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: Short-lived download token & durable filing record }
+        '403': { $ref: '#/components/responses/ProblemError' }
+        '409': { $ref: '#/components/responses/ProblemError' }
+        '410': { $ref: '#/components/responses/ProblemError' }
 components:
   responses:
     ProblemError:

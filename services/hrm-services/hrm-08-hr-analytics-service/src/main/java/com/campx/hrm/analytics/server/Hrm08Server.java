@@ -4,6 +4,7 @@ import com.campx.hrm.analytics.controller.Hrm08Controller;
 import com.campx.hrm.analytics.persistence.Hrm08Database;
 import com.campx.hrm.analytics.scheduler.Hrm08Scheduler;
 import com.campx.hrm.analytics.service.Hrm08DomainService;
+import com.campx.hrm.analytics.service.Hrm08WorkflowService;
 import com.campx.logger.CampXLogger;
 import com.campx.logger.CampXLoggerFactory;
 import com.sun.net.httpserver.HttpServer;
@@ -23,6 +24,7 @@ public class Hrm08Server {
     private final int port;
     private final Hrm08Database db;
     private final Hrm08DomainService service;
+    private final Hrm08WorkflowService workflowService;
     private final Hrm08Controller controller;
     private final Hrm08Scheduler scheduler;
     private HttpServer server;
@@ -32,7 +34,8 @@ public class Hrm08Server {
         this.port = port;
         this.db = db;
         this.service = new Hrm08DomainService(db);
-        this.controller = new Hrm08Controller(service, db);
+        this.workflowService = new Hrm08WorkflowService(db, service.getPrivacyEngine());
+        this.controller = new Hrm08Controller(service, workflowService, db);
         this.scheduler = new Hrm08Scheduler(db);
     }
 
@@ -63,6 +66,10 @@ public class Hrm08Server {
 
     public Hrm08DomainService getService() {
         return service;
+    }
+
+    public Hrm08WorkflowService getWorkflowService() {
+        return workflowService;
     }
 
     public Hrm08Scheduler getScheduler() {

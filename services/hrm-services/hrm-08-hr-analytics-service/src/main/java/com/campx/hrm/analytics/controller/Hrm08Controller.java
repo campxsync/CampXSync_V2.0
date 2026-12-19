@@ -4,6 +4,7 @@ import com.campx.hrm.analytics.persistence.Hrm08Database;
 import com.campx.hrm.analytics.security.Hrm08SecurityContext;
 import com.campx.hrm.analytics.security.Hrm08SecurityMasker;
 import com.campx.hrm.analytics.service.Hrm08DomainService;
+import com.campx.hrm.analytics.service.Hrm08WorkflowService;
 import com.campx.hrm.analytics.util.JsonUtil;
 import com.campx.hrm.analytics.util.ProblemJson;
 import com.campx.logger.CampXLogger;
@@ -31,11 +32,17 @@ public class Hrm08Controller {
     private static final String PREFIX = "/api/v1/hrm/08";
 
     private final Hrm08DomainService service;
+    private final Hrm08WorkflowService workflowService;
     private final Hrm08Database db;
     private final AtomicLong requestCount = new AtomicLong(0);
 
     public Hrm08Controller(Hrm08DomainService service, Hrm08Database db) {
+        this(service, new Hrm08WorkflowService(db, service.getPrivacyEngine()), db);
+    }
+
+    public Hrm08Controller(Hrm08DomainService service, Hrm08WorkflowService workflowService, Hrm08Database db) {
         this.service = service;
+        this.workflowService = workflowService;
         this.db = db;
     }
 
@@ -150,6 +157,87 @@ public class Hrm08Controller {
                 return;
             }
 
+            // =================================================================
+            // Gate G4 Core Workflows (US-017..US-025, US-028, US-049)
+            // =================================================================
+
+            // US-018 & US-023: Executive dashboard & breakdowns
+            if ("/dashboards/executive".equals(subPath) && "GET".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(workflowService.getExecutiveDashboard(ctx, query)), "application/json");
+                return;
+            }
+            if ("/breakdowns".equals(subPath) && "GET".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(workflowService.getBreakdown(ctx, query)), "application/json");
+                return;
+            }
+
+            // US-019: HOD (R08) departmental dashboard
+            if ("/dashboards/department".equals(subPath) && "GET".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(workflowService.getDepartmentDashboard(ctx, query)), "application/json");
+                return;
+            }
+
+            // US-020: College Admin (R04) college-scoped A1 readiness
+            if ("/dashboards/college-readiness".equals(subPath) && "GET".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(workflowService.getCollegeReadinessDashboard(ctx, query)), "application/json");
+                return;
+            }
+
+            // US-021: Employee self-summary
+            if ("/my/summary".equals(subPath) && "GET".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(workflowService.getMySummary(ctx, query)), "application/json");
+                return;
+            }
+
+            // US-022: Sensitive A3 dashboards
+            if (subPath.startsWith("/dashboards/sensitive/") && "GET".equals(method)) {
+                String view = subPath.substring("/dashboards/sensitive/".length());
+                sendJson(exchange, 200, JsonUtil.toJson(workflowService.getSensitiveDashboard(ctx, view, query)), "application/json");
+                return;
+            }
+
+            // US-024: Reproducible statutory compliance packs
+            if (subPath.startsWith("/reports/statutory/") && subPath.endsWith("/run") && "POST".equals(method)) {
+                String templateCode = subPath.substring("/reports/statutory/".length(),
+                        subPath.length() - "/run".length());
+                String idemKey = exchange.getRequestHeaders().getFirst("Idempotency-Key");
+                sendJson(exchange, 202, JsonUtil.toJson(workflowService.runStatutoryPack(ctx, templateCode, body, idemKey)), "application/json");
+                return;
+            }
+
+            // US-025: Bounded custom report query builder
+            if ("/reports/custom/query".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(workflowService.executeCustomQuery(ctx, body)), "application/json");
+                return;
+            }
+
+            // US-028 & US-049: Export creation, history, download & dual-approver sign-off
+            if ("/exports".equals(subPath) && "POST".equals(method)) {
+                String idemKey = exchange.getRequestHeaders().getFirst("Idempotency-Key");
+                Map<String, Object> res = workflowService.createExportJob(ctx, body, idemKey);
+                int code = "PENDING_APPROVAL".equals(res.get("status")) ? 202 : 201;
+                sendJson(exchange, code, JsonUtil.toJson(res), "application/json");
+                return;
+            }
+            if ("/exports".equals(subPath) && "GET".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(workflowService.listExportJobs(ctx, query)), "application/json");
+                return;
+            }
+            if (subPath.startsWith("/exports/") && subPath.endsWith("/download") && "GET".equals(method)) {
+                String exportId = subPath.substring("/exports/".length(), subPath.length() - "/download".length());
+                String reason = query.get("breakGlassReason");
+                if (reason == null || reason.trim().isEmpty()) {
+                    reason = exchange.getRequestHeaders().getFirst("X-Break-Glass-Reason");
+                }
+                sendJson(exchange, 200, JsonUtil.toJson(workflowService.downloadExportJob(ctx, exportId, reason)), "application/json");
+                return;
+            }
+            if (subPath.startsWith("/exports/") && subPath.endsWith("/approve") && "POST".equals(method)) {
+                String exportId = subPath.substring("/exports/".length(), subPath.length() - "/approve".length());
+                sendJson(exchange, 200, JsonUtil.toJson(workflowService.approveExportJob(ctx, exportId, body)), "application/json");
+                return;
+            }
+
             sendProblem(exchange, 404, "HRM08_NOT_FOUND", "Not Found",
                     "No HRM-08 endpoint matches " + method + " " + fullPath, fullPath, corrId);
         } catch (ProblemJson.ApiException ex) {
@@ -189,15 +277,25 @@ public class Hrm08Controller {
         }
     }
 
+    private static final int MAX_REQUEST_BODY_BYTES = 1024 * 1024; // 1 MB cap
+
     private static byte[] readAllBytes(InputStream is) throws IOException {
         if (is == null) return new byte[0];
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        byte[] buf = new byte[4096];
-        int n;
-        while ((n = is.read(buf)) >= 0) {
-            baos.write(buf, 0, n);
+        try (InputStream in = is) {
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int total = 0;
+            int n;
+            while ((n = in.read(buf)) >= 0) {
+                total += n;
+                if (total > MAX_REQUEST_BODY_BYTES) {
+                    throw new ProblemJson.ApiException(413, "HRM08_PAYLOAD_TOO_LARGE", "Payload Too Large",
+                            "Request body exceeds maximum allowed size of 1 MB.");
+                }
+                baos.write(buf, 0, n);
+            }
+            return baos.toByteArray();
         }
-        return baos.toByteArray();
     }
 
     private static Map<String, String> parseQuery(String rawQuery) {
