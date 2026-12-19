@@ -1,9 +1,11 @@
 package com.campx.hrm.analytics.server;
 
 import com.campx.hrm.analytics.controller.Hrm08Controller;
+import com.campx.hrm.analytics.integration.Hrm08UpstreamClient;
 import com.campx.hrm.analytics.persistence.Hrm08Database;
 import com.campx.hrm.analytics.scheduler.Hrm08Scheduler;
 import com.campx.hrm.analytics.service.Hrm08DomainService;
+import com.campx.hrm.analytics.service.Hrm08IntegrationService;
 import com.campx.hrm.analytics.service.Hrm08WorkflowService;
 import com.campx.logger.CampXLogger;
 import com.campx.logger.CampXLoggerFactory;
@@ -23,19 +25,27 @@ public class Hrm08Server {
 
     private final int port;
     private final Hrm08Database db;
+    private final Hrm08UpstreamClient upstreamClient;
     private final Hrm08DomainService service;
     private final Hrm08WorkflowService workflowService;
+    private final Hrm08IntegrationService integrationService;
     private final Hrm08Controller controller;
     private final Hrm08Scheduler scheduler;
     private HttpServer server;
     private ExecutorService executor;
 
     public Hrm08Server(int port, Hrm08Database db) {
+        this(port, db, new Hrm08UpstreamClient());
+    }
+
+    public Hrm08Server(int port, Hrm08Database db, Hrm08UpstreamClient upstreamClient) {
         this.port = port;
         this.db = db;
+        this.upstreamClient = upstreamClient;
         this.service = new Hrm08DomainService(db);
-        this.workflowService = new Hrm08WorkflowService(db, service.getPrivacyEngine());
-        this.controller = new Hrm08Controller(service, workflowService, db);
+        this.workflowService = new Hrm08WorkflowService(db, service.getPrivacyEngine(), upstreamClient);
+        this.integrationService = new Hrm08IntegrationService(db, upstreamClient, service.getPrivacyEngine());
+        this.controller = new Hrm08Controller(service, workflowService, integrationService, db);
         this.scheduler = new Hrm08Scheduler(db);
     }
 
@@ -70,6 +80,10 @@ public class Hrm08Server {
 
     public Hrm08WorkflowService getWorkflowService() {
         return workflowService;
+    }
+
+    public Hrm08IntegrationService getIntegrationService() {
+        return integrationService;
     }
 
     public Hrm08Scheduler getScheduler() {

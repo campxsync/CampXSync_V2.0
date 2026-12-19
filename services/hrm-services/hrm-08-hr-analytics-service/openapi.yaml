@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: CampXSync HRM-08 HR Analytics & Reports Service API
-  version: 1.1.1-g4
+  version: 1.1.1-g5
   description: >
     Read-only HR analytics, k-anonymized workforce dashboards, statutory reporting packs,
     and governed exports behind API Gateway (/api/v1/hrm/08/*, port 8122).
@@ -262,6 +262,121 @@ paths:
         '403': { $ref: '#/components/responses/ProblemError' }
         '409': { $ref: '#/components/responses/ProblemError' }
         '410': { $ref: '#/components/responses/ProblemError' }
+  /sync/refresh:
+    post:
+      summary: Trigger advisory-locked R27 upstream sync refresh & HRM-01 headcount reconciliation (US-011..014, US-047)
+      responses:
+        '200': { description: Sync run completed or degraded (graceful HRM-09 UNAVAILABLE) with reconciliation variance }
+        '403': { $ref: '#/components/responses/ProblemError' }
+        '409': { $ref: '#/components/responses/ProblemError' }
+  /sync/runs:
+    get:
+      summary: List upstream sync run history, per-source health, and reconciliation variance (US-014, US-047)
+      responses:
+        '200': { description: Sync run history }
+        '403': { $ref: '#/components/responses/ProblemError' }
+  /sync/backfill:
+    post:
+      summary: Trigger advisory-locked historical backfill preserving as-of department attribution across transfers (US-046)
+      parameters:
+        - name: fromPeriod
+          in: query
+          schema: { type: string }
+        - name: toPeriod
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: Historical backfill completed }
+        '403': { $ref: '#/components/responses/ProblemError' }
+        '409': { $ref: '#/components/responses/ProblemError' }
+  /schedules:
+    get:
+      summary: List link-only recurring scheduled reports (US-027)
+      responses:
+        '200': { description: Scheduled reports }
+    post:
+      summary: Create link-only recurring scheduled report (R17 only; A4 requires purposeCode + distinct secondApproverId) (US-027)
+      responses:
+        '201': { description: Scheduled report created }
+        '403': { $ref: '#/components/responses/ProblemError' }
+        '422': { $ref: '#/components/responses/ProblemError' }
+  /schedules/{scheduleId}:
+    put:
+      summary: Update link-only scheduled report (R17 only) (US-027)
+      parameters:
+        - name: scheduleId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Scheduled report updated }
+    delete:
+      summary: Deactivate scheduled report (R17 only) (US-027)
+      parameters:
+        - name: scheduleId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Scheduled report deactivated }
+  /schedules/{scheduleId}/run:
+    post:
+      summary: Execute scheduled report with per-run recipient role re-check & link-only COMM-01 outbox event (US-027)
+      parameters:
+        - name: scheduleId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Scheduled run result (zero attachments) }
+  /integrations/intelligence/projections:
+    get:
+      summary: Per-client R27 INTELLIGENCE scope anonymized workforce projections (zero CADM-06 cross-read, k>=5) (US-029)
+      parameters:
+        - name: schemaVersion
+          in: query
+          schema: { type: string, default: v1 }
+        - name: period
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: Anonymized Intelligence projections }
+        '403': { $ref: '#/components/responses/ProblemError' }
+  /integrations/institutional-reporting/staffing-summary:
+    get:
+      summary: Per-client R27 CADM-06 or college-scoped R04 A1 staffing summary (zero Intelligence cross-read, IADM-06 denied) (US-030)
+      parameters:
+        - name: collegeId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: periodKey
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: College-scoped A1 staffing summary }
+        '403': { $ref: '#/components/responses/ProblemError' }
+  /integrations/outbox/pending:
+    get:
+      summary: Poll pending shared sys.outbox_events filtered strictly by caller R27 client scope (US-031)
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+      responses:
+        '200': { description: Pending outbox events for caller R27 client scope }
+        '403': { $ref: '#/components/responses/ProblemError' }
+  /integrations/outbox/{eventId}/ack:
+    post:
+      summary: Acknowledge dispatched sys.outbox_events row for caller R27 client scope (US-031)
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Outbox event acknowledged }
+        '403': { $ref: '#/components/responses/ProblemError' }
+        '404': { $ref: '#/components/responses/ProblemError' }
 components:
   responses:
     ProblemError:

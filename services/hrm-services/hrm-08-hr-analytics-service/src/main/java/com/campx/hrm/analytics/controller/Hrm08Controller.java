@@ -1,9 +1,11 @@
 package com.campx.hrm.analytics.controller;
 
+import com.campx.hrm.analytics.integration.Hrm08UpstreamClient;
 import com.campx.hrm.analytics.persistence.Hrm08Database;
 import com.campx.hrm.analytics.security.Hrm08SecurityContext;
 import com.campx.hrm.analytics.security.Hrm08SecurityMasker;
 import com.campx.hrm.analytics.service.Hrm08DomainService;
+import com.campx.hrm.analytics.service.Hrm08IntegrationService;
 import com.campx.hrm.analytics.service.Hrm08WorkflowService;
 import com.campx.hrm.analytics.util.JsonUtil;
 import com.campx.hrm.analytics.util.ProblemJson;
@@ -33,16 +35,25 @@ public class Hrm08Controller {
 
     private final Hrm08DomainService service;
     private final Hrm08WorkflowService workflowService;
+    private final Hrm08IntegrationService integrationService;
     private final Hrm08Database db;
     private final AtomicLong requestCount = new AtomicLong(0);
 
     public Hrm08Controller(Hrm08DomainService service, Hrm08Database db) {
-        this(service, new Hrm08WorkflowService(db, service.getPrivacyEngine()), db);
+        this(service, new Hrm08WorkflowService(db, service.getPrivacyEngine()),
+                new Hrm08IntegrationService(db, new Hrm08UpstreamClient(), service.getPrivacyEngine()), db);
     }
 
     public Hrm08Controller(Hrm08DomainService service, Hrm08WorkflowService workflowService, Hrm08Database db) {
+        this(service, workflowService,
+                new Hrm08IntegrationService(db, new Hrm08UpstreamClient(), service.getPrivacyEngine()), db);
+    }
+
+    public Hrm08Controller(Hrm08DomainService service, Hrm08WorkflowService workflowService,
+                           Hrm08IntegrationService integrationService, Hrm08Database db) {
         this.service = service;
         this.workflowService = workflowService;
+        this.integrationService = integrationService;
         this.db = db;
     }
 
@@ -235,6 +246,76 @@ public class Hrm08Controller {
             if (subPath.startsWith("/exports/") && subPath.endsWith("/approve") && "POST".equals(method)) {
                 String exportId = subPath.substring("/exports/".length(), subPath.length() - "/approve".length());
                 sendJson(exchange, 200, JsonUtil.toJson(workflowService.approveExportJob(ctx, exportId, body)), "application/json");
+                return;
+            }
+
+            // =================================================================
+            // Gate G5 Integrations (US-011..014, US-027, US-029..031, US-046..047)
+            // =================================================================
+
+            // US-014, US-047: Live R27 sync refresh & run history
+            if ("/sync/refresh".equals(subPath) && "POST".equals(method)) {
+                String idemKey = exchange.getRequestHeaders().getFirst("Idempotency-Key");
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.triggerSyncRefresh(ctx, body, idemKey)), "application/json");
+                return;
+            }
+            if ("/sync/runs".equals(subPath) && "GET".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.listSyncRuns(ctx)), "application/json");
+                return;
+            }
+
+            // US-046: Historical backfill with as-of department attribution
+            if ("/sync/backfill".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.triggerHistoricalBackfill(ctx, query, body)), "application/json");
+                return;
+            }
+
+            // US-027: Link-only recurring scheduled reports
+            if ("/schedules".equals(subPath) && "GET".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.listSchedules(ctx)), "application/json");
+                return;
+            }
+            if ("/schedules".equals(subPath) && "POST".equals(method)) {
+                sendJson(exchange, 201, JsonUtil.toJson(integrationService.createOrUpdateSchedule(ctx, null, body)), "application/json");
+                return;
+            }
+            if (subPath.startsWith("/schedules/") && subPath.endsWith("/run") && "POST".equals(method)) {
+                String schedId = subPath.substring("/schedules/".length(), subPath.length() - "/run".length());
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.executeScheduledRun(ctx, schedId, body)), "application/json");
+                return;
+            }
+            if (subPath.startsWith("/schedules/") && "PUT".equals(method)) {
+                String schedId = subPath.substring("/schedules/".length());
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.createOrUpdateSchedule(ctx, schedId, body)), "application/json");
+                return;
+            }
+            if (subPath.startsWith("/schedules/") && "DELETE".equals(method)) {
+                String schedId = subPath.substring("/schedules/".length());
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.deleteSchedule(ctx, schedId)), "application/json");
+                return;
+            }
+
+            // US-029: Per-client R27 INTELLIGENCE projections
+            if ("/integrations/intelligence/projections".equals(subPath) && "GET".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.getIntelligenceProjections(ctx, query)), "application/json");
+                return;
+            }
+
+            // US-030: Per-client R27 CADM-06 / R04 college-scoped A1 staffing feed
+            if ("/integrations/institutional-reporting/staffing-summary".equals(subPath) && "GET".equals(method)) {
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.getInstitutionalReportingStaffingSummary(ctx, query)), "application/json");
+                return;
+            }
+
+            // US-031: Shared sys.outbox_events per-client R27 relay
+            if ("/integrations/outbox/pending".equals(subPath) && "GET".equals(method)) {
+                int lim = query.get("limit") != null ? Integer.parseInt(query.get("limit")) : 50;
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.pollOutboxPending(ctx, lim)), "application/json");
+                return;
+            }
+            if (subPath.startsWith("/integrations/outbox/") && subPath.endsWith("/ack") && "POST".equals(method)) {
+                String evtId = subPath.substring("/integrations/outbox/".length(), subPath.length() - "/ack".length());
+                sendJson(exchange, 200, JsonUtil.toJson(integrationService.ackOutboxEvent(ctx, evtId)), "application/json");
                 return;
             }
 

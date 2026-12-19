@@ -1,0 +1,61 @@
+{
+  "verifiedAt": "2026-12-19T12:33:29.977Z",
+  "viewport": "1440x900",
+  "headed": true,
+  "stitchProjectId": "1146753012265723044",
+  "pages": [
+    {
+      "path": "/my/analytics",
+      "httpStatus": 200,
+      "testIdVisible": true,
+      "interactionsVerified": [
+        "period-filter"
+      ],
+      "pageErrorsCount": 0,
+      "screenshot": "docs/hrm/hrm-08/evidence/my_analytics_1440x900.png"
+    },
+    {
+      "path": "/college/hr-analytics/overview",
+      "httpStatus": 200,
+      "testIdVisible": true,
+      "interactionsVerified": [
+        "tab-breakdowns",
+        "groupby-filter",
+        "tab-sensitive-a3",
+        "tab-executive"
+      ],
+      "pageErrorsCount": 0,
+      "screenshot": "docs/hrm/hrm-08/evidence/overview_1440x900.png"
+    },
+    {
+      "path": "/college/hr-analytics/reports",
+      "httpStatus": 200,
+      "testIdVisible": true,
+      "interactionsVerified": [
+        "pf-esi-pt-card",
+        "tab-custom",
+        "tab-schedules",
+        "tab-exports",
+        "tab-statutory"
+      ],
+      "pageErrorsCount": 0,
+      "screenshot": "docs/hrm/hrm-08/evidence/reports_1440x900.png"
+    },
+    {
+      "path": "/college/hr-analytics/admin",
+      "httpStatus": 200,
+      "testIdVisible": true,
+      "interactionsVerified": [
+        "tab-kpis",
+        "tab-purposes",
+        "tab-sync",
+        "tab-policies"
+      ],
+      "pageErrorsCount": 0,
+      "screenshot": "docs/hrm/hrm-08/evidence/admin_1440x900.png"
+    }
+  ],
+  "bffTraversalStatus": 400,
+  "bffInternalRouteBlockedStatus": 403,
+  "zeroDbImports": true
+}

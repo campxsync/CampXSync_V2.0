@@ -2,6 +2,7 @@ package com.campx.hrm.analytics.service;
 
 import com.campx.hrm.analytics.domain.PrivacySuppressionEngine;
 import com.campx.hrm.analytics.domain.TierProjectionMasker;
+import com.campx.hrm.analytics.integration.Hrm08UpstreamClient;
 import com.campx.hrm.analytics.persistence.Hrm08Database;
 import com.campx.hrm.analytics.security.Hrm08SecurityContext;
 import com.campx.hrm.analytics.security.Hrm08SecurityMasker;
@@ -65,10 +66,16 @@ public class Hrm08WorkflowService {
 
     private final Hrm08Database db;
     private final PrivacySuppressionEngine privacyEngine;
+    private final Hrm08UpstreamClient upstreamClient;
 
     public Hrm08WorkflowService(Hrm08Database db, PrivacySuppressionEngine privacyEngine) {
+        this(db, privacyEngine, new Hrm08UpstreamClient());
+    }
+
+    public Hrm08WorkflowService(Hrm08Database db, PrivacySuppressionEngine privacyEngine, Hrm08UpstreamClient upstreamClient) {
         this.db = db;
         this.privacyEngine = privacyEngine;
+        this.upstreamClient = upstreamClient;
     }
 
     // =========================================================================
@@ -1152,9 +1159,20 @@ public class Hrm08WorkflowService {
                 Timestamp executedAt = requiresDual ? null : Timestamp.from(now);
                 Timestamp finalizedAt = requiresDual ? null : Timestamp.from(now);
                 Timestamp expiresAt = requiresDual ? null : Timestamp.from(now.plus(Duration.ofDays(ttlDays)));
-                UUID stm06DocId = requiresDual ? null : UUID.randomUUID();
-                String sha256 = requiresDual ? null : computeDeterministicSha256(
-                        exportId + "|" + templateCode + "|" + asOfDate + "|" + rowCount);
+                UUID stm06DocId = null;
+                String sha256 = null;
+                if (!requiresDual) {
+                    String csvRendered = renderExportCsv(templateCode, asOfDate.toString(), sensitivityTier, rowCount);
+                    sha256 = computeDeterministicSha256(csvRendered);
+                    String b64 = java.util.Base64.getEncoder().encodeToString(csvRendered.getBytes(StandardCharsets.UTF_8));
+                    Hrm08SecurityContext r27 = Hrm08SecurityContext.forServiceScheduler(ctx.getTenantId(), ctx.getCorrelationId());
+                    Hrm08UpstreamClient.CallResult stmRes = upstreamClient.uploadExportArtifactToStm06(
+                            r27, exportId, templateCode, sensitivityTier, outputFormat, ttlDays, b64, sha256, idemKey);
+                    stm06DocId = (stmRes.isSuccess() && stmRes.body.get("documentId") != null)
+                            ? optUuid(String.valueOf(stmRes.body.get("documentId")))
+                            : UUID.randomUUID();
+                    if (stm06DocId == null) stm06DocId = UUID.randomUUID();
+                }
 
                 Map<String, Object> filterPayload = new LinkedHashMap<String, Object>();
                 filterPayload.put("asOfDate", asOfDate.toString());
@@ -1196,6 +1214,19 @@ public class Hrm08WorkflowService {
                 recordAudit(conn, ctx, "EXPORT_CREATED", "analytics_export_jobs",
                         exportId.toString(), status, "INFO",
                         "Created " + sensitivityTier + " export " + templateCode + " (" + status + ").");
+
+                if ("COMPLETED".equals(status)) {
+                    Map<String, Object> outData = new LinkedHashMap<String, Object>();
+                    outData.put("tenantId", ctx.getTenantId().toString());
+                    outData.put("campusId", effCollegeId != null ? effCollegeId.toString() : "INSTITUTION");
+                    outData.put("exportId", exportId.toString());
+                    outData.put("templateCode", templateCode);
+                    outData.put("sensitivityTier", sensitivityTier);
+                    outData.put("rowCount", Integer.valueOf(rowCount));
+                    Hrm08IntegrationService.emitOutboxEvent(conn, ctx.getTenantId(),
+                            Hrm08IntegrationService.AGG_TYPE_CADM06, exportId,
+                            "ComplianceReportExported", ctx.getCorrelationId(), outData);
+                }
 
                 return loadExportJobRow(conn, ctx.getTenantId(), exportId);
             }
@@ -1276,11 +1307,19 @@ public class Hrm08WorkflowService {
                 Instant now = Instant.now();
                 Timestamp nowTs = Timestamp.from(now);
                 Timestamp expiresTs = Timestamp.from(now.plus(Duration.ofDays(a4TtlDays)));
-                UUID stm06DocId = UUID.randomUUID();
                 int fixtureRows = job.get("rowCount") == null ? 15 : ((Number) job.get("rowCount")).intValue();
-                String sha256 = computeDeterministicSha256(
-                        exportId + "|" + job.get("templateCode") + "|" + job.get("asOfDate") + "|"
-                                + job.get("purposeCode") + "|" + ctx.getUserId());
+                String csvRendered = renderExportCsv(String.valueOf(job.get("templateCode")),
+                        String.valueOf(job.get("asOfDate")), "A4", fixtureRows);
+                String sha256 = computeDeterministicSha256(csvRendered + "|" + job.get("purposeCode") + "|" + ctx.getUserId());
+                String b64 = java.util.Base64.getEncoder().encodeToString(csvRendered.getBytes(StandardCharsets.UTF_8));
+                Hrm08SecurityContext r27 = Hrm08SecurityContext.forServiceScheduler(ctx.getTenantId(), ctx.getCorrelationId());
+                Hrm08UpstreamClient.CallResult stmRes = upstreamClient.uploadExportArtifactToStm06(
+                        r27, exportId, String.valueOf(job.get("templateCode")), "A4",
+                        String.valueOf(job.get("outputFormat")), a4TtlDays, b64, sha256, null);
+                UUID stm06DocId = (stmRes.isSuccess() && stmRes.body.get("documentId") != null)
+                        ? optUuid(String.valueOf(stmRes.body.get("documentId")))
+                        : UUID.randomUUID();
+                if (stm06DocId == null) stm06DocId = UUID.randomUUID();
 
                 try (PreparedStatement ps = conn.prepareStatement(
                         "UPDATE hrm.analytics_export_jobs SET status = 'COMPLETED', second_approver_id = ?, " +
@@ -1303,6 +1342,17 @@ public class Hrm08WorkflowService {
                 recordAudit(conn, ctx, "A4_EXPORT_APPROVED", "analytics_export_jobs",
                         exportId.toString(), "COMPLETED", "INFO",
                         "Second approver approved A4 export " + job.get("templateCode") + " (durable filing record finalized).");
+
+                Map<String, Object> outData = new LinkedHashMap<String, Object>();
+                outData.put("tenantId", ctx.getTenantId().toString());
+                outData.put("campusId", job.get("collegeId") != null ? String.valueOf(job.get("collegeId")) : "INSTITUTION");
+                outData.put("exportId", exportId.toString());
+                outData.put("templateCode", String.valueOf(job.get("templateCode")));
+                outData.put("sensitivityTier", "A4");
+                outData.put("rowCount", Integer.valueOf(fixtureRows));
+                Hrm08IntegrationService.emitOutboxEvent(conn, ctx.getTenantId(),
+                        Hrm08IntegrationService.AGG_TYPE_CADM06, exportId,
+                        "ComplianceReportExported", ctx.getCorrelationId(), outData);
 
                 return loadExportJobRow(conn, ctx.getTenantId(), exportId);
             }
@@ -1429,15 +1479,26 @@ public class Hrm08WorkflowService {
                 }
 
                 Map<String, Object> updated = loadExportJobRow(conn, ctx.getTenantId(), exportId);
+                UUID docUuid = optUuid(String.valueOf(updated.get("stm06DocumentId")));
+                String downloadUrl = "https://stm06.local/signed/" + updated.get("stm06DocumentId") + "?ttl=300";
+                String stm06Mode = "OFFLINE_FALLBACK";
+                if (docUuid != null) {
+                    Hrm08SecurityContext r27 = Hrm08SecurityContext.forServiceScheduler(ctx.getTenantId(), ctx.getCorrelationId());
+                    Hrm08UpstreamClient.CallResult tokRes = upstreamClient.requestStm06DownloadToken(r27, docUuid);
+                    if (tokRes.isSuccess() && tokRes.body.get("downloadUrl") != null) {
+                        downloadUrl = String.valueOf(tokRes.body.get("downloadUrl"));
+                        stm06Mode = "LIVE_STM06";
+                    }
+                }
                 Map<String, Object> resp = new LinkedHashMap<String, Object>();
                 resp.put("exportId", exportId.toString());
                 resp.put("stm06DocumentId", updated.get("stm06DocumentId"));
-                resp.put("downloadUrl", "https://stm06.local/signed/" + updated.get("stm06DocumentId") + "?ttl=300");
+                resp.put("downloadUrl", downloadUrl);
+                resp.put("stm06Mode", stm06Mode);
                 resp.put("expiresInSeconds", Integer.valueOf(300));
                 resp.put("fileSha256Hash", updated.get("fileSha256Hash"));
                 resp.put("downloadCount", updated.get("downloadCount"));
                 resp.put("crossUserBreakGlass", Boolean.valueOf(isCrossUser));
-                resp.put("fixtureBacked", Boolean.TRUE);
                 resp.put("filingRecord", updated);
                 return resp;
             }
@@ -1828,6 +1889,23 @@ public class Hrm08WorkflowService {
         if ("NAAC".equals(u) || "NAAC_CADRE_QUALIFICATION".equals(u) || "NAAC_CRITERION_2_6".equals(u)) return "STATUTORY_NAAC_CRITERION_2_6";
         if ("PF_ESI_PT".equals(u) || "PF_ESI_PT_SUMMARY".equals(u)) return "STATUTORY_PF_ESI_PT_SUMMARY";
         return u;
+    }
+
+    private static String renderExportCsv(String templateCode, String asOfDate, String tier, int rowCount) {
+        return "templateCode,asOfDate,sensitivityTier,rowCount,suppressionPolicy\n"
+                + safeCsvCell(templateCode) + "," + safeCsvCell(asOfDate) + "," + safeCsvCell(tier) + ","
+                + rowCount + ",SUPPRESSED_BELOW_K\n";
+    }
+
+    private static String safeCsvCell(String val) {
+        String s = val == null ? "" : val;
+        if (!s.isEmpty()) {
+            char c = s.charAt(0);
+            if (c == '=' || c == '+' || c == '-' || c == '@' || c == '\t' || c == '\r') {
+                s = "'" + s;
+            }
+        }
+        return "\"" + s.replace("\"", "\"\"") + "\"";
     }
 
     private static String computeDeterministicSha256(String input) {
